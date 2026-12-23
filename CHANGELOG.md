@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.9
+
+#### Added
+- **Germu lives in the living wallpapers:** she sits on the hill, by the lighthouse, at the rainy window, on the train's sill, on a small moon and in the forest. She wags her tail, twitches an ear, blinks, and turns her head to your cursor.
+
 ### v3.8
 
 #### Added
