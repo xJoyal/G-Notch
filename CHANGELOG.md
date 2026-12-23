@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.3
+
+#### Added
+- **Every season has its scene:** a cherry branch in blossom and a maple in autumn that reach in from the corner (click them and they shake off their leaves), a meadow at night whose grass bends away from your cursor and whose flowers open near it, lightning in the rain, heart balloons to pop in February, and fleets of lanterns at Diwali. Choose one in Settings > Wallpaper and clock > Season.
+
 ### v3.2
 
 #### Added

@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.2";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.3";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -408,7 +408,7 @@ static class App
     {
         if (File.Exists(Path.Combine(dir, "only-card")) || File.Exists(Path.Combine(dir, "only-new"))) SongCard.Make(dir, (w, d, f) => Snap(w, d, f)); if (File.Exists(Path.Combine(dir, "only-card"))) return;
         { var five = new System.Windows.Controls.StackPanel { Width = 560 }; foreach (double at in new[] { 0, .3, .5, .72, 1.0 }) five.Children.Add(new DayNight(false, x => { }) { At = at, Margin = new Thickness(0, 0, 0, 6) }); Snap(new Window { Content = five }, 560, Path.Combine(dir, "day-night.png")); }
-        Morph.Picture(Path.Combine(dir, "morph.png")); if (File.Exists(Path.Combine(dir, "only-morph"))) return; Season.Picture(Path.Combine(dir, "season.png")); for (int i = 0; i < 5; i++) Snap(Typewriter.Pictured(i, "The station was empty when I got there.\nOnly the clock still worked, and it was wrong.\n\nI put my bag down and waited for the rain to\nstop. It did not, so I began to write about"), 1536, Path.Combine(dir, "typewriter-" + i + ".png")); if (File.Exists(Path.Combine(dir, "only-season"))) return;
+        Morph.Picture(Path.Combine(dir, "morph.png")); if (File.Exists(Path.Combine(dir, "only-morph"))) return; if (File.Exists(Path.Combine(dir, "only-scenes"))) { Season.Pictures(Path.Combine(dir, "season.png")); return; } Season.Picture(Path.Combine(dir, "season.png")); for (int i = 0; i < 5; i++) Snap(Typewriter.Pictured(i, "The station was empty when I got there.\nOnly the clock still worked, and it was wrong.\n\nI put my bag down and waited for the rain to\nstop. It did not, so I began to write about"), 1536, Path.Combine(dir, "typewriter-" + i + ".png")); if (File.Exists(Path.Combine(dir, "only-season"))) return;
         LyricsTape.Make(dir, (w, d, f) => Snap(w, d, f)); if (File.Exists(Path.Combine(dir, "only-lyrics"))) return;
         Sketch.Make(dir, (w, d, f) => Snap(w, d, f)); if (File.Exists(Path.Combine(dir, "only-draw"))) return;
         Shield.Make(dir, (w, d, f) => Snap(w, d, f)); WaveView.Make(dir, (w, d, f) => Snap(w, d, f)); Snap(new ToolsPanel(), 420, Path.Combine(dir, "tools-voice.png")); if (File.Exists(Path.Combine(dir, "only-shield"))) return;

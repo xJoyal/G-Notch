@@ -7,6 +7,12 @@ using System.Windows.Media;
 // The yellow plough that clears the snow at the bottom of the screen: a wedge of snow grows in front of its blade, the ground behind it is clean, and snowmen in its way are pushed along.
 partial class Season
 {
+    // the scenes of the other seasons, side by side
+    internal static void Pictures(string file)
+    {
+        var all = new DrawingVisual(); using (var g = all.RenderOpen()) for (int n = 1; n < 7; n++) { var u = new World(n, 1536, 864, 1, false); u.Tops(Edges(new List<Tuple<IntPtr, Rect>> { Tuple.Create(new IntPtr(1), new Rect(420, 420, 620, 300)) }, 1536, 864)); for (int i = 0; i < 480; i++) u.Step(.04, new Point(n == 3 ? 560 : 20, n == 3 ? 800 : 300)); if (n == 2) { u.Strike(700); u.Step(.01, new Point(20, 300)); } using (var f = new Flurry(new System.Drawing.Rectangle(0, 0, 1920, 1080))) { f.Begin(); u.Fall(f, 1.25); var b = System.Windows.Media.Imaging.BitmapSource.Create(1920, 1080, 96, 96, PixelFormats.Pbgra32, null, f.Page, 1920 * 4); var at = new Rect((n - 1) % 2 * 960, (n - 1) / 2 * 540, 956, 536); g.DrawRectangle(new LinearGradientBrush(Color.FromRgb(26, 34, 66), Color.FromRgb(70, 84, 128), 90), null, at); g.DrawImage(b, at); } }
+        var o = new System.Windows.Media.Imaging.RenderTargetBitmap(1920, 1620, 96, 96, PixelFormats.Pbgra32); o.Render(all); var e = new System.Windows.Media.Imaging.PngBitmapEncoder(); e.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(o)); using (var s = System.IO.File.Create(file)) e.Save(s);
+    }
     // the snow, its lights, the plough and a large snowman, without a window: for looking at
     internal static void Picture(string file)
     {

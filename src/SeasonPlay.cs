@@ -15,6 +15,7 @@ partial class Season
 
         void Hold(Point p)
         {
+            if (Touch_(p)) return;
             held = true; hand = hand0 = p; hu = hv = 0; if (!Light(kind)) return;
             foreach (var s in shelves.Values) { double y = s.T.Y; if (Math.Abs(y - p.Y) > 60) continue; foreach (var l in s.On.Where(l => Math.Abs(s.T.L + l.X - p.X) < 150 && Seen(s.T, s.T.L + l.X)).ToList()) { s.On.Remove(l); all.Add(new Bit { X = s.T.L + l.X, Y = y - 4, S = l.S, A = l.A, K = l.K, P = r.NextDouble() * 6, W = (r.NextDouble() - .5) * 400, V = -60, Loose = true, Caught = true }); } }
             var one = kind == 5 ? all.Where(b => !b.Loose && Math.Abs(b.X - p.X) < 14 && Math.Abs(b.Y - p.Y) < 14).FirstOrDefault() : null; if (one == null) return;
@@ -24,11 +25,11 @@ partial class Season
         {
             if (!held) return; held = false; double v = Math.Sqrt(hu * hu + hv * hv), k = v > 1500 ? 1500 / v : 1;
             foreach (var b in all.Where(b => b.Caught)) { double a = r.NextDouble() * 6.283, f = 90 + 230 * r.NextDouble(); b.Caught = false; b.U = hu * k + Math.Cos(a) * f; b.V = hv * k + Math.Sin(a) * f - 80; }
-            if (kind == 2 || kind == 6) { sky.Add(new Sky { X = hand.X, Y = hand.Y, U = hu * k * .4, V = hv * k * .4 }); if (sky.Count > 14) sky.RemoveAt(0); }
+            if (kind == 2 || kind == 6) { sky.Add(new Sky { X = hand.X, Y = hand.Y, U = hu * k * .4, V = hv * k * .4 }); if (sky.Count > 24) sky.RemoveAt(0); }
         }
         void Play2(double dt)
         {
-            if (dt <= 0) return; hu += ((hand.X - hand0.X) / dt - hu) * Math.Min(1, dt * 22); hv += ((hand.Y - hand0.Y) / dt - hv) * Math.Min(1, dt * 22); hand0 = hand; jar += ((held ? 1 : 0) - jar) * Math.Min(1, dt * 9);
+            if (dt <= 0) return; SceneStep(dt); hu += ((hand.X - hand0.X) / dt - hu) * Math.Min(1, dt * 22); hv += ((hand.Y - hand0.Y) / dt - hv) * Math.Min(1, dt * 22); hand0 = hand; jar += ((held ? 1 : 0) - jar) * Math.Min(1, dt * 9);
             for (int i = rings.Count - 1; i >= 0; i--) if ((rings[i].Age += dt) > .5) rings.RemoveAt(i);
             if (kind == 3 || Light(kind)) foreach (var b in all)
             {
@@ -37,7 +38,7 @@ partial class Season
             }
             foreach (var s in sky) { s.Age += dt; double up = kind == 2 ? -95 : -44; s.V += (up - s.V) * Math.Min(1, dt * 1.7); s.U += (Math.Sin(s.Age * 1.1 + s.X * .002) * (kind == 2 ? 70 : 14) - s.U) * Math.Min(1, dt * 1.7); s.X += s.U * dt; s.Y += s.V * dt; } sky.RemoveAll(s => s.Y < -90);
             if (kind == 2 && (held || sky.Count > 0)) for (int i = 0; i < all.Count; i++) { var b = all[i]; if (!(held && Dry(hand.X, hand.Y, b)) && !sky.Any(s => Dry(s.X, s.Y, b))) continue; if (r.Next(2) == 0) splashes.Add(new Bit { X = b.X, Y = b.Y, S = 3 }); all[i] = New(-14); }
-            if (t < marked) return; marked = t + .1; var g = new List<Grab>(); bool falls = kind == 3 || Light(kind);
+            if (t < marked) return; marked = t + .1; var g = new List<Grab>(); bool falls = kind == 3 || Light(kind); SceneGrabs(g);
             if (falls) foreach (var b in all) g.Add(new Grab { R = new Rect(b.X - 12, b.Y - 12, 24, 24), Bare = true });
             foreach (var s in shelves.Values) { bool floor = s.T.H == IntPtr.Zero; if (s.T.Low) continue; if (falls) foreach (var l in s.On) { if (Seen(s.T, s.T.L + l.X)) g.Add(new Grab { R = new Rect(s.T.L + l.X - 12, s.T.Y - 15, 24, 15), Bare = floor }); } else foreach (var p in s.T.Seen) g.Add(new Grab { R = new Rect(p[0], s.T.Y - 24, p[1] - p[0], 24), Bare = true }); } grabs = g.ToArray();
         }
@@ -46,7 +47,7 @@ partial class Season
 
         void Hands_(Flurry f, double k)
         {
-            Rings_(f, k); if (kind == 3 && jar > .03) f.Put(Of(-3000, 42, k, g => { var glass = new LinearGradientBrush(Color.FromArgb(0x50, 255, 255, 255), Color.FromArgb(0x14, 200, 230, 255), 0); g.DrawEllipse(new RadialGradientBrush(Color.FromArgb(0x60, 0xE9, 0xFF, 0x8A), Color.FromArgb(0, 0xE9, 0xFF, 0x8A)), null, new Point(0, 2), 40, 40); g.DrawRoundedRectangle(glass, P(0x90FFFFFF, 1.4), new Rect(-20, -20, 40, 48), 11, 11); g.DrawRoundedRectangle(S(0xFF9A7B4F), P(0x60FFFFFF, 1), new Rect(-15, -28, 30, 8), 2.5, 2.5); g.DrawLine(P(0xA0FFFFFF, 2.2), new Point(-14, -9), new Point(-14, 12)); }), hand.X * k, hand.Y * k, Math.Min(1, jar));
+            Scene_(f, k); Rings_(f, k); if (kind == 3 && jar > .03) f.Put(Of(-3000, 42, k, g => { var glass = new LinearGradientBrush(Color.FromArgb(0x50, 255, 255, 255), Color.FromArgb(0x14, 200, 230, 255), 0); g.DrawEllipse(new RadialGradientBrush(Color.FromArgb(0x60, 0xE9, 0xFF, 0x8A), Color.FromArgb(0, 0xE9, 0xFF, 0x8A)), null, new Point(0, 2), 40, 40); g.DrawRoundedRectangle(glass, P(0x90FFFFFF, 1.4), new Rect(-20, -20, 40, 48), 11, 11); g.DrawRoundedRectangle(S(0xFF9A7B4F), P(0x60FFFFFF, 1), new Rect(-15, -28, 30, 8), 2.5, 2.5); g.DrawLine(P(0xA0FFFFFF, 2.2), new Point(-14, -9), new Point(-14, 12)); }), hand.X * k, hand.Y * k, Math.Min(1, jar));
             if (kind != 2 && kind != 6) return; if (held) Aloft_(f, k, hand.X, hand.Y, hu, Math.Min(1, jar)); foreach (var s in sky) Aloft_(f, k, s.X, s.Y, s.U, Math.Min(1, (s.Y + 90) / 200));
         }
         void Aloft_(Flurry f, double k, double x, double y, double lean, double seen)
