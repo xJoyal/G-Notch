@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.6
+
+#### Added
+- **Three more living wallpapers:** a night train with houses going by and a steaming cup at the window, a ringed planet among nebulas, and a forest with rays of light and fireflies.
+- **Automatic** picks one by your weather and the hour: rain at the window when it rains, the sky by day, and another night scene every evening.
+
 ### v3.5
 
 #### Added

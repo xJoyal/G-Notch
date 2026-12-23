@@ -21,8 +21,11 @@ static class Scene
     public static readonly string[] Templates = { "off", "orbit", "edge", "dots", "vinyl", "cassette", "half", "cascade", "stage" };
     // Half record, Cascade and Stage are whole scenes that show the sung words themselves, so the lyric style steps aside
     // scenes the page draws itself (lively\worlds.js)
-    public static readonly string[] Worlds = { "", "sky", "sea", "city" }, WorldNames = { "Off", "Anime sky", "Night sea", "Rainy city" }; public static string World { get { string w = Settings.Get("wallpaper.world", ""); return Array.IndexOf(Worlds, w) > 0 ? w : ""; } }
-    public static IEnumerable<Orders.Order> Say(string q) { var m = System.Text.RegularExpressions.Regex.Match(q, "^(?:living|anime) (sky|sea|city|off)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase); if (!m.Success) yield break; string w = m.Groups[1].Value.ToLowerInvariant(); if (w == "off") w = ""; yield return new Orders.Order { Glyph = "\uE91B", Text = w == "" ? "No living wallpaper" : "Living wallpaper: " + WorldNames[Array.IndexOf(Worlds, w)], Kind = "Drawn live behind your desktop", Act = () => Settings.Set("wallpaper.world", w) }; }
+    public static readonly string[] Worlds = { "", "auto", "sky", "sea", "city", "train", "space", "forest" }, WorldNames = { "Off", "Automatic", "Anime sky", "Night sea", "Rainy city", "Night train", "Space", "Firefly forest" }; public static string Chosen { get { string w = Settings.Get("wallpaper.world", ""); return Array.IndexOf(Worlds, w) > 0 ? w : ""; } }
+    public static string World { get { string w = Chosen; return w == "auto" ? ByItself(Weather.Code, DateTime.Now) : w; } }
+    // rain at the window when it rains, the sky by day, and at night the sea, the train, space or the forest, another one each day
+    internal static string ByItself(int code, DateTime now) { bool wet = code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95; if (wet) return "city"; if (now.Hour >= 5 && now.Hour < 20) return "sky"; return new[] { "sea", "train", "space", "forest" }[(int)(now.AddHours(-12).Date.Ticks / TimeSpan.TicksPerDay % 4)]; }
+    public static IEnumerable<Orders.Order> Say(string q) { var m = System.Text.RegularExpressions.Regex.Match(q, "^(?:living|anime) (sky|sea|city|train|space|forest|auto|off)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase); if (!m.Success) yield break; string w = m.Groups[1].Value.ToLowerInvariant(); if (w == "off") w = ""; yield return new Orders.Order { Glyph = "\uE91B", Text = w == "" ? "No living wallpaper" : "Living wallpaper: " + WorldNames[Array.IndexOf(Worlds, w)], Kind = "Drawn live behind your desktop", Act = () => Settings.Set("wallpaper.world", w) }; }
     // the playing video, or the cover, drawn in letters: "", "colour" or "accent"
     public static string Paint { get { string p = Settings.Get("music.paint", ""); return p == "colour" || p == "accent" ? p : ""; } }
     public static bool OwnWords { get { string t = Settings.Get("music.tpl", "off"); return t == "half" || t == "cascade" || t == "stage"; } }
@@ -89,7 +92,7 @@ static class Scene
 
     public static void Start()
     {
-        Settings.Changed += Write;
+        Settings.Changed += Write; Weather.Changed += () => { if (Chosen == "auto") Write(); };
         Theme.Changed += Write;
         Notch.Second += WriteMusic;
         Write();
