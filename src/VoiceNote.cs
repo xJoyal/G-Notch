@@ -97,7 +97,7 @@ static class VoiceNote
             catch (Exception e) { why = "The microphone stopped, this much is kept"; App.Log("voice note: " + e); } finally { save(); sound.CompleteAdding(); level = 0; }
         }) { IsBackground = true, Name = "voice-note" };
         ears.Start(); byte[] first; bool any = sound.TryTake(out first, -1);   // no sound at all: no file
-        try { if (any) Write(file, () => { byte[] b = first; first = null; return b != null || sound.TryTake(out b, -1) ? b : null; }).Wait(); } catch (Exception e) { App.Log("voice note: " + e); }   // the safe copy has it
+        try { if (any) { var w = Write(file, () => { byte[] b = first; first = null; return b != null || sound.TryTake(out b, -1) ? b : null; }); int rest = -1, still = 0; while (!w.Wait(250)) { still = sound.IsAddingCompleted && sound.Count == rest ? still + 1 : 0; rest = sound.Count; if (still > 36) throw new TimeoutException("Windows does not finish the file"); } } } catch (Exception e) { App.Log("voice note: " + e); }   // the safe copy has it   // it neither takes sound nor ends for nine seconds
         foreach (var nothing in sound.GetConsumingEnumerable()) { }   // the writing broke off: go on listening until you stop, the safe copy has it all
         try { safe.Wait(); } catch (AggregateException e) { App.Log("voice note, safe copy: " + e.GetBaseException().Message); } disk.Dispose(); Settle(raw, file); ears.Join(3000); return why;
     }
@@ -107,7 +107,7 @@ static class VoiceNote
         long n = new FileInfo(raw).Length; if (n < 2) { File.Delete(raw); return; } double sec = n / (double)Bytes;
         if (!Opens(file, sec))
         {
-            string made = raw + ".m4a"; using (var from = new FileStream(raw, FileMode.Open, FileAccess.Read, FileShare.None)) Write(made, () => { var b = new byte[Chunk]; int got = from.Read(b, 0, Chunk) & ~1; if (got == 0) return null; Array.Resize(ref b, got); return b; }).Wait();   // cut off in the middle of a sample: half of one is no sound
+            string made = raw + ".m4a"; using (var from = new FileStream(raw, FileMode.Open, FileAccess.Read, FileShare.None)) if (!Write(made, () => { var b = new byte[Chunk]; int got = from.Read(b, 0, Chunk) & ~1; if (got == 0) return null; Array.Resize(ref b, got); return b; }).Wait(60000 + (int)Math.Min(1e9, sec * 200))) throw new IOException("Windows does not finish the file");   // cut off in the middle of a sample: half of one is no sound
             if (!Opens(made, sec)) throw new IOException("the finished file does not open"); Directory.CreateDirectory(System.IO.Path.GetDirectoryName(file)); if (File.Exists(file)) File.Delete(file); File.Move(made, file); if (!Opens(file, sec)) throw new IOException("the moved file does not open");
         }
         using (var f = new FileStream(file, FileMode.Open, FileAccess.ReadWrite)) f.Flush(true);   // really on the disk, not only in Windows' memory
