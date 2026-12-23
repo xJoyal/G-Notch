@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.16
+
+#### Added
+- **Northern lights,** a living wallpaper: three curtains of green, blue and violet light over snowy mountains, mirrored in a lake, with shooting stars and Germu watching from the shore. The curtains rise to your cursor. `living aurora`, and one of the night scenes of `living auto`.
+
+#### Changed
+- **Koi pond:** the fish now really gather around your cursor, from much further away.
+
 ### v3.15
 
 #### Added
