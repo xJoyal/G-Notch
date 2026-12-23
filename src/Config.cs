@@ -130,6 +130,7 @@ class ConfigWindow : Window
         int on = Skin.Dark ? 1 : 0; DwmSetWindowAttribute(h, 20, ref on, 4); var c = Skin.Back.Color; int bgr = c.R | c.G << 8 | c.B << 16; DwmSetWindowAttribute(h, 35, ref bgr, 4);   // the title bar joins the window
     }
 
+    internal string Times() { var l = new List<string>(); for (int round = 0; round < 2; round++) for (int i = 0; i < sections.Count; i++) { var w = System.Diagnostics.Stopwatch.StartNew(); Go(i); UpdateLayout(); l.Add((round == 0 ? "" : "again ") + sections[i].Title + " " + w.ElapsedMilliseconds); } return string.Join(", ", l); }   // for --trace
     void Go(int i)
     {
         if (i < 0) return; if (leave != null) leave(); leave = null;

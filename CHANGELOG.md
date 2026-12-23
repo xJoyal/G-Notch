@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-23
 
+### v2.1
+
+#### Added
+- **Study room:** Germu at her desk by the window, a city in the rain outside, and your focus timer over the whole screen. She types while a round runs and rests with you in the break. Rain, fire, waves or a summer night to listen to. In Tools, or type `study room`.
+
+#### Fixed
+- **Phone sharing** in the settings opened slowly (0.6 seconds, now 0.2 and less).
+
 ### v2.0
 
 #### Added

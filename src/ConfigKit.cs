@@ -237,15 +237,19 @@ class FxPicture : FrameworkElement
     internal static string Sheet(string name) { return System.IO.Path.Combine(Wallpaper.Root, "thumbs", "fx-" + name.ToLowerInvariant() + ".jpg"); }
     static BitmapSource Open(string name) { try { var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.UriSource = new Uri(Sheet(name)); b.EndInit(); b.Freeze(); return b; } catch (Exception) { return null; } }
     static BitmapSource One(BitmapSource s, int n) { int w = s.PixelWidth / Across, h = s.PixelHeight / Down; return new CroppedBitmap(s, new Int32Rect(n % Across * w, n / Across * h, w, h)); }
+    // the picture it shows at rest, cut from its sheet beside the page: fifteen large sheets held the page up for half a second
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, WeakReference> kept = new System.Collections.Concurrent.ConcurrentDictionary<string, WeakReference>();
+    static bool Kept(string name, out BitmapSource pic) { WeakReference w; pic = kept.TryGetValue(name, out w) ? w.Target as BitmapSource : null; return pic != null; }
+    static BitmapSource Still(string name) { var all = Open(name); if (all == null) return null; var pic = new WriteableBitmap(One(all, 17)); pic.Freeze(); kept[name] = new WeakReference(pic); return pic; }
     public FxPicture(string name)
     {
         this.name = name; ClipToBounds = true; RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality); bool played = PhoneShow.Names.Contains(name); run.Tick += (s, e) => InvalidateVisual();
-        if (played) { var all = Open(name); if (all != null) { still = new WriteableBitmap(One(all, 17)); still.Freeze(); } }
+        if (played && !Kept(name, out still)) { Action get = () => { var pic = Still(name); Dispatcher.BeginInvoke(new Action(() => { still = pic; InvalidateVisual(); })); }; if (App.Shooting) still = Still(name); else System.Threading.Tasks.Task.Run(get); }
         MouseEnter += (s, e) => { if (!SystemParameters.ClientAreaAnimation) return; if (played) sheet = Open(name); clock.Restart(); run.Start(); }; MouseLeave += (s, e) => { run.Stop(); clock.Reset(); sheet = null; InvalidateVisual(); }; Unloaded += (s, e) => { run.Stop(); sheet = null; };
     }
     protected override void OnRender(DrawingContext c)
     {
         double t = clock.ElapsedMilliseconds; c.DrawRectangle(Desk, null, new Rect(RenderSize)); var pic = sheet != null ? One(sheet, (int)(t * Rate / 1000) % (Across * Down)) : still;
-        if (pic != null) c.DrawImage(pic, new Rect(RenderSize)); else PhoneFx.Draw(name, c, ActualWidth, ActualHeight, clock.IsRunning ? t % 3000 / 2600 : .42, t, null);
+        if (pic != null) c.DrawImage(pic, new Rect(RenderSize)); else if (!PhoneShow.Names.Contains(name)) PhoneFx.Draw(name, c, ActualWidth, ActualHeight, clock.IsRunning ? t % 3000 / 2600 : .42, t, null);
     }
 }
