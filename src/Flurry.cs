@@ -51,11 +51,24 @@ class Flurry : Form
     {
         var o = new List<int[]>(); var at = new Dictionary<int, int[]>(); foreach (var r in all) { if (r[2] - r[0] > side || r[3] - r[1] > side) { o.Add(r); continue; } int key = (r[1] + r[3]) / 2 / side * 1000 + (r[0] + r[2]) / 2 / side; int[] q; if (!at.TryGetValue(key, out q)) { at[key] = q = new[] { r[0], r[1], r[2], r[3] }; o.Add(q); continue; } q[0] = Math.Min(q[0], r[0]); q[1] = Math.Min(q[1], r[1]); q[2] = Math.Max(q[2], r[2]); q[3] = Math.Max(q[3], r[3]); } return o;
     }
+    // turned and sized while it is copied: x, y is where the point ox, oy of the sprite (from its middle, in its own pixels) comes to lie
+    public void Turn(Sprite s, double x, double y, double angle, double sx, double sy, double solid, double ox = 0, double oy = 0)
+    {
+        if (solid <= .004 || Math.Abs(sx) < .02 || Math.Abs(sy) < .02) return; double c = Math.Cos(angle), n = Math.Sin(angle), l = 1e9, t = 1e9, r = -1e9, d = -1e9; foreach (int i in new[] { 0, 1, 2, 3 }) { double u = ((i & 1) * s.W - s.W / 2.0 - ox) * sx, v = ((i >> 1) * s.H - s.H / 2.0 - oy) * sy, X = x + u * c - v * n, Y = y + u * n + v * c; l = Math.Min(l, X); r = Math.Max(r, X); t = Math.Min(t, Y); d = Math.Max(d, Y); }
+        int x0 = Math.Max(0, (int)l), y0 = Math.Max(0, (int)t), x1 = Math.Min(w, (int)Math.Ceiling(r) + 1), y1 = Math.Min(h, (int)Math.Ceiling(d) + 1); if (x0 >= x1 || y0 >= y1) return; int[] px = s.Px; int W = s.W, H = s.H, a = (int)(256 * Math.Min(1, solid)); double ux = c / sx, uy = n / sx, vx = -n / sy, vy = c / sy;
+        for (int j = y0; j < y1; j++)
+        {
+            double qx = x0 + .5 - x, qy = j + .5 - y; int fu = (int)((qx * ux + qy * uy + W / 2.0 + ox - .5) * 256), fv = (int)((qx * vx + qy * vy + H / 2.0 + oy - .5) * 256), du = (int)(ux * 256), dv = (int)(vx * 256), o = j * w + x0; double eu = ux * 256 - du, ev = vx * 256 - dv, au = 0, av = 0;
+            for (int i = x0; i < x1; i++, o++) { int gu = fu + (int)au, gv = fv + (int)av; fu += du; fv += dv; au += eu; av += ev; int iu = gu >> 8, iv = gv >> 8; if (iu < 0 || iv < 0 || iu >= W - 1 || iv >= H - 1) continue; int q = iv * W + iu; uint p0 = (uint)px[q], p1 = (uint)px[q + 1], p2 = (uint)px[q + W], p3 = (uint)px[q + W + 1]; if ((p0 | p1 | p2 | p3) == 0) continue; uint fx = (uint)(gu & 255), fy = (uint)(gv & 255); uint m0 = 256 - fx, rb = ((p0 & 0xFF00FF) * m0 + (p1 & 0xFF00FF) * fx) >> 8 & 0xFF00FF, ag = ((p0 >> 8 & 0xFF00FF) * m0 + (p1 >> 8 & 0xFF00FF) * fx) >> 8 & 0xFF00FF, rb2 = ((p2 & 0xFF00FF) * m0 + (p3 & 0xFF00FF) * fx) >> 8 & 0xFF00FF, ag2 = ((p2 >> 8 & 0xFF00FF) * m0 + (p3 >> 8 & 0xFF00FF) * fx) >> 8 & 0xFF00FF; rb = (rb * (256 - fy) + rb2 * fy) >> 8 & 0xFF00FF; ag = (ag * (256 - fy) + ag2 * fy) >> 8 & 0xFF00FF; if (a < 256) { rb = rb * (uint)a >> 8 & 0xFF00FF; ag = ag * (uint)a >> 8 & 0xFF00FF; } uint e = (uint)page[o], k = 256 - (ag >> 16); page[o] = (int)(rb + (((e & 0xFF00FF) * k) >> 8 & 0xFF00FF) | (ag << 8) + (((e >> 8 & 0xFF00FF) * k) & 0xFF00FF00)); }
+        }
+        were.Add(new[] { x0, y0, x1, y1 });
+    }
     public void End()
     {
         old.AddRange(were); double now = Math.Max(0, Math.Min(1, Seen)); if (shown != now) { shown = now; SetLayeredWindowAttributes(Handle, 0, (byte)(255 * now), 2); }
         uint few = GdiSetBatchLimit(1000); var to = GetDC(Handle); foreach (var r in Patches(old, 160)) { for (int y = r[1]; y < r[3]; y++) Marshal.Copy(page, y * w + r[0], bits + (y * w + r[0]) * 4, r[2] - r[0]); BitBlt(to, r[0], r[1], r[2] - r[0], r[3] - r[1], dc, r[0], r[1], 0xCC0020); } ReleaseDC(Handle, to); GdiSetBatchLimit(few);
     }
+    internal static Sprite Make(double hw, double hh, double k, Action<DrawingContext> draw) { int n = Math.Max(2, (int)Math.Ceiling(hw * 2 * k)), m = Math.Max(2, (int)Math.Ceiling(hh * 2 * k)); var v = new DrawingVisual(); using (var g = v.RenderOpen()) { g.PushTransform(new MatrixTransform(k, 0, 0, k, n / 2.0, m / 2.0)); draw(g); g.Pop(); } var b = new RenderTargetBitmap(n, m, 96, 96, PixelFormats.Pbgra32); b.Render(v); var s = new Sprite { W = n, H = m, Px = new int[n * m] }; b.CopyPixels(s.Px, n * 4, 0); return s; }
     // a small drawing as a sprite: half is how far it reaches from its middle, k how many pixels a point has
     internal static Sprite Make(double half, double k, Action<DrawingContext> draw) { int n = Math.Max(2, (int)Math.Ceiling(half * 2 * k)); var v = new DrawingVisual(); using (var g = v.RenderOpen()) { g.PushTransform(new MatrixTransform(k, 0, 0, k, n / 2.0, n / 2.0)); draw(g); g.Pop(); } var b = new RenderTargetBitmap(n, n, 96, 96, PixelFormats.Pbgra32); b.Render(v); var s = new Sprite { W = n, H = n, Px = new int[n * n] }; b.CopyPixels(s.Px, n * 4, 0); return s; }
 }

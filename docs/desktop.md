@@ -67,6 +67,8 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 
 **Christmas:** `santa` sends the sleigh, a click opens his present. `tree` puts up a tree: click to hang balls on it, drag to move it. `fireworks` works all year.
 
+**Ice:** icicles grow under the notch, break off, shatter and grow again.
+
 **The other seasons:** press and hold.
 
 | Season | What your hand does |

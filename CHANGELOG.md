@@ -4,10 +4,20 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.2
+
+#### Added
+- **Windows come back the way they left:** the genie pours out of the dock again, the dust gathers itself, the fire runs backwards.
+- **Snowballs have targets:** hit Santa and he drops three more presents, hit the notch and the ice comes down, hit the tree and it shakes off its snow.
+
 ### v3.1
 
 #### Added
+- **Real ice under the notch:** icicles with light bending through them. They grow, tremble, break off one after the other, shatter on the window below or on the ground, and grow again.
 - **Minimize like a genie:** the window pours into its dock icon. Or let it turn to dust, crumble into snow that settles on what is below, or burn away. Settings > Dock, or `minimize dust`.
+
+#### Changed
+- **Santa** swoops in from far away, passes before a full moon and leaves a trail of gold. **The tree** is painted needle by needle, sways in the wind, and a ribbon of gold dust climbs round it up to the star.
 
 ### v3.0
 
@@ -23,7 +33,6 @@ All changes to G-Notch, newest first, grouped by date.
 #### Added
 - **Santa** flies over from the 24th to the 26th with four reindeer and drops a present on one of your windows. Click it to open it, there is a small surprise inside. Type `santa` to call him.
 - **Christmas tree** in the snow: click it to hang a ball, drag it to where you want it. `tree` puts it up or away.
-- **Icicles** under the notch, and now and then a drop.
 - **Fireworks:** spheres, rings, hearts, stars and willows with `fireworks`. On New Year's Eve the last seconds are counted down and they start by themselves.
 
 ### v2.8

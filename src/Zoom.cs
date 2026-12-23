@@ -146,7 +146,7 @@ static partial class Zoom
     public static void Restore(IntPtr w, RECT icon, Action bring)
     {
         RECT to = RestoredBounds(w);
-        if (Busy || to.Right <= to.Left) { bring(); return; }
+        if (Busy || to.Right <= to.Left) { bring(); return; } if (Back(w, to, icon, bring)) return;
         Transitions(w, false);
         if (!Start(w, icon, 70)) { bring(); Transitions(w, true); return; }
         Run(icon, to, 70, 255, false, () => Hold(w, to, bring));

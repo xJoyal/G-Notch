@@ -65,6 +65,7 @@ partial class Season
                 {
                     double y0 = q.Y + q.Half; q.V += 1500 * dt; q.X += q.U * dt; q.Y += q.V * dt; q.A += q.W * dt; double speed = Math.Sqrt(q.U * q.U + q.V * q.V); if (q.X < q.Wide && q.U < 0 || q.X > w - q.Wide && q.U > 0 || q.Y < q.Half && q.V < 0) { bool side = q.Y >= q.Half; if (Math.Abs(side ? q.U : q.V) > 260) { q.X = Math.Max(4, Math.Min(w - 4, q.X)); q.Y = Math.Max(4, q.Y); Burst(q); continue; } if (side) q.U *= -.4; else q.V *= -.4; }
                     var pal = toys.FirstOrDefault(z => z != q && z.Done && !z.Held && !z.Air && Math.Abs(z.X - q.X) < (z.Wide + q.Wide) * .85 && Math.Abs(z.Y - q.Y) < z.Half + q.Half * .8);
+                    if (Struck(q)) { Burst(q); continue; }
                     if (pal != null) { if (speed < 900) Merge(pal, q); else { if (q.Done) Burst(pal); else { pal.Vp -= 6; pal.W += Math.Sign(q.U) * 260; } Burst(q); } continue; }
                     if (q.V <= 0) continue; var low = toys.FirstOrDefault(z => z != q && !z.Air && !z.Held && !z.Done && z.R.Count + q.R.Count <= 3 && !q.Done && Math.Abs(z.X - q.X) < (z.R.Max() + q.R.Max()) * .62 && q.Y + q.Half > z.Y - z.Half && y0 - 30 < z.Y - z.Half + 16); if (low != null && double.IsNaN(low.Goal)) { Join(low, q); continue; }
                     var s = Under(q.X, y0 - 4, q.Y + q.Half, 5); if (s == null) { if (q.Y > h + 80) toys.Remove(q); continue; } if (speed > (q.Done ? 620 : 900)) { q.Y = Top(s, q.X) - q.Half; Burst(q); continue; }
