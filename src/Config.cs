@@ -303,6 +303,8 @@ class ConfigWindow : Window
         p.Children.Add(Set.Head("Movement")); c = Set.Card(p); Action<bool> sample; var tile = Motions.Sample(out sample);
         Set.Row(c, "How things move", Motions.Any ? "Full has springs. Calm has short, plain fades." : "Windows' animation effects are off, so nothing moves.", Set.Side(tile, Set.Choice(new[] { "Full", "Calm" }, Motions.Calm ? 1 : 0, n => { Settings.Set("motion.calm", n == 1); sample(n == 1); })));
 
+        Set.SwitchRow(c, "Greeting like a film", "Bars slide in and glowing letters fly together, the first time you unlock the PC each day.", "title.hello", Settings.Bool("title.hello", true));
+        Set.SwitchRow(c, "Title card for each new song", "Its name flies in at the bottom, away from the dock.", "title.song", Settings.Bool("title.song", false));
         Set.Row(c, "Cursor trail", "Something follows your cursor. It rests in full screen.", Set.Choice(CursorTrail.Names, CursorTrail.Kind, n => Settings.Set("trail.kind", n)));
 
         p.Children.Add(Set.Head("Notch surface"));

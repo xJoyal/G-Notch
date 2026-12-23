@@ -25,8 +25,8 @@ static class Toss
     internal static Vector Speed(IList<double[]> p, double now) { var l = p.Where(q => now - q[0] < .1).ToList(); if (l.Count < 3) return new Vector(); var a = l[0]; var b = l[l.Count - 1]; double t = b[0] - a[0]; return t < .02 ? new Vector() : new Vector((b[1] - a[1]) / t, (b[2] - a[2]) / t); }
     static void Let(IntPtr win)
     {
-        Look(); watch.Stop(); if (win != held || !Motions.Full) return; Native.RECT r; if (!Native.GetWindowRect(win, out r) || Native.IsZoomed(win) || r.Right - r.Left != first.Right - first.Left || r.Bottom - r.Top != first.Bottom - first.Top) return;   // resized, or laid into a corner by Windows
-        var s = Speed(path, clock.Elapsed.TotalSeconds); double k = Scr.K; if (s.Length < 1100 * k) return; if (s.Length > 5200 * k) s *= 5200 * k / s.Length; room = System.Windows.Forms.Screen.FromHandle(win).WorkingArea; x = r.Left; y = r.Top; w = r.Right - r.Left; h = r.Bottom - r.Top; u = s.X * .8; v = s.Y * .8; run.Go();
+        Look(); watch.Stop(); if (App.Tracing) App.Log("toss: let go, same " + (win == held)); if (win != held || !Motions.Full) return; Native.RECT r; if (!Native.GetWindowRect(win, out r) || Native.IsZoomed(win) || r.Right - r.Left != first.Right - first.Left || r.Bottom - r.Top != first.Bottom - first.Top) return;   // resized, or laid into a corner by Windows
+        var s = Speed(path, clock.Elapsed.TotalSeconds); double k = Scr.K; if (App.Tracing) App.Log("toss: " + (int)s.X + "," + (int)s.Y + " from " + path.Count + " looks, the last " + (path.Count > 1 ? ((path[path.Count - 1][0] - path[path.Count - 2][0]) * 1000).ToString("0") : "?") + " ms apart"); if (s.Length < 1100 * k) return; if (s.Length > 5200 * k) s *= 5200 * k / s.Length; room = System.Windows.Forms.Screen.FromHandle(win).WorkingArea; x = r.Left; y = r.Top; w = r.Right - r.Left; h = r.Bottom - r.Top; u = s.X * .8; v = s.Y * .8; run.Go();
     }
     // one axis: where it is, how fast, how long it is, and between which edges it may be; true when it hit one
     internal static bool Move(ref double at, ref double speed, double size, double lo, double hi, double dt)

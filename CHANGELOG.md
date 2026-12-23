@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.4
+
+#### Added
+- **Title cards:** like the opening of a film, bars slide in, glowing letters fly together out of streaks of light, and scatter into dust. As a greeting the first time you unlock the PC each day, for each new song if you switch it on, or for any words with `title Hello`. Settings > Appearance.
+
 ### v3.3
 
 #### Added
