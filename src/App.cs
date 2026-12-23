@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v2.6";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v2.7";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -123,7 +123,7 @@ static class App
         else if (what == "room" || what == "room work") { StudyRoom.Pretend = what.Length > 4; StudyRoom.Start(); }
         else if (what == "edgelight") Open(new EdgeLightPanel()); else if (what == "soundboard") Open(new SoundboardPanel());
         else if (what == "confetti") Confetti.Throw(170);
-        else if (what.StartsWith("led ")) LedBoard.Start(what.Substring(4)); else if (what == "count") CountIn.Start(3, null); else if (what.StartsWith("rain ")) EmojiRain.Start(EmojiRain.Code(what.Substring(5)));
+        else if (what.StartsWith("led ")) LedBoard.Start(what.Substring(4)); else if (what == "plough") Season.Plough(); else if (what == "count") CountIn.Start(3, null); else if (what.StartsWith("rain ")) EmojiRain.Start(EmojiRain.Code(what.Substring(5)));
         else if (what == "reel test") { string rf = Path.Combine(Path.GetTempPath(), "gn-reel.mp4"); var rw = Stopwatch.StartNew(); double at0 = -1; Task.Run(() => VideoOut.Record(Recorder.Tall(Scr.Px), rf, () => at0 >= 0 && rw.Elapsed.TotalSeconds > at0 + 2, "", () => at0 = rw.Elapsed.TotalSeconds)).ContinueWith(x => Log("reel test: " + (x.Exception == null ? new FileInfo(rf).Length / 1024 + " KB" : x.Exception.GetBaseException().Message))); }
         else if (what == "lettercam") LetterCam.Start();
         else if (what.StartsWith("halo")) { if (what.Length > 5) Settings.Hold("halo.style", what.Substring(5)); Halo.Flash(true); }
@@ -407,6 +407,8 @@ static class App
     static void NewOnes(string dir)
     {
         if (File.Exists(Path.Combine(dir, "only-card")) || File.Exists(Path.Combine(dir, "only-new"))) SongCard.Make(dir, (w, d, f) => Snap(w, d, f)); if (File.Exists(Path.Combine(dir, "only-card"))) return;
+        { var five = new System.Windows.Controls.StackPanel { Width = 560 }; foreach (double at in new[] { 0, .3, .5, .72, 1.0 }) five.Children.Add(new DayNight(false, x => { }) { At = at, Margin = new Thickness(0, 0, 0, 6) }); Snap(new Window { Content = five }, 560, Path.Combine(dir, "day-night.png")); }
+        Season.Picture(Path.Combine(dir, "season.png")); if (File.Exists(Path.Combine(dir, "only-season"))) return;
         LyricsTape.Make(dir, (w, d, f) => Snap(w, d, f)); if (File.Exists(Path.Combine(dir, "only-lyrics"))) return;
         Sketch.Make(dir, (w, d, f) => Snap(w, d, f)); if (File.Exists(Path.Combine(dir, "only-draw"))) return;
         Shield.Make(dir, (w, d, f) => Snap(w, d, f)); WaveView.Make(dir, (w, d, f) => Snap(w, d, f)); Snap(new ToolsPanel(), 420, Path.Combine(dir, "tools-voice.png")); if (File.Exists(Path.Combine(dir, "only-shield"))) return;

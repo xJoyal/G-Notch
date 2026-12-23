@@ -63,6 +63,8 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 
 **Snowmen:** press on the snow on a window and roll a ball along; it grows. Put three on each other for a snowman. Hold him and throw him, and he bursts. Put two snowmen together for a bigger one.
 
+**The plough:** it comes by itself when the snow at the bottom lies deep, and clears it away. Type `plough` to send it now.
+
 **The other seasons:** press and hold.
 
 | Season | What your hand does |

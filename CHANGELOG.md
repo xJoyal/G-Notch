@@ -2,6 +2,21 @@
 
 All changes to G-Notch, newest first, grouped by date.
 
+## 2026-12-24
+
+### v2.7
+
+#### Added
+- **Snow plough:** when the snow at the bottom of the screen lies deep, a small yellow plough comes along, pushes a growing pile in front of its blade and leaves clean ground behind it. It takes snowmen in its way along. Or type `plough`.
+- **Day and night switch** in Settings > Appearance: the sun slides over, becomes a gold ring as in an eclipse and comes out as the moon, and the light goes with it. It turns dark mode on and off, for Windows and every app that follows it.
+
+#### Changed
+- **Snow that falls:** minimize, close or move a window, and its snow drops onto the next window below, or on the ground. Snowmen fall with it when the window jumps away.
+- The snow needs less of the processor.
+
+#### Fixed
+- Large snowmen stand on their feet and keep their crown.
+
 ## 2026-12-23
 
 ### v2.6

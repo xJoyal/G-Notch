@@ -222,7 +222,8 @@ static class Park
             if (h != IntPtr.Zero)
             {
                 Func<bool, bool> see = want => System.Threading.SpinWait.SpinUntil(() => Native.IsWindowVisible(h) == want, 2000); System.Threading.Thread.Sleep(300);
-                var c = new Kept { H = h, Pid = (uint)other.Id, Born = Born((uint)other.Id), Class = ClassOf(h) }; Native.RECT was, then; Native.GetWindowRect(h, out was); said = "refused: " + Why(h); bool may = Why(h) == null; var pic = Shot(h); var px = new byte[4]; if (pic != null) pic.CopyPixels(new Int32Rect(pic.PixelWidth / 2, pic.PixelHeight / 2, 1, 1), px, 4, 0);
+                var c = new Kept { H = h, Pid = (uint)other.Id, Born = Born((uint)other.Id), Class = ClassOf(h) }; Native.RECT was, then; Native.GetWindowRect(h, out was); said = "refused: " + Why(h); bool may = Why(h) == null; var pic = Shot(h); var px = new byte[4]; for (int i = 0; i < 15 && pic != null; i++) { pic.CopyPixels(new Int32Rect(pic.PixelWidth / 2, pic.PixelHeight / 2, 1, 1), px, 4, 0); if (px[1] < 60 && px[2] > 200) break; System.Threading.Thread.Sleep(200); pic = Shot(h); }   // it may not have painted itself yet
+                
                 Save(file, new List<Kept> { c }); ShowWindowAsync(h, Native.SW_HIDE); bool gone = see(false) && !DockBar.OpenWindows().ContainsKey(h);
                 File.WriteAllText(file + ".x", Line(new Kept { H = h, Pid = c.Pid, Born = c.Born + 1, Class = c.Class })); bool wrong = Found(file + ".x") == 0 && !Native.IsWindowVisible(h);   // the same numbers of another run
                 bool back = Found(file) == 1 && see(true) && !File.Exists(file); Native.GetWindowRect(h, out then); real = may && pic != null && px[2] > 200 && px[1] < 60 && gone && wrong && back && was.Left == then.Left && was.Right == then.Right;

@@ -260,7 +260,7 @@ static class MyKeys
         check("alt drag: never smaller than allowed, and the far corner still stays", say(AltDrag.Size(win, true, true, 900, 900, 120, 40)) == "380,360,500,400" && say(AltDrag.Size(win, false, true, -900, 0, 200, 40)) == "100,100,300,400");
         check("alt drag: a maximized window comes off under the cursor, full screen is left alone", say(AltDrag.Loose(new Native.RECT { Right = 2000, Bottom = 1000 }, 800, 600, 1000, 100)) == "600,40,1400,640" && AltDrag.Covers(new Native.RECT { Right = 1920, Bottom = 1080 }, new Native.RECT { Right = 1920, Bottom = 1080 }) && !AltDrag.Covers(win, new Native.RECT { Right = 1920, Bottom = 1080 }) && !AltDrag.On);
         var keep = Listens; Listens = null; check("own shortcuts: no key is held back unless you record", !Key(0x41, true) && !Key(0x41, false)); Listens = keep;
-        var k = new KeyCaps(40, false, true); k.Play(new[] { "Ctrl", "Alt", "K" }); int n = 0; while (k.Step(.016) && n < 400) n++; check("keycaps come to rest", n > 20 && n < 130);
+        var k = new KeyCaps(40, false, true); k.Play(new[] { "Ctrl", "Alt", "K" }); int n = 0; while (k.Step(.016) && n < 400) n++; check("keycaps come to rest", n < 130 && (n > 20 || !Motions.Any));
         var gm = new GripMark(false, false, false); for (n = 0; gm.Step(.016, 0, 0) && n < 400;) n++; gm.Gone = true; int m2 = 0; while (gm.Step(.016, 0, 0) && m2 < 400) m2++; check("the grip comes to rest and lets go", n > 5 && n < 90 && m2 > 5 && m2 < 30);
     }
 

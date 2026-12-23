@@ -31,7 +31,7 @@ partial class Season : Window
     Season(int kind)
     {
         this.kind = kind; UI.Overlay(this, true); Title = "Season"; Left = Scr.L; Top = Scr.T; Width = Scr.W; Height = Scr.H; IsHitTestVisible = false; Content = world = new World(kind, Scr.W, Scr.H, Much, Festive(DateTime.Now)); Opacity = 0; SourceInitialized += (s, e) => Native.MakeClickThrough(new WindowInteropHelper(this).Handle);
-        beat.Tick += (s, e) => { double now = clock.Elapsed.TotalSeconds, dt = Math.Min(.1, now - was); was = now; if (now >= scan) { scan = now + .4; world.Tops(Find()); Behind(); } beat.Interval = TimeSpan.FromMilliseconds(world.Lively ? 15 : 33); var p = System.Windows.Forms.Control.MousePosition; world.Much = Much; world.Step(dt, new Point(p.X / Scr.K - Left, p.Y / Scr.K - Top)); if (flurry != null) { flurry.Seen = Opacity; flurry.Begin(); world.Fall(flurry, Scr.K); flurry.End(); } if (now - drawn >= world.Every || Opacity < 1 && !going) { drawn = now; world.InvalidateVisual(); } }; Loaded += (s, e) => { try { flurry = new Flurry(Scr.Px); flurry.Show(); } catch (Exception x) { App.Log("season: " + x.Message); } UI.Animate(this, OpacityProperty, 1, 900); beat.Start(); }; Closed += (s, e) => { beat.Stop(); grabs = new Grab[0]; if (flurry != null) flurry.Dispose(); };
+        beat.Tick += (s, e) => { double now = clock.Elapsed.TotalSeconds, dt = Math.Min(.1, now - was); was = now; if (now >= scan) { scan = now + .25; world.Tops(Find()); Behind(); } beat.Interval = TimeSpan.FromMilliseconds(world.Lively ? 15 : 40); var p = System.Windows.Forms.Control.MousePosition; world.Much = Much; world.Step(dt, new Point(p.X / Scr.K - Left, p.Y / Scr.K - Top)); if (flurry != null) { flurry.Seen = Opacity; flurry.Begin(); world.Fall(flurry, Scr.K); flurry.End(); } if (now - drawn >= world.Every || Opacity < 1 && !going) { drawn = now; world.InvalidateVisual(); } }; Loaded += (s, e) => { try { flurry = new Flurry(Scr.Px); flurry.Show(); } catch (Exception x) { App.Log("season: " + x.Message); } UI.Animate(this, OpacityProperty, 1, 900); beat.Start(); }; Closed += (s, e) => { beat.Stop(); grabs = new Grab[0]; if (flurry != null) flurry.Dispose(); };
     }
     void Out() { if (going) return; going = true; var a = new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(500)); a.Completed += (s, e) => Close(); BeginAnimation(OpacityProperty, a); }
 
@@ -52,7 +52,7 @@ partial class Season : Window
         o.Add(new Top_ { H = IntPtr.Zero, L = 0, R = w, Y = h, Seen = { new[] { 0, w } } }); return o;
     }
 
-    public static IEnumerable<Orders.Order> Say(string q) { if (Regex.IsMatch(q, "^(seasons?|seasonal( effects?)?|winter|snow on windows|let it snow for good)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE9C8", Text = Mode == "Off" ? "Seasonal effects on" : "Seasonal effects off", Kind = "Snow, petals, rain, leaves and more, by the calendar", Act = () => Settings.Set("season.mode", Mode == "Off" ? "Automatic" : "Off") }; }
+    public static IEnumerable<Orders.Order> Say(string q) { if (Regex.IsMatch(q, "^(snow ?)?(plough|plow)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE9C8", Text = "Send the snow plough", Kind = "It clears the bottom of your screen", Act = Plough }; if (Regex.IsMatch(q, "^(seasons?|seasonal( effects?)?|winter|snow on windows|let it snow for good)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE9C8", Text = Mode == "Off" ? "Seasonal effects on" : "Seasonal effects off", Kind = "Snow, petals, rain, leaves and more, by the calendar", Act = () => Settings.Set("season.mode", Mode == "Off" ? "Automatic" : "Off") }; }
 
     // ---- the small world: what falls, where it lies, and who stands on it ----
     internal partial class World : FrameworkElement
@@ -60,10 +60,10 @@ partial class Season : Window
         const double Cell = 6; class Bit { public double X, Y, U, V, S, P, A, W, Age; public int K; public bool Loose, Heavy, Caught; }
         class Lies { public double X, A, S; public int K; }
         class Shelf_ { public Top_ T; public double[] Heap; public readonly List<Lies> On = new List<Lies>(); }
-        readonly int kind; readonly double w, h; readonly bool festive; public int Much; readonly List<Bit> all = new List<Bit>(); readonly Dictionary<IntPtr, Shelf_> shelves = new Dictionary<IntPtr, Shelf_>(); readonly Random r = new Random(); double t, owed; Point hand;
+        readonly int kind; readonly double w, h; readonly bool festive; public int Much; readonly List<Bit> all = new List<Bit>(); readonly Dictionary<IntPtr, Shelf_> shelves = new Dictionary<IntPtr, Shelf_>(); readonly Random r = new Random(); double t, owed, fell = -9; Point hand; bool Quick { get { return t - fell < 3 || Lively; } }
         public World(int kind, double w, double h, int much, bool festive) { this.kind = kind; this.w = w; this.h = h; Much = much; this.festive = festive; int n = Many; for (int i = 0; i < n; i++) all.Add(New(r.NextDouble() * h)); }
         int Many { get { int[] n = { 78, 40, 120, 26, 30, 26, 34 }; return (int)(n[kind] * (Much == 0 ? .5 : Much == 2 ? 1.8 : 1)); } }
-        public int Count { get { return all.Count; } } public double Deep(IntPtr hw) { Shelf_ s; return shelves.TryGetValue(hw, out s) ? kind == 0 ? s.Heap.Max() : s.On.Count : 0; }
+        public int Count { get { return all.Count; } } internal double Lying(IntPtr hw) { Shelf_ s; return shelves.TryGetValue(hw, out s) ? s.Heap.Sum() : 0; } public double Deep(IntPtr hw) { Shelf_ s; return shelves.TryGetValue(hw, out s) ? kind == 0 ? s.Heap.Max() : s.On.Count : 0; }
         Bit New(double y)
         {
             var b = new Bit { X = r.NextDouble() * (w + 160) - 80, Y = y, P = r.NextDouble() * 6.28, A = r.NextDouble() * 360, W = (r.NextDouble() - .5) * 90, K = r.Next(4) };
@@ -72,12 +72,12 @@ partial class Season : Window
         public void Tops(List<Top_> now)
         {
             foreach (var g in shelves.Keys.Where(k => !now.Any(n => n.H == k)).ToList()) { Shed(shelves[g]); shelves.Remove(g); }
-            foreach (var n in now) { Shelf_ s; if (shelves.TryGetValue(n.H, out s)) { if (Math.Abs(s.T.Y - n.Y) < 1.5 && Math.Abs(s.T.L - n.L) < 1.5 && Math.Abs(s.T.R - n.R) < 1.5) { s.T = n; continue; } Shed(s); } shelves[n.H] = new Shelf_ { T = n, Heap = new double[Math.Max(4, (int)Math.Ceiling((n.R - n.L) / Cell) + 1)] }; }
+            foreach (var n in now) { Shelf_ s; if (shelves.TryGetValue(n.H, out s)) { if (Math.Abs(s.T.Y - n.Y) < 1.5 && Math.Abs(s.T.L - n.L) < 1.5 && Math.Abs(s.T.R - n.R) < 1.5) { s.T = n; continue; } if (Math.Abs(s.T.Y - n.Y) + Math.Abs(s.T.L - n.L) > 24) foreach (var q in toys) if (q.On == n.H && n.H != IntPtr.Zero && !q.Held) { q.Air = true; q.U = (r.NextDouble() - .5) * 140; q.V = -120; q.W = q.U; q.On = IntPtr.Zero; } Shed(s); } shelves[n.H] = new Shelf_ { T = n, Heap = new double[Math.Max(4, (int)Math.Ceiling((n.R - n.L) / Cell) + 1)] }; }
         }
         // the window moved: what lay on it comes down
         void Shed(Shelf_ s)
         {
-            if (s.T.H == IntPtr.Zero) return; int loose = 0; for (int i = 0; i < s.Heap.Length && loose < 70; i += 2) if (s.Heap[i] > 1.4 && Seen(s.T, s.T.L + i * Cell)) { loose++; all.Add(new Bit { X = s.T.L + i * Cell, Y = s.T.Y - s.Heap[i] * .5, S = 1.6 + r.NextDouble() * Math.Min(4.4, s.Heap[i] * .4), V = 60 + r.NextDouble() * 90, U = (r.NextDouble() - .5) * 60, P = r.NextDouble() * 6, Loose = true }); }
+            if (s.T.H == IntPtr.Zero) return; int loose = 0; for (int i = 0; i < s.Heap.Length && loose < 110; i += loose > 50 ? 3 : 2) if (s.Heap[i] > 1.4 && Seen(s.T, s.T.L + i * Cell)) { loose++; all.Add(new Bit { X = s.T.L + i * Cell, Y = s.T.Y - s.Heap[i] * .5, S = 1.8 + r.NextDouble() * Math.Min(5, s.Heap[i] * .45), V = 20 + r.NextDouble() * 60, U = (r.NextDouble() - .5) * 90, P = r.NextDouble() * 6, Loose = true, Heavy = true }); fell = t; }
             foreach (var l in s.On.Take(40)) all.Add(new Bit { X = s.T.L + l.X, Y = s.T.Y - 3, S = l.S, A = l.A, K = l.K, V = 40, U = (r.NextDouble() - .5) * 70, P = r.NextDouble() * 6, W = (r.NextDouble() - .5) * 220, Loose = true });
         }
         static bool Seen(Top_ t, double x) { foreach (var p in t.Seen) if (x >= p[0] && x <= p[1]) return true; return false; }
@@ -91,12 +91,12 @@ partial class Season : Window
                 if (kind == 3) { b.U += (Math.Sin(t * .7 + b.P * 3) * 34 - b.U) * dt * 1.4; b.V += (Math.Cos(t * .9 + b.P * 5) * 26 - b.V) * dt * 1.4; b.X = (b.X + b.U * dt + w + 40) % (w + 80) - 40 + 0; if (b.X < -40) b.X += w + 80; b.Y = Math.Max(30, Math.Min(h - 12, b.Y + b.V * dt)); continue; }
                 if (kind != 2) b.U *= Math.Pow(.16, dt); double sway = kind == 0 ? Math.Sin(b.Age * .9 + b.P) * 16 : kind == 2 ? 0 : kind == 6 ? Math.Sin(b.Age * 1.3 + b.P) * 10 : Math.Sin(b.Age * 1.5 + b.P) * 40; b.X += (b.U + sway) * dt; if (b.Heavy) { b.V += (260 - b.V) * dt * 2.6; } b.Y += b.V * dt * (kind == 0 || kind == 2 || kind == 6 ? 1 : 1 + .35 * Math.Cos(b.Age * 3 + b.P)); b.A += b.W * dt * (1 + .6 * Math.Sin(b.Age * 2 + b.P));
                 if (kind == 6) { if (b.Y < h * .35 || b.Age > 14) all[i] = New(-1); continue; } bool gone = b.Y > h + 30 || b.X < -120 || b.X > w + 120;
-                if (!gone && !b.Caught && b.Age > .25) foreach (var s in shelves.Values) { double x = b.X; if (x < s.T.L || x > s.T.R || y0 > s.T.Y + 2 || !Seen(s.T, x)) continue; double top = s.T.Y - (kind == 0 ? s.Heap[Math.Min(s.Heap.Length - 1, (int)((x - s.T.L) / Cell))] : 2); if (b.Y < top) continue; if (kind == 0) Drop(s, x, b.S * 1.7, s.T.H == IntPtr.Zero ? Full * 1.7 : Full); else if (kind == 2) { if (r.Next(3) == 0) splashes.Add(new Bit { X = x, Y = s.T.Y, S = 2 + r.NextDouble() * 3 }); } else { if (s.On.Count > (s.T.R - s.T.L) / 26) s.On.RemoveAt(r.Next(s.On.Count)); s.On.Add(new Lies { X = x - s.T.L, A = b.A, S = b.S, K = b.K }); } gone = true; break; }
+                if (!gone && !b.Caught && b.Age > .25) foreach (var s in shelves.Values) { double x = b.X; if (x < s.T.L || x > s.T.R || y0 > s.T.Y + 2 || !Seen(s.T, x)) continue; double top = s.T.Y - (kind == 0 ? s.Heap[Math.Min(s.Heap.Length - 1, (int)((x - s.T.L) / Cell))] : 2); if (b.Y < top) continue; if (kind == 0) Drop(s, x, b.S * (b.Loose ? 2.6 : 1.7), s.T.H == IntPtr.Zero ? Full * 1.7 : Full); else if (kind == 2) { if (r.Next(3) == 0) splashes.Add(new Bit { X = x, Y = s.T.Y, S = 2 + r.NextDouble() * 3 }); } else { if (s.On.Count > (s.T.R - s.T.L) / 26) s.On.RemoveAt(r.Next(s.On.Count)); s.On.Add(new Lies { X = x - s.T.L, A = b.A, S = b.S, K = b.K }); } gone = true; break; }
                 if (gone) { if (b.Loose || all.Count > want) all.RemoveAt(i); else all[i] = New(-14); }
             }
             owed += dt; if (all.Count < want && owed > .05) { owed = 0; all.Add(New(-14)); } for (int i = splashes.Count - 1; i >= 0; i--) { splashes[i].Age += dt; if (splashes[i].Age > .28) splashes.RemoveAt(i); }
             // snow slides a little until it lies smooth; and now and then somebody builds a snowman
-            if (kind == 0) foreach (var s in shelves.Values) { var a = s.Heap; double left = a[0]; for (int i = 1; i < a.Length - 1; i++) { double mid = a[i]; a[i] += ((left + a[i + 1]) * .5 - mid) * Math.Min(.5, dt * .7); left = mid; } for (int i = 0; i < a.Length; i++) { double most = (s.T.H == IntPtr.Zero ? Full * 1.5 : s.T.Low ? 6 : Full) * (.5 + .16 * Math.Sin(i * .21 + s.T.L) + .1 * Math.Sin(i * .067)), end = Math.Min(1, (Math.Min(i, a.Length - 1 - i) + .6) / 4.0); if (a[i] < most * end) a[i] += dt * .5 * end; if (s.T.Low && a[i] > 6) a[i] = 6; } } if (Lights) Rope(Math.Min(dt, .034)); if (kind == 0) Play_(dt); else Play2(dt);
+            if (kind == 0) foreach (var s in shelves.Values) { var a = s.Heap; double left = a[0]; for (int i = 1; i < a.Length - 1; i++) { double mid = a[i]; a[i] += ((left + a[i + 1]) * .5 - mid) * Math.Min(.5, dt * .7); left = mid; } for (int i = 0; i < a.Length; i++) { double most = (s.T.H == IntPtr.Zero ? Full * 1.5 : s.T.Low ? 6 : Full) * (.5 + .16 * Math.Sin(i * .21 + s.T.L) + .1 * Math.Sin(i * .067)), end = Math.Min(1, (Math.Min(i, a.Length - 1 - i) + .6) / 4.0); if (a[i] < most * end) a[i] += dt * (s.T.H == IntPtr.Zero ? .22 : .5) * end; if (s.T.Low && a[i] > 6) a[i] = 6; } } if (Lights) Rope(Math.Min(dt, .034)); if (kind == 0) { Drive(dt); Play_(dt); } else Play2(dt);
         }
         readonly List<Bit> splashes = new List<Bit>();
 
@@ -110,8 +110,8 @@ partial class Season : Window
         {
             foreach (var s in shelves.Values)
             {
-                if (kind == 0) foreach (var p in s.T.Seen) { int a = Math.Max(0, (int)((p[0] - s.T.L) / Cell)), b = Math.Min(s.Heap.Length - 1, (int)((p[1] - s.T.L) / Cell)); if (b - a < 3) continue; double most = 0; for (int i = a; i <= b; i++) most = Math.Max(most, s.Heap[i]); if (most < .5) continue; var shape = new StreamGeometry(); using (var c = shape.Open()) { double x0 = Math.Max(p[0], s.T.L + a * Cell); c.BeginFigure(new Point(x0, s.T.Y + 1.5), true, true); for (int i = a; i <= b; i++) c.LineTo(new Point(Math.Min(p[1], s.T.L + i * Cell), s.T.Y - s.Heap[i]), true, true); c.LineTo(new Point(Math.Min(p[1], s.T.L + b * Cell), s.T.Y + 1.5), true, true); } shape.Freeze(); g.DrawGeometry(blue, P(0x40FFFFFF, 1.6), shape); }
-                else foreach (var l in s.On) { double x = s.T.L + l.X; if (Seen(s.T, x)) Thing(g, x, s.T.Y - l.S * .32, l.A, l.S, l.K, kind == 4 ? .9 : .85); }
+                if (kind == 0 && s.T.H != IntPtr.Zero) foreach (var p in s.T.Seen) { int a = Math.Max(0, (int)((p[0] - s.T.L) / Cell)), b = Math.Min(s.Heap.Length - 1, (int)((p[1] - s.T.L) / Cell)); if (b - a < 3) continue; double most = 0; for (int i = a; i <= b; i++) most = Math.Max(most, s.Heap[i]); if (most < .5) continue; var shape = new StreamGeometry(); using (var c = shape.Open()) { double x0 = Math.Max(p[0], s.T.L + a * Cell); c.BeginFigure(new Point(x0, s.T.Y + 1.5), true, true); for (int i = a; i <= b; i++) c.LineTo(new Point(Math.Min(p[1], s.T.L + i * Cell), s.T.Y - s.Heap[i]), true, true); c.LineTo(new Point(Math.Min(p[1], s.T.L + b * Cell), s.T.Y + 1.5), true, true); } shape.Freeze(); g.DrawGeometry(blue, P(0x40FFFFFF, 1.6), shape); }
+                else if (kind != 0) foreach (var l in s.On) { double x = s.T.L + l.X; if (Seen(s.T, x)) Thing(g, x, s.T.Y - l.S * .32, l.A, l.S, l.K, kind == 4 ? .9 : .85); }
                
             }
         }
@@ -120,7 +120,7 @@ partial class Season : Window
         bool Lights { get { return festive && kind == 0 && shelves.Count > 0 && !Native.IsZoomed(Native.GetForegroundWindow()); } }
         public void Fall(Flurry f, double k)
         {
-            if (Lights && rx != null) Lights_(f, k); if (kind == 6) for (int i = 0; i < 11; i++) { int part = (int)(((t * 2.1 + i * .37) % 1) * 24); f.Put(Of(-9000 - part, 60, k, g => Lamp(g, part / 24.0 * 6.2832)), w * (i + .5) / 11 * k, (h - 7) * k, 1); }
+            if (kind == 0) Ground(f, k); if (Lights && rx != null) Lights_(f, k); if (kind == 6) for (int i = 0; i < 11; i++) { int part = (int)(((t * 2.1 + i * .37) % 1) * 24); f.Put(Of(-9000 - part, 60, k, g => Lamp(g, part / 24.0 * 6.2832)), w * (i + .5) / 11 * k, (h - 7) * k, 1); }
             foreach (var b in all)
             {
                 double x = b.X * k, y = b.Y * k; if (kind == 0 && b.S > 6 && !b.Loose) { int z = (int)b.S; f.Put(Of(-700 - z, z * 1.5 + 2, k, g => g.DrawEllipse(new RadialGradientBrush(Color.FromArgb(0x78, 255, 255, 255), Color.FromArgb(0, 235, 245, 255)), null, new Point(), z * 1.5, z * 1.5)), x, y, 1); }   // close to the eye: large and soft
@@ -131,10 +131,10 @@ partial class Season : Window
                 else { int turn = (int)Math.Round(((b.A % 360) + 360) % 360 / 12) % 30, flat = (int)Math.Round(5 * Math.Abs(Math.Cos(b.Age * 1.7 + b.P))), z = (int)Math.Round(b.S / 1.5); double q = z * 1.5; f.Put(Of(((z * 6 + flat) * 30 + turn) * 4 + b.K, q * 1.3 + 2, k, g => Thing(g, 0, 0, turn * 12, q, b.K, .35 + .13 * flat)), x, y, 1); }
             }
             foreach (var b in splashes) { int u = Math.Min(6, (int)(b.Age / .04)); double v = u / 7.0; f.Put(Of(-1 - u, 16, k, g => { foreach (int q in new[] { -1, 1 }) g.DrawLine(wet, new Point(q * 3.4 * v * 2, 6 - 6 * Math.Sin(v * 3.14)), new Point(q * 3.4 * (v * 2 + .7), 5 - 6 * Math.Sin(v * 3.14))); }), b.X * k, (b.Y - 6) * k, 1 - v); }
-            if (kind == 0) Toys_(f, k); else Hands_(f, k);
+            if (kind == 0) { Truck_(f, k); Toys_(f, k); } else Hands_(f, k);
         }
         // how often what lies there has to be drawn again
-        public double Every { get { return kind == 0 ? .7 : .4; } }
+        public double Every { get { return kind == 0 ? Quick ? .3 : 1.4 : .4; } }
         // the snowman, his feet at 0, 0; w: how far his arm and scarf have waved, 0 to 1
         static void Snowman_(DrawingContext g, double w, bool king = false)
         {
