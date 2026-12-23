@@ -126,7 +126,7 @@ static partial class Zoom
     // already minimized: the picture (DWM keeps the last frame) shrinks from where the window was
     static void Shrink(IntPtr w, RECT from, RECT icon)
     {
-        if (from.Right <= from.Left || !Start(w, from, 255)) return;
+        if (from.Right <= from.Left || !Start(w, from, 255)) return; if (Fancy(w, from, icon)) return;
         Run(from, icon, 255, 70, true, () => End(w, null));
     }
 
@@ -139,6 +139,7 @@ static partial class Zoom
         if (!Start(w, from, 255)) { Native.Minimize(w); Transitions(w, true); return; }
         Native.Minimize(w);   // gone at once; the picture shrinks in its place
         if (!System.Threading.SpinWait.SpinUntil(() => Native.IsIconic(w), 120)) { End(w, null); return; }   // a window that can't be minimized: no picture either
+        if (Fancy(w, from, icon)) return;
         Run(from, icon, 255, 70, true, () => End(w, null));
     }
 

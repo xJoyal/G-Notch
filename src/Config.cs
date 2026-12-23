@@ -548,6 +548,7 @@ class ConfigWindow : Window
         Set.Row(c, "Position", null, Set.Choice(new[] { "Bottom", "Left", "Right" }, Settings.DockSide, v => { Settings.Set("dock.side", v); after(); }));
         Set.Row(c, "Sound on the icons", "Small bars on an app that is playing. Scroll on its icon for its volume, middle click to mute it.", Set.Switch(Settings.Bool("dock.sound", true), v => { Settings.Set("dock.sound", v); after(); }));
         Set.Row(c, "Unread numbers on the icons", "How many new notifications an app has sent. The number goes when you look at the app.", Set.Switch(Settings.Bool("dock.badges", true), v => { Settings.Set("dock.badges", v); after(); }));
+        Set.Row(c, "How windows go when you minimize them", "Snow settles on what is below. With the dock at the side they always shrink.", Set.Choice(Morph.Names, Morph.Style, n => Settings.Set("dock.leave", n)));
         Set.Row(c, "Hide it over full-screen and maximized apps", null, Set.Switch(Settings.DockAutoHide, v => { Settings.Set("dock.autohide", v); after(); }));
         if (global::Notch.Style == "horizon") Set.Row(c, "What shows in the bar", "Battery, Wi-Fi, volume, time, weather and more, here or in the notch.", Set.Button("Choose", () => OpenPage("Notch")));
         p.Children.Add(Set.Head("Look")); p.Children.Add(Set.Note("The dock follows the notch style: " + global::Notch.StyleNames[Array.IndexOf(global::Notch.Styles, global::Notch.Style)] + ".")); c = Set.Card(p);

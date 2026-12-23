@@ -25,6 +25,7 @@ class Flurry : Form
     protected override bool ShowWithoutActivation { get { return true; } } protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x80000 | 0x20 | 0x80 | 0x8 | 0x08000000; return p; } }   // layered, clicks go through, no Alt+Tab, on top, never active
     protected override void Dispose(bool all) { if (dc != IntPtr.Zero) { DeleteDC(dc); DeleteObject(bmp); dc = bmp = IntPtr.Zero; } base.Dispose(all); }
 
+    public void Touch(int[] r) { if (r != null) were.Add(r); }   // drawn into the page from outside
     public void Begin() { old.Clear(); foreach (var r in were) { for (int y = r[1]; y < r[3]; y++) Array.Clear(page, y * w + r[0], r[2] - r[0]); old.Add(r); } were.Clear(); }
     // a line two pixels wide, over what is there; colour: how solid, red, green, blue
     public void Line(double x0, double y0, double x1, double y1, int colour)

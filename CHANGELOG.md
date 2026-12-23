@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.1
+
+#### Added
+- **Minimize like a genie:** the window pours into its dock icon. Or let it turn to dust, crumble into snow that settles on what is below, or burn away. Settings > Dock, or `minimize dust`.
+
 ### v3.0
 
 #### Added
