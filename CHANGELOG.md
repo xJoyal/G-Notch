@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.5
+
+#### Added
+- **Living wallpapers,** drawn live instead of played: an anime sky with towering clouds that follows the hour from dawn to a night full of stars, the sea at night with a turning lighthouse, and a neon city behind a rainy window. Settings > Wallpaper and clock, or `living sky`.
+
 ### v3.4
 
 #### Added

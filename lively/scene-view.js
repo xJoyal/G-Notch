@@ -44,10 +44,11 @@ function applyScene() {
     vid.style.display = 'block'; vid.play().catch(() => {});
   } else if (vid.getAttribute('src')) { vid.pause(); vid.removeAttribute('src'); vid.load(); vid.style.display = 'none'; }
   if (inLetters) filmStart(sc); else filmStop();
+  if (sc.world) worldStart(sc.world); else worldStop();
   fx.style.display = sc.ascii ? 'block' : 'none';
   if (sc.ascii) { asc.style.display = 'block'; if (sc.ascii !== asciiId) load('ascii.js', prepareAscii); }
   else { asc.style.display = 'none'; grid = null; asciiId = ''; cells = []; lit = null; stillKey = ''; asc.width = asc.height = fx.width = fx.height = 0; }
-  window.GERMU_COVERED = !!(sc.video || sc.ascii);   // the glass clock stops cutting the photo when something else is behind it
+  window.GERMU_COVERED = !!(sc.video || sc.ascii || sc.world);   // the glass clock stops cutting the photo when something else is behind it
   showPhoto(); draw(); setClockStyle(sc.clock); listen(sc.beat || '');
   document.body.dataset.tpl = sc.template || 'off'; document.body.dataset.sty = sc.style || 'off';
   buildTemplate(); lineAt = -2; go();

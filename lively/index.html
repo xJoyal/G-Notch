@@ -28,7 +28,7 @@
   #clock.ck-month table { border-collapse: collapse; font-size: .078em; font-weight: 500; } #clock.ck-month td, #clock.ck-month th { width: 2em; height: 1.75em; padding: 0; text-align: center; } #clock.ck-month th { opacity: .55; font-weight: 600; } #clock.ck-month td.t { background: var(--accent); color: var(--on); border-radius: 1em; font-weight: 800; }
   /* --accent: the one colour of the clock, music and lyrics (white until you pick one in Appearance); --on: black or white, readable on it */
   :root { --accent: #fff; --on: #111; }
-  #vid, #film, #ascii, #fx { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  #vid, #world, #film, #ascii, #fx { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
   /* Edge glow: a small canvas stretched over the screen (the stretching makes it soft); drawn by edgeFrame in scene-view.js */
   #edge { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
 
@@ -213,7 +213,7 @@ body.moving #lyric .w, body.moving #music * { transition: none !important; }   /
   #music .bar .sk { padding: .5vw 0; } #music .bar .sk > i { height: .28vw; border-radius: 1vw; background: rgba(255,255,255,.25); } #music .bar .sk em { height: 100%; width: 0; background: var(--a); border-radius: 1vw; } #music .bar .find { display: flex; align-items: center; white-space: nowrap; }
 </style>
 <video id="vid" muted playsinline autoplay></video>
-<canvas id="film"></canvas><canvas id="ascii"></canvas><canvas id="fx"></canvas>
+<canvas id="world"></canvas><canvas id="film"></canvas><canvas id="ascii"></canvas><canvas id="fx"></canvas>
 <div id="date"></div>
 <canvas id="glass"></canvas>
 <div id="clock"></div>
@@ -397,4 +397,5 @@ addEventListener('resize', draw);
 document.fonts.load('700 100px "Segoe UI Variable Display"').finally(() => { checkWallpaper(); setInterval(checkWallpaper, 15000); tick(); });
 </script>
 <div id="held" style="display:none;position:fixed;left:0;top:0;border:2px dashed #fff;border-radius:22px;background:rgba(255,255,255,.13);box-sizing:border-box;pointer-events:none;z-index:9"></div>
+<script src="worlds.js"></script>
 <script src="scene-view.js"></script>

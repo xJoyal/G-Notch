@@ -20,6 +20,9 @@ static class Scene
     public static readonly string[] Videos = { ".mp4", ".webm", ".mov", ".mkv" };
     public static readonly string[] Templates = { "off", "orbit", "edge", "dots", "vinyl", "cassette", "half", "cascade", "stage" };
     // Half record, Cascade and Stage are whole scenes that show the sung words themselves, so the lyric style steps aside
+    // scenes the page draws itself (lively\worlds.js)
+    public static readonly string[] Worlds = { "", "sky", "sea", "city" }, WorldNames = { "Off", "Anime sky", "Night sea", "Rainy city" }; public static string World { get { string w = Settings.Get("wallpaper.world", ""); return Array.IndexOf(Worlds, w) > 0 ? w : ""; } }
+    public static IEnumerable<Orders.Order> Say(string q) { var m = System.Text.RegularExpressions.Regex.Match(q, "^(?:living|anime) (sky|sea|city|off)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase); if (!m.Success) yield break; string w = m.Groups[1].Value.ToLowerInvariant(); if (w == "off") w = ""; yield return new Orders.Order { Glyph = "\uE91B", Text = w == "" ? "No living wallpaper" : "Living wallpaper: " + WorldNames[Array.IndexOf(Worlds, w)], Kind = "Drawn live behind your desktop", Act = () => Settings.Set("wallpaper.world", w) }; }
     // the playing video, or the cover, drawn in letters: "", "colour" or "accent"
     public static string Paint { get { string p = Settings.Get("music.paint", ""); return p == "colour" || p == "accent" ? p : ""; } }
     public static bool OwnWords { get { string t = Settings.Get("music.tpl", "off"); return t == "half" || t == "cascade" || t == "stage"; } }
@@ -108,9 +111,10 @@ static class Scene
                     if (video == "") FetchCommons();
                 }
             }
+            string world = World; if (world.Length > 0) video = "";   // a living scene takes the place of the video and the picture
             string ascii = "";
             string photo = Settings.Get("ascii.photo", "");
-            if (Settings.Bool("ascii.on", false) && photo.Length > 0 && File.Exists(photo)) ascii = AsciiData(photo);
+            if (world.Length == 0 && Settings.Bool("ascii.on", false) && photo.Length > 0 && File.Exists(photo)) ascii = AsciiData(photo);
             Sweep("live-", video);
             if (video != shownVideo) { shownVideo = video; Task.Run(() => FollowVideo(video)); }
             string asciiNow = ascii.Length > 0 ? photo : "";
@@ -118,7 +122,7 @@ static class Scene
             var a = Theme.Accent;
             var scene = new Dictionary<string, object>
             {
-                { "video", video }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
+                { "video", video }, { "world", world }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
                 { "accent", string.Format("#{0:X2}{1:X2}{2:X2}", a.R, a.G, a.B) },
                 { "ink", Theme.DeskInk() },
                 { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
