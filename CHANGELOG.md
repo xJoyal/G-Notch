@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-23
 
+### v1.99
+
+#### Added
+- **Let Germu out:** now and then she peeks over the window you are in, or in from an edge of the screen, watches your cursor and goes again. Click her and she is happy; right-click to send her home. Off at first: **Settings > Notch**, or type `germu out`.
+
 ### v1.98
 
 #### Added

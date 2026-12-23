@@ -64,16 +64,18 @@ static partial class Mascot
     static Geometry Freeze(StreamGeometry g) { g.Freeze(); return g; }
     // the whole outline in one stroke: up the left side, round the ear, over the forehead, and down again
     static Geometry Outline(Pose p) { Func<int, bool, Point> e = (i, r) => At(up, hang, fold, i, r ? p.DropR : p.DropL, r ? p.FlopR : p.FlopL, r); var s = new StreamGeometry(); using (var c = s.Open()) { c.BeginFigure(new Point(11.4, 56), false, false); c.QuadraticBezierTo(new Point(11.9, 48), e(0, false), true, true); for (int i = 1; i < 6; i += 2) c.QuadraticBezierTo(e(i, false), e(i + 1, false), true, true); c.QuadraticBezierTo(new Point(40, 25), e(6, true), true, true); for (int i = 5; i > 0; i -= 2) c.QuadraticBezierTo(e(i, true), e(i - 1, true), true, true); c.QuadraticBezierTo(new Point(68.1, 48), new Point(68.6, 56), true, true); } return Freeze(s); }
+    // the same, closed below and filled: her head on whatever is behind it
+    static Geometry Whole(Pose p) { var a = PathGeometry.CreateFromGeometry(Outline(p)); a.Figures[0].IsClosed = true; a.Figures[0].IsFilled = true; a.Figures[0].Segments.Add(new PolyLineSegment(new[] { new Point(68.6, 74), new Point(11.4, 74) }, false)); a.Freeze(); return a; }
     static Geometry Inner(Pose p, bool r) { Func<int, Point> e = i => At(upIn, hangIn, foldIn, i, r ? p.DropR : p.DropL, r ? p.FlopR : p.FlopL, r); var s = new StreamGeometry(); using (var c = s.Open()) { c.BeginFigure(e(0), false, false); c.QuadraticBezierTo(e(1), e(2), true, true); c.QuadraticBezierTo(e(3), e(4), true, true); } return Freeze(s); }
     static Pen Line_(Color c, double w, byte a = 255) { var p = new Pen(Mat.S(Color.FromArgb(a, c.R, c.G, c.B)), w) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }; p.Freeze(); return p; }
     static Geometry Lid(double x, double y, double bend) { var s = new StreamGeometry(); using (var c = s.Open()) { c.BeginFigure(new Point(x - 5.2, y - bend * .32), false, false); c.QuadraticBezierTo(new Point(x, y + bend), new Point(x + 5.2, y - bend * .32), true, true); } return Freeze(s); }
 
     // t: seconds into the round of what floats around her
-    public static void Draw(DrawingContext g, Pose p, Mood m, double t, On ground)
+    public static void Draw(DrawingContext g, Pose p, Mood m, double t, On ground, bool solid = false)
     {
         bool pale = ground == On.Pale; var ink = pale ? Dark(p.Glow) : p.Line; var glow = p.Glow; Action<Geometry, double, byte> stroke = (s, w, a) => { if (!pale) { g.DrawGeometry(null, Line_(glow, w + 6.5, (byte)(a * .11)), s); g.DrawGeometry(null, Line_(glow, w + 3, (byte)(a * .24)), s); } g.DrawGeometry(null, Line_(ink, w, a), s); }; Action<Geometry, byte> fill = (s, a) => { if (!pale) { g.DrawGeometry(null, Line_(glow, 5.5, (byte)(a * .14)), s); g.DrawGeometry(null, Line_(glow, 2.4, (byte)(a * .28)), s); } g.DrawGeometry(Mat.S(Color.FromArgb(a, ink.R, ink.G, ink.B)), null, s); };
         var frame = new Rect(0, 0, 80, 66); g.DrawRectangle(Brushes.Transparent, null, frame); g.PushClip(new RectangleGeometry(frame)); g.PushTransform(new TranslateTransform(-2.6 * (p.FlopR - p.FlopL), 0)); g.PushTransform(new RotateTransform(p.Tilt, 40, 52));
-        var shape = Outline(p); if (!pale) g.DrawGeometry(Mat.S(Color.FromArgb(22, glow.R, glow.G, glow.B)), null, shape); stroke(shape, 2.7, 255); foreach (bool r in new[] { false, true }) g.DrawGeometry(null, Line_(pale ? ink : Between(p.Line, p.Glow, .4), 2, 200), Inner(p, r));
+        var shape = Outline(p); if (solid) g.DrawGeometry(Mat.S(Color.FromArgb(0xEC, 9, 13, 22)), Line_(Color.FromRgb(9, 13, 22), 8), Whole(p)); if (!pale) g.DrawGeometry(Mat.S(Color.FromArgb(22, glow.R, glow.G, glow.B)), null, shape); stroke(shape, 2.7, 255); foreach (bool r in new[] { false, true }) g.DrawGeometry(null, Line_(pale ? ink : Between(p.Line, p.Glow, .4), 2, 200), Inner(p, r));
         double ey = 48 + p.Y, open = Math.Max(0, Math.Min(1.2, p.Lids)); foreach (double x0 in new[] { 27.3, 52.7 })
         {
             double x = x0 + p.X; if (open < .22) { stroke(Lid(x, ey, 3.7 - 10.2 * p.Smile), 2.4, 255); continue; } double rx = 4.1 * p.Big, ry = 4.6 * p.Big * Math.Min(1.1, open); Geometry eye = new EllipseGeometry(new Point(x, ey), rx, ry); if (p.Cut > .05) { eye = Geometry.Combine(new EllipseGeometry(new Point(x, ey), rx * 1.12, ry * 1.12), new EllipseGeometry(new Point(x + Math.Sign(p.X) * rx * .55, ey + (p.Y < -1 ? -.9 : 0)), rx * .74 * p.Cut, ry * .74 * p.Cut), GeometryCombineMode.Exclude, null); } eye.Freeze(); fill(eye, 255);
@@ -112,7 +114,7 @@ static partial class Mascot
 // Her in the notch: she moves from one mood to the next, and what floats around her moves for the first seconds of a mood. Then nothing runs until something changes.
 class Pup : FrameworkElement
 {
-    const double Plays = 9; double[] now, speed, goal; Mood mood; Mascot.On ground; double t = .55, left; readonly SpringRun run; readonly DispatcherTimer slow = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(55) };
+    public bool Solid; const double Plays = 9; double[] now, speed, goal; Mood mood; Mascot.On ground; double t = .55, left; readonly SpringRun run; readonly DispatcherTimer slow = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(55) };
     public Pup() { IsHitTestVisible = false; run = new SpringRun(Move); slow.Tick += (s, e) => { t += .055; left -= .055; if (left <= 0 && Math.Abs(t % Mascot.Round_(mood) - .55) < .06 || left < -5 || !IsVisible) { slow.Stop(); t = .55; } InvalidateVisual(); }; IsVisibleChanged += (s, e) => { if (!IsVisible) slow.Stop(); }; Unloaded += (s, e) => slow.Stop(); }
     public void Show(Mood m, int look, Mascot.On on)
     {
@@ -121,5 +123,5 @@ class Pup : FrameworkElement
     // the lids are quick, colours don't swing, all the rest may go a little too far and come back
     internal static bool Step(double[] now, double[] speed, double[] goal, double dt) { bool more = false; for (int i = 0; i < now.Length; i++) { double hard = i == 4 ? 900 : i >= 12 ? 90 : 210, brake = i == 4 ? 60 : i >= 12 ? 19 : Motions.Brake(210, 14); for (int n = 0; n < 4; n++) { speed[i] += ((goal[i] - now[i]) * hard - speed[i] * brake) * dt / 4; now[i] += speed[i] * dt / 4; } double near = i >= 12 ? .8 : .004; if (Math.Abs(goal[i] - now[i]) > near || Math.Abs(speed[i]) > near * 12) more = true; else { now[i] = goal[i]; speed[i] = 0; } } return more; }
     bool Move(double dt) { bool more = Step(now, speed, goal, Math.Min(.034, dt)); InvalidateVisual(); return more && IsVisible; }
-    protected override void OnRender(DrawingContext g) { if (now == null) return; double k = Math.Min(ActualWidth / 80, ActualHeight / 66); g.PushTransform(new MatrixTransform(k, 0, 0, k, (ActualWidth - 80 * k) / 2, (ActualHeight - 66 * k) / 2)); Mascot.Draw(g, Mascot.Pose.From(now), mood, t, ground); g.Pop(); }
+    protected override void OnRender(DrawingContext g) { if (now == null) return; double k = Math.Min(ActualWidth / 80, ActualHeight / 66); g.PushTransform(new MatrixTransform(k, 0, 0, k, (ActualWidth - 80 * k) / 2, (ActualHeight - 66 * k) / 2)); Mascot.Draw(g, Mascot.Pose.From(now), mood, t, ground, Solid); g.Pop(); }
 }

@@ -437,7 +437,7 @@ class ConfigWindow : Window
         Border more = null; more = Set.Button("Her moods", () => { bool on = acts.Visibility != Visibility.Visible; if (on && acts.Children.Count == 0) Looks_(acts); acts.Visibility = on ? Visibility.Visible : Visibility.Collapsed; });
         more.Visibility = Settings.MascotOn ? Visibility.Visible : Visibility.Collapsed;
         Set.Row(c, "Show Germu", "A line of light with two ears. She blinks, follows your cursor, sleeps late at night and turns green while charging.", Set.Side(more, Set.Switch(Settings.MascotOn, on => { Settings.Set("mascot.on", on); more.Visibility = on ? Visibility.Visible : Visibility.Collapsed; if (!on) acts.Visibility = Visibility.Collapsed; })));
-        c.Children.Add(acts);
+        c.Children.Add(acts); Set.Row(c, "Let her out", "Now and then she peeks over the window you are in, or in from an edge of the screen. Click her and she is happy; right-click to send her home. Never in full screen.", Set.Switch(Outside.On, on => Settings.Set("pet.on", on)));
 
         p.Children.Add(Set.Head("Extras")); c = Set.Card(p); hint = Set.Hint("Tap to switch one on or off."); var chips = new List<Set.Chip> {
             Set.Tap("\uE9E9", "Arrange", "Drag a window up to the notch and it opens into layouts. Windows' own bar in that spot is off meanwhile.", "arrange.on", Settings.Bool("arrange.on", true)),
