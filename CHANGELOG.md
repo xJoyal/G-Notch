@@ -7,7 +7,7 @@ All changes to G-Notch, newest first, grouped by date.
 ### v2.8
 
 #### Added
-- **Typewriter:** a note on a sheet in a typewriter of black glass, chrome and neon, over the whole screen. It is a real 3D model with traced light, in your accent colour. The carriage moves with every letter, the key you press goes down and lights up, a hammer strikes with sparks, and the letter glows until it cools. In neon, by lamp, moonlight or candle, or at night with your cursor as a torch. Type `typewriter`, or use its button in your notes. It is saved as a normal note.
+- **Typewriter:** a note on a sheet in a glowing cartoon typewriter over the whole screen, drawn from a real 3D model in your accent colour. It builds itself when you open it. Each letter flies out of its key to the sheet, the keys around it bounce in a wave, sparks and rings go off, light runs along the outlines, and threads of smoke in the room move faster the faster you type. In neon, by lamp, moonlight or candle, or at night with your cursor as a torch. Type `typewriter`, or use its button in your notes. It is saved as a normal note.
 
 #### Changed
 - Snow, confetti and the other things that fall take about half the processor time they did.
