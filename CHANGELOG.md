@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.10
+
+#### Fixed
+- The rings your cursor draws on the night sea can be seen.
+
 ### v3.9
 
 #### Added
