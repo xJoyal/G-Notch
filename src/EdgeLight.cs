@@ -13,7 +13,7 @@ class EdgeLight : Window
 {
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr h, uint a);
     public static int Mode { get { return (int)Settings.Num("edge.mode", 0, 0, 2); } }   // 0 off, 1 with the camera, 2 on
-    public static double Warm { get { return Settings.Num("edge.warm", .45, 0, 1); } } public static double Bright { get { return Settings.Num("edge.bright", .85, .15, 1); } } public static double Thick { get { return Settings.Num("edge.thick", .45, 0, 1); } }
+    public static double Warm { get { return Settings.Num("edge.warm", .45, 0, 1); } } public static double Bright { get { return Settings.Num("edge.bright", .92, .15, 1); } } public static double Thick { get { return Settings.Num("edge.thick", .45, 0, 1); } }
     static EdgeLight open; static DispatcherTimer look; static bool peek;
     public static void Start() { Settings.Changed += Set_; Set_(); }
     public static void Peek(bool on) { peek = on; Set_(); }   // while its panel is open you see it
@@ -42,7 +42,7 @@ class EdgeLight : Window
         {
             double w = ActualWidth, h = ActualHeight, t = Width_(Thick), b = Bright; if (w < 300) return; var c = Tone(Warm); var all = new Rect(0, 0, w, h); if (Hand.HasValue) g.PushClip(Geometry.Combine(new RectangleGeometry(all), new EllipseGeometry(Hand.Value, 86, 86), GeometryCombineMode.Exclude, null));
             var inner = new Rect(t, t, w - 2 * t, h - 2 * t); g.DrawGeometry(Mat.S(Color.FromArgb((byte)(255 * b), c.R, c.G, c.B)), null, Geometry.Combine(new RectangleGeometry(all), new RectangleGeometry(inner, 34, 34), GeometryCombineMode.Exclude, null));
-            for (int i = 0; i < 14; i++) { double k = (i + .5) / 14, d = i * 2.6 + 1.3; g.DrawRoundedRectangle(null, new Pen(Mat.S(Color.FromArgb((byte)(255 * b * Math.Pow(1 - k, 2.2)), c.R, c.G, c.B)), 2.7), new Rect(inner.X + d, inner.Y + d, inner.Width - 2 * d, inner.Height - 2 * d), Math.Max(2, 34 - d * .5), Math.Max(2, 34 - d * .5)); } if (Hand.HasValue) g.Pop();
+            for (int i = 0; i < 14; i++) { double k = (i + .5) / 14, d = i * 2.6 + 1.3; g.DrawRoundedRectangle(null, new Pen(Mat.S(Color.FromArgb((byte)(255 * b * Math.Pow(1 - k, 2.2)), c.R, c.G, c.B)), 2.9), new Rect(inner.X + d, inner.Y + d, inner.Width - 2 * d, inner.Height - 2 * d), Math.Max(1, 34 - d), Math.Max(1, 34 - d)); } if (Hand.HasValue) g.Pop();
         }
     }
     public static IEnumerable<Orders.Order> Say(string q) { if (!Regex.IsMatch(q, "^(edge light|ring light|face light|video light)( (on|off))?$", RegexOptions.IgnoreCase)) yield break; yield return new Orders.Order { Glyph = "\uE793", Text = Mode == 2 ? "Edge light off" : "Edge light on", Kind = "The screen's edge lights your face", Act = () => Settings.Set("edge.mode", Mode == 2 ? 0 : 2) }; yield return new Orders.Order { Glyph = "\uE713", Text = "Edge light\u2026", Kind = "Warmth, width, with the camera", Act = () => App.Open(new EdgeLightPanel()) }; }

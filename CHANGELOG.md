@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-23
 
+### v2.4
+
+#### Added
+- **Confetti** out of the notch when a task, a focus round, a habit or your water goal is done, and on your big days. Or type `confetti`. In **Settings > Notch > Extras** you can switch it off.
+
 ### v2.3
 
 #### Added

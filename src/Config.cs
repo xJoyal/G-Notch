@@ -445,6 +445,7 @@ class ConfigWindow : Window
             Set.Tap("\uE9E9", "Arrange", "Drag a window up to the notch and it opens into layouts. Windows' own bar in that spot is off meanwhile.", "arrange.on", Settings.Bool("arrange.on", true)),
             Set.Tap("\uE7C4", "Switcher", "Alt+Tab shows live pictures of your windows under the notch, in place of Windows' own.", "switch.on", Settings.Bool("switch.on", true)),
             Set.Tap("\uE73F", "Park", "Put a window away in the notch: right-click it in the dock, or drag it up to the notch. It leaves the dock and Alt+Tab until you click its small picture. Off, they all come back.", "park.on", Settings.Bool("park.on", true)),
+            Set.Tap("\uE735", "Confetti", "Paper out of the notch when a task, a focus round, a habit or your water goal is done, and on your big days.", "confetti.on", Confetti.On),
             Set.Tap("\uE753", "Sky", "Rain, snow, clouds, sun or stars move behind the closed notch, as it is outside. Rests on battery and in games.", "sky.on", Settings.Bool("sky.on", true)),
             Set.Tap("\uE706", "Morning", "Once in the morning: the weather, what is planned and your next big day on one card.", "morning.on", Settings.Bool("morning.on", true)),
             Set.Tap("\uE708", "Recap", "Once in the evening: your day's apps, songs, tasks and water on one card. On Sunday your week.", "recap.on", Settings.Bool("recap.on", true)),

@@ -86,7 +86,7 @@ static class BigDays
     {
         string today = ScreenTime.Key(at); if (told == today || at.Hour < 7) return; var l = All.Where(d => d.On == at.Date).ToList(); if (l.Count == 0) return;   // one added later today may still show
         if (Settings.Get("days.last", "") == today) { told = today; return; } if (!Settings.Enabled || Native.IdleSeconds() > 60 || Native.ForegroundIsFullscreen()) return;
-        told = today; Settings.Set("days.last", today); Notify.Show(() => new DayParty(38), "germu.day", "Today: " + string.Join(", ", l.Select(d => d.Name)), When(at.Date));
+        told = today; Settings.Set("days.last", today); Notify.Show(() => new DayParty(38), "germu.day", "Today: " + string.Join(", ", l.Select(d => d.Name)), When(at.Date)); if (Confetti.On) Confetti.Throw(170);
     }
 }
 
