@@ -7,7 +7,10 @@ All changes to G-Notch, newest first, grouped by date.
 ### v3.7
 
 #### Changed
-- The snow, the lights and the tree need about a third less of the processor.
+- With snow, lights, ice and the tree, G-Notch needs about 1.4% of the processor instead of 2.5%.
+
+#### Fixed
+- The snow messages have their snowflake instead of an empty box.
 
 ### v3.6
 

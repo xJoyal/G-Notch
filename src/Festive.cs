@@ -10,8 +10,8 @@ using System.Windows.Threading;
 // Christmas in the snow: Santa's sleigh that drops presents on your windows, a tree you decorate yourself, and icicles under the notch.
 partial class Season
 {
-    public static void Santa() { if (open == null || open.kind != 0) { Osd.Show("\uE9C8", "Santa comes when it snows", -1); return; } open.world.Fetch(); }
-    public static void Tree() { bool on = !World.TreeOn; Settings.Set("season.tree", on); if (on && (open == null || open.kind != 0)) Osd.Show("\uE9C8", "The tree stands in the snow season", -1); }
+    public static void Santa() { if (open == null || open.kind != 0) { Osd.Show("\uE9CA", "Santa comes when it snows", -1); return; } open.world.Fetch(); }
+    public static void Tree() { bool on = !World.TreeOn; Settings.Set("season.tree", on); if (on && (open == null || open.kind != 0)) Osd.Show("\uE9CA", "The tree stands in the snow season", -1); }
     static IEnumerable<Orders.Order> SayFestive(string q)
     {
         if (Regex.IsMatch(q, "^(santa|sleigh|ho ho ho|merry christmas|merry xmas)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Emoji = 0x1F385, Text = "Send Santa over", Kind = "He drops a present on one of your windows", Act = Santa };
@@ -49,7 +49,7 @@ partial class Season
         void Unwrap(Gift g)
         {
             g.Open = .001; rings.Add(new Ring { X = g.X, Y = g.Y, Far = 90 }); for (int i = 0; i < 34; i++) pieces.Add(new Piece { K = 6 + r.Next(4), S = 1, X = g.X, Y = g.Y - 8, U = (r.NextDouble() - .5) * 520, V = -240 - 380 * r.NextDouble(), W = (r.NextDouble() - .5) * 900 });
-            if (App.Shooting || App.UI == null) return; switch (r.Next(5)) { case 0: Osd.Show("\uE8C8", "Confetti for you", -1); Confetti.Throw(90); break; case 1: Osd.Show("\uE734", "A few stars, just for you", -1); EmojiRain.Start(0x2B50); break; case 2: Osd.Show("\uE753", "Fireworks!", -1); Fireworks.Start(9); break; case 3: Osd.Show("\uE9C8", "A plough, and the drive is clear", -1); Send(); break; default: Osd.Show("\uE76E", "A snowman. He wanted to meet you", -1); var q = new Toy { X = g.X, Y = g.Y - 60, Done = true, Air = true, V = -300 }; q.R.AddRange(new[] { 17, 12.4, 9.2 }); toys.Add(q); break; }
+            if (App.Shooting || App.UI == null) return; switch (r.Next(5)) { case 0: Osd.Show("\uE8C8", "Confetti for you", -1); Confetti.Throw(90); break; case 1: Osd.Show("\uE734", "A few stars, just for you", -1); EmojiRain.Start(0x2B50); break; case 2: Osd.Show("\uE753", "Fireworks!", -1); Fireworks.Start(9); break; case 3: Osd.Show("\uE9CA", "A plough, and the drive is clear", -1); Send(); break; default: Osd.Show("\uE76E", "A snowman. He wanted to meet you", -1); var q = new Toy { X = g.X, Y = g.Y - 60, Done = true, Air = true, V = -300 }; q.R.AddRange(new[] { 17, 12.4, 9.2 }); toys.Add(q); break; }
         }
         bool LetTree() { if (!pulling) return false; pulling = false; if (pulled) { Settings.Set("tree.x", Math.Round(treeX)); return true; } balls.Add(new[] { pressed.X - treeX, pressed.Y - h, r.Next(5) }); if (balls.Count > 40) balls.RemoveAt(0); Settings.Set("tree.balls", string.Join(";", balls.Select(b => string.Format(CultureInfo.InvariantCulture, "{0:0},{1:0},{2:0}", b[0], b[1], b[2])))); hung = Settings.Get("tree.balls", ""); rings.Add(new Ring { X = pressed.X, Y = pressed.Y, Far = 30 }); gust = 1; swirl = Math.Max(swirl, 0); return true; }
         // half as wide as the tree is there, this far above the ground; under 0 where there is none

@@ -20,7 +20,7 @@ partial class Season
         u.Send(); for (int i = 0; i < 130; i++) u.Step(.04, far); { using (var f0 = new Flurry(new System.Drawing.Rectangle(0, 0, 400, 100))) u.Fall(f0, 1.25); for (int i = 0; i < 380; i++) u.Step(.04, far); } u.Pose(); using (var f = new Flurry(new System.Drawing.Rectangle(0, 0, 1920, 1080))) { f.Begin(); u.Fall(f, 1.25); var b = System.Windows.Media.Imaging.BitmapSource.Create(1920, 1080, 96, 96, PixelFormats.Pbgra32, null, f.Page, 1920 * 4); var v = new DrawingVisual(); using (var g = v.RenderOpen()) { g.DrawRectangle(Mat.S(Color.FromRgb(40, 48, 84)), null, new Rect(0, 0, 1920, 1080)); g.DrawImage(b, new Rect(0, 0, 1920, 1080)); } var o = new System.Windows.Media.Imaging.RenderTargetBitmap(1920, 1080, 96, 96, PixelFormats.Pbgra32); o.Render(v); var e = new System.Windows.Media.Imaging.PngBitmapEncoder(); e.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(o)); using (var s = System.IO.File.Create(file)) e.Save(s); }
     }
     // sent out now, over a fresh layer of snow
-    public static void Plough() { if (open == null || open.kind != 0) { Osd.Show("\uE9C8", "The plough comes when it snows", -1); return; } open.world.Send(); }
+    public static void Plough() { if (open == null || open.kind != 0) { Osd.Show("\uE9CA", "The plough comes when it snows", -1); return; } open.world.Send(); }
     internal partial class World
     {
         internal class Truck { public double X, Load, Turn, Hum; public int Way; } internal Truck truck; internal double ploughAt = 75;

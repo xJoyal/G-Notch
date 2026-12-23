@@ -17,7 +17,7 @@ class Party : Window
         run = new SpringRun(dt => { var p = System.Windows.Forms.Control.MousePosition; sky.Step(dt, new Point(p.X / Scr.K - Left, p.Y / Scr.K - Top)); drawn += dt; if (drawn >= 1 / 46.0) { drawn = 0; sky.InvalidateVisual(); } if (!sky.Over) return true; Close(); return false; }); Loaded += (s, e) => run.Go(); Closed += (s, e) => run.Stop();
     }
     // asked for again while it runs: it ends
-    public static void Show_(bool snow, string says) { if (!snow) { Fireworks.Start(says == null ? 20 : 60); if (says != null) Osd.Show("\uE753", says, -1); return; } if (open != null) { open.sky.End(); return; } if (!Motions.Any) { Osd.Show(snow ? "\uE9C8" : "\uE735", says ?? (snow ? "Let it snow" : "Fireworks"), -1); return; } open = new Party(snow, says); open.Closed += (s, e) => open = null; open.Show(); }
+    public static void Show_(bool snow, string says) { if (!snow) { Fireworks.Start(says == null ? 20 : 60); if (says != null) Osd.Show("\uE753", says, -1); return; } if (open != null) { open.sky.End(); return; } if (!Motions.Any) { Osd.Show(snow ? "\uE9CA" : "\uE735", says ?? (snow ? "Let it snow" : "Fireworks"), -1); return; } open = new Party(snow, says); open.Closed += (s, e) => open = null; open.Show(); }
     // how long until the next look: the exact midnight when it is near, an hour at most, so sleep and a changed clock do no harm
     internal static TimeSpan Wait(DateTime now) { var left = new DateTime(now.Year + 1, 1, 1) - now; return left < TimeSpan.FromHours(1) ? left + TimeSpan.FromMilliseconds(150) : TimeSpan.FromHours(1); }
     internal static bool Midnight(DateTime now) { return now.DayOfYear == 1 && now.TimeOfDay < TimeSpan.FromMinutes(2); }

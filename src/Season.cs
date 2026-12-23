@@ -54,7 +54,7 @@ partial class Season : Window
         o.Add(new Top_ { H = IntPtr.Zero, L = 0, R = w, Y = h, Seen = { new[] { 0, w } } }); return o;
     }
 
-    public static IEnumerable<Orders.Order> Say(string q) { foreach (var o in SayFestive(q)) yield return o; if (Regex.IsMatch(q, "^(snow ?)?(plough|plow)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE9C8", Text = "Send the snow plough", Kind = "It clears the bottom of your screen", Act = Plough }; if (Regex.IsMatch(q, "^(seasons?|seasonal( effects?)?|winter|snow on windows|let it snow for good)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE9C8", Text = Mode == "Off" ? "Seasonal effects on" : "Seasonal effects off", Kind = "Snow, petals, rain, leaves and more, by the calendar", Act = () => Settings.Set("season.mode", Mode == "Off" ? "Automatic" : "Off") }; }
+    public static IEnumerable<Orders.Order> Say(string q) { foreach (var o in SayFestive(q)) yield return o; if (Regex.IsMatch(q, "^(snow ?)?(plough|plow)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE9CA", Text = "Send the snow plough", Kind = "It clears the bottom of your screen", Act = Plough }; if (Regex.IsMatch(q, "^(seasons?|seasonal( effects?)?|winter|snow on windows|let it snow for good)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE9CA", Text = Mode == "Off" ? "Seasonal effects on" : "Seasonal effects off", Kind = "Snow, petals, rain, leaves and more, by the calendar", Act = () => Settings.Set("season.mode", Mode == "Off" ? "Automatic" : "Off") }; }
 
     // ---- the small world: what falls, where it lies, and who stands on it ----
     internal partial class World : FrameworkElement
