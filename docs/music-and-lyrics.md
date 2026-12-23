@@ -9,7 +9,7 @@
 | Scene | What you see |
 |---|---|
 | **Orbit** | The cover in a ring of beat bars, with moons circling it |
-| **Edge glow** | The edges of the screen flash and wave with the beat |
+| **Edge glow** | A bright line runs round the screen with the beat, and threads of glowing smoke drift over the desktop |
 | **Microdots** | The cover as dots that ripple |
 | **Vinyl** | A record at 33 rpm with a tone arm |
 | **Cassette** | A tape deck: the reels turn as on a real tape, the meter follows the sound, and the tape is changed for every song |
@@ -46,6 +46,8 @@ With **Stage** on, go to your desktop while something plays:
 The sound stays in Chrome; only the picture comes to the desktop, straight from the tab, on your own PC. It needs the Chrome helper below. When a window covers the desktop, the picture stops too. The search box opens your words on the site you listen to.
 
 ## Lyric styles
+
+**Stream in letters** in the same settings draws the playing YouTube or music video in ASCII over the whole desktop, and the cover when there is no video. Videos need the Chrome helper.
 
 Kinetic, Fisheye, Code, Messages, Constellation, Clock line, Highlighter, Poster and Barrel, on the desktop. **Synced lyrics** shows them in the notch.
 

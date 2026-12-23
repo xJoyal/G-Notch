@@ -137,12 +137,19 @@ body.moving #lyric .w, body.moving #music * { transition: none !important; }   /
   #lyric .bub { align-self: flex-start; max-width: 80%; padding: .55vw 1vw; border-radius: 1.2vw 1.2vw 1.2vw .3vw; background: rgba(40,40,48,.78); backdrop-filter: blur(10px); opacity: .7; }
   #lyric .bub.me { align-self: flex-end; border-radius: 1.2vw 1.2vw .3vw 1.2vw; background: var(--accent); color: var(--on); }
   #lyric .bub.now { opacity: 1; } #lyric.sty-chat .w { opacity: 0; } #lyric.sty-chat .w.on { opacity: 1; }
-  #lyric.sty-stars { height: 26vh; width: 46vw; font-size: 1.35vw; font-weight: 600; }
+  #lyric.sty-stars { height: 36vh; width: 46vw; font-size: 1.05vw; font-weight: 800; color: #fff; }
+  #lyric .sky { position: absolute; inset: 0; transition: opacity .4s, transform .4s ease-in; } #lyric .sky.gone { opacity: 0; transform: scale(.94); }
   #lyric svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  #lyric line { stroke: color-mix(in srgb, var(--accent) 55%, transparent); stroke-width: .15; opacity: 0; transition: opacity .5s; } #lyric line.on { opacity: 1; }
-  #lyric .star { position: absolute; transform: translate(-50%, -50%); opacity: 0; white-space: nowrap; padding-top: 1.1vw; }
-  #lyric .star i { position: absolute; left: 50%; top: 0; width: .55vw; height: .55vw; margin-left: -.275vw; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px 3px var(--accent); }
-  #lyric .star.on { opacity: 1; } #lyric .star.cur { color: var(--accent); }
+  #lyric line { stroke: color-mix(in srgb, var(--accent) 35%, #fff); stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: var(--l) 9999; stroke-dashoffset: var(--l); opacity: 0; } #lyric line.on { opacity: .82; stroke-dashoffset: 0; transition: stroke-dashoffset .26s cubic-bezier(.3,.7,.2,1), opacity .5s; } #lyric line.cur { opacity: 1; }
+  #lyric .pt { position: absolute; width: 0; height: 0; opacity: 0; } #lyric .pt.on { opacity: 1; }
+  #lyric .pt b { position: absolute; left: 0; top: .5em; white-space: nowrap; letter-spacing: -.03em; transform-origin: 50% 0; transform: translateX(-50%) scale(.72); opacity: .86; transition: transform .45s cubic-bezier(.2,1.3,.4,1), opacity .4s; }
+  #lyric .pt.cur b { transform: translateX(-50%) translateY(.7em) scale(1.5); opacity: 1; animation: land .3s cubic-bezier(.15,1.4,.4,1); text-shadow: 0 0 .5em color-mix(in srgb, var(--accent) 60%, #fff), 0 2px 10px rgba(0,0,0,.5); } #lyric .pt.long b { transform: translateX(-50%) scale(1.15); } #lyric .pt.long.cur b { transform: translateX(-50%) translateY(.35em) scale(2.5); transition-duration: .3s; }
+  @keyframes land { from { transform: translateX(-50%) translateY(1.4em) scale(1.1) skewX(-14deg); opacity: .15; filter: blur(4px); } }
+  #lyric .pt i, #lyric .finder i { position: absolute; width: 1em; height: 1em; left: -.5em; top: -.5em; background: #fff; clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); }
+  #lyric .finder { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: transform .24s cubic-bezier(.25,.9,.25,1), opacity .3s; } #lyric .finder.on { opacity: 1; } #lyric .finder i { width: 1.5em; height: 1.5em; left: -.75em; top: -.75em; }
+  #lyric .finder u { position: absolute; width: 1.9em; height: 1.9em; left: -.95em; top: -.95em; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 .7em color-mix(in srgb, var(--accent) 60%, transparent); }
+  #lyric .finder::before, #lyric .finder::after { content: ''; position: absolute; background: linear-gradient(90deg, transparent, #fff 35%, #fff 65%, transparent); width: 6.4em; height: 1.4px; left: -3.2em; top: -.7px; } #lyric .finder::after { transform: rotate(90deg); }
+  #lyric .finder.hit u, #lyric .finder.hit i { animation: hit .42s cubic-bezier(.2,1.7,.4,1); } @keyframes hit { from { transform: scale(.3); } }
   #lyric.sty-clock { width: 60vw; font-size: 1.5vw; font-weight: 600; } #lyric.sty-clock .w { display: none; } #lyric.sty-clock .w.on { display: inline-block; opacity: .95; }   /* unsung words take no space, so the line stays centred under the clock */
   /* Highlighter: a page of the song in serif type; the words being sung get a marker stroke */
   #lyric.sty-page { width: 56vw; text-align: left; font: 400 1.55vw/1.5 Georgia, "Times New Roman", serif; text-shadow: none; color: color-mix(in srgb, var(--accent) 42%, transparent); }
@@ -178,7 +185,7 @@ body.moving #lyric .w, body.moving #music * { transition: none !important; }   /
   /* the whole cover, never cut: as tall as the screen, its sides melting into the soft picture behind it. --in: where the picture begins */
   #music .sart { position: absolute; inset: 0; background: center / contain no-repeat; opacity: 0; transition: opacity .8s; --in: 0%; } #music .sart.in { opacity: 1; }
   #music .sart.side { -webkit-mask-image: linear-gradient(90deg, transparent var(--in), #000 calc(var(--in) + 11%), #000 calc(89% - var(--in)), transparent calc(100% - var(--in))); } #music .sart.fill { background-size: cover; }
-  #music .film .sart { display: none; }
+  #music .film .sart { display: none; } #music .inked .sv, #music .inked .sart, #music .inked .sbg { opacity: 0 !important; } #music #film { transition: opacity .7s; }
   #music .pl { position: absolute; transform-origin: 0 0; }   /* a piece of Stage: its place and size come from layout.js, its width from OnStage in ClockDrag.cs */
   #music .sck { width: 27vw; } #music .sck span { font-size: 1.45vw; font-weight: 700; letter-spacing: .02em; text-shadow: 0 1px 10px rgba(0,0,0,.5); }
   #music .sck b { position: relative; display: block; width: max-content; font-size: 9.6vw; line-height: 1; font-weight: 800; letter-spacing: -.055em; padding-right: .06em; transform: scaleY(1.5); transform-origin: 0 0; filter: drop-shadow(0 .25vw .7vw rgba(0,0,0,.45)) drop-shadow(0 0 1.6vw color-mix(in srgb, var(--a) 55%, transparent));

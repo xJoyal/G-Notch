@@ -4,6 +4,20 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-23
 
+### v2.6
+
+#### Added
+- **Bigger snowmen:** put two together and they become one bigger one. A ball of snow makes him grow too, and the large ones wear a crown. Thrown at each other, both burst.
+- **Every season has something for your hand:** gather petals, leaves or hearts and toss them, catch fireflies in a jar, open an umbrella in the rain and let it fly off, or let a paper lantern rise.
+- **Stream in letters:** the YouTube or music video that is playing, drawn in ASCII over the whole desktop, or the cover moving with the beat. Settings > Music and lyrics, in its own colours or in yours.
+- **LED board:** type `led` and your words, and they stand over the whole screen in lamps, or run by when they are long. Up and down changes the colour.
+- **Count in:** `count in` or `countdown 10` shows large numbers before a recording or a speech.
+- **Emoji rain:** `rain fire`, `rain heart` or any emoji.
+
+#### Changed
+- **Constellation lyrics:** a star finder jumps from word to word and draws the lines behind it. Words that are held grow large, a few lines of the song make one figure, and the next one starts in the middle.
+- **Edge glow:** a bright line around the screen whose light wanders from side to side with the beat, and threads of glowing smoke that drift over the desktop.
+
 ### v2.5
 
 #### Added

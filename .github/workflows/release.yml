@@ -4,6 +4,7 @@ name: Release
 on:
   push:
     tags: ['v*']
+    branches: [test]   # only built and tested, nothing is published
 permissions:
   contents: write
 jobs:
@@ -14,7 +15,7 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-          if (-not (Select-String -Path src/App.cs -SimpleMatch "Version = `"$env:GITHUB_REF_NAME`"")) { throw "App.Version in src/App.cs is not $env:GITHUB_REF_NAME" }
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and -not (Select-String -Path src/App.cs -SimpleMatch "Version = `"$env:GITHUB_REF_NAME`"")) { throw "App.Version in src/App.cs is not $env:GITHUB_REF_NAME" }
           powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Self-test
@@ -22,8 +23,10 @@ jobs:
         run: |
           $p = Start-Process ./GermuNotch.exe --selftest -Wait -PassThru
           Get-Content "$env:TEMP/germu-selftest.txt"
+          Select-String -Path "$env:TEMP/germu-selftest.txt" -Pattern "^FAIL|^[A-Z]\w+Exception|^ +at " | Select-Object -First 9 | % { "::error::$($_.Line)" }
           exit $p.ExitCode
       - name: Publish
+        if: github.ref_type == 'tag'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

@@ -20,6 +20,8 @@ static class Scene
     public static readonly string[] Videos = { ".mp4", ".webm", ".mov", ".mkv" };
     public static readonly string[] Templates = { "off", "orbit", "edge", "dots", "vinyl", "cassette", "half", "cascade", "stage" };
     // Half record, Cascade and Stage are whole scenes that show the sung words themselves, so the lyric style steps aside
+    // the playing video, or the cover, drawn in letters: "", "colour" or "accent"
+    public static string Paint { get { string p = Settings.Get("music.paint", ""); return p == "colour" || p == "accent" ? p : ""; } }
     public static bool OwnWords { get { string t = Settings.Get("music.tpl", "off"); return t == "half" || t == "cascade" || t == "stage"; } }
     public static readonly string[] Clocks = { "glass", "flip", "analog", "stack", "words", "ring", "neon", "month" };
     public static readonly string[] Styles = { "off", "kinetic", "fisheye", "code", "chat", "stars", "clock", "page", "poster", "roll" };
@@ -119,7 +121,7 @@ static class Scene
                 { "video", video }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
                 { "accent", string.Format("#{0:X2}{1:X2}{2:X2}", a.R, a.G, a.B) },
                 { "ink", Theme.DeskInk() },
-                { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
+                { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
             };
             string js = "window.GERMU_SCENE = " + new JavaScriptSerializer().Serialize(scene) + ";";
             if (js == lastScene) return;

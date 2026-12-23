@@ -61,6 +61,15 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 | September to November | Leaves |
 | Around Diwali | Oil lamps and sparks |
 
-**Snowmen:** press on the snow on a window and roll a ball along; it grows. Put three on each other for a snowman. Hold him and throw him, and he bursts.
+**Snowmen:** press on the snow on a window and roll a ball along; it grows. Put three on each other for a snowman. Hold him and throw him, and he bursts. Put two snowmen together for a bigger one.
+
+**The other seasons:** press and hold.
+
+| Season | What your hand does |
+| --- | --- |
+| Petals, leaves, hearts | On what lies on a window, or falls over the desktop: they whirl around your cursor, let go to toss them |
+| Fireflies | On one of them over the desktop: they gather in a jar |
+| Rain | Just above a window, over the desktop: an umbrella opens. Let go and it flies away |
+| Lamps | Just above a window, over the desktop: a paper lantern, let go and it rises |
 
 Choose another one, less or more of it, or none in **Settings > Wallpaper and clock > Season**. Clicks go through it. It rests in full screen, on a low battery and while you are away.

@@ -58,7 +58,7 @@ let inkDue = false;
 function setInk(ink, accent) {
   scene.ink = ink; scene.accent = accent;
   const c = hex((ink || '#FFFFFF').slice(1));
-  window.GERMU_INK = c.join(); edgeStill = false;
+  window.GERMU_INK = c.join();
   setVars({ '--accent': 'rgb(' + window.GERMU_INK + ')', '--on': (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) > 140 ? '#111' : '#fff' });
   if (!inkDue) { inkDue = true; requestAnimationFrame(() => { inkDue = false; draw(); }); }
 }
@@ -141,17 +141,36 @@ function filmStart(sc) {
   const next = () => vid.requestVideoFrameCallback ? vid.requestVideoFrameCallback(step) : setTimeout(() => requestAnimationFrame(step), 33);
   const step = t => { if (mine !== filmOn) return; if (!window.GERMU_RESTING && t - filmAt > 31) { filmAt = t; try { filmDraw(sc, t); } catch (e) { console.log(e); filmStop(); return; } } next(); }; next();
 }
-function filmDraw(sc, t) {
-  if (vid.readyState < 2) return; const dpr = devicePixelRatio || 1, W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr), tall = Math.max(9, Math.round([14, 20, 30][sc.size || 0] * H / 1080)), cw = Math.round(tall * .56), cols = Math.ceil(W / cw), rows = Math.ceil(H / tall), key = [W, H, tall].join();
+// paint: puts the picture into a small canvas of that size, two dots for each half of a letter. The video behind the desktop, unless told otherwise
+function filmDraw(sc, t, paint, own) {
+  if (!paint && vid.readyState < 2) return; const dpr = devicePixelRatio || 1, W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr), tall = Math.max(9, Math.round([14, 20, 30][sc.size || 0] * H / 1080)), cw = Math.round(tall * .56), cols = Math.ceil(W / cw), rows = Math.ceil(H / tall), key = [W, H, tall].join();
   if (key !== filmKey) {
     filmKey = key; inkCv.width = W; inkCv.height = H; filmSmall = document.createElement('canvas'); filmSmall.width = cols * 2; filmSmall.height = rows * 2; filmGrid = filmSmall.getContext('2d', { willReadFrequently: false });
     const a = document.createElement('canvas'), x = a.getContext('2d'); a.width = cw * GLYPHS.length; a.height = tall; x.font = '600 ' + Math.round(tall * .92) + 'px Consolas, "Cascadia Mono", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; [...GLYPHS].forEach((c, i) => { x.save(); x.beginPath(); x.rect(i * cw, 0, cw, tall); x.clip(); x.fillText(c, (i + .5) * cw, tall * .53); x.restore(); });
     gl.bindTexture(gl.TEXTURE_2D, filmP.font); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   }
-  const sw = filmSmall.width, sh = filmSmall.height, k = Math.max(W / vid.videoWidth, H / vid.videoHeight), vw = W / k, vh = H / k; filmGrid.imageSmoothingQuality = 'medium'; filmGrid.drawImage(vid, (vid.videoWidth - vw) / 2, (vid.videoHeight - vh) / 2, vw, vh, 0, 0, sw * W / (cols * cw), sh * H / (rows * tall));
+  const sw = filmSmall.width, sh = filmSmall.height; if (paint) paint(filmGrid, sw * W / (cols * cw), sh * H / (rows * tall)); else { const k = Math.max(W / vid.videoWidth, H / vid.videoHeight), vw = W / k, vh = H / k; filmGrid.imageSmoothingQuality = 'medium'; filmGrid.drawImage(vid, (vid.videoWidth - vw) / 2, (vid.videoHeight - vh) / 2, vw, vh, 0, 0, sw * W / (cols * cw), sh * H / (rows * tall)); }
   gl.viewport(0, 0, W, H); gl.useProgram(filmP.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, filmP.film); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, filmSmall); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v);
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, filmP.font); const u = filmP.u, c = scene.look === 'accent' ? hex((scene.accent || '#34c759').slice(1)).map(v => v / 255) : [-1, 0, 0];
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, filmP.font); const u = filmP.u, c = own ? hex(own.slice(1)).map(v => v / 255) : !paint && scene.look === 'accent' ? hex((scene.accent || '#34c759').slice(1)).map(v => v / 255) : [-1, 0, 0];
   gl.uniform1i(u('Film'), 0); gl.uniform1i(u('Font'), 1); gl.uniform2f(u('Cell'), cw, tall); gl.uniform2f(u('Grid'), cols, rows); gl.uniform3f(u('Tint'), ...c); gl.uniform1f(u('T'), t / 1000 % 1000); gl.uniform1f(u('H'), H); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+// Stage in letters: the song's own video, or its cover with the beat in it. The same drawing, moved into the scene while the scene shows
+const songPic = { el: null, src: '', bad: '' };
+function songInk(on, t, b) {
+  const st = box.querySelector('.stage'), v = box.querySelector('.sv'), moving = film && v && v.videoWidth && v.readyState > 1 && st.classList.contains('film'); on = on && st && v && (moving || !!music.art);
+  if (on && songPic.bad === (moving ? v.currentSrc || 'stream' : music.art)) on = false;
+  if (!on) { if (inkCv.parentNode !== vid.parentNode) { vid.after(inkCv); filmStop(); if (st) st.classList.remove('inked'); if (scene && scene.video && !scene.ascii && scene.letters && window.chrome && chrome.webview) filmStart(scene); } return; }
+  if (inkCv.parentNode !== st) { filmStop(); if (!gl && !filmMake()) return; v.after(inkCv); inkCv.style.display = 'block'; }
+  if (!moving && songPic.src !== music.art) { const p = new Image(); songPic.src = music.art; songPic.el = null; if (window.chrome && chrome.webview && !/^(data|https?):/.test(music.art)) { p.crossOrigin = 'anonymous'; p.src = 'https://desk.g-notch/' + music.art; } else p.src = music.art; p.onload = () => { if (songPic.src === p.dataset.of) songPic.el = p; }; p.dataset.of = music.art; }
+  if (!moving && !songPic.el) return;
+  if (!music.playing && st.classList.contains('inked') && t - filmAt < 900) return; filmAt = t;   // paused: the letters only twinkle now and then
+  try {
+    filmDraw(scene, t, (c, w, h) => {
+      const p = moving ? v : songPic.el, pw = moving ? v.videoWidth : p.naturalWidth, ph = moving ? v.videoHeight : p.naturalHeight, put = (k, a) => { c.globalAlpha = a; c.drawImage(p, w / 2 - pw * k / 2, h / 2 - ph * k * WIDE / 2, pw * k, ph * k * WIDE); }, WIDE = (h / innerHeight) / (w / innerWidth);   // a letter is taller than wide
+      c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, w, h); const cover = Math.max(w / pw, h / (ph * WIDE)); if (moving) { put(cover, 1); return; } const sway = 1 + .02 * Math.sin(t / 2600) + .035 * b; put(cover * 1.1 * sway, .3); put(h / (ph * WIDE) * sway, 1);
+    }, scene.paint === 'accent' ? scene.accent || '#34c759' : '');
+    st.classList.add('inked');
+  } catch (e) { console.log(e); songPic.bad = moving ? v.currentSrc || 'stream' : music.art; }   // a clip from another address may not be read: it plays as it is
 }
 // ---------- music ----------
 let dotsShown = '', dotsGrid = null, dotsBorn = 0, lastDots = 0, layout = null;
@@ -173,7 +192,7 @@ const songPos = () => !music.on ? 0 : music.playing ? music.pos + (Date.now() - 
 const STAGE = { orbit: [22, 31], vinyl: [44, 20], cassette: [44, 21], dots: [38, 17], edge: [26, 8], half: [50, 61], cascade: [70, 30], stage: [100, 56.25] };
 const ICON = { prev: 'M6 5h2.5v14H6zM20 5v14L9.5 12z', play: 'M7 4.5v15L20 12z', pause: 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z', next: 'M15.5 5H18v14h-2.5zM4 5v14l10.5-7z', find: 'M10 3a7 7 0 1 0 4.3 12.5l5 5 1.4-1.4-5-5A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z' };
 const icon = (k, z) => '<svg viewBox="0 0 24 24"' + (z ? ' data-z="' + z + '"' : '') + '><path d="' + ICON[k] + '"/></svg>';
-function buildTemplate() {
+function buildTemplate() { songInk(false); songPic.bad = '';
   const t = scene.template || 'off';
   const meta = '<div class="meta"><b class="t"></b><span class="a"></span><div class="prog"><i></i></div></div>';
 
@@ -192,7 +211,7 @@ function buildTemplate() {
   own = { line: -2, cur: -1, ws: [], ts: [], live: [] };
   const st = box.querySelector('.stage');
   if (st) { st.style.width = STAGE[t][0] + 'vw'; st.style.height = STAGE[t][1] + 'vw'; }
-  dotsShown = ''; edgeStill = rim.still = false; loops = deck = null; endFilm(); fillMeta();
+  dotsShown = ''; rim.still = false; silk.still = ''; loops = deck = null; endFilm(); fillMeta();
   if (t === 'stage') { tell('new'); placeStage(); recentSongs(); }
 }
 
@@ -268,7 +287,7 @@ function dotsFrame(t, b) {
 // tempo only flash on their big hits. Each band is stretched over its own recent range, so quiet songs move the wave too.
 // With no data (Germu closed) it falls back to a steady ~118 BPM.
 // shortcut: may settle on half or double the tempo of some songs; that still lands on the beat.
-let bands = null, bandsAt = 0, kick = 0, kickAt = 0, feed = null, feedUrl = '', runs = [];
+let bands = null, bandsAt = 0, kick = 0, kickAt = 0, feed = null, feedUrl = '';
 function detector() {
   const STEP = 25, LONG = 320, env = new Float32Array(LONG), lo = [], hi = [];   // env: how much louder things got, 8 s in 25 ms steps
   let prev = null, slot = -1, period = 0, next = 0, sure = 0, looked = 0, peak = 0.01, rise = 0;
@@ -341,7 +360,7 @@ function listen(url) {
 function hitBeat(strength, at) {
   kick = strength; kickAt = at;
   if (scene && scene.template === 'stage') { rim.waves.push({ at, s: strength }); if (rim.waves.length > 3) rim.waves.shift(); }
-  if (scene && scene.template === 'edge') { runs.push({ at, s: strength }); if (runs.length > 4) runs.shift(); }
+  if (scene && scene.template === 'edge') silk.to += .1 + .16 * strength;
 }
 const liveAudio = t => bands && t - bandsAt < 500;
 function beat(t) {
@@ -350,40 +369,34 @@ function beat(t) {
   return kick * Math.exp(-Math.max(0, t - kickAt) / 190);
 }
 
-// Edge glow, three things on top of each other: the whole edge flashes on each beat, the top and bottom rise and fall
-// like a sound wave (bass in the middle, high notes at the corners), and each beat sends two lights from the bottom
-// middle around the screen. Drawn small and stretched, so it costs about 0.3 MB instead of four blurred strips.
-let spot = null, spotInk = '', edgeStill = false;
+// Edge glow: a thin bright line around the screen whose light wanders from side to side, a step further with each beat, and
+// threads of glowing smoke that drift over the desktop. The threads are where a slow sea of waves passes through zero.
+// Worked out at 192 x 108 and stretched, so it stays soft and costs little.
+const SW = 192, SH = 108, silk = { at: 0, to: 0, sea: 0, t: 0, still: '' };
+function silkInit() {
+  silk.small = document.createElement('canvas'); silk.small.width = SW; silk.small.height = SH; silk.c = silk.small.getContext('2d'); silk.img = silk.c.createImageData(SW, SH); silk.f = new Float32Array(SW * SH);
+  const near = n => Float32Array.from({ length: n }, (_, e) => .62 * Math.exp(-e / 1.1) + .28 * Math.exp(-e / 5) + .13 * Math.exp(-e / 17)); silk.x = near(SW); silk.y = near(SH);
+}
+// how bright the line is at u (0..1, clockwise from the top left)
+const lamp = (u, at) => .05 + Math.pow(.5 + .5 * Math.cos(6.2832 * (u - at)), 2.4) + .5 * Math.pow(.5 + .5 * Math.cos(6.2832 * (2 * u + at * 1.7)), 5);
 function edgeFrame(t, b) {
-  if (!music.playing && edgeStill) return;   // paused: a calm glow, drawn once
-  edgeStill = !music.playing;
-  const W = edge.width, H = edge.height, ink = window.GERMU_INK, c = ectx;
-  if (spotInk !== ink) {   // one soft round light, reused for everything
-    spotInk = ink; spot = document.createElement('canvas'); spot.width = spot.height = 64;
-    const s = spot.getContext('2d'), g = s.createRadialGradient(32, 32, 0, 32, 32, 32);
-    for (const [at, a] of [[0, 1], [0.3, 0.62], [0.6, 0.2], [1, 0]]) g.addColorStop(at, 'rgba(' + ink + ',' + a + ')');
-    s.fillStyle = g; s.fillRect(0, 0, 64, 64);
+  const ink = window.GERMU_INK, key = ink + edge.width; if (!music.playing && silk.still === key) return;   // paused: a calm glow, drawn once
+  silk.still = music.playing ? '' : key; if (!silk.f) silkInit();
+  const dt = Math.min(.1, (t - silk.t) / 1000); silk.t = t; silk.to += dt * .035; silk.at += (silk.to - silk.at) * Math.min(1, dt * 3.2); silk.sea += dt * (.2 + .8 * b);
+  const F = silk.f, s = silk.sea, d = silk.img.data, [R, G, B] = String(ink).split(',').map(Number), power = music.playing ? .5 + .8 * b : .34, round = 2 * (SW + SH), side = (n, u0, dir) => Float32Array.from({ length: n }, (_, i) => power * lamp((u0 + dir * i) / round, silk.at));
+  const T = side(SW, 0, 1), r = side(SH, SW, 1), D = side(SW, 2 * SW + SH, -1), L = side(SH, round, -1);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const u = x / 30, v = y / 30, a = u + .9 * Math.sin(v * 1.1 + s * .53) + .35 * Math.sin(v * 2.7 - s * .8), w = v + .8 * Math.sin(u * .9 - s * .41) + .3 * Math.sin(u * 2.3 + s * .7);
+    F[y * SW + x] = Math.sin(a * 1.05 + s * .33) + Math.sin(w * 1.5 - s * .27) + .45 * Math.sin((a + w) * .8 + s * .5);
   }
-  const light = (x, y, r, a) => { c.globalAlpha = Math.min(1, a); c.drawImage(spot, x - r, y - r, 2 * r, 2 * r); };
-  c.globalAlpha = 1; c.clearRect(0, 0, W, H);
-  const deep = 14 + 44 * b;
-  for (const [x0, y0, x1, y1, x, y, w, h] of [[0, 0, 0, deep, 0, 0, W, deep], [0, H, 0, H - deep, 0, H - deep, W, deep], [0, 0, deep, 0, 0, 0, deep, H], [W, 0, W - deep, 0, W - deep, 0, deep, H]]) {
-    const g = c.createLinearGradient(x0, y0, x1, y1), a = 0.22 + 0.63 * b;
-    g.addColorStop(0, 'rgba(' + ink + ',' + a + ')'); g.addColorStop(0.35, 'rgba(' + ink + ',' + a * 0.38 + ')'); g.addColorStop(1, 'rgba(' + ink + ',0)');
-    c.fillStyle = g; c.fillRect(x, y, w, h);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const q = y * SW + x, f = F[q], gx = F[x < SW - 1 ? q + 1 : q - 1] - f, gy = F[y < SH - 1 ? q + SW : q - SW] - f, far = f / (Math.sqrt(gx * gx + gy * gy) + .012);   // in dots, from the thread
+    let v = T[x] * silk.y[y] + D[x] * silk.y[SH - 1 - y] + L[y] * silk.x[x] + r[y] * silk.x[SW - 1 - x];
+    if (far > -4 && far < 24) { const seen = Math.sin(x * .031 + s * .6) + Math.sin(y * .052 - s * .47) + .5; if (seen > 0) v += Math.min(1, seen) * (.5 + .4 * b) * (far < 0 ? Math.exp(far * 1.15) : .72 * Math.exp(-far * .85) + .28 * Math.exp(-far / 7)); }
+    const white = Math.min(1, v * v * .9), k = q * 4; d[k] = R + (255 - R) * white; d[k + 1] = G + (255 - G) * white; d[k + 2] = B + (255 - B) * white; d[k + 3] = Math.min(255, 255 * v);
   }
-  if (!music.playing) return;
-  for (let i = 0; i < 20; i++) {
-    const real = band(t, i), v = real !== null ? real : 0.25 + 0.5 * Math.abs(Math.sin(t / (170 + i * 23) + i * 1.7)) * (0.5 + 0.5 * b);
-    for (const x of [W / 2 - (i + 0.5) * W / 40, W / 2 + (i + 0.5) * W / 40]) { light(x, H + 2, 8 + 50 * v, 0.5 * v); light(x, -2, 6 + 34 * v, 0.4 * v); }
-  }
-  runs = runs.filter(r => t - r.at < 1100);
-  const half = W / 2;
-  for (const r of runs) for (let n = 0; n < 6; n++) {   // a bright head with a fading tail
-    const q = Math.max(0, (t - r.at) / 1100 - n * 0.022), d = (1 - Math.pow(1 - q, 1.6)) * (W + H), side = Math.min(H, Math.max(0, d - half));
-    const x = d < half ? d : d < half + H ? half : W + H - d, y = H - side, a = r.s * (1 - q) * (1 - n / 6);
-    light(half + x, y, 34 - n * 3, a); light(half - x, y, 34 - n * 3, a);
-  }
+  silk.c.putImageData(silk.img, 0, 0); const c = ectx, W = edge.width, H = edge.height; c.globalAlpha = 1; c.clearRect(0, 0, W, H); c.imageSmoothingQuality = 'high'; c.drawImage(silk.small, 0, 0, W, H);
+  c.fillStyle = '#fff'; for (let i = 0; i < 48; i++) { const x = i * W / 48, y = i * H / 48, m = Math.floor(i * SW / 48), n = Math.floor(i * SH / 48); c.globalAlpha = Math.min(1, T[m]); c.fillRect(x, 0, W / 48, 1); c.globalAlpha = Math.min(1, D[m]); c.fillRect(x, H - 1, W / 48, 1); c.globalAlpha = Math.min(1, L[n]); c.fillRect(0, y, 1, H / 48); c.globalAlpha = Math.min(1, r[n]); c.fillRect(W - 1, y, 1, H / 48); }
 }
 const band = (t, i) => liveAudio(t) ? bands[i] : null;   // 0..1 level of band i of 20, from the real sound when there is some
 // The endless CSS animations (turning covers and rings) are stepped from here, 30 times a second.
@@ -402,7 +415,7 @@ function musicFrame(t) {
   box.style.opacity = show ? 1 : 0;
   document.body.classList.toggle('playing', !!music.playing);
   document.body.classList.toggle('on-stage', show && tpl === 'stage');
-  const b = beat(t);
+  const b = beat(t); if (tpl === 'stage' || inkCv.parentNode !== vid.parentNode) songInk(show && tpl === 'stage' && !!scene.paint, t, b);
   edge.style.display = show && tpl === 'edge' ? 'block' : 'none';
   if (!show) return;
   turn(t);
@@ -805,13 +818,8 @@ function buildLine(i) {
     let h = '';
     for (let k = Math.max(0, i - 2); k < i; k++) h += '<div class="bub ' + (k % 2 ? 'me' : '') + '">' + safe(L[k][1]) + '</div>';
     lyr.innerHTML = h + '<div class="bub now ' + (i % 2 ? 'me' : '') + '">' + words.map(span).join(' ') + '</div>';
-  } else if (sty === 'stars') {
-    let seed = (i + 1) * 9301;
-    const rnd = () => (seed = (seed * 49297 + 233280) % 233280) / 233280;
-    const pts = words.map((w, j) => [8 + (j + 0.5) / words.length * 84 + (rnd() - 0.5) * 8, 15 + rnd() * 70]);
-    lyr.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + pts.slice(1).map((q, j) => '<line data-j="' + (j + 1) + '" x1="' + pts[j][0] + '" y1="' + pts[j][1] + '" x2="' + q[0] + '" y2="' + q[1] + '"/>').join('') + '</svg>'
-      + words.map((w, j) => '<span class="w star" data-j="' + j + '" style="left:' + pts[j][0] + '%;top:' + pts[j][1] + '%"><i></i>' + safe(w) + '</span>').join('');
-  } else if (sty === 'page') {   // three lines before and after around the one being sung
+  } else if (sty === 'stars') starChart(i);
+  else if (sty === 'page') {   // three lines before and after around the one being sung
     let h = '';
     for (let k = Math.max(0, i - 3); k < i; k++) h += safe(L[k][1]) + ' ';
     h += words.map(span).join(' ') + ' ';
@@ -840,6 +848,7 @@ function lyricFrame() {
   if (cur === lastCur) return;
   lastCur = cur;
   if (sty === 'roll') { rollTo(lyr, i, words, times, cur); return; }
+  if (sty === 'stars') { starTo(i, cur); return; }
   for (const el of lyr.querySelectorAll('[data-j]')) {
     const j = +el.dataset.j;
     el.classList.toggle('on', j <= cur); el.classList.toggle('cur', j === cur);
@@ -847,6 +856,31 @@ function lyricFrame() {
   }
   const big = sty === 'poster' && lyr.querySelector('.big');
   if (big && cur >= 0) { big.textContent = words[cur]; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); }   // restart the pop for each word
+}
+
+// ---- Constellation: a finder jumps from word to word and leaves lines behind it; a few lines of the song make one figure, then a new one starts in the middle ----
+const chart = { from: -1, to: -1, song: '' };
+// the lines that belong to one figure with line i: about 14 words, and no long silence between them
+function figure(i) {
+  const L = music.lines; let a = 0, n = 0;
+  for (let k = 0; ; k++) { const m = timing(k).ws.length; if (k > a && (n + m > 15 || L[k][0] - L[k - 1][0] > 10)) { if (k > i) return [a, k - 1]; a = k; n = 0; } n += m; if (k + 1 >= L.length) return [a, k]; }
+}
+function starChart(i) {
+  const song = music.title + '|' + (music.lines || []).length; if (chart.at && chart.at.isConnected && chart.song === song && i >= chart.from && i <= chart.to) return;
+  const old = chart.at && chart.at.isConnected ? chart.at : null; for (const e of [...lyr.children]) if (e !== old) e.remove(); if (old) { old.classList.add('gone'); setTimeout(() => old.remove(), 420); }
+  const [from, to] = figure(i), W = lyr.clientWidth || 800, H = lyr.clientHeight || 300, all = []; let seed = (from + 7) * 9301; const rnd = () => (seed = (seed * 49297 + 233280) % 233280) / 233280;
+  chart.start = {}; for (let k = from; k <= to; k++) { const tm = timing(k); chart.start[k] = all.length; tm.ws.forEach((w, j) => all.push({ w, long: (j + 1 < tm.ts.length ? tm.ts[j + 1] : k + 1 < music.lines.length ? music.lines[k + 1][0] : tm.ts[j] + 2) - tm.ts[j] })); }
+  // each star a jump away from the last one, where there is most room
+  all.forEach((p, n) => { if (!n) { p.x = W * .5; p.y = H * .42; return; } const o = all[n - 1]; let best = -1; for (let q = 0; q < 26; q++) { const a = rnd() * 6.2832, far = H * (.24 + .34 * rnd()), x = o.x + Math.cos(a) * far * 1.35, y = o.y + Math.sin(a) * far; if (x < W * .06 || x > W * .94 || y < H * .06 || y > H * .86) continue; let room = 1e9; for (let m = 0; m < n; m++) room = Math.min(room, Math.hypot((all[m].x - x) * .62, all[m].y - y)); room = Math.min(room, H * .3) + rnd() * H * .05; if (room > best) { best = room; p.x = x; p.y = y; } } if (best < 0) { p.x = W * (.1 + .8 * rnd()); p.y = H * (.1 + .7 * rnd()); } });
+  const lines = []; all.forEach((p, n) => { if (!n) return; lines.push([n, all[n - 1], p]); if (n > 2 && rnd() < .5) { let q = null, d = 1e9; for (let m = 0; m < n - 1; m++) { const e = Math.hypot(all[m].x - p.x, all[m].y - p.y); if (e < d) { d = e; q = all[m]; } } if (d < H * .75) lines.push([n, q, p]); } });
+  const at = el('div', 'sky'); at.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '">' + lines.map(([n, a, z]) => { const l = Math.hypot(z.x - a.x, z.y - a.y).toFixed(1); return '<line data-n="' + n + '" x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + z.x.toFixed(1) + '" y2="' + z.y.toFixed(1) + '" style="--l:' + l + '"/>'; }).join('') + '</svg>';
+  all.forEach((p, n) => { const e = el('span', 'pt' + (p.long > .62 ? ' long' : '')); e.dataset.n = n; e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; e.append(el('i', ''), el('b', '', p.w)); at.append(e); });
+  const f = el('div', 'finder'); f.append(el('u', ''), el('i', '')); at.append(f); lyr.append(at); Object.assign(chart, { at, all, from, to, song, f, now: -1 });
+}
+function starTo(i, cur) {
+  const n = (chart.start[i] || 0) + cur; if (n === chart.now) return; const fresh = chart.now < 0, p = chart.all[Math.max(0, n)]; chart.now = n;
+  for (const e of chart.at.querySelectorAll('[data-n]')) { const k = +e.dataset.n; e.classList.toggle('on', k <= n); e.classList.toggle('cur', k === n); }
+  const f = chart.f; f.classList.toggle('on', n >= 0); if (fresh) f.style.transition = 'none'; f.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; if (fresh) { void f.offsetWidth; f.style.transition = ''; } f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit');
 }
 
 // Germu calls this when you shift the lyrics (Ctrl + Shift + scroll): the words give way like a nudged tape, over a strip with a tick for every quarter of a second.
