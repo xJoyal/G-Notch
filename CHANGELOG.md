@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.17
+
+#### Added
+- **Click a living wallpaper and it answers:** a rocket goes up over the city, the sea, the train and the village; a shooting star falls in space and among the northern lights; petals burst in the sky, fireflies in the forest; and in the pond you feed the koi.
+
 ### v3.16
 
 #### Added

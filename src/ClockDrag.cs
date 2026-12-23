@@ -206,10 +206,10 @@ static class ClockDrag
             {
                 button = Stage.Hit((double)(p.X - b.X) / b.Width, (double)(p.Y - b.Y) / b.Height); if (button != null && !DesktopUnder(p)) button = null;
                 piece = DeskLayout.Hit(p.X - b.X, p.Y - b.Y, b.Width, b.Height); if (piece != null && !DesktopUnder(p)) piece = null;
-                down = piece != null; live = false; start = p; desk = DeskClick.On && piece == null && button == null && DesktopUnder(p);
+                down = piece != null; live = false; start = p; desk = (DeskClick.On || Scene.World.Length > 0) && piece == null && button == null && DesktopUnder(p);
                 if (down) { x0 = DeskLayout.X(piece); y0 = DeskLayout.Y(piece); }
             }
-            else if (msg == WM_LBUTTONUP && desk && !down) { desk = false; int ux = p.X - start.X, uy = p.Y - start.Y; if (ux * ux + uy * uy < 20) App.UI.BeginInvoke(new Action(DeskClick.Clicked)); }
+            else if (msg == WM_LBUTTONUP && desk && !down) { desk = false; int ux = p.X - start.X, uy = p.Y - start.Y; if (ux * ux + uy * uy < 20) { double tx = (double)(p.X - b.X) / b.Width, ty = (double)(p.Y - b.Y) / b.Height; App.UI.BeginInvoke(new Action(() => { Scene.Tap(tx, ty); if (DeskClick.On) DeskClick.Clicked(); })); } }
             else if (msg == WM_MOUSEMOVE && down)
             {
                 int dx = p.X - start.X, dy = p.Y - start.Y;
