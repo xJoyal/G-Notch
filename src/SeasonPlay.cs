@@ -10,6 +10,7 @@ partial class Season
     internal partial class World
     {
         class Sky { public double X, Y, U, V, Age; } readonly List<Sky> sky = new List<Sky>(); bool held; double jar, marked;
+        internal Point Some { get { var b = all.First(q => q.Y > 60 && q.Y < h - 200 && q.X > 60 && q.X < w - 500); return new Point(b.X, b.Y); } }   // where one of them is
         internal int Caught { get { return all.Count(b => b.Caught); } } internal int Aloft { get { return sky.Count; } }
         static bool Light(int kind) { return kind == 1 || kind == 4 || kind == 5; }   // things that lie down, and that a hand can throw
 
