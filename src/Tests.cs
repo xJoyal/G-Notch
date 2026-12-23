@@ -172,7 +172,7 @@ static class Tests
 
     static void Paper_(Action<string, bool> check)
     {
-        string kept = Settings.Get("typewriter.light", ""); var w = Typewriter.Pictured(0, "One line\nand a second one"); var one = Typewriter.Last; check("typewriter: the last letter stands under the hammer", Math.Abs(one.Item1) < 1 && Math.Abs(one.Item2) < 1); check("typewriter: found by its name, and by nothing else", Typewriter.Say("typewriter").Any() && !Typewriter.Say("write to mum").Any()); Settings.Hold("typewriter.light", kept.Length == 0 ? "0" : kept);
+        string kept = Settings.Get("typewriter.light", ""); var w = Typewriter.Pictured(0, "One line\nand a second one"); var one = Typewriter.Last; check("typewriter: the last letter stands under the hammer", Math.Abs(one.Item1) < 1 && Math.Abs(one.Item2) < 1); check("typewriter: every key has its place in the picture", "1234567890QWERTYUIOPASDFGHJKLZXCVBNM ".All(k => { var r = Typewriter.KeyBox(k); return r.Width > 60 && r.X > 100 && r.X + r.Width < 1820 && r.Y > 540 && r.Y < 1080; })); check("typewriter: found by its name, and by nothing else", Typewriter.Say("typewriter").Any() && !Typewriter.Say("write to mum").Any()); Settings.Hold("typewriter.light", kept.Length == 0 ? "0" : kept);
     }
 
     static void Trim_(Action<string, bool> check)
