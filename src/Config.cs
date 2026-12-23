@@ -69,7 +69,7 @@ class ConfigWindow : Window
 
         Action<string, string, string, bool, string, Action<StackPanel>> add = (g, t, sub, screen, words, build) => sections.Add(new Section { Glyph = g, Title = t, Sub = sub, Screen = screen, Words = words, Build = build });
         add("\uE80F", "General", "", false, "screen monitor display second startup battery charger standby idle on off guide data update version download new release", General);
-        add("\uE790", "Appearance", "Your colour and the notch's surface.", false, "theme surface glass acrylic white black graphite rose lavender peach sakura candy colour color accent wheel brightness dark light mode night sunset movement motion animation calm spring", Appearance);
+        add("\uE790", "Appearance", "Your colour and the notch's surface.", false, "theme surface glass acrylic white black graphite rose lavender peach sakura candy colour color accent wheel cursor trail comet stardust ribbon bubbles brightness dark light mode night sunset movement motion animation calm spring", Appearance);
         add("\uE8D6", "Music and lyrics", "What plays along on your desktop and in the notch.", false, "template orbit edge glow microdots vinyl cassette tape half record cascade stage video youtube lyrics kinetic fisheye code messages ascii letters stream constellation clock highlighter poster liked favourite songs spotify chrome helper extension layout player source hidden never show", MusicPage);
         add("\uE8EA", "Phone sharing", "Send photos and files from your phone, or use it as a remote.", false, "iphone android wifi qr code remote trackpad effects rainbow aurora portal meteor volcano wave goal plane germu fetch dig balloons firewall", PhonePage);
         add("\uE737", "Notch", "The island at the top of your screen.", true, "park parked windows breaks eyes rest stand virtual desktops shake files shelf private screen share sharing record hide typing language script progress classic minimal style germu mascot size floating thin alerts volume notifications privacy camera microphone meeting calendar downloads headphones call game", Notch);
@@ -78,7 +78,7 @@ class ConfigWindow : Window
         add("\uE774", "World clock", "The time in your country and anywhere else.", true, "world clock time zone country city cities timezone local utc", ClocksPage);
         add("\uE91B", "Wallpaper and clock", "What is behind your icons.", true, "wallpaper photo live video wikimedia ascii date time clock crystal flip analog stacked words ring neon month layout drag resize", Looks);
         add("\uE916", "Focus and health", "Timer, water, reminders and daily tasks.", true, "focus shield distract veil block screen time apps used today pomodoro break water glasses reminder reminders daily task tasks routine repeat", Focus);
-        add("\uE765", "Shortcuts", "", true, "keys keyboard mouse hotkeys hot corners corner own record paste text snippet open app web alt drag move resize window", Keys);
+        add("\uE765", "Shortcuts", "", true, "keys keyboard mouse hotkeys hot corners corner own record paste text snippet open app web alt drag move resize throw toss window", Keys);
         add("\uE946", "About", "", true, "version services remove undo", About);
 
         ThinBars(this);
@@ -302,6 +302,8 @@ class ConfigWindow : Window
 
         p.Children.Add(Set.Head("Movement")); c = Set.Card(p); Action<bool> sample; var tile = Motions.Sample(out sample);
         Set.Row(c, "How things move", Motions.Any ? "Full has springs. Calm has short, plain fades." : "Windows' animation effects are off, so nothing moves.", Set.Side(tile, Set.Choice(new[] { "Full", "Calm" }, Motions.Calm ? 1 : 0, n => { Settings.Set("motion.calm", n == 1); sample(n == 1); })));
+
+        Set.Row(c, "Cursor trail", "Something follows your cursor. It rests in full screen.", Set.Choice(CursorTrail.Names, CursorTrail.Kind, n => Settings.Set("trail.kind", n)));
 
         p.Children.Add(Set.Head("Notch surface"));
         c = Set.Card(p); double f = Settings.Num("notch.bright", 1); var fills = new List<Border>(); int cur = global::Notch.Surface();
@@ -756,6 +758,7 @@ class ConfigWindow : Window
         Set.SwitchRow(c, "New Year fireworks", "At midnight on 31 December, over the screen. Never over a full-screen app.", "party.newyear", Settings.Bool("party.newyear", true));
         Set.SwitchRow(c, "Find the cursor", "Tap Ctrl twice: the light goes down and rings run to where it is.", "cursor.find", Settings.Bool("cursor.find", true));
         Set.Row(c, "Ring", "Your favourite apps and tools in a ring around the cursor. Give it a shortcut below, or a corner of the screen.", Set.Button("Choose what is in it", () => App.Open(new RingEdit())));
+        Set.SwitchRow(c, "Throw windows", "Let go of a window while your hand still moves, and it glides on and bounces softly off the edges. A click stops it.", "toss.on", Settings.Bool("toss.on", false));
         Set.SwitchRow(c, "Move windows with Alt", "Hold Alt and drag anywhere in a window, or with the right button to resize it. Apps then get no Alt+click.", "altdrag.on", Settings.Bool("altdrag.on", false));
         MyKeys.Card(p, (t, f, done) => Pick(t, f, done), Again);
         p.Children.Add(Set.Head("Hot corners")); c = Set.Card(p); Set.Row(c, "Rest the cursor in a corner of the screen", "Click a corner to choose what it does. Not in games or full screen.", null); c.Children.Add(Corners.Picture());

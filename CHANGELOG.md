@@ -4,6 +4,23 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.0
+
+#### Added
+- **Throw windows:** let go of a window while your hand still moves, and it glides on and bounces softly off the edges, with a puff of snow in winter. A click stops it. Off at first: Settings > Shortcuts, or `throw windows`.
+- **Cursor trail:** a comet, stardust, a ribbon, bubbles or snow follows your cursor, with a small burst on every click. Off at first: Settings > Appearance, or `trail`.
+
+#### Changed
+- **The Christmas lights dance to your song** while music plays: bass in the middle, high notes at the ends.
+
+### v2.9
+
+#### Added
+- **Santa** flies over from the 24th to the 26th with four reindeer and drops a present on one of your windows. Click it to open it, there is a small surprise inside. Type `santa` to call him.
+- **Christmas tree** in the snow: click it to hang a ball, drag it to where you want it. `tree` puts it up or away.
+- **Icicles** under the notch, and now and then a drop.
+- **Fireworks:** spheres, rings, hearts, stars and willows with `fireworks`. On New Year's Eve the last seconds are counted down and they start by themselves.
+
 ### v2.8
 
 #### Added

@@ -51,6 +51,8 @@ partial class DockBar : Window
         w.Left = Settings.DockSide == 1 ? r.Right + 12 : r.Left - 12 - ww;
         w.Top = Math.Max(Scr.T + 8, Math.Min(Scr.B - wh - 8, r.Top + r.Height / 2 - wh / 2));
     }
+    // the bar as you see it, when it stands at the bottom
+    internal static Rect Seen() { if (Settings.DockSide != 0 || Application.Current == null) return Rect.Empty; foreach (Window w in Application.Current.Windows) { var d = w as DockBar; if (d != null && d.IsVisible && !d.tucked && d.glass.ActualWidth > 80 && PresentationSource.FromVisual(d.glass) != null) return ScreenRect(d.glass); } return Rect.Empty; }
     static Rect ScreenRect(FrameworkElement el)
     {
         double k = Scr.K;

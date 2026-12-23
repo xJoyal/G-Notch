@@ -95,7 +95,8 @@ static class Beat
     static int heardAt;
     public static bool Notch { set { if (value == notch) return; notch = value; if (value) wake.Set(); } }
     // Moves the bars (0..1) to the sound since the last look; false when there is no sound to follow.
-    public static bool Bars(double[] bars) { if (Environment.TickCount - heardAt > 500) return false; meter.Take(bars); return true; }
+    public static bool Bars(double[] bars) { if (Environment.TickCount - heardAt > 500) return false; meter.Take(bars); last = (double[])bars.Clone(); lastAt = Environment.TickCount; return true; }
+    static double[] last; static int lastAt; public static double[] Now { get { return last != null && Environment.TickCount - lastAt < 300 ? last : null; } }   // the bars as the notch shows them, or null
 
     // Each quarter of the notes is stretched over its own recent range, so a quiet song and a loud one both fill the bars.
     internal class Meter
