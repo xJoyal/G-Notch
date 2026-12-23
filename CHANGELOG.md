@@ -10,7 +10,7 @@ All changes to G-Notch, newest first, grouped by date.
 - **Typewriter:** a note on a sheet of paper in an old typewriter, over the whole screen. The paper moves under the hammer with every letter, the keys go down and the ribbon turns. By lamp, moonlight or candle, or at night with your cursor as a torch. Type `typewriter`, or use its button in your notes. It is saved as a normal note.
 
 #### Changed
-- The snow needs less of the processor.
+- Snow, confetti and the other things that fall take about a third of the processor time they did.
 
 ### v2.7
 

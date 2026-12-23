@@ -33,8 +33,11 @@ partial class Season
         // how high the snow stands in front of the blade
         double Wedge { get { return truck == null ? 0 : Math.Min(46, 5 + Math.Sqrt(truck.Load) * 1.35); } }
 
-        // the snow on the ground: columns, straight into the window's memory
-        void Ground(Flurry f, double k) { var s = Floor; if (s == null) return; var a = s.Heap; f.Columns(x => { double at = x / k / Cell; int i = Math.Min(a.Length - 1, (int)at), j = Math.Min(a.Length - 1, i + 1); return (a[i] + (a[j] - a[i]) * (at - i)) * k; }); }
+        // the snow that lies, on windows and on the ground: columns, straight into the picture's memory
+        void Ground(Flurry f, double k)
+        {
+            foreach (var s in shelves.Values) { var a = s.Heap; double x0 = s.T.L * k, step = 1 / (k * Cell); Func<int, double> high = x => { double at = Math.Max(0, (x - x0) * step); int i = Math.Min(a.Length - 1, (int)at), j = Math.Min(a.Length - 1, i + 1); return (a[i] + (a[j] - a[i]) * (at - (int)at)) * k; }; int foot = (int)Math.Round((s.T.Y + (s.T.H == IntPtr.Zero ? 0 : 1)) * k); foreach (var p in s.T.Seen) f.Columns((int)Math.Round(p[0] * k), (int)Math.Round(p[1] * k), foot, high); }
+        }
         void Truck_(Flurry f, double k)
         {
             if (truck == null) return; var c = truck; int way = c.Way, tall = (int)Wedge, blink = c.Hum * 2.4 % 1 < .5 ? 1 : 0; double hop = .5 * Math.Sin(c.Hum * 21);
