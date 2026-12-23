@@ -6,7 +6,7 @@
 <p align="center">G-Notch puts a small island at the top of your Windows 11 screen, with your music, timers, messages and quick tools.<br>If you like, it adds a dock in place of the taskbar and a desktop that moves with your music. Free and open source.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.1-FFD60A" alt="Version 2.1">
+  <img src="https://img.shields.io/badge/version-2.3-FFD60A" alt="Version 2.3">
   <img src="https://img.shields.io/badge/Windows-11-0A84FF" alt="Windows 11">
   <img src="https://img.shields.io/badge/channel-beta-FF9F0A" alt="Beta">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-34C759" alt="Licence: GPL-3.0"></a>
@@ -51,6 +51,7 @@
 **Wallpaper**
 - Photos and moving wallpapers by kind or by your own words, to choose over the whole screen in eleven arrangements.
 - Any photo or live video as moving text art, and a new video every day if you like.
+- Seasons by the calendar: snow that settles on your windows, petals, rain, leaves and festival lamps.
 
 **Study**
 - Focus timer with subjects and sounds, and a shield for apps that distract you.

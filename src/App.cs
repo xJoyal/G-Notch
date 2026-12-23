@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v2.1";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v2.3";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -121,6 +121,7 @@ static class App
         else if (what.StartsWith("tap ")) foreach (char ch in what.Substring(4)) { Paws.Key(ch, true); Paws.Key(ch, false); }
         else if (what == "time pages") { var sw = Stopwatch.StartNew(); var cw = new ConfigWindow(); cw.Show(); cw.UpdateLayout(); Log("settings: opened in " + sw.ElapsedMilliseconds + " ms"); Log("settings: " + cw.Times()); cw.Close(); }
         else if (what == "room" || what == "room work") { StudyRoom.Pretend = what.Length > 4; StudyRoom.Start(); }
+        else if (what == "edgelight") Open(new EdgeLightPanel()); else if (what == "soundboard") Open(new SoundboardPanel());
         else if (what == "reel test") { string rf = Path.Combine(Path.GetTempPath(), "gn-reel.mp4"); var rw = Stopwatch.StartNew(); double at0 = -1; Task.Run(() => VideoOut.Record(Recorder.Tall(Scr.Px), rf, () => at0 >= 0 && rw.Elapsed.TotalSeconds > at0 + 2, "", () => at0 = rw.Elapsed.TotalSeconds)).ContinueWith(x => Log("reel test: " + (x.Exception == null ? new FileInfo(rf).Length / 1024 + " KB" : x.Exception.GetBaseException().Message))); }
         else if (what == "lettercam") LetterCam.Start();
         else if (what.StartsWith("halo")) { if (what.Length > 5) Settings.Hold("halo.style", what.Substring(5)); Halo.Flash(true); }
@@ -239,7 +240,7 @@ static class App
         then(Desk.Start);
         then(DeskWidgets.Start);
         then(ScreenTime.Start); then(Recap.Start); then(Sounds.Start); then(Shield.Start); then(VoiceNote.Start); then(AutoStandby.Start); then(ScriptShow.Start); then(Corners.Start); then(AutoDark.Start); then(Shake.Start); then(Desktops.Start);
-        then(Outside.Start); then(Paws.Start); then(Halo.Start); then(Walls.Start); if (Environment.GetCommandLineArgs().Contains("--bench")) then(Bench);
+        then(Outside.Start); then(Paws.Start); then(EdgeLight.Start); then(Season.Start); then(Halo.Start); then(Walls.Start); if (Environment.GetCommandLineArgs().Contains("--bench")) then(Bench);
         if (Tracing) then(() => { string ask = Path.Combine(Path.GetTempPath(), "germu-open.txt"); var look = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; look.Tick += (s, e) => { if (!File.Exists(ask)) return; string w = File.ReadAllText(ask).Trim(); File.Delete(ask); Show_(w); }; look.Start(); });   // for tests: opens a panel by name
         then(() => Task.Delay(5000).ContinueWith(x => System.Runtime.ProfileOptimization.StartProfile(null)));   // saves it now: Windows only does so when the app closes, and a sign-out ends it before that
         then(() => Task.Delay(8000).ContinueWith(x => { try { Update.Clear(); } catch (Exception) { } }));   // an update's leftovers, once its installer has closed

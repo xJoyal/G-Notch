@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-23
 
+### v2.3
+
+#### Added
+- **Seasons:** snow falls and settles on top of your windows until a snowman stands there, and comes down when you move them. Petals in spring, rain in the monsoon, fireflies, leaves in autumn, hearts before Valentine's day and lamps at Diwali. The calendar decides by itself, or you choose one. In **Settings > Wallpaper and clock**.
+
+### v2.2
+
+#### Added
+- **Edge light:** a soft bright frame round the screen that lights your face in video calls, by itself while an app uses the camera or when you say so. Warm to cold, thin to wide. It steps aside where the cursor is, and others don't see it when you share the screen. In Tools, or type `edge light`.
+- **Soundboard:** twelve sounds for the right moment, from ba dum tss to a sad trombone, on a click or the keys 1 to =. In Tools, or type `soundboard`.
+
 ### v2.1
 
 #### Added

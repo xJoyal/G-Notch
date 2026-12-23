@@ -658,10 +658,16 @@ class ConfigWindow : Window
                 string pic = files.FirstOrDefault(x => Array.IndexOf(new[] { ".jpg", ".jpeg", ".png", ".bmp" }, Path.GetExtension(x).ToLowerInvariant()) >= 0); if (pic != null) useArt(pic);
             };
         }
-        p.Children.Add(Set.Head("Date and time"));
+        Seasons(p); p.Children.Add(Set.Head("Date and time"));
         Set.Gallery(p, 4, new[] { "Crystal", "Flip cards", "Analog", "Stacked", "In words", "Seconds ring", "Neon outline", "Month card" }, i => Set.Thumb("clock-" + Scene.Clocks[i]), Math.Max(0, Array.IndexOf(Scene.Clocks, Settings.Get("clock.style", "glass"))), n => Settings.Set("clock.style", Scene.Clocks[n]));
         LayoutRow(Set.Card(p));
         p.Children.Add(Set.Note("The clock is white, or your colour once you pick one in Appearance."));
+    }
+    void Seasons(StackPanel p)
+    {
+        p.Children.Add(Set.Head("Season")); var c = Set.Card(p); string mode = Season.Mode; int now = Season.Of(DateTime.Now); Set.Row(c, "Seasonal effects", mode == "Off" ? "Snow that settles on your windows, blossom, rain, fireflies, leaves and festival lamps, each in its time of the year." : "By itself the calendar decides: now it is time for " + Season.Names[now].ToLowerInvariant() + ". It rests in full screen, on a low battery and while you are away.", Set.Switch(mode != "Off", on => { Settings.Set("season.mode", on ? "Automatic" : "Off"); Again(); })); if (mode == "Off") return;
+        var row = new WrapPanel { Margin = new Thickness(16, 2, 10, 12) }; foreach (string n in new[] { "Automatic" }.Concat(Season.Names)) { string name = n; int i = Array.IndexOf(Season.Names, n); var t = UI.Text(n, 12.5, null, FontWeights.SemiBold); t.Foreground = n == mode ? (Brush)UI.OnAccent : Skin.Text; var s = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(11, 6, 13, 7) }; var pic = Emoji.Picture(i < 0 ? 0x1F4C5 : Season.Looks[i], 17); pic.Margin = new Thickness(0, 0, 7, 0); s.Children.Add(pic); s.Children.Add(t); var b = UI.Clickable(s, 14, () => { Settings.Set("season.mode", name); Again(); }, null); b.Background = n == mode ? (Brush)UI.Accent : Skin.Line; b.Margin = new Thickness(0, 0, 7, 7); System.Windows.Automation.AutomationProperties.SetName(b, n); row.Children.Add(b); } c.Children.Add(row);
+        Set.Row(c, "How much", null, Set.Choice(new[] { "Little", "Normal", "Lots" }, Season.Much, v => Settings.Set("season.much", v)));
     }
     void Letters(StackPanel c)
     {

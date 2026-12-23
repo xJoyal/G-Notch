@@ -46,3 +46,19 @@ The weather is for the place you are; type another city under **Weather city**.
 ---
 
 [← The dock](dock.md) &nbsp;|&nbsp; [All pages](README.md) &nbsp;|&nbsp; [Music and lyrics →](music-and-lyrics.md)
+
+## Seasons
+
+Snow falls and settles on top of your windows until a snowman stands there. Move a window, and its snow comes down. The calendar decides what it is time for:
+
+| When | What |
+|---|---|
+| December to February | Snow, with coloured lights in the holidays |
+| 7 to 14 February | Hearts |
+| March and April | Petals |
+| May | Fireflies |
+| June to August | Rain |
+| September to November | Leaves |
+| Around Diwali | Oil lamps and sparks |
+
+Choose another one, less or more of it, or none in **Settings > Wallpaper and clock > Season**. Clicks go through it. It rests in full screen, on a low battery and while you are away.
