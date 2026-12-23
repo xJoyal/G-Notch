@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.13
+
+#### Added
+- **Living wallpapers with their sound:** rain at the window, waves by the sea, a fire in the village, the hum of the train, a summer night in the forest. Only while you see the desktop, and never over your music. Off at first: Settings > Wallpaper and clock.
+
 ### v3.12
 
 #### Fixed
