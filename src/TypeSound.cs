@@ -27,7 +27,7 @@ static class TypeSound
     // from the keyboard hook, for every key: only queues
     public static void Key(int vk, bool press) { int kind = chosen; if (vk < 0 || vk > 255 || vk >= 0xAD && vk <= 0xB7) return; if (kind == 0 || Mute) { down[vk] = false; return; } if (press == down[vk]) return; down[vk] = press; Play(kind, vk, press); }   // a held key repeats, and is silent
     // a longer sound of someone else, at this pitch; the same output, the same thread
-    public static Voice Note(float[] wave, double step, double loud, double x) { if (Environment.TickCount - broken < 0) return null; var v = new Voice { From = wave, Step = step, L = (float)(loud * Math.Sqrt(1 - x * .6)), R = (float)(loud * Math.Sqrt(.4 + x * .6)) }; lock (voices) { if (voices.Count > 22) voices.RemoveAt(0); voices.Add(v); Wake(); } wake.Set(); return v; }
+    public static Voice Note(float[] wave, double step, double loud, double x) { if (Soak.On || Environment.TickCount - broken < 0) return null; var v = new Voice { From = wave, Step = step, L = (float)(loud * Math.Sqrt(1 - x * .6)), R = (float)(loud * Math.Sqrt(.4 + x * .6)) }; lock (voices) { if (voices.Count > 22) voices.RemoveAt(0); voices.Add(v); Wake(); } wake.Set(); return v; }
     // opens the output ahead of the first note: that takes a moment. It stays open while Mute is on
     public static void Ready() { lock (voices) Wake(); wake.Set(); }
     static void Wake() { if (playing) return; playing = true; new Thread(Run) { IsBackground = true, Priority = ThreadPriority.AboveNormal, Name = "typing" }.Start(); }

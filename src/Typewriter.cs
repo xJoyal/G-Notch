@@ -24,7 +24,7 @@ class Typewriter : Big
      readonly StackPanel moods = new StackPanel { Orientation = Orientation.Horizontal }; readonly TextBlock count = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold }; readonly Grid bar = new Grid { Margin = new Thickness(40, 30, 40, 0), VerticalAlignment = VerticalAlignment.Top }; readonly DispatcherTimer flicker = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
     int light; double x, y, vx, vy, toX, toY, t, lineAt = -1, flame = 1, torch, torchTo; Point hand; bool placed; readonly bool blank; DateTime touched = DateTime.Now; readonly SpringRun run;
 
-    public static void Start(Notes.Note n) { Notes.Shown = n; App.Open(new Typewriter(n)); }
+    public static void Start(Notes.Note n) { Notes.Shown = n; try { App.Open(new Typewriter(n)); } catch (System.IO.IOException e) { App.Log("typewriter: " + e.Message); Osd.Show("\uE783", "The typewriter's pictures are missing", -1); } }
     public static void Fresh() { Notes.Look(); Start(Notes.New()); }
     public Typewriter(Notes.Note n) : base("Typewriter")
     {

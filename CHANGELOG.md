@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.14
+
+#### Fixed
+- When files of the typewriter are missing, it says so instead of stopping with an error.
+
 ### v3.13
 
 #### Added

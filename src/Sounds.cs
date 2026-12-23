@@ -22,7 +22,7 @@ static class Sounds
 
     public static double Volume { get { return Settings.Num("sound.vol", .5); } }
     public static void Loud(double v) { if (player != null) player.Goal = Gain(v); }   // while the slider moves; the setting is written when it rests
-    static double Gain(double v) { return v * v; }   // evenly spaced to the ear
+    static double Gain(double v) { return Soak.On ? 0 : v * v; }   // evenly spaced to the ear
     public static void Play(string id) { Begin(id); byFocus = false; if (Settings.Get("sound.last", "") != id) Settings.Set("sound.last", id); }
     internal static void Begin(string id) { if (player != null) player.End(); player = new Player(id, Gain(Volume)); Now = id; if (Changed != null) Changed(); }
     public static void Stop() { if (player != null) player.End(); player = null; Now = null; byFocus = false; if (Changed != null) Changed(); }
