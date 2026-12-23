@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.15
+
+#### Added
+- **Koi pond,** a living wallpaper seen from above: nine koi, each with its own pattern, that come to your cursor, water lilies that open and close, petals on the water and rings where you move. By night the pond turns blue. `living pond`.
+
 ### v3.14
 
 #### Fixed
