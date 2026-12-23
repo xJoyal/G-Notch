@@ -438,6 +438,7 @@ class ConfigWindow : Window
         more.Visibility = Settings.MascotOn ? Visibility.Visible : Visibility.Collapsed;
         Set.Row(c, "Show Germu", "A line of light with two ears. She blinks, follows your cursor, sleeps late at night and turns green while charging.", Set.Side(more, Set.Switch(Settings.MascotOn, on => { Settings.Set("mascot.on", on); more.Visibility = on ? Visibility.Visible : Visibility.Collapsed; if (!on) acts.Visibility = Visibility.Collapsed; })));
         c.Children.Add(acts); Set.Row(c, "Let her out", "Now and then she peeks over the window you are in, or in from an edge of the screen. Click her and she is happy; right-click to send her home. Never in full screen.", Set.Switch(Outside.On, on => Settings.Set("pet.on", on)));
+        Set.Row(c, "Type along", "She sits at a small desk and her paws go down with your keys, left and right. Never which key. Drag her anywhere; right-click for her size.", Set.Switch(Paws.On, on => Settings.Set("pet.paws", on)));
 
         p.Children.Add(Set.Head("Extras")); c = Set.Card(p); hint = Set.Hint("Tap to switch one on or off."); var chips = new List<Set.Chip> {
             Set.Tap("\uE9E9", "Arrange", "Drag a window up to the notch and it opens into layouts. Windows' own bar in that spot is off meanwhile.", "arrange.on", Settings.Bool("arrange.on", true)),

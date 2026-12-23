@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-23
 
+### v2.0
+
+#### Added
+- **Germu types along:** she sits at a small desk and her paws go down with your keys, left and right. Quick typing makes her happy, a long rest makes her sleep. Only the side of a key counts, never which. Drag her anywhere, right-click for her size. Off at first: **Settings > Notch**, or type `paws`.
+
 ### v1.99
 
 #### Added

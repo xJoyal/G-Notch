@@ -28,6 +28,7 @@ Rest the cursor on it, or click it. How long you must rest is set by **Opens aft
 - **Quick tiles:** start a focus round, count a glass of water, disconnect a phone.
 - **Buttons:** widgets, tasks, timer, clipboard, shelf, tools, background apps, Control Center.
 - **Germu:** a line of light with two ears. She acts by herself, looks towards your cursor, turns gold when you point at her, sleeps with hanging ears at night and is green while charging.
+- **Let her out:** she peeks over your windows and in from the edges now and then. Click her, and she is happy. **Type along** gives her a small desk where her paws go down with your keys.
 
 ## Minimal
 

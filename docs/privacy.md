@@ -37,6 +37,8 @@
 
 Lyrics that were found are kept in `data\lyrics` on your PC: one small file for each song and app, with the lines, your shift and your choice, the last 300 songs. The file names are codes, not titles. Delete the folder whenever you like.
 
+**Germu types along** only hears that a key went down on the left or the right side. It never learns which key, and keeps nothing.
+
 Colours from the camera are read on your PC. The camera is on only while that tab, **What colour is it?** or the **Letters mirror** is open, and no picture is saved unless you press **Keep this picture**.
 
 The weather services get your place rounded to two decimals, about a kilometre. Every service sees your IP address, as with any web page. Read aloud, reading text from the screen and prayer times work on your PC.
