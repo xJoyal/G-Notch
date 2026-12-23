@@ -51,6 +51,12 @@ class Flurry : Form
     {
         var o = new List<int[]>(); var at = new Dictionary<int, int[]>(); foreach (var r in all) { if (r[2] - r[0] > side || r[3] - r[1] > side) { o.Add(r); continue; } int key = (r[1] + r[3]) / 2 / side * 1000 + (r[0] + r[2]) / 2 / side; int[] q; if (!at.TryGetValue(key, out q)) { at[key] = q = new[] { r[0], r[1], r[2], r[3] }; o.Add(q); continue; } q[0] = Math.Min(q[0], r[0]); q[1] = Math.Min(q[1], r[1]); q[2] = Math.Max(q[2], r[2]); q[3] = Math.Max(q[3], r[3]); } return o;
     }
+    // leaning a little: each column a bit higher or lower than the last. A third of what Turn costs; for slow sways
+    public void Lean(Sprite s, double x, double y, double lean)
+    {
+        int W = s.W, H = s.H, l = (int)Math.Round(x - W / 2.0), t = (int)Math.Round(y - H / 2.0), most = 0; var shift = new int[W]; for (int i = 0; i < W; i++) { shift[i] = (int)Math.Round((i - W / 2.0) * lean); most = Math.Max(most, Math.Abs(shift[i])); } int x0 = Math.Max(0, -l), x1 = Math.Min(W, w - l), y0 = Math.Max(0, t - most), y1 = Math.Min(h, t + H + most); if (x0 >= x1 || y0 >= y1) return; int[] px = s.Px;
+        for (int j = y0; j < y1; j++) { int o = j * w + l; for (int i = x0; i < x1; i++) { int v = j - t - shift[i]; if ((uint)v >= (uint)H) continue; uint c = (uint)px[v * W + i]; if (c == 0) continue; if (c >= 0xFF000000) { page[o + i] = (int)c; continue; } uint d = (uint)page[o + i], left = 256 - (c >> 24); page[o + i] = (int)(c + ((d & 0xFF00FF) * left >> 8 & 0xFF00FF | (d >> 8 & 0xFF00FF) * left & 0xFF00FF00)); } } were.Add(new[] { l + x0, y0, l + x1, y1 });
+    }
     // turned and sized while it is copied: x, y is where the point ox, oy of the sprite (from its middle, in its own pixels) comes to lie
     public void Turn(Sprite s, double x, double y, double angle, double sx, double sy, double solid, double ox = 0, double oy = 0)
     {

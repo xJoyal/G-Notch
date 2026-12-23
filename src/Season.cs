@@ -31,7 +31,7 @@ partial class Season : Window
     Season(int kind)
     {
         this.kind = kind; UI.Overlay(this, true); Title = "Season"; Left = Scr.L; Top = Scr.T; Width = Scr.W; Height = Scr.H; IsHitTestVisible = false; Content = world = new World(kind, Scr.W, Scr.H, Much, Festive(DateTime.Now)); Opacity = 0; SourceInitialized += (s, e) => Native.MakeClickThrough(new WindowInteropHelper(this).Handle);
-        beat.Tick += (s, e) => { double now = clock.Elapsed.TotalSeconds, dt = Math.Min(.1, now - was); was = now; if (now >= scan) { scan = now + .25; world.Tops(Find()); Behind(); } beat.Interval = TimeSpan.FromMilliseconds(world.Lively ? 15 : 33); var p = System.Windows.Forms.Control.MousePosition; world.Much = Much; world.Step(dt, new Point(p.X / Scr.K - Left, p.Y / Scr.K - Top)); if (flurry != null) { flurry.Seen = Opacity; flurry.Begin(); world.Fall(flurry, Scr.K); flurry.End(); } if (now - drawn >= world.Every || Opacity < 1 && !going) { drawn = now; world.InvalidateVisual(); } }; Loaded += (s, e) => { try { flurry = new Flurry(Scr.Px); flurry.Show(); } catch (Exception x) { App.Log("season: " + x.Message); } UI.Animate(this, OpacityProperty, 1, 900); beat.Start(); }; Closed += (s, e) => { beat.Stop(); grabs = new Grab[0]; if (flurry != null) flurry.Dispose(); };
+        beat.Tick += (s, e) => { double now = clock.Elapsed.TotalSeconds, dt = Math.Min(.1, now - was); was = now; if (now >= scan) { scan = now + .25; world.Tops(Find()); Behind(); } beat.Interval = TimeSpan.FromMilliseconds(world.Lively ? 15 : 40); var p = System.Windows.Forms.Control.MousePosition; world.Much = Much; world.Step(dt, new Point(p.X / Scr.K - Left, p.Y / Scr.K - Top)); if (flurry != null) { flurry.Seen = Opacity; flurry.Begin(); world.Fall(flurry, Scr.K); flurry.End(); } if (now - drawn >= world.Every || Opacity < 1 && !going) { drawn = now; world.InvalidateVisual(); } }; Loaded += (s, e) => { try { flurry = new Flurry(Scr.Px); flurry.Show(); } catch (Exception x) { App.Log("season: " + x.Message); } UI.Animate(this, OpacityProperty, 1, 900); beat.Start(); }; Closed += (s, e) => { beat.Stop(); grabs = new Grab[0]; if (flurry != null) flurry.Dispose(); };
     }
     void Out() { if (going) return; going = true; var a = new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(500)); a.Completed += (s, e) => Close(); BeginAnimation(OpacityProperty, a); }
 
@@ -121,7 +121,7 @@ partial class Season : Window
         bool Lights { get { return festive && kind == 0 && shelves.Count > 0 && !Native.IsZoomed(Native.GetForegroundWindow()); } }
         public void Fall(Flurry f, double k)
         {
-            if (kind == 0) Ground(f, k); if (Lights && rx != null) Lights_(f, k); if (kind == 6) for (int i = 0; i < 11; i++) { int part = (int)(((t * 2.1 + i * .37) % 1) * 24); f.Put(Of(-9000 - part, 60, k, g => Lamp(g, part / 24.0 * 6.2832)), w * (i + .5) / 11 * k, (h - 7) * k, 1); }
+            var sw = App.Tracing ? System.Diagnostics.Stopwatch.StartNew() : null; if (kind == 0) Ground(f, k); Lap(sw, 0); if (Lights && rx != null) Lights_(f, k); Lap(sw, 1); if (kind == 6) for (int i = 0; i < 11; i++) { int part = (int)(((t * 2.1 + i * .37) % 1) * 24); f.Put(Of(-9000 - part, 60, k, g => Lamp(g, part / 24.0 * 6.2832)), w * (i + .5) / 11 * k, (h - 7) * k, 1); }
             foreach (var b in all)
             {
                 double x = b.X * k, y = b.Y * k; if (kind == 0 && b.S > 6 && !b.Loose) { int z = (int)b.S; f.Put(Of(-700 - z, z * 1.5 + 2, k, g => g.DrawEllipse(new RadialGradientBrush(Color.FromArgb(0x78, 255, 255, 255), Color.FromArgb(0, 235, 245, 255)), null, new Point(), z * 1.5, z * 1.5)), x, y, 1); }   // close to the eye: large and soft
@@ -132,8 +132,9 @@ partial class Season : Window
                 else { int turn = (int)Math.Round(((b.A % 360) + 360) % 360 / 12) % 30, flat = (int)Math.Round(5 * Math.Abs(Math.Cos(b.Age * 1.7 + b.P))), z = (int)Math.Round(b.S / 1.5); double q = z * 1.5; f.Put(Of(((z * 6 + flat) * 30 + turn) * 4 + b.K, q * 1.3 + 2, k, g => Thing(g, 0, 0, turn * 12, q, b.K, .35 + .13 * flat)), x, y, 1); }
             }
             foreach (var b in splashes) { int u = Math.Min(6, (int)(b.Age / .04)); double v = u / 7.0; f.Put(Of(-1 - u, 16, k, g => { foreach (int q in new[] { -1, 1 }) g.DrawLine(wet, new Point(q * 3.4 * v * 2, 6 - 6 * Math.Sin(v * 3.14)), new Point(q * 3.4 * (v * 2 + .7), 5 - 6 * Math.Sin(v * 3.14))); }), b.X * k, (b.Y - 6) * k, 1 - v); }
-            if (kind == 0) { Festive_(f, k); Truck_(f, k); Toys_(f, k); } else Hands_(f, k);
+            Lap(sw, 2); if (kind == 0) { Festive_(f, k); Lap(sw, 3); Truck_(f, k); Toys_(f, k); } else Hands_(f, k); Lap(sw, 4); if (sw != null && ++laps == 200) { App.Log("season ms a picture: ground, lights, flakes, ice and tree, toys = " + string.Join(" / ", lap.Select(q => (q / 200).ToString("0.00")))); laps = 0; Array.Clear(lap, 0, 5); }
         }
+        readonly double[] lap = new double[5]; int laps; void Lap(System.Diagnostics.Stopwatch sw, int i) { if (sw == null) return; lap[i] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
         // how often what lies there has to be drawn again
         public double Every { get { return kind == 0 ? 1e9 : .4; } }
         // the snowman, his feet at 0, 0; w: how far his arm and scarf have waved, 0 to 1

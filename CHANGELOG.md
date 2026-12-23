@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.7
+
+#### Changed
+- The snow, the lights and the tree need about a third less of the processor.
+
 ### v3.6
 
 #### Added

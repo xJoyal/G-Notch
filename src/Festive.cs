@@ -36,7 +36,7 @@ partial class Season
             foreach (var g in gifts.ToList())
             {
                 g.Age += dt; if (g.Open > 0) { g.Open += dt; if (g.Open > 1.1) gifts.Remove(g); continue; } if (!g.Air) { Shelf_ on; if (!shelves.TryGetValue(g.On, out on) || !Seen(on.T, g.X)) { g.Air = true; g.V = -60; g.W = 60; } else { g.X = on.T.L + g.Dx; g.Y = Top(on, g.X) - 11; g.A += (0 - g.A) * Math.Min(1, dt * 9); if (g.Age > 900) gifts.Remove(g); continue; } }
-                double y0 = g.Y + 11; g.V = Math.Min(330, g.V + 620 * dt); g.U *= Math.Pow(.4, dt); g.X += g.U * dt; g.Y += g.V * dt; g.A += g.W * dt; var s = g.V > 0 ? Under(g.X, y0 - 4, g.Y + 11, 5) : null; if (s != null) { g.Air = false; g.On = s.T.H; g.Dx = g.X - s.T.L; g.A = ((g.A % 360) + 540) % 360 - 180; Puff(g.X, g.Y + 11, 8, 80); } else if (g.Y > h + 60) gifts.Remove(g);
+                double y0 = g.Y + 11; g.V = Math.Min(330, g.V + 620 * dt); g.U *= Math.Pow(.4, dt); g.X += g.U * dt; g.Y += g.V * dt; g.A += g.W * dt; var s = g.V > 0 ? Under(g.X, y0 - 4, g.Y + 11, 5) : null; if (s != null) { g.Air = false; if (App.Tracing) App.Log("present at " + (int)(g.X * Scr.K) + " " + (int)(g.Y * Scr.K)); g.On = s.T.H; g.Dx = g.X - s.T.L; g.A = ((g.A % 360) + 540) % 360 - 180; Puff(g.X, g.Y + 11, 8, 80); } else if (g.Y > h + 60) gifts.Remove(g);
             }
             if (pulling) { if ((hand - pressed).Length > 7) pulled = true; if (pulled) { treeX = Math.Max(70, Math.Min(w - 70, treeX + (hand.X - pressed.X))); pressed = hand; } }
         }
