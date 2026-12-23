@@ -84,7 +84,9 @@ static class Morph
     }
     // the picture of the last window that went, for ten minutes: so it can come back the way it left
     static IntPtr kept; static int[] keptPic; static System.Drawing.Rectangle keptAt; static readonly System.Windows.Threading.DispatcherTimer forget = Forget(); static System.Windows.Threading.DispatcherTimer Forget() { var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(10) }; t.Tick += (s, e) => { t.Stop(); keptPic = null; kept = IntPtr.Zero; }; return t; }
-    internal static bool Has(IntPtr w, System.Drawing.Rectangle at) { return Style > 0 && Motions.Full && keptPic != null && kept == w && System.Drawing.Rectangle.Intersect(Scr.Px, at) == keptAt; }
+    internal static bool Has(IntPtr w, System.Drawing.Rectangle at) { return Style > 0 && Motions.Full && keptPic != null && kept == w && Near(System.Drawing.Rectangle.Intersect(Scr.Px, at), keptAt); }
+    // the same place: Windows counts a border you cannot see, up to a dozen pixels wide
+    internal static bool Near(System.Drawing.Rectangle a, System.Drawing.Rectangle b) { return Math.Abs(a.Left - b.Left) < 14 && Math.Abs(a.Top - b.Top) < 14 && Math.Abs(a.Right - b.Right) < 14 && Math.Abs(a.Bottom - b.Bottom) < 14; }
     // backwards; bring: the window itself appears under its picture, which then fades
     internal static bool Return(Zoom.RECT icon, Action bring, Action done)
     {

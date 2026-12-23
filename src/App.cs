@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.11";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.12";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -123,7 +123,7 @@ static class App
         else if (what == "room" || what == "room work") { StudyRoom.Pretend = what.Length > 4; StudyRoom.Start(); }
         else if (what == "edgelight") Open(new EdgeLightPanel()); else if (what == "soundboard") Open(new SoundboardPanel());
         else if (what == "confetti") Confetti.Throw(170);
-        else if (what.StartsWith("led ")) LedBoard.Start(what.Substring(4)); else if (what == "typewriter") Typewriter.Fresh(); else if (what == "plough") Season.Plough(); else if (what == "hello") TitleCard.Hello(); else if (what.StartsWith("title ")) TitleCard.Show(what.Substring(6), "A line below it", false); else if (what.StartsWith("newsong ")) TitleCard.Show(what.Substring(8), "Paper Coast", true); else if (what == "santa") Season.Santa(); else if (what == "tree") Season.Tree(); else if (what.StartsWith("fireworks")) Fireworks.Start(8); else if (what == "count") CountIn.Start(3, null); else if (what.StartsWith("rain ")) EmojiRain.Start(EmojiRain.Code(what.Substring(5)));
+        else if (what.StartsWith("led ")) LedBoard.Start(what.Substring(4)); else if (what == "typewriter") Typewriter.Fresh(); else if (what == "window back" || what == "window away") { var tw = Native.FindWindow("Notepad", null); var at = new Zoom.RECT { Left = 8, Top = 500, Right = 52, Bottom = 544 }; if (tw != IntPtr.Zero && what == "window away") Zoom.Minimize(tw, at); else if (tw != IntPtr.Zero) Zoom.Restore(tw, at, () => Native.ShowWindow(tw, 9)); } else if (what == "bolt") Season.Storm(); else if (what == "plough") Season.Plough(); else if (what == "hello") TitleCard.Hello(); else if (what.StartsWith("title ")) TitleCard.Show(what.Substring(6), "A line below it", false); else if (what.StartsWith("newsong ")) TitleCard.Show(what.Substring(8), "Paper Coast", true); else if (what == "santa") Season.Santa(); else if (what == "tree") Season.Tree(); else if (what.StartsWith("fireworks")) Fireworks.Start(8); else if (what == "count") CountIn.Start(3, null); else if (what.StartsWith("rain ")) EmojiRain.Start(EmojiRain.Code(what.Substring(5)));
         else if (what == "reel test") { string rf = Path.Combine(Path.GetTempPath(), "gn-reel.mp4"); var rw = Stopwatch.StartNew(); double at0 = -1; Task.Run(() => VideoOut.Record(Recorder.Tall(Scr.Px), rf, () => at0 >= 0 && rw.Elapsed.TotalSeconds > at0 + 2, "", () => at0 = rw.Elapsed.TotalSeconds)).ContinueWith(x => Log("reel test: " + (x.Exception == null ? new FileInfo(rf).Length / 1024 + " KB" : x.Exception.GetBaseException().Message))); }
         else if (what == "lettercam") LetterCam.Start();
         else if (what.StartsWith("halo")) { if (what.Length > 5) Settings.Hold("halo.style", what.Substring(5)); Halo.Flash(true); }

@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.12
+
+#### Fixed
+- A window you minimized from the dock comes back the way it left, too.
+
 ### v3.11
 
 #### Added
