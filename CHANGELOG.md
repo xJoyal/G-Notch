@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v2.8
+
+#### Added
+- **Typewriter:** a note on a sheet of paper in an old typewriter, over the whole screen. The paper moves under the hammer with every letter, the keys go down and the ribbon turns. By lamp, moonlight or candle, or at night with your cursor as a torch. Type `typewriter`, or use its button in your notes. It is saved as a normal note.
+
+#### Changed
+- The snow needs less of the processor.
+
 ### v2.7
 
 #### Added
@@ -12,7 +20,6 @@ All changes to G-Notch, newest first, grouped by date.
 
 #### Changed
 - **Snow that falls:** minimize, close or move a window, and its snow drops onto the next window below, or on the ground. Snowmen fall with it when the window jumps away.
-- The snow needs less of the processor.
 
 #### Fixed
 - Large snowmen stand on their feet and keep their crown.

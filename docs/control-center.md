@@ -141,6 +141,7 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 
 - **Draw:** pen, marker, arrow, box and eraser. Freeze the screen, copy it as a picture, or use **Spotlight** to dim everything but the place around the cursor. **Esc** ends it.
 - **Recordings** come from the screen G-Notch lives on and land in `Videos\G-Notch`. Two switches add the sound of your PC and your voice; both are off at first.
+- **Typewriter:** type `typewriter`, or click its button in your notes. The note lies on paper over the whole screen, by lamp, moonlight, candle or at night. Esc puts it away, saved.
 - **Voice notes** land in `Music\G-Notch`, named by date and class.
 - **Read aloud** uses Windows' own voice for the text you copied, lights up each word, and makes your music quieter meanwhile.
 
