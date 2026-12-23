@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.8
+
+#### Added
+- **Living wallpapers answer your cursor:** wipe the mist off the rainy window and it slowly comes back, the sea ripples under it, fireflies move out of its way, and every scene gains depth when you move.
+
 ### v3.7
 
 #### Changed
