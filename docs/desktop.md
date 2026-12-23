@@ -65,7 +65,7 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 
 **The plough:** it comes by itself when the snow at the bottom lies deep, and clears it away. Type `plough` to send it now.
 
-**Living wallpapers:** `living sky`, `sea`, `city`, `train`, `space` or `forest` draws a scene live behind your desktop; `living auto` follows your weather and the hour.
+**Living wallpapers:** `living sky`, `sea`, `city`, `train`, `space`, `forest` or `village` draws a scene live behind your desktop; `living auto` follows your weather and the hour.
 
 **Christmas:** `santa` sends the sleigh, a click opens his present. `tree` puts up a tree: click to hang balls on it, drag to move it. `fireworks` works all year.
 

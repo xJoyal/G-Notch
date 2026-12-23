@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.11
+
+#### Added
+- **Snowy village,** a living wallpaper for Christmas: northern lights over the mountains, wooden houses with lit windows and smoking chimneys, falling snow, and Germu with a red scarf. Automatic picks it when it snows and on the evenings around Christmas. Or `living village`.
+
 ### v3.10
 
 #### Fixed
