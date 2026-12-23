@@ -22,6 +22,9 @@ class Flurry : Form
     protected override void Dispose(bool all) { if (dc != IntPtr.Zero) { DeleteDC(dc); DeleteObject(bmp); dc = bmp = IntPtr.Zero; } base.Dispose(all); }
 
     public void Begin() { foreach (var r in were) for (int y = r[1]; y < r[3]; y++) { Array.Clear(page, y * w + r[0], r[2] - r[0]); rows[y] = true; } were.Clear(); }
+    static readonly Sprite dot = new Sprite { W = 2, H = 2, Px = new int[4] };
+    // a line two pixels wide; colour: how solid, red, green, blue
+    public void Line(double x0, double y0, double x1, double y1, int colour) { uint a = (uint)colour >> 24; int c = (int)(a << 24 | (((uint)colour >> 16 & 255) * a / 255) << 16 | (((uint)colour >> 8 & 255) * a / 255) << 8 | ((uint)colour & 255) * a / 255); for (int i = 0; i < 4; i++) dot.Px[i] = c; int n = (int)Math.Ceiling(Math.Max(Math.Abs(x1 - x0), Math.Abs(y1 - y0)) / 2); int l = w, t = h, r = 0, d = 0; for (int i = 0; i < n; i++) { var q = Blend(page, w, h, dot, (int)(x0 + (x1 - x0) * i / n), (int)(y0 + (y1 - y0) * i / n), 256); if (q == null) continue; l = Math.Min(l, q[0]); t = Math.Min(t, q[1]); r = Math.Max(r, q[2]); d = Math.Max(d, q[3]); } if (r <= l) return; were.Add(new[] { l, t, r, d }); for (int i = t; i < d; i++) rows[i] = true; }
     // x, y: its middle, in pixels
     public void Put(Sprite s, double x, double y, double solid) { int[] r = Blend(page, w, h, s, (int)Math.Round(x - s.W / 2.0), (int)Math.Round(y - s.H / 2.0), (int)(256 * Math.Max(0, Math.Min(1, solid)))); if (r == null) return; were.Add(r); for (int i = r[1]; i < r[3]; i++) rows[i] = true; }
     internal static int[] Blend(int[] page, int w, int h, Sprite s, int x, int y, int a)

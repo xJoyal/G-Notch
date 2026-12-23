@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-23
 
+### v2.5
+
+#### Added
+- **Build a snowman:** press on the snow and roll a ball along it, it grows as it goes. Put three on each other, and he gets his hat, scarf and nose. Left alone, he builds himself: the balls roll up and jump on.
+- **Throw him:** hold the snowman, swing him and let go. At the edge of the screen or a window he bursts, and his hat and scarf fly off.
+
+#### Changed
+- **The lights at the top** are glowing bulbs on a cord that sways and moves away from your cursor. They glow quietly, in four ways that melt into each other, and stay behind the notch, the dock and the panels.
+- **Snow** lies on every window, also on those that reach the top of the screen, and has depth: small flakes far away, a few large soft ones close to you.
+
 ### v2.4
 
 #### Added

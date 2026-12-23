@@ -61,4 +61,6 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 | September to November | Leaves |
 | Around Diwali | Oil lamps and sparks |
 
+**Snowmen:** press on the snow on a window and roll a ball along; it grows. Put three on each other for a snowman. Hold him and throw him, and he bursts.
+
 Choose another one, less or more of it, or none in **Settings > Wallpaper and clock > Season**. Clicks go through it. It rests in full screen, on a low battery and while you are away.
