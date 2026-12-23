@@ -62,7 +62,7 @@ partial class Season : Window
         const double Cell = 6; class Bit { public double X, Y, U, V, S, P, A, W, Age; public int K; public bool Loose, Heavy, Caught; }
         class Lies { public double X, A, S; public int K; }
         class Shelf_ { public Top_ T; public double[] Heap; public readonly List<Lies> On = new List<Lies>(); }
-        readonly int kind; readonly double w, h; readonly bool festive; public int Much; readonly List<Bit> all = new List<Bit>(); readonly Dictionary<IntPtr, Shelf_> shelves = new Dictionary<IntPtr, Shelf_>(); readonly Random r = new Random(); double t, owed; Point hand;
+        readonly int kind; readonly double w, h; readonly bool festive; public int Much; readonly List<Bit> all = new List<Bit>(); readonly Dictionary<IntPtr, Shelf_> shelves = new Dictionary<IntPtr, Shelf_>(); readonly Random r = Seed == 0 ? new Random() : new Random(Seed); internal static int Seed; double t, owed; Point hand;
         public World(int kind, double w, double h, int much, bool festive) { this.kind = kind; this.w = w; this.h = h; Much = much; this.festive = festive; int n = Many; for (int i = 0; i < n; i++) all.Add(New(r.NextDouble() * h)); }
         int Many { get { int[] n = { 78, 40, 120, 26, 30, 26, 34 }; return (int)(n[kind] * (Much == 0 ? .5 : Much == 2 ? 1.8 : 1)); } }
         public int Count { get { return all.Count; } } internal double Lying(IntPtr hw) { Shelf_ s; return shelves.TryGetValue(hw, out s) ? s.Heap.Sum() : 0; } public double Deep(IntPtr hw) { Shelf_ s; return shelves.TryGetValue(hw, out s) ? kind == 0 ? s.Heap.Max() : s.On.Count : 0; }
