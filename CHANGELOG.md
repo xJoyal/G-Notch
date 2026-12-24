@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.19
+
+#### Changed
+
+- **Sea of sound is drawn anew.** Your song builds the mountains: low notes by the moon, high ones at the sides, three ranges deep with glowing ridges. The bass sends rings of light through the water, lights rise from it, and clouds glow from within.
+
 ### v4.18
 
 #### Changed
