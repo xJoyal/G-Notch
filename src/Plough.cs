@@ -25,7 +25,7 @@ partial class Season
     {
         internal class Truck { public double X, Load, Turn, Hum; public int Way; } internal Truck truck; internal double ploughAt = 75;
         Shelf_ Floor { get { Shelf_ s; return shelves.TryGetValue(IntPtr.Zero, out s) ? s : null; } }
-        internal void Send() { var s = Floor; if (s == null || truck != null) return; for (int i = 0; i < s.Heap.Length; i++) s.Heap[i] = Math.Max(s.Heap[i], 9 + 3 * Math.Sin(i * .13) + 2 * Math.Sin(i * .41)); ploughAt = 0; }
+        internal void Send() { var s = Floor; if (s == null || truck != null) return; for (int i = 0; i < s.Heap.Length; i++) s.Heap[i] = Math.Max(s.Heap[i], 5.5 + 1.4 * Math.Sin(i * .13) + .9 * Math.Sin(i * .41)); ploughAt = 0; }
         void Drive(double dt)
         {
             var s = Floor; if (s == null || dt <= 0) return;

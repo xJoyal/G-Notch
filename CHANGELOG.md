@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.79
+
+#### Fixed
+
+- Calling the snow plough no longer piles the snow up first: it stays the thin layer it is.
+
 ### v3.78
 
 #### Added
