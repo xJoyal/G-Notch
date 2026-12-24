@@ -29,7 +29,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 30px; }
 .keys { display: flex; gap: 8px; } .keys input { flex: 1; min-width: 0; font: 16px inherit; font-family: inherit; color: inherit; background: #ffffff14; border: 0; border-radius: 16px; padding: 13px 15px; outline: none; } .keys button { background: #ffffff14; padding: 12px 15px; }
 #toast { position: fixed; left: 50%; bottom: 100px; transform: translate(-50%, 20px); background: #000c; padding: 11px 18px; border-radius: 99px; font-size: 14px; opacity: 0; transition: .3s var(--ease); pointer-events: none; z-index: 20; white-space: nowrap; } #toast.on { opacity: 1; transform: translate(-50%, 0); }
 #from { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 14; background: #17181f; border: 1px solid #ffffff22; border-radius: 28px; padding: 16px; box-shadow: 0 20px 60px #000c; transform: translateY(130%); transition: transform .55s cubic-bezier(.3,1.35,.5,1); } #from.on { transform: none; }
-#from h2 { font-size: 17px; margin: 0 4px 12px; display: flex; justify-content: space-between; align-items: center; } #from h2 button { background: #ffffff1c; padding: 6px 14px; font-size: 14px; } #from .l { max-height: 46vh; overflow-y: auto; display: grid; gap: 8px; }
+#from h2 { font-size: 17px; margin: 0 4px 12px; display: flex; justify-content: space-between; align-items: center; } #from h2 button { background: #ffffff1c; padding: 6px 14px; font-size: 14px; } #from .l { max-height: 46vh; overflow: hidden auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } #from i { flex: none; }
 #from a { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; background: #ffffff12; border-radius: 18px; padding: 9px; animation: drop .5s cubic-bezier(.3,1.5,.5,1) backwards; } @keyframes drop { from { opacity: 0; transform: translateY(-40px) scale(.9); } } #from a:active { transform: scale(.98); }
 #from .t { width: 54px; height: 54px; border-radius: 12px; flex: none; background: #ffffff1a center/cover; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #ffffffaa; } #from .m { min-width: 0; flex: 1; } #from b, #from span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #from span { color: #a1a1aa; font-size: 13px; margin-top: 2px; } #from i { font-style: normal; font-weight: 600; font-size: 14px; background: var(--ink); color: var(--on); border-radius: 99px; padding: 9px 15px; } #from a.got i { background: #ffffff1c; color: inherit; }
 #gift { position: fixed; inset: 0; z-index: 15; display: grid; grid-template: 1fr auto / 1fr 1fr; gap: 12px; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); background: #000d; opacity: 0; pointer-events: none; transition: opacity .25s; } #gift.on { opacity: 1; pointer-events: auto; }
@@ -86,13 +86,17 @@ async function poll() {
 }
 /* files your PC holds out to you */
 let had = '', later = '';
+function words(a, g, f) {   // a link opens, words are copied; without https a phone only copies from a selected field
+  if (f.link && /^https?:\/\//i.test(f.text)) { a.href = f.text; a.target = '_blank'; a.rel = 'noopener noreferrer'; g.textContent = 'Open'; return; }
+  g.textContent = 'Copy'; a.onclick = () => { const x = document.createElement('textarea'); x.value = f.text; x.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; document.body.append(x); x.select(); x.setSelectionRange(0, x.value.length); const ok = document.execCommand('copy'); x.remove(); a.classList.add('got'); g.textContent = ok ? 'Copied' : 'Hold to copy'; if (!ok) a.style.userSelect = a.style.webkitUserSelect = 'text'; };
+}
 function files(l) {
   const key = l.map(f => f.id).join(); if (key !== had) {
-    had = key; if (l.length) $('#fromN').textContent = l.length === 1 ? 'From your PC' : l.length + ' files from your PC';
+    had = key; if (l.length) $('#fromN').textContent = l.length === 1 ? 'From your PC' : l.length + (l.every(f => !f.text) ? ' files' : ' things') + ' from your PC';
     if (l.length) $('#fromL').replaceChildren(...l.map((f, i) => {
       const a = document.createElement('a'), t = document.createElement('div'), m = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'), g = document.createElement('i');
-      a.href = 'file?id=' + f.id; a.download = f.name; a.style.animationDelay = .12 + i * .07 + 's'; t.className = 't'; if (f.pic) t.style.backgroundImage = 'url(pic?id=' + f.id + ')'; else t.textContent = (f.name.split('.').pop() || '').slice(0, 5).toUpperCase();
-      m.className = 'm'; b.textContent = f.name; s.textContent = f.size; g.textContent = 'Save'; m.append(b, s); a.append(t, m, g); a.onclick = () => { a.classList.add('got'); g.textContent = 'Saving'; setTimeout(() => g.textContent = 'Again', 2500); }; return a;
+      if (f.text) words(a, g, f); else { a.href = 'file?id=' + f.id; a.download = f.name; } a.style.animationDelay = .12 + i * .07 + 's'; t.className = 't'; if (f.pic) t.style.backgroundImage = 'url(pic?id=' + f.id + ')'; else t.textContent = f.link ? '\u2197' : f.text ? 'Aa' : (f.name.split('.').pop() || '').slice(0, 5).toUpperCase();
+      m.className = 'm'; b.textContent = f.text && !f.link ? f.text : f.name; s.textContent = f.link ? f.text : f.text ? 'Text from your PC' : f.size; if (!f.text) g.textContent = 'Save'; m.append(b, s); a.append(t, m, g); if (!f.text) a.onclick = () => { a.classList.add('got'); g.textContent = 'Saving'; setTimeout(() => g.textContent = 'Again', 2500); }; return a;
     })); if (l.length && navigator.vibrate) navigator.vibrate([12, 60, 18]);
   }
   $('#from').classList.toggle('on', l.length > 0 && later !== key);

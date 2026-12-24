@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.86
+
+#### Added
+
+- **What you copied, on your phone.** Type *to phone* in the search bar and your last copy appears on the phone's G-Notch page: a link with **Open**, words with **Copy**, a picture or files with **Save**. *To phone buy milk* sends words straight away, and it can have a shortcut of its own. A password that a password manager marked stays on the PC.
+
 ### v3.85
 
 #### Added
