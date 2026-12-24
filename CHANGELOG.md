@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.14
+
+#### Fixed
+
+- **The dock's background apps stay open when you right-click one.** The list closed as soon as its menu came up. Now it stays, also after **Open file location**, until you click somewhere else, press Esc or open the app; an app you end fades and disappears from it, so you can end several in a row. The same for the files of a folder and for groups in the dock.
+- **Wallpaper from G-Notch** switches on and off at once. It used to wait for Windows' colours and the lock screen first; they now follow in the background. Switched on again, it shows the photo you had instead of a new one.
+
 ### v4.13
 
 #### Added

@@ -184,11 +184,16 @@ static class Desk
         at = b; SetWindowPos(h, icons, b.X - v.X, b.Y - v.Y, b.Width, b.Height, 0x0010);
     }
 
+    static DateTime? hidden;
+    // the switch in the settings: seen right away, not at the next look
+    public static void Turn(bool on) { if (post != null) post.BeginInvoke(new Action(() => { try { if (on) { photo = true; retry = failures = 0; } Pace(false); Look(); } catch (Exception e) { App.Log("desk: " + e.Message); } })); }
     static void Pace(bool slow) { int ms = slow ? 1000 : 250; if (look.Interval != ms) look.Interval = ms; }
     // Four times a second, once a second while nobody touches the PC: still attached? still the screen's size? can anyone see it?
     static void Look()
     {
-        if (building) return; if (!Wallpaper.On) { photo = false; if (form != null) Drop(); return; }   // your own wallpaper stays in sight
+        if (building) return;
+        if (!Wallpaper.On) { photo = false; if (form == null) return; if (hidden == null) { hidden = DateTime.UtcNow; SetLayeredWindowAttributes(hwnd, 0, 0, 2); if (App.Tracing) App.Log("switch: page hidden " + Environment.TickCount); } else if ((DateTime.UtcNow - hidden.Value).TotalSeconds > 20) { hidden = null; Drop(); } return; }   // your own wallpaper is in sight at once; the page waits a little in case you change your mind
+        if (hidden != null) { hidden = null; if (form != null && view != null) { SetLayeredWindowAttributes(hwnd, 0, 255, 2); if (App.Tracing) App.Log("switch: page back " + Environment.TickCount); } }
         if (form != null && !IsWindow(hwnd)) Drop();                 // Explorer restarted and took the window with it
         if (form == null) { if (retry++ % (2 << Math.Min(failures, 5)) == 0) Build(); return; }
         var root = Native.FindWindow("Progman", null);

@@ -102,13 +102,23 @@ abstract class DockPop : DropPanel
         Action<double> grow = v => { foreach (var d in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty }) sc.BeginAnimation(d, new DoubleAnimation(v, TimeSpan.FromMilliseconds(SystemParameters.ClientAreaAnimation ? 220 : 0)) { EasingFunction = Motions.Ease(new BackEase { Amplitude = .7, EasingMode = EasingMode.EaseOut }) }); };
         t.MouseEnter += (s, e) => grow(1.16); t.MouseLeave += (s, e) => grow(1); return t;
     }
-    // where the next menu goes: at the cursor, inside the screen
-    protected static PopMenu MenuHere() { double k = Scr.K; var p = System.Windows.Forms.Control.MousePosition; return new PopMenu(p.X / k, p.Y / k + 4); }
+    // where the next menu goes: at the cursor, inside the screen. The panel stays open behind it and after it, also when a folder comes to the front: from then on it is a click outside that closes it, not the lost keyboard
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern short GetAsyncKeyState(int key); System.Windows.Threading.DispatcherTimer away; DateTime quiet;
+    protected PopMenu MenuHere()
+    {
+        double k = Scr.K; var p = System.Windows.Forms.Control.MousePosition; Hold = true; if (away == null) { away = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) }; away.Tick += (s, e) => { if (Pressed() && (DateTime.UtcNow - quiet).TotalMilliseconds > 250) { var c = System.Windows.Forms.Control.MousePosition; if (!Over(new Point(c.X / Scr.K, c.Y / Scr.K))) Leave(); } }; Closed += (s, e) => away.Stop(); Pressed(); away.Start(); }
+        var m = new PopMenu(p.X / k, p.Y / k + 4) { Owner = this }; m.Closed += (s, e) => quiet = DateTime.UtcNow; return m;   // the tap that chose something in the menu is not a click outside
+    }
+    static bool Pressed() { bool any = false; foreach (int b in new[] { 1, 2, 4 }) any |= GetAsyncKeyState(b) != 0; return any; }   // now, or since the last look
+    bool Over(Point c) { return new[] { (Window)this }.Concat(OwnedWindows.Cast<Window>()).Any(w => w.IsVisible && new Rect(w.Left, w.Top, w.ActualWidth, w.ActualHeight).Contains(c)); }
 }
 
 // Horizon's dock: the apps running in the background, icons and names only, like Windows' own hidden icons.
 class TrayPop : DockPop
 {
+    // an app that was ended shrinks away, the others stay
+    void Away_(Panel grid, FrameworkElement t) { Parts.Remove(t); UI.Animate(t, OpacityProperty, 0, 220); var d = new DoubleAnimation(t.ActualWidth, 0, TimeSpan.FromMilliseconds(Motions.Any ? 260 : 0)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } }; d.Completed += (s, e) => grid.Children.Remove(t); t.BeginAnimation(WidthProperty, d); }
+    internal void Try() { Parts[0].RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Right) { RoutedEvent = MouseRightButtonUpEvent }); }   // a right-click, for a test
     const double W = 74; static double Size { get { return Math.Max(18, Math.Min(26, Settings.DockIcon * .8)); } }   // a little under the dock's own icons
     public TrayPop(List<BgApps.App_> apps, double cx, double bottom) : base(Math.Max(3, Math.Min(5, (int)Math.Ceiling(Math.Sqrt(apps.Count * 1.4)))) * W + 50, cx, bottom)
     {
@@ -119,9 +129,9 @@ class TrayPop : DockPop
             t.MouseLeftButtonUp += (s, e) => { e.Handled = true; Close(); BgApps.Open(app); };
             t.MouseRightButtonUp += (s, e) =>
             {
-                e.Handled = true; var m = MenuHere().Header(app.Name).Item("\uE8A7", "Open", () => BgApps.Open(app));
+                e.Handled = true; var m = MenuHere().Header(app.Name).Item("\uE8A7", "Open", () => { Close(); BgApps.Open(app); });
                 if (File.Exists(app.Path)) m.Item("\uE838", "Open file location", () => WinTools.ShowInFolder(app.Path));
-                m.Line().Item("\uE711", "End", () => MenuHere().Header("Unsaved work in it is lost").Item("\uE711", "End " + app.Name, () => BgApps.End(app.Exe, null)).Show()).Show();
+                m.Line().Item("\uE711", "End", () => MenuHere().Header("Unsaved work in it is lost").Item("\uE711", "End " + app.Name, () => { UI.Animate(t, OpacityProperty, .3, 160); t.IsHitTestVisible = false; BgApps.End(app.Exe, () => { if (!IsLoaded) return; if (!BgApps.Read().Any(x => x.Exe == app.Exe)) Away_(grid, t); else { UI.Animate(t, OpacityProperty, 1, 200); t.IsHitTestVisible = true; } }); }).Show()).Show();
             };
         }
     }
@@ -145,7 +155,7 @@ class FolderPop : DockPop
             t.MouseLeftButtonDown += (s, e) => { start = e.GetPosition(t); dragged = false; };
             t.MouseMove += (s, e) => { if (e.LeftButton != MouseButtonState.Pressed || dragged || (e.GetPosition(t) - start).Length < 6) return; dragged = true; DragDrop.DoDragDrop(t, new DataObject(DataFormats.FileDrop, new[] { path }), DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link); };
             t.MouseLeftButtonUp += (s, e) => { e.Handled = true; if (dragged) return; Close(); Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); };
-            t.MouseRightButtonUp += (s, e) => { e.Handled = true; MenuHere().Header(Path.GetFileName(path)).Item("\uE8A7", "Open", () => Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })).Item("\uE838", "Show in folder", () => WinTools.ShowInFolder(path)).Item("\uE7B8", "Put on the shelf", () => Shelf.Add(new[] { path })).Show(); };
+            t.MouseRightButtonUp += (s, e) => { e.Handled = true; MenuHere().Header(Path.GetFileName(path)).Item("\uE8A7", "Open", () => { Close(); Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }).Item("\uE838", "Show in folder", () => WinTools.ShowInFolder(path)).Item("\uE7B8", "Put on the shelf", () => Shelf.Add(new[] { path })).Show(); };
         }
         // icons are there at once, pictures of photos, videos and PDFs follow
         Task.Run(() => { foreach (var p in pictures) { var img = p.Item2; var pic = ShellIcon.Thumb(p.Item1, 130); if (pic != null) App.UI.BeginInvoke(new Action(() => img.Source = pic)); } });

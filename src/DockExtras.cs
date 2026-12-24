@@ -152,7 +152,7 @@ class GroupPop : DockPop
         {
             string exe = a, n = DockBar.NameOf(exe); var t = Tile(new Image { Source = ShellIcon.Get(exe, 60), Width = 40, Height = 40 }, n, null, W); t.ToolTip = n; t.Children.Add(new Border { Width = 12, Height = 3, CornerRadius = new CornerRadius(1.5), Margin = new Thickness(0, 4, 0, 0), Background = open.Contains(exe) ? UI.Accent : Brushes.Transparent }); Parts.Add(t); grid.Children.Add(t);
             t.MouseLeftButtonUp += (s, e) => { e.Handled = true; Close(); DockBar.Go(exe); };
-            t.MouseRightButtonUp += (s, e) => { e.Handled = true; MenuHere().Header(n).Item("\uE8A7", "Open", () => DockBar.Go(exe)).Item("\uE738", "Take out of the group", () => DockBar.TakeOut(group, exe)).Show(); };
+            t.MouseRightButtonUp += (s, e) => { e.Handled = true; MenuHere().Header(n).Item("\uE8A7", "Open", () => { Close(); DockBar.Go(exe); }).Item("\uE738", "Take out of the group", () => { Close(); DockBar.TakeOut(group, exe); }).Show(); };
         }
         if (rename) Loaded += (s, e) => { name.Focus(); name.SelectAll(); };
     }
