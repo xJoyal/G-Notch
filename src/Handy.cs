@@ -61,6 +61,7 @@ static class ShelfWork
         catch (Exception) { File.Delete(to); throw; }   // half a zip is worse than none; "to" is a name we just made
         return to;
     }
+    internal static bool IsVideo(string path) { return Videos.Contains(Ext(path)); }
     internal static bool IsPicture(string path) { return Pictures.Contains(Ext(path)); }
     static BitmapSource Load(string path, int max)
     {

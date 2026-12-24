@@ -191,7 +191,7 @@ partial class Notch
         c = Motions.Brake(k, c); for (double left = dt; left > 0; left -= .004) { double d = Math.Min(.004, left); v += (k * (goal - x) - c * v) * d; x += v * d; }
     }
     void Round(double h) { double r = Math.Min(h / 2, Is("droplet") ? 44 : Is("pulse") ? 20 : Is("horizon") ? 26 : Is("cards") ? 30 : 34); pill.CornerRadius = tint.CornerRadius = paper.CornerRadius = paperShade.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); }
-    void Still() { if (!expanded && !Caring && Height > SmallH) Height = SmallH; }
+    void Still() { if (!expanded && !Caring && !dragOver && Height > SmallH) Height = SmallH; }
 
     // ---- music ----
     readonly Border cArt = new Border { Width = 62, Height = 62, CornerRadius = new CornerRadius(16), Background = UI.Tile };

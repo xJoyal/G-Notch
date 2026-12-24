@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.76
+
+#### Added
+
+- **Pockets for files.** Drag files over the notch and it opens into pockets: **Keep** them on the shelf, make a **Smaller** copy, one **PDF** from pictures, **Trim** a video, one **Zip**, or **Copy**. The sheet drops into the pocket you let go over. Your own files are never changed.
+
 ### v3.75
 
 #### Added

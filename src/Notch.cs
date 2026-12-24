@@ -106,7 +106,7 @@ partial class Notch : Window
         Width = WinW; Height = WinH; Left = Scr.Mid - WinW / 2;
         pill.Background = UI.Black; App.Stamp("  notch: window");
         var root = new Grid(); root.Children.Add(pill); Content = root; BuildLooks(root); HearTreats(); HearKeys(); HearScreens(); App.Stamp("  notch: looks");
-        var host = new Grid(); host.Children.Add(new Sky(() => Settings.Enabled && !expanded && !hidden && !thin && !game && !dragOver && !NoteShowing && DateTime.Now >= osdUntil && !Settings.NotchMinimal && !Native.ForegroundIsFullscreen())); host.Children.Add(collapsed); host.Children.Add(osd); host.Children.Add(note); host.Children.Add(expandedMedia); host.Children.Add(expandedIdle); pill.Child = host;
+        var host = new Grid(); host.Children.Add(new Sky(() => Settings.Enabled && !expanded && !hidden && !thin && !game && !dragOver && !NoteShowing && DateTime.Now >= osdUntil && !Settings.NotchMinimal && !Native.ForegroundIsFullscreen())); host.Children.Add(collapsed); host.Children.Add(osd); host.Children.Add(note); host.Children.Add(expandedMedia); host.Children.Add(expandedIdle); host.Children.Add(pockets); pockets.Opacity = 0; pill.Child = host;
 
         BuildCollapsed(); App.Stamp("  notch: pill"); BuildOsd(); HearDesktops(); HearOutputs(); HearActs(); HearLyrics(); BuildNote(); BuildMedia(); App.Stamp("  notch: media"); BuildIdle(); BuildMini(host); BuildScripts(); BuildPark(); BuildCare(host); App.Stamp("  notch: mini");
         RenderOptions.SetBitmapScalingMode(dot, BitmapScalingMode.HighQuality);
@@ -119,7 +119,7 @@ partial class Notch : Window
         pill.MouseEnter += (s, e) => { collapseTimer.Stop(); if (expanded) return; openTimer.Interval = TimeSpan.FromSeconds(Settings.RevealDelay); openTimer.Start(); };
         pill.MouseLeave += (s, e) => { openTimer.Stop(); if (expanded) collapseTimer.Start(); };
         pill.MouseLeftButtonUp += (s, e) => { openTimer.Stop(); if (NoteShowing) { var it = noteShown; NextNote(true); Notify.Open(it); return; } if (!expanded) Expand(true); };
-        BuildFlick(); shrink.Tick += (s, e) => { shrink.Stop(); if (!expanded && !Caring) Height = SmallH; };
+        BuildFlick(); shrink.Tick += (s, e) => { shrink.Stop(); if (!expanded && !Caring && !dragOver) Height = SmallH; };
         pill.MouseRightButtonUp += (s, e) =>
         {
             e.Handled = true; openTimer.Stop(); var at = pill.PointToScreen(new Point(pill.ActualWidth / 2, pill.ActualHeight)); double k = Scr.K; bool off = Settings.Bool("notch.hide", false);
@@ -137,9 +137,10 @@ partial class Notch : Window
         clock.Tick += (s, e) => { Tick(); int sec = DateTime.Now.Second; if (sec != fitSecond) { fitSecond = sec; Refit(); Ice(); if (Second != null) Second(); } }; clock.Start();
 
         AllowDrop = true;
-        pill.DragEnter += (s, e) => { if (Is("nook") && e.Data.GetDataPresent(DataFormats.FileDrop)) { if (!expanded) Expand(true); Glow_(true); return; } dragOver = e.Data.GetDataPresent(DataFormats.FileDrop); Layout(); };
-        pill.DragLeave += (s, e) => { Glow_(false); if (expanded) collapseTimer.Start(); dragOver = false; Layout(); };
-        pill.Drop += (s, e) => { Glow_(false); if (expanded) collapseTimer.Start(); dragOver = false; if (e.Data.GetDataPresent(DataFormats.FileDrop)) Shelf.Add((string[])e.Data.GetData(DataFormats.FileDrop)); Layout(); };
+        pill.DragEnter += (s, e) => { if (Is("nook") && e.Data.GetDataPresent(DataFormats.FileDrop)) { if (!expanded) Expand(true); Glow_(true); return; } if (e.Data.GetDataPresent(DataFormats.FileDrop)) Pick(e); };
+        pill.DragOver += (s, e) => { if (!dragOver) return; pockets.Over(e.GetPosition(pockets).X); e.Effects = (e.AllowedEffects & DragDropEffects.Copy) != 0 ? DragDropEffects.Copy : e.AllowedEffects & DragDropEffects.Link; e.Handled = true; };
+        pill.DragLeave += (s, e) => { Glow_(false); if (expanded) collapseTimer.Start(); Leave(); };
+        pill.Drop += (s, e) => { Glow_(false); if (expanded) collapseTimer.Start(); if (dragOver) { Fall(e); return; } if (e.Data.GetDataPresent(DataFormats.FileDrop)) Shelf.Add((string[])e.Data.GetData(DataFormats.FileDrop)); Layout(); };
 
         Media.Changed += () => { Lyrics.Track(); Refresh(); };
         FocusTimer.Changed += Layout; HearSleep();
@@ -850,7 +851,7 @@ partial class Notch : Window
         bool mini = Mini, play = game && mini && !expanded && !showOsd && !showNote && !dragOver;
         if (mini) MiniPill(music); else { Show(weatherBox, !music && Shown.Top("weather") && weatherText.Text.Length > 0); Show(miniTitle, false); Show(callBox, false); Show(time, Shown.Top("clock")); }
         double w, h, most = Math.Min(580, WinW / zoom.ScaleX - (Is("droplet") ? 104 : 64));
-        if (dragOver) { w = 300; h = 54; }
+        if (dragOver) { w = pockets.Wide; h = Pockets.Tall; }
         else if (expanded && mini) { MiniSize(out w, out h); if (tab == Tab.Music) Wave(); }
         else if (expanded) { w = Media.HasSession ? 440 : 400; h = (Media.HasSession ? 286 : 196) + 44 * Math.Min(MostPhones, Phone.Devices.Length); UpdateTiles(); }
         else if (showOsd) { w = live != null ? live.Wide : deskOn ? desks.Wide : ballsOn ? balls.Wide : OsdWidth(); h = live != null ? live.Tall : deskOn || ballsOn ? 54 : 38; }
@@ -867,9 +868,9 @@ partial class Notch : Window
         // Every redraw copies the whole transparent window, so it is only tall while the notch is open or closing
         shrink.Stop();
         bool springs = mini && SystemParameters.ClientAreaAnimation;   // the spring shortens the window itself once it has settled
-        if (caring) Height = Math.Max(Height, h * 1.1 * zoom.ScaleY + 10); else if (expanded) Height = mini ? Math.Max(Height, h * 1.1 * zoom.ScaleY + 10) : WinH; else if (Height > SmallH && !springs) shrink.Start();
+        if (caring || dragOver) Height = Math.Max(Height, h * 1.1 * zoom.ScaleY + 10); else if (expanded) Height = mini ? Math.Max(Height, h * 1.1 * zoom.ScaleY + 10) : WinH; else if (Height > SmallH && !springs) shrink.Start();
         Move(w, h);
-        double r = expanded || caring ? 30 : h / 2;
+        double r = expanded || caring || dragOver ? 30 : h / 2;
         if (!mini) pill.CornerRadius = paper.CornerRadius = paperShade.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); else if (!springing) Round(h);
         pill.BorderBrush = dragOver ? UI.Accent : rim; pill.BorderThickness = new Thickness(dragOver ? 2 : rim != null ? 1 : 0);
         Split((music || FocusTimer.Active || SleepTimer.On && m) && !expanded && !showOsd && !showNote && !dragOver && !play && !lyricMode && !hidden);
@@ -878,11 +879,11 @@ partial class Notch : Window
         bool cover = mini && Media.Art != null && !showOsd && !showNote && !dragOver && !play && !minimal && (expanded ? tab == Tab.Music : music);
         UI.Animate(tint, OpacityProperty, cover && !(expanded && Papered) ? 0.5 : 0, 300); UI.Animate(paper, OpacityProperty, expanded && Papered && !dragOver ? 1 : 0, 260);
         if (minimal) showOsd = false;
-        if (dragOver) { NoKeys(); NoAct(); showOsd = true; osdGlyph.Text = "\uE7B8"; osdLabel.Text = "Drop to add to the shelf"; osdLabel.Visibility = Visibility.Visible; osdBar.Visibility = osdPct.Visibility = Visibility.Collapsed; }
+        if (dragOver) { NoKeys(); NoAct(); showOsd = true; }
         Fade(collapsed, !expanded && !showOsd && !showNote && !minimal && !play);
         Fade(strip, play); strip.IsHitTestVisible = false; Fade(open, expanded && mini && !dragOver);
         Fade(note, showNote && !caring); Fade(careBox, caring);
-        DeskOrLine(showOsd); Fade(osd, showOsd && !expanded);
+        DeskOrLine(showOsd); Fade(osd, showOsd && !expanded && !dragOver);
         Fade(expandedMedia, expanded && !mini && Media.HasSession && !dragOver);
         Fade(expandedIdle, expanded && !mini && !Media.HasSession && !dragOver);
     }
