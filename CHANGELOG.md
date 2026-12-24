@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.21
+
+#### Added
+- **Neon drive,** a living wallpaper: Germu in an open car on a road of light, past palms and mountains, into a striped sun. Your cursor steers, and the sun, the road and the tail lights pulse with the beat of your music. `living drive`.
+
 ### v3.20
 
 #### Added

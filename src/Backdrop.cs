@@ -16,7 +16,7 @@ class Backdrop : Form
     protected override bool ShowWithoutActivation { get { return true; } }
     protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x08000000 | 0x80; return p; } }   // never active, no Alt+Tab
 
-    static readonly string[] Night = { "lanterns", "aurora", "sea", "city", "train", "space", "forest", "pond" };
+    static readonly string[] Night = { "lanterns", "aurora", "sea", "city", "train", "space", "forest", "pond", "drive" };
     public static bool Wanted { get { return Settings.Bool("standby.scene", true) && SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline && !Osd.Saver; } }
     // the scene you chose stays; otherwise the one of this hour comes first and others take turns
     internal static string[] Turns(string chosen, string first, int hour) { if (chosen.Length > 0 && chosen != "auto") return new[] { chosen }; return new[] { first }.Concat(hour >= 6 && hour < 18 ? new[] { "sky", "pond" } : Night).Distinct().ToArray(); }
