@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.31
+
+#### Added
+- **Clicks on a living scene can be heard:** a plop in the pond, chimes for a shooting star, twinkling fireflies, a rustle of petals, the soft whoosh of a lantern, and a real bang for a rocket. With **With its sound** on, and never over your music.
+
 ### v3.30
 
 #### Added

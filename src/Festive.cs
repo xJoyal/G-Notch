@@ -110,6 +110,6 @@ static class Fireworks
             f.End(); if (left <= 0 && up.Count + stars.Count + light.Count == 0) { t.Stop(); f.Dispose(); on = false; }
         }; t.Start();
     }
-    static float[] bang; static float[] Bang() { if (bang != null) return bang; var r = new Random(7); int n = 44100; var b = new float[n]; double lo = 0; for (int i = 0; i < n; i++) { double x = i / 44100.0, z = r.NextDouble() * 2 - 1; lo += (z - lo) * (.03 + .25 * Math.Exp(-x * 26)); b[i] = (float)(lo * 2.2 * Math.Exp(-x * 5.5) + z * .10 * Math.Exp(-Math.Pow((x - .45) * 5, 2)) * (r.NextDouble() < .06 ? 1 : 0)); } return bang = b; }
+    static float[] bang; internal static float[] Bang() { if (bang != null) return bang; var r = new Random(7); int n = 44100; var b = new float[n]; double lo = 0; for (int i = 0; i < n; i++) { double x = i / 44100.0, z = r.NextDouble() * 2 - 1; lo += (z - lo) * (.03 + .25 * Math.Exp(-x * 26)); b[i] = (float)(lo * 2.2 * Math.Exp(-x * 5.5) + z * .10 * Math.Exp(-Math.Pow((x - .45) * 5, 2)) * (r.NextDouble() < .06 ? 1 : 0)); } return bang = b; }
     public static IEnumerable<Orders.Order> Say(string q) { if (Regex.IsMatch(q, "^(fireworks?|celebrate|party|happy new year|new year)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Emoji = 0x1F386, Text = "Fireworks", Kind = "Over your screen, for twenty seconds", Act = () => Start(20) }; }
 }
