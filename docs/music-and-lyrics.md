@@ -20,8 +20,26 @@
 | **Half record** | A large record rising from below, with the sung words cut open above it |
 | **Cascade** | The cover fills the screen out of focus and each word pushes the last one back |
 | **Stage** | Your song's cover or video over the whole desktop, with a clock, the words, recent songs and a player you can click |
+| **Record room** | A desk by lamplight with a turntable, the covers, a lamp, a picture, a plant and the words on the wall. Every piece moves, resizes and has styles of its own |
 
-Half record, Cascade and Stage show the words themselves, so the lyric style below steps aside.
+Half record, Cascade, Stage and Record room show the words themselves, so the lyric style below steps aside.
+
+## Record room
+
+![Record room in four looks: amber, night with a lava lamp, sage with an easel, cream with a mint turntable](images/record-room.webp)
+
+| Piece | Styles | A click |
+|---|---|---|
+| **Turntable** | Cream, walnut, black, mint | Play or pause |
+| **This song's cover** | On a stand, on an easel, framed, cover only | |
+| **Earlier records** | Piled up, spread out, in a crate | Finds that song |
+| **Lamp** | Glowing bulb, lamp shade, lava lamp | On or off |
+| **Picture** | Flowers, moon, waves, the song before | |
+| **Plant** | Big leaves, cactus, dried grass | |
+| **Lyrics on the wall** | Written, glowing line, barrel, echo, boxed word | |
+| **Wall** and **table** | 5 and 4 colours, right-click an empty spot | |
+
+Drag a piece to move it, Ctrl + scroll to resize it, right-click it for its styles, **Hide** and **Reset**.
 
 ## Change Stage from the desktop
 

@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.51
+
+#### Added
+
+- **Record room.** A desk by lamplight on your desktop: a turntable whose needle stands where your song is, this song's cover on a stand, the records before it in a pile, a glowing lamp, a picture, a plant, and the lyrics written on the wall. A new song sends the old cover flying onto the pile. It is there without music too, with the needle at rest.
+- **Every piece is yours.** Drag it, Ctrl + scroll to resize it, right-click it for its styles or to hide it: 4 turntables, 4 ways for the cover, 3 for the records, 3 lamps (one is a lava lamp that moves with the music), 4 pictures, 3 plants, 5 kinds of lyrics. Right-click the wall for 5 walls and 4 tables. The light and the shadows follow the lamp. Click the record to play or pause, a record in the pile to find that song, and the lamp to switch it off.
+
 ### v3.50
 
 #### Added

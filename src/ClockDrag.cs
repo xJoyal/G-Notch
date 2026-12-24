@@ -15,10 +15,12 @@ using System.Windows.Shapes;
 // for the wallpaper page. Every new song reuses them.
 static class DeskLayout
 {
-    public static readonly string[] Pieces = { "music", "lyric", "clock", "st.bar", "st.cover", "st.list", "st.words", "st.clock" };   // hit-test order: the music template's box is exact, the lyrics' box is wide and mostly empty, so music wins where they overlap
+    public static readonly string[] Pieces = { "music", "lyric", "clock", "st.bar", "st.cover", "st.list", "st.words", "st.clock", "rm.now", "rm.lamp", "rm.deck", "rm.pile", "rm.plant", "rm.art", "rm.wall" };   // hit-test order: the music template's box is exact, the lyrics' box is wide and mostly empty, so music wins where they overlap
     // The Stage scene has five pieces of its own: x, y, width, height in hundredths of the screen width. Keep in step with .pl in lively\index.html.
     static readonly Dictionary<string, double[]> OnStage = new Dictionary<string, double[]> {
-        { "st.clock", new[] { 7, 6.4, 27, 17 } }, { "st.words", new[] { 7, 27.0, 50, 12 } }, { "st.list", new[] { 70, 7.0, 25, 22 } }, { "st.cover", new[] { 70.6, 33.5, 24.4, 9.6 } }, { "st.bar", new[] { 21, 49.25, 58, 4.4 } } };
+        { "st.clock", new[] { 7, 6.4, 27, 17 } }, { "st.words", new[] { 7, 27.0, 50, 12 } }, { "st.list", new[] { 70, 7.0, 25, 22 } }, { "st.cover", new[] { 70.6, 33.5, 24.4, 9.6 } }, { "st.bar", new[] { 21, 49.25, 58, 4.4 } },
+        // Record room, the same way; keep in step with .rk- in lively\index.html
+        { "rm.deck", new double[] { 35, 27.5, 26, 15 } }, { "rm.now", new double[] { 17.5, 21.5, 12.5, 17.5 } }, { "rm.pile", new double[] { 63.5, 38.5, 18, 9 } }, { "rm.lamp", new double[] { 80, 15.5, 11, 25 } }, { "rm.art", new double[] { 52, 3.6, 13, 17 } }, { "rm.plant", new double[] { 3, 17.5, 12, 23.0 } }, { "rm.wall", new double[] { 8, 7, 42, 9.0 } } };
     static double Low(string p) { return p == "st.bar" && Settings.Bool("dock.on", true) && Settings.Num("dock.side", 0) == 0 ? 4 : 0; }   // above a dock at the bottom
     static readonly double[] DefX = { 0.05, 0.5, 0.5 }, DefY = { 0.40, 0.70, 0.205 };
 
@@ -65,14 +67,14 @@ static class DeskLayout
     public static double S(string p) { return Live(p, 2, Settings.Num(Key(p) + ".s", 1)); }
 
     // Is the piece on the desktop right now (so it can be grabbed)?
-    public static bool Shown(string p) { return Used(p) && (p == "clock" || Media.HasSession); }
+    public static bool Shown(string p) { return Used(p) && (p == "clock" || p.StartsWith("rm.") || Media.HasSession); }
 
     // Is the piece turned on at all (the layout editor shows it even before a song plays)?
     public static bool Used(string p)
     {
-        if (OnStage.ContainsKey(p)) return Stage.On && !StageMenu.Hidden(p);
+        if (OnStage.ContainsKey(p)) return (p[0] == 'r' ? Stage.Room : Stage.On) && !StageMenu.Hidden(p);
         if (p == "clock") return !Stage.Shown;   // Stage brings its own
-        if (p == "music") return Settings.Get("music.tpl", "off") != "off" && !Stage.On;   // Stage fills the screen: nothing to place
+        if (p == "music") return Settings.Get("music.tpl", "off") != "off" && !Stage.On && !Stage.Room;   // Stage and Record room fill the screen: nothing to place
         string sty = Settings.Get("music.style", "off");
         return sty != "off" && sty != "clock" && !Scene.OwnWords;   // "clock line" lyrics ride under the clock
     }
@@ -200,7 +202,7 @@ static class ClockDrag
             var m = (MSLL)Marshal.PtrToStructure(l, typeof(MSLL));
             var p = m.pt; if (Scr.Mixed) { var o = Scr.Ours(p.X, p.Y); p.X = o.X; p.Y = o.Y; }   // the hook speaks in real pixels; everything of ours but AltDrag in the ones Windows shows us
             var b = Scr.Px; Corners.Mouse(msg, p.X, p.Y, b); RecordShow.Mouse(msg, p.X, p.Y); Shake.Mouse(msg, p.X, p.Y, m.time); if (!down && !LayoutEditor.IsOpen && Season.Mouse(msg, p.X, p.Y, () => DesktopUnder(p))) return (IntPtr)1; if (AltDrag.On && AltDrag.Mouse(msg, m.pt.X, m.pt.Y)) return (IntPtr)1;
-            if (msg == WM_RBUTTONDOWN && !down && m.extra != (IntPtr)(long)StageMenu.Ours.ToUInt64() && Stage.Shown && !LayoutEditor.IsOpen && DesktopUnder(p)) { rightHeld = true; return (IntPtr)1; }
+            if (msg == WM_RBUTTONDOWN && !down && m.extra != (IntPtr)(long)StageMenu.Ours.ToUInt64() && Stage.Pieces && !LayoutEditor.IsOpen && DesktopUnder(p)) { rightHeld = true; return (IntPtr)1; }
             if (msg == WM_RBUTTONUP && rightHeld) { rightHeld = false; int rx = p.X, ry = p.Y; App.UI.BeginInvoke(new Action(() => StageMenu.Clicked(rx, ry))); return (IntPtr)1; }
             if (msg == WM_LBUTTONDOWN && !LayoutEditor.IsOpen)
             {
@@ -233,7 +235,7 @@ static class ClockDrag
                 if (pc != null)
                 {
                     int delta = (short)(m.data >> 16);
-                    if ((GetAsyncKeyState(0x10) & 0x8000) != 0 && (pc == "lyric" || pc == "st.words" || pc == "music" && Scene.OwnWords || pc == "clock" && Settings.Get("music.style", "off") == "clock")) { App.UI.BeginInvoke(new Action(() => Lyrics.Nudge(Math.Sign(delta)))); return (IntPtr)1; }   // with Shift: the time of the words, not their size
+                    if ((GetAsyncKeyState(0x10) & 0x8000) != 0 && (pc == "lyric" || pc == "st.words" || pc == "rm.wall" || pc == "music" && Scene.OwnWords || pc == "clock" && Settings.Get("music.style", "off") == "clock")) { App.UI.BeginInvoke(new Action(() => Lyrics.Nudge(Math.Sign(delta)))); return (IntPtr)1; }   // with Shift: the time of the words, not their size
                     App.UI.BeginInvoke(new Action(() => Resize(pc, delta > 0 ? 1.08 : 1 / 1.08)));
                     return (IntPtr)1;   // handled: otherwise Windows would also resize the desktop icons
                 }

@@ -18,7 +18,7 @@ static class Scene
 {
     static readonly string Dir = Wallpaper.Live;
     public static readonly string[] Videos = { ".mp4", ".webm", ".mov", ".mkv" };
-    public static readonly string[] Templates = { "off", "orbit", "edge", "dots", "vinyl", "cassette", "half", "cascade", "stage" };
+    public static readonly string[] Templates = { "off", "orbit", "edge", "dots", "vinyl", "cassette", "half", "cascade", "stage", "desk" };
     // Half record, Cascade and Stage are whole scenes that show the sung words themselves, so the lyric style steps aside
     // scenes the page draws itself (lively\worlds.js)
     public static readonly string[] Worlds = { "", "auto", "sky", "sea", "city", "train", "space", "forest", "village", "pond", "aurora", "lanterns", "drive", "earth", "room", "fuji", "sound", "photo" }, WorldNames = { "Off", "Automatic", "Anime sky", "Night sea", "Rainy city", "Night train", "Space", "Firefly forest", "Snowy village", "Koi pond", "Northern lights", "Lantern festival", "Neon drive", "The Earth now", "Lofi room", "Fuji in blossom", "Sea of sound", "Your wallpaper, alive" }; 
@@ -56,7 +56,7 @@ static class Scene
     public static readonly string[] Glows = { "", "off", "soft", "line", "full" }, GlowNames = { "By the template", "Off", "Soft edges", "Thin line", "Whole screen" };
     public static string Glow { get { string g = Settings.Get("music.glow", ""); return Array.IndexOf(Glows, g) > 0 ? g : ""; } }
     public static string Paint { get { string p = Settings.Get("music.paint", ""); return p == "colour" || p == "accent" ? p : ""; } }
-    public static bool OwnWords { get { string t = Settings.Get("music.tpl", "off"); return t == "half" || t == "cascade" || t == "stage"; } }
+    public static bool OwnWords { get { string t = Settings.Get("music.tpl", "off"); return t == "half" || t == "cascade" || t == "stage" || t == "desk"; } }
     public static readonly string[] Clocks = { "glass", "flip", "analog", "stack", "words", "ring", "neon", "month" };
     public static readonly string[] Styles = { "off", "kinetic", "fisheye", "code", "chat", "stars", "clock", "page", "poster", "roll" };
     static string lastScene = "", lastMusic = "", artFile = "";
@@ -333,7 +333,7 @@ static class Scene
         try
         {
             bool want = Settings.Get("music.tpl", "off") != "off" || Settings.Get("music.style", "off") != "off" || Glow != "" && Glow != "off";
-            if (Stage.On) Stage.Note();
+            if (Stage.On || Stage.Room) Stage.Note();
             var m = new Dictionary<string, object> { { "on", want && Media.HasSession } };
             if (want && Media.HasSession)
             {

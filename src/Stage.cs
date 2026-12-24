@@ -16,6 +16,9 @@ using System.Windows.Media;
 static class Stage
 {
     public static bool On { get { return Settings.Get("music.tpl", "off") == "stage"; } }
+    // Record room: the desk with the turntable (lively\room.js). It is there without music too.
+    public static bool Room { get { return Settings.Get("music.tpl", "off") == "desk"; } }
+    public static bool Pieces { get { return Shown || Room && Settings.Enabled; } }   // something with pieces and buttons of its own is on the desktop
     public static bool Shown { get { return On && Media.HasSession && Settings.Enabled; } }
 
     // ---- the video ----
@@ -63,7 +66,7 @@ static class Stage
         Func<object, double> n = o => Convert.ToDouble(o, System.Globalization.CultureInfo.InvariantCulture);
         return new JavaScriptSerializer().Deserialize<object[][]>(json).Select(z => new Zone { Id = (string)z[0], At = new Rect(n(z[1]), n(z[2]), Math.Max(0, n(z[3])), Math.Max(0, n(z[4]))) }).ToArray();
     }
-    public static string Hit(double x, double y) { if (!Shown || !Desk.Awake) return null; var z = zones.FirstOrDefault(q => q.At.Contains(x, y)); return z == null ? null : z.Id; }
+    public static string Hit(double x, double y) { if (!Pieces || !Desk.Awake) return null; var z = zones.FirstOrDefault(q => q.At.Contains(x, y)); return z == null ? null : z.Id; }
 
     public static void Click(string id, double x)
     {
@@ -72,6 +75,7 @@ static class Stage
         else if (id == "play") Media.PlayPause();
         else if (id == "next") Media.Next();
         else if (id == "seek" && z != null && Media.Duration > TimeSpan.Zero) Media.Seek(TimeSpan.FromTicks((long)(Media.Duration.Ticks * Math.Max(0, Math.Min(1, (x - z.At.X) / z.At.Width)))));
+        else if (id == "lamp") { Settings.Set("rm.dark", !Settings.Bool("rm.dark", false)); DeskLayout.Write(); }
         else if (id == "search" && z != null) new SearchBox(z.At).Show();
         else if (id.StartsWith("song") && int.TryParse(id.Substring(4), out i) && i < recent.Count) Open(recent[i]["title"] + " " + recent[i]["artist"], recent[i]["site"]);
     }

@@ -19,11 +19,21 @@ static class StageMenu
         new Piece { Id = "st.words", Name = "Lyrics", Looks = new[] { "line", "roll", "echo", "box" }, Says = new[] { "Whole line", "Barrel", "Echo", "Boxed word" } },
         new Piece { Id = "st.list", Name = "Recent songs", Looks = new[] { "tilt", "flat", "bare" }, Says = new[] { "Tilted glass", "Flat glass", "No card" } },
         new Piece { Id = "st.cover", Name = "Covers", Looks = new[] { "row", "fan", "round" }, Says = new[] { "Row", "Fanned out", "Round" } },
-        new Piece { Id = "st.bar", Name = "Player", Looks = new[] { "glass", "colour", "bare" }, Says = new[] { "Glass", "Song's colour", "No bar" } } };
+        new Piece { Id = "st.bar", Name = "Player", Looks = new[] { "glass", "colour", "bare" }, Says = new[] { "Glass", "Song's colour", "No bar" } },
+        new Piece { Id = "rm.deck", Name = "Turntable", Looks = new[] { "cream", "walnut", "black", "mint" }, Says = new[] { "Cream", "Walnut", "Black", "Mint" } },
+        new Piece { Id = "rm.now", Name = "This song's cover", Looks = new[] { "stand", "easel", "frame", "bare" }, Says = new[] { "On a stand", "On an easel", "Framed", "Cover only" } },
+        new Piece { Id = "rm.pile", Name = "Earlier records", Looks = new[] { "stack", "spread", "crate" }, Says = new[] { "Piled up", "Spread out", "In a crate" } },
+        new Piece { Id = "rm.lamp", Name = "Lamp", Looks = new[] { "bulb", "shade", "lava" }, Says = new[] { "Glowing bulb", "Lamp shade", "Lava lamp" } },
+        new Piece { Id = "rm.art", Name = "Picture", Looks = new[] { "bloom", "moon", "wave", "last" }, Says = new[] { "Flowers", "Moon", "Waves", "The song before" } },
+        new Piece { Id = "rm.plant", Name = "Plant", Looks = new[] { "leaves", "cactus", "vase" }, Says = new[] { "Big leaves", "Cactus", "Dried grass" } },
+        new Piece { Id = "rm.wall", Name = "Lyrics on the wall", Looks = new[] { "wall", "line", "roll", "echo", "box" }, Says = new[] { "Written on the wall", "Glowing line", "Barrel", "Echo", "Boxed word" } },
+        new Piece { Id = "rm.room", Name = "Wall", Looks = new[] { "amber", "night", "sage", "rose", "cream" }, Says = new[] { "Amber", "Night blue", "Sage green", "Rose", "Cream" } },
+        new Piece { Id = "rm.table", Name = "Table", Looks = new[] { "walnut", "oak", "black", "white" }, Says = new[] { "Walnut", "Oak", "Black", "White" } } };
+    static IEnumerable<Piece> Here { get { return All.Where(p => p.Id[0] == (Stage.Room ? 'r' : 's')); } } static bool Fixed(Piece p) { return p.Id == "rm.room" || p.Id == "rm.table"; }   // the wall and the table stay where they are
 
     public static string Look(Piece p) { string l = Settings.Get(p.Id + ".look", p.Looks[0]); return p.Looks.Contains(l) ? l : p.Looks[0]; }
     public static bool Hidden(string id) { return Settings.Bool(id + ".hide", false); }
-    public static string Js() { return "{ " + string.Join(", ", All.Select(p => p.Id.Substring(3) + ": \"" + (Hidden(p.Id) ? "off" : Look(p)) + "\"")) + " }"; }
+    public static string Js() { return "{ " + string.Join(", ", All.Select(p => p.Id.Substring(3) + ": \"" + (Hidden(p.Id) ? "off" : Look(p)) + "\"")) + (Settings.Bool("rm.dark", false) ? ", dark: 1" : "") + " }"; }
     static void Set(string key, object v) { Settings.Set(key, v); DeskLayout.Write(); }
 
     // called when the hook has held back a right-click at (x, y), in real pixels
@@ -45,10 +55,10 @@ static class StageMenu
         if (p != null)
         {
             m.Header(p.Name); string now = Look(p);
-            for (int i = 0; i < p.Looks.Length; i++) { string l = p.Looks[i]; m.Item(l == now ? Tick : None, p.Says[i], () => Set(p.Id + ".look", l)); }
+            for (int i = 0; i < p.Looks.Length; i++) { string l = p.Looks[i]; m.Item(l == now ? Tick : None, p.Says[i], () => Set(p.Id + ".look", l)); } if (Fixed(p)) return m; if (p.Id == "rm.lamp") m.Line().Item("\uE706", Settings.Bool("rm.dark", false) ? "Switch on" : "Switch off", () => Stage.Click("lamp", 0));
             m.Line(); m.Item("\uED1A", "Hide", () => Set(p.Id + ".hide", true)); m.Item("\uE72C", "Reset", () => { Set(p.Id + ".look", p.Looks[0]); DeskLayout.Reset(p.Id); }); m.Item("\uE90D", "Move and resize", LayoutEditor.Toggle); return m;
         }
-        m.Header("Stage"); foreach (var q in All.Where(q => Hidden(q.Id))) { var show = q; m.Item("\uE890", "Show " + q.Name.ToLowerInvariant(), () => Set(show.Id + ".hide", false)); }
+        m.Header(Stage.Room ? "Record room" : "Stage"); foreach (var q in Here.Where(Fixed)) { var pick = q; m.Item(q.Id == "rm.room" ? "\uE771" : "\uE80A", q.Name + ": " + q.Says[Array.IndexOf(q.Looks, Look(q))], () => For(pick, cx, y).Show()); } foreach (var q in Here.Where(q => Hidden(q.Id))) { var show = q; m.Item("\uE890", "Show " + q.Name.ToLowerInvariant(), () => Set(show.Id + ".hide", false)); }
         m.Item("\uE710", "Add a widget", () => AddWidget(cx, y).Show()); m.Item("\uE90D", "Move and resize", LayoutEditor.Toggle); m.Item("\uE713", "Settings", App.ShowConfig); m.Line(); m.Item("\uE712", "Windows' menu", () => { var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; t.Tick += (s, e) => { t.Stop(); GiveBack(); }; t.Start(); }); return m;
     }
     internal static PopMenu AddWidget(double cx, double y)

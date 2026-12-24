@@ -191,7 +191,7 @@ function applyMusic() {
 const songPos = () => !music.on ? 0 : music.playing ? music.pos + (Date.now() - music.stamp) / 1000 : music.pos;
 
 // What a template looks like inside its stage; the base size (vw) must match DeskLayout.MusicBase in ClockDrag.cs.
-const STAGE = { orbit: [22, 31], vinyl: [44, 20], cassette: [44, 21], dots: [38, 17], edge: [26, 8], half: [50, 61], cascade: [70, 30], stage: [100, 56.25] };
+const STAGE = { orbit: [22, 31], vinyl: [44, 20], cassette: [44, 21], dots: [38, 17], edge: [26, 8], half: [50, 61], cascade: [70, 30], stage: [100, 56.25], desk: [100, 56.25] };
 const ICON = { prev: 'M6 5h2.5v14H6zM20 5v14L9.5 12z', play: 'M7 4.5v15L20 12z', pause: 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z', next: 'M15.5 5H18v14h-2.5zM4 5v14l10.5-7z', find: 'M10 3a7 7 0 1 0 4.3 12.5l5 5 1.4-1.4-5-5A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z' };
 const icon = (k, z) => '<svg viewBox="0 0 24 24"' + (z ? ' data-z="' + z + '"' : '') + '><path d="' + ICON[k] + '"/></svg>';
 function buildTemplate() { songInk(false); songPic.bad = '';
@@ -208,20 +208,21 @@ function buildTemplate() { songInk(false); songPic.bad = '';
     t === 'stage' ? '<div class="sbg"><canvas width="384" height="216"></canvas></div><div class="sart"></div><video class="sv" muted playsinline autoplay></video><div class="shade"></div><canvas class="rim" width="640" height="360"></canvas>'
       + '<div class="pl sck" data-p="clock"><span></span><b></b></div><div class="pl say" data-p="words"></div><div class="pl" data-p="list"><div class="glas list"></div></div><div class="pl cov" data-p="cover"></div>'
       + '<div class="pl glas bar" data-p="bar">' + icon('prev', 'prev') + icon('play', 'play') + icon('next', 'next') + '<div class="m"><b class="t"></b><small class="a"></small><div class="sk" data-z="seek"><i><em></em></i></div></div><div class="find" data-z="search">' + icon('find') + '<span>Search music</span></div></div>' :
-    t === 'edge' ? meta : '';
+    t === 'desk' ? germuRoom.html() : t === 'edge' ? meta : '';
   box.innerHTML = (t === 'cascade' ? '<canvas class="cbg" width="64" height="36"></canvas><canvas class="dust" width="960" height="540"></canvas>' : '') + (inner ? '<div class="stage">' + inner + '</div>' : '');
   own = { line: -2, cur: -1, ws: [], ts: [], live: [] };
   const st = box.querySelector('.stage');
   if (st) { st.style.width = STAGE[t][0] + 'vw'; st.style.height = STAGE[t][1] + 'vw'; }
   dotsShown = ''; rim.still = false; silk.still = ''; loops = deck = null; endFilm(); fillMeta();
-  if (t === 'stage') { tell('new'); placeStage(); recentSongs(); }
+  germuRoom.end(); if (t === 'desk') germuRoom.start(box, layout); if (t === 'stage' || t === 'desk') { tell('new'); placeStage(); recentSongs(); }
 }
 
 // Stage's own pieces; Germu clicks for the page, so it hears where the buttons went once a move is over
 let zonesDue = 0;
 function placeStage() {
-  const at = layout && layout.stage; if (!at) return;
-  for (const e of box.querySelectorAll('.pl')) { const q = at[e.dataset.p]; e.style.left = q.x * 100 + 'vw'; e.style.top = q.y * 100 + 'vh'; e.style.transform = 'scale(' + q.s + ')'; const l = (layout.looks || {})[e.dataset.p] || ''; if (e.dataset.look !== l) { e.dataset.look = l; e.style.display = l === 'off' ? 'none' : ''; clockText = ''; if (e.dataset.p === 'words') { own.line = -2; e.textContent = ''; e.drum = null; e.className = 'pl say'; } } }
+  const at = layout && layout.stage; if (!at) return; const room = box.querySelector('.rkroom');
+  for (const e of box.querySelectorAll('.pl')) { const q = at[e.dataset.p]; e.style.left = q.x * 100 + 'vw'; e.style.top = q.y * 100 + 'vh'; e.style.transform = 'scale(' + q.s + ')'; const l = (layout.looks || {})[e.dataset.p] || ''; if (e.dataset.look !== l) { e.dataset.look = l; e.style.display = l === 'off' ? 'none' : ''; clockText = ''; if (e.classList.contains('say')) { own.line = -2; e.textContent = ''; e.drum = null; e.className = room ? 'pl onwall say wallsay' : 'pl say'; } else if (room) germuRoom.look(e); } }
+  if (room) germuRoom.place(layout);
   clearTimeout(zonesDue); if (!layout.editing) zonesDue = setTimeout(zones, 60);
 }
 function setVars(o) { for (const k in o) document.documentElement.style.setProperty(k, o[k]); }
@@ -452,7 +453,7 @@ function turn(t) {
 }
 let glowWas = '';
 function musicFrame(t) {
-  const tpl = scene && scene.template || 'off', show = music.on && tpl !== 'off';
+  const tpl = scene && scene.template || 'off', show = (music.on || tpl === 'desk') && tpl !== 'off';
   box.style.opacity = show ? 1 : 0;
   document.body.classList.toggle('playing', !!music.playing);
   document.body.classList.toggle('on-stage', show && tpl === 'stage');
@@ -477,7 +478,7 @@ function musicFrame(t) {
   if (tpl === 'cassette') deckFrame(t, b, p);
   if (tpl === 'half') box.querySelector('.rec').style.setProperty('--hit', b.toFixed(2));
   if (tpl === 'cascade') dustFrame(t);
-  if (tpl === 'stage') stageFrame(b, p); else if (OWN[tpl]) ownWords(tpl, p);
+  if (tpl === 'stage') stageFrame(b, p); else if (tpl === 'desk') { germuRoom.frame(t, b, p, music); sayFrame(p); } else if (OWN[tpl]) ownWords(tpl, p);
 }
 // ---------- Cassette: a tape deck that really plays ----------
 // Every still part is painted once; after that only transforms move. Sizes on the tape are the real millimetres
@@ -649,7 +650,7 @@ function deckFrame(t, b, p) {
 }
 
 // ---------- Half record and Cascade: whole scenes with their own words ----------
-const OWN = { half: 1, cascade: 1, stage: 1 };
+const OWN = { half: 1, cascade: 1, stage: 1, desk: 1 };
 let own = { line: -2, cur: -1, ws: [], ts: [], live: [] };
 const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text || ''; return e; };
 const SPOTS = [[0, 0, 1, 1], [-10, -8.4, .58, .92], [9.5, -14.4, .36, .55], [1.5, -18.5, .24, 0]];   // Cascade: where the newest word and the three before it sit (vw), their size and strength
@@ -716,11 +717,12 @@ window.germuStream = async o => {
 };
 // Germu clicks for the page, so it needs to know where the buttons are
 function zones() {
-  if (!box.querySelector('.bar')) return;
+  if (!box.querySelector('.bar, .rkroom')) return;
   tell('zones ' + JSON.stringify([...box.querySelectorAll('[data-z]')].map(e => { const r = e.getBoundingClientRect(); return [e.dataset.z, r.left / innerWidth, r.top / innerHeight, r.width / innerWidth, r.height / innerHeight]; })));
 }
 function recentSongs() {
   load('recent.js', () => {
+    if (box.querySelector('.rkroom')) { germuRoom.songs(window.GERMU_RECENT); requestAnimationFrame(zones); setTimeout(zones, 1000); return; }
     const list = box.querySelector('.list'), cov = box.querySelector('.cov'); if (!list) return;
     const R = window.GERMU_RECENT || []; list.textContent = cov.textContent = '';
     list.append(el('h4', '', 'Played recently'));
@@ -804,7 +806,10 @@ function stageFrame(b, p) {
   const want = music.playing ? 'pause' : 'play', btn = box.querySelector('[data-z=play] path'); if (btn.getAttribute('d') !== ICON[want]) btn.setAttribute('d', ICON[want]);
   rimFrame(performance.now(), b);
   box.querySelector('.bar em').style.width = (music.dur > 0 ? Math.min(100, p / music.dur * 100) : 0).toFixed(1) + '%';
-  const say = box.querySelector('.say'), sung = (music.lines || []).length > 0, i = sung ? lineIndex(p) : -1;
+  sayFrame(p);
+}
+function sayFrame(p) {   // the sung words of Stage and Record room
+  const say = box.querySelector('.say'); if (!say || say.dataset.look === 'off') return; const sung = music.on && (music.lines || []).length > 0, i = sung ? lineIndex(p) : -1;
   const one = say.dataset.look === 'roll' || say.dataset.look === 'echo';   // these show one word at a time
   if (i !== own.line) {
     own.line = i; own.cur = -1; own.ts = []; own.ws = []; if (!one) say.textContent = '';

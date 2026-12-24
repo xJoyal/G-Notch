@@ -330,7 +330,7 @@ class ConfigWindow : Window
         look(); p.Children.Add(Set.Note("Coloured surfaces, from Rosé to Candy glass, tint the dock and panels too. Light ones turn the notch's text dark."));
     }
 
-    static readonly string[] TplNames = { "Off", "Orbit", "Edge glow", "Microdots", "Vinyl", "Cassette", "Half record", "Cascade", "Stage" };
+    static readonly string[] TplNames = { "Off", "Orbit", "Edge glow", "Microdots", "Vinyl", "Cassette", "Half record", "Cascade", "Stage", "Record room" };
     static readonly string[] StyleNames = { "Off", "Kinetic", "Fisheye", "Code", "Messages", "Constellation", "Clock line", "Highlighter", "Poster", "Barrel" };
     void MusicPage(StackPanel p)
     {
@@ -340,7 +340,7 @@ class ConfigWindow : Window
         {
             Settings.Set("music.tpl", Scene.Templates[n]); if (Scene.OwnWords) Settings.Set("music.lyrics", true);
         });
-        p.Children.Add(Set.Note("Half record, Cascade and Stage sing the words themselves, so the lyric style below steps aside while one of them is on. Stage shows the video when a YouTube, Spotify or Apple Music tab in Chrome is playing one; that needs the Chrome helper below."));
+        p.Children.Add(Set.Note("Record room is a desk by lamplight, there with and without music. Drag any piece on the desktop to move it, Ctrl + scroll to resize it, and right-click it for its styles; right-click the wall to change the wall and the table. Click the record to play or pause.")); p.Children.Add(Set.Note("Half record, Cascade, Stage and Record room sing the words themselves, so the lyric style below steps aside while one of them is on. Stage shows the video when a YouTube, Spotify or Apple Music tab in Chrome is playing one; that needs the Chrome helper below."));
         var ink = Set.Card(p); Set.Row(ink, "Stream in letters (ASCII)", "The playing YouTube or music video is drawn in letters over the whole desktop, and the cover when there is no video. Videos need the Chrome helper below. This turns Stage on.", Set.Choice(new[] { "Off", "In its colours", "In your colour" }, Array.IndexOf(new[] { "", "colour", "accent" }, Scene.Paint), n => { Settings.Set("music.paint", new[] { "", "colour", "accent" }[n]); if (n > 0 && !Stage.On) { Settings.Set("music.tpl", "stage"); Settings.Set("music.lyrics", true); Again(); } }));
         p.Children.Add(Set.Head("Glow round the screen")); Set.Gallery(p, 3, Scene.GlowNames, GlowPicture, Array.IndexOf(Scene.Glows, Scene.Glow), n => Settings.Set("music.glow", Scene.Glows[n]));
         p.Children.Add(Set.Note("Goes with every template above and every lyric style below, or stands alone. By the template means soft edges for Edge glow and none for the others."));
