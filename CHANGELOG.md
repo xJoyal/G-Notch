@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.32
+
+#### Changed
+- **The space station on the living Earth is the real one:** it flies where the International Space Station is at this moment, with its next minutes as a dotted line. `where is the iss` tells how far from you it is.
+
 ### v3.31
 
 #### Added
