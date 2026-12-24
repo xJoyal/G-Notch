@@ -65,6 +65,8 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 
 **The plough:** it comes by itself when the snow at the bottom lies deep, and clears it away. Type `plough` to send it now.
 
+<p align="center"><img src="images/scenes.webp" alt="The twelve living wallpapers one after another" width="720"></p>
+
 **Living wallpapers:** `living sky`, `sea`, `city`, `train`, `space`, `forest`, `village`, `pond`, `aurora`, `lanterns`, `drive` or `earth` draws a scene live behind your desktop; `living photo` brings your own wallpaper to life, with depth, drifting sparks and rings where you click; `living next` takes the one after, also with a shortcut of your own; `living auto` follows your weather and the hour. Click the open desktop and the scene answers: rockets over the city, the sea, the train, the village and the neon road, a shooting star in space and among the northern lights, petals in the sky, fireflies in the forest, food for the koi, and a lantern of your own at the festival.
 
 **Christmas:** `santa` sends the sleigh, a click opens his present. `tree` puts up a tree: click to hang balls on it, drag to move it. `fireworks` works all year.

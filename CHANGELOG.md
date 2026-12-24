@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.33
+
+#### Changed
+- The README and the documentation show the living wallpapers in motion, and name standby, live scores and the window effects.
+
 ### v3.32
 
 #### Changed
