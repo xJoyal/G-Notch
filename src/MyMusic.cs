@@ -71,7 +71,7 @@ static class MyMusic
     }
     internal static void Make(string dir, Action<Window, double, string> snap)
     {
-        snap(new MusicPanel(Sample()), 400, Path.Combine(dir, "month.png")); var few = new Month { First = new DateTime(2026, 12, 1) }; few.Add(23, "Harbour Lights", "Paper Coast", 720); snap(new MusicPanel(few), 400, Path.Combine(dir, "month-thin.png")); snap(new MusicPanel(new Month { First = few.First }), 400, Path.Combine(dir, "month-none.png"));
+        MusicStory.Make(dir, snap); snap(new MusicPanel(Sample()), 400, Path.Combine(dir, "month.png")); var few = new Month { First = new DateTime(2026, 12, 1) }; few.Add(23, "Harbour Lights", "Paper Coast", 720); snap(new MusicPanel(few), 400, Path.Combine(dir, "month-thin.png")); snap(new MusicPanel(new Month { First = few.First }), 400, Path.Combine(dir, "month-none.png"));
         var row = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4 }; foreach (double t in new[] { .12, .35, .6, .85, 1.1, 1.4, 1.8, 3 }) { var p = new MusicPanel(Sample()); p.At(t); var c = (FrameworkElement)p.Content; p.Content = null; c.Width = 400; row.Children.Add(c); } snap(new Window { Content = row }, 4 * 412, Path.Combine(dir, "month-strip.png"));
     }
 }
@@ -93,7 +93,7 @@ class MusicPanel : DropPanel
             if (m.Thin) Body.Children.Add(Say("Not much to go on yet. The list gets better the more you listen.", 12.5, UI.White, 0, 12)); else Body.Children.Add(DayRow());
             Body.Children.Add(List("Songs", m.Top, false)); if (m.Artists.Count > 1 || !m.Thin) Body.Children.Add(List("Artists", m.Artists, true));
         }
-        var foot = new WrapPanel(); foot.Children.Add(Kit.Pill("Today", () => App.Open(new RecapPanel())));
+        var foot = new WrapPanel(); if (MusicStory.Enough(month)) foot.Children.Add(Kit.Pill("As a ride", () => { Close(); new MusicStory(month).Show(); })); foot.Children.Add(Kit.Pill("Today", () => App.Open(new RecapPanel())));
         if (month == MyMusic.Now) { var b = MyMusic.Before; if (b.Total >= 60) foot.Children.Add(Kit.Pill(b.First.ToString("MMMM"), () => { Close(); App.Open(new MusicPanel(b)); })); } Body.Children.Add(foot);
         At(9); Loaded += (s, e) => { if (tape == null || !Motions.Full) return; began = DateTime.UtcNow; At(0); moving = true; CompositionTarget.Rendering += Frame; }; Closed += (s, e) => Stop();
     }

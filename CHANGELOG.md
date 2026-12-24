@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.78
+
+#### Added
+
+- **Your month in music as a ride.** Type *music story*, or press **As a ride** in your month in music: a night train from dusk to sunrise, with a chapter each for the minutes, the days as a lit town, the artist and the songs. Click for the next chapter, Space holds, Esc leaves. At the end it can be saved as a picture. It is made on your PC from what Recap counts; nothing is sent.
+
 ### v3.77
 
 #### Added
