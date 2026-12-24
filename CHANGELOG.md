@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.00
+
+#### Changed
+
+- **YouTube for the ears only.** When a YouTube tab plays where nobody sees it, and the desktop does not show its video either, the Chrome helper (1.9) lets it load the smallest picture: about 150 MB less, and far less internet. The sound stays the best there is. The moment you come to the tab, it is back to what you had chosen. It belongs to **Music and lyrics > Keep it light**.
+
 ### v3.99
 
 #### Added

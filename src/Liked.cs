@@ -76,6 +76,6 @@ static class Liked
         string q0 = d.TryGetValue("quality", out o) ? o as string ?? "" : ""; if (q0 != quality && Regex.IsMatch(q0, "^[A-Za-z0-9 ]{1,60}$")) App.Log("YouTube quality: " + (quality = q0));
         bool press = want && State.HasValue; want = false;
         bool film = mine && d.TryGetValue("video", out o) && o is bool && (bool)o; int round = film ? Stage.Round : 0; if (round != 0) Stage.StillPlaying();
-        return Json("{\"press\":" + (press ? "true" : "false") + ",\"watch\":" + round + ",\"tall\":" + (round == 0 ? 0 : Stage.Tall) + "}");
+        return Json("{\"press\":" + (press ? "true" : "false") + ",\"watch\":" + round + ",\"tall\":" + (round == 0 ? 0 : Stage.Tall) + ",\"light\":" + (BrowserLight.On && mine ? "true" : "false") + "}");
     }
 }

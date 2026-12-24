@@ -5,6 +5,9 @@ const post = (path, data) => fetch('http://127.0.0.1:47617/' + path, { method: '
 async function best(need) {
   const p = document.getElementById('movie_player'); if (!p || !p.setPlaybackQualityRange) return { said: '', raised: false };
   if (!need) { p.setPlaybackQualityRange('auto', 'auto'); return { said: '', raised: false }; }
+  // -1: nobody sees the picture, only the sound is wanted: the smallest one (the sound stays the best there is). -2: seen again, back to what you had chosen
+  if (need === -1) { const l = p.getAvailableQualityLevels().filter(x => x !== 'auto'); if (l.length < 2) return null; window.gnHad = p.getPreferredQuality ? p.getPreferredQuality() : 'auto'; p.setPlaybackQualityRange(l[l.length - 1], l[l.length - 1]); return { said: 'small while hidden', raised: false }; }
+  if (need === -2) { const had = window.gnHad || 'auto'; p.setPlaybackQualityRange(had, had); return { said: '', raised: false }; }
   const lines = { highres: 4320, hd2880: 2880, hd2160: 2160, hd1440: 1440, hd1080: 1080, hd720: 720, large: 480, medium: 360, small: 240, tiny: 144 }, all = p.getAvailableQualityLevels().filter(x => lines[x]), was = p.getPlaybackQuality();   // best first
   const want = [...all].reverse().find(x => lines[x] >= need) || all[0]; if (!want || (lines[was] || 0) >= lines[want]) return { said: was + ' stays', raised: false };
   p.setPlaybackQualityRange(want, want); await new Promise(r => setTimeout(r, 5000)); return { said: was + ' to ' + p.getPlaybackQuality() + ' of ' + all[0], raised: true };

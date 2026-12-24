@@ -51,6 +51,14 @@ const ask = (to, data) => chrome.runtime.sendMessage({ to, data }).catch(() => n
 let quality = '', finer = '';   // the video the best quality was asked for: once a video, so your own choice in the player stands
 let raised = false;
 function plain() { if (!raised) return; raised = false; finer = ''; ask('quality', { need: 0 }); }   // the desktop no longer shows it: less to hold in memory
+// a YouTube tab nobody sees, for twenty seconds, whose picture the desktop does not show either: it plays on with the smallest picture. Back at once when you come to it
+let small = false, hid = 0;
+function asleep(may, v) {
+  const out = may && v && !v.paused && document.hidden && !document.pictureInPictureElement && /(^|\.)youtube\.com$/.test(location.hostname); if (!out) { hid = 0; if (small && !document.hidden) awake(); return; }
+  if (!hid) hid = Date.now(); if (small || Date.now() - hid < 20000) return; small = true; ask('quality', { need: -1 }).then(r => { if (r) quality = r.said; else small = false; });
+}
+function awake() { if (!small) return; small = false; hid = 0; quality = ''; ask('quality', { need: -2 }); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) awake(); });
 function fine(tall) {
   if (!/(^|\.)youtube\.com$/.test(location.hostname)) return; const at = (new URL(location.href).searchParams.get('v') || location.pathname) + ' ' + tall; if (at === finer) return;
   finer = at; ask('quality', { need: tall }).then(r => { if (r) { quality = r.said || ''; raised = raised || r.raised; } });
@@ -89,8 +97,8 @@ async function tick() {
       const r = await ask('liked', { title: s.title.trim(), liked: s.liked, video: !!v, site: location.hostname, quality });
       if (!r) wait = 15000;   // G-Notch closed: ask again now and then
       if (r && r.press && s.button) s.button.click();
-      if (!r || !r.watch || !v) { stop(); plain(); }
-      else fine(r.tall || 1080);
+      if (!r || !r.watch || !v) { stop(); plain(); asleep(r && r.light, site.video()); }
+      else { small = false; hid = 0; fine(r.tall || 1080); }
       if (r && r.watch && v && (!live || live.round !== r.watch || live.tall !== r.tall || live.v !== v || live.src !== v.currentSrc || live.track && live.track.readyState === 'ended')) send(v, r.watch, r.tall).catch(stop);
     } else stop();
   } catch (e) { stop(); }
