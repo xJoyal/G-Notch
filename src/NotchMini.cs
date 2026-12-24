@@ -20,8 +20,8 @@ partial class Notch
 {
     public static bool Mini { get { return Style != "classic"; } }   // every style but Classic uses these pages (see NotchLooks.cs)
     internal static bool Floats { get { return Settings.NotchFloating || Style == "droplet"; } }   // a drop never touches the edge
-    enum Tab { Music, Timer, Quick, Notes, Call, Phone, More, Home }
-    static readonly string[] TabGlyphs = { "\uE8D6", "\uE916", "\uE706", "\uEA8F", "\uE717", "\uE8EA", "\uE712", "\uE80F" }, TabTips = { "Music", "Timer", "Quick controls", "Notifications", "Call", "Phone sharing", "Everything else", "Dashboard" };
+    enum Tab { Music, Timer, Quick, Notes, Call, Phone, More, Home, Pc }
+    static readonly string[] TabGlyphs = { "\uE8D6", "\uE916", "\uE706", "\uEA8F", "\uE717", "\uE8EA", "\uE712", "\uE80F", "\uE950" }, TabTips = { "Music", "Timer", "Quick controls", "Notifications", "Call", "Phone sharing", "Everything else", "Dashboard", "PC and Bluetooth" };
     const double Drawer = 232;
 
     // closed pill
@@ -55,10 +55,10 @@ partial class Notch
             var b = UI.IconButton(TabGlyphs[i], 13.5, () => Choose((Tab)n), TabTips[i]); b.Margin = new Thickness(3, 0, 3, 0);
             tabGlyph[i] = (TextBlock)((Grid)b.Child).Children[0];
             tabGlyph[i].RenderTransformOrigin = new Point(.5, .5); tabGlyph[i].RenderTransform = new ScaleTransform(1, 1);
-            tabButton[i] = b; if ((Tab)i == Tab.Home) bar.Children.Insert(0, b); else bar.Children.Add(b);
+            tabButton[i] = b; if ((Tab)i == Tab.Home) bar.Children.Insert(0, b); else if ((Tab)i == Tab.Pc) bar.Children.Insert(bar.Children.Count - 1, b); else bar.Children.Add(b);
         }
         bar.Children.Add(more); Grid.SetRowSpan(tray, 2); open.Children.Add(tray); open.Children.Add(bar); open.Children.Add(tabDot); Grid.SetRow(pages, 1); open.Children.Add(pages);
-        page[0] = MusicPage(); page[1] = TimerPage(); page[2] = QuickPage(); page[3] = NotesPage(); page[4] = CallPage(); page[5] = PhonePage(); page[6] = MorePage(); page[7] = HomePage();
+        page[0] = MusicPage(); page[1] = TimerPage(); page[2] = QuickPage(); page[3] = NotesPage(); page[4] = CallPage(); page[5] = PhonePage(); page[6] = MorePage(); page[7] = HomePage(); page[8] = PcPage();
         foreach (var p in page) { p.VerticalAlignment = VerticalAlignment.Top; p.Opacity = 0; p.Visibility = Visibility.Collapsed; p.RenderTransformOrigin = new Point(.5, .5); p.RenderTransform = new TransformGroup { Children = { new ScaleTransform(1, 1), new TranslateTransform() } }; pages.Children.Add(p); }
 
         pages.Children.Add(bigLine);
@@ -109,6 +109,7 @@ partial class Notch
             case Tab.Timer: PaintTimer(); break;
             case Tab.Music: PaintMusic(); PaintLiked(); break;
             case Tab.Home: PaintHome(); break;
+            case Tab.Pc: PaintPc(); break;
         }
         for (int i = 0; i < page.Length; i++)
         {
@@ -148,6 +149,7 @@ partial class Notch
             case Tab.Call: w = 340; h = 118; break;
             case Tab.Phone: w = 440; h = 196; break;
             case Tab.Home: w = 540; h = 214; break;
+            case Tab.Pc: w = 480; h = 196; break;
             default: w = 420; h = 92; break;
         }
         StyleSize(ref w, ref h); bool day = tab == Tab.Quick && !Is("horizon") && bigLine.Text.Length > 0; Show(bigLine, day); if (day) h += 20;

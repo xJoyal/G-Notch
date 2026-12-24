@@ -145,9 +145,9 @@ partial class Notch
         blur.BeginAnimation(System.Windows.Media.Effects.BlurEffect.RadiusProperty, sharp);
     }
     // the dot under the open page (Horizon) glides along the row
-    void MoveDot()
+    void MoveDot(bool again = true)
     {
-        if (!Is("horizon")) return;
+        if (!Is("horizon")) return; if (again) System.Threading.Tasks.Task.Delay(480).ContinueWith(t => Dispatcher.BeginInvoke(new Action(() => { if (expanded) MoveDot(false); })));   // the notch may still be growing, and the tabs move with it
         Dispatcher.BeginInvoke(new Action(() =>
         {
             var b = tabButton[(int)tab]; if (b.ActualWidth == 0 || !tabBar.IsVisible) return;
@@ -240,7 +240,7 @@ partial class Notch
             var one = new StackPanel { Margin = new Thickness(0, 0, 12, 0) }; var top = new DockPanel(); hStat[i] = UI.Text("", 11, UI.White, FontWeights.SemiBold); DockPanel.SetDock(hStat[i], Dock.Right); top.Children.Add(hStat[i]); top.Children.Add(UI.Text(names[i], 10, UI.Grey, FontWeights.SemiBold)); one.Children.Add(top);
             hLine[i] = new Polyline { Stroke = UI.Accent, StrokeThickness = 1.6, StrokeLineJoin = PenLineJoin.Round, Height = 22, Margin = new Thickness(0, 4, 0, 0) }; one.Children.Add(hLine[i]); three.Children.Add(one);
         }
-        pc.Children.Add(three); hNet.Margin = new Thickness(0, 5, 0, 0); pc.Children.Add(hNet); tile(pc, 0, 1, () => App.Open(new BgApps()));
+        pc.Children.Add(three); hNet.Margin = new Thickness(0, 5, 0, 0); pc.Children.Add(hNet); tile(pc, 0, 1, () => Choose(Tab.Pc));
         var todo = new DockPanel { Margin = new Thickness(12, 0, 0, 0) }; var plus = UI.IconButton("\uE710", 11, () => App.Open(new TodayPanel()), "Tasks and notes"); DockPanel.SetDock(plus, Dock.Right); plus.VerticalAlignment = VerticalAlignment.Center; todo.Children.Add(plus); hTasks.VerticalAlignment = VerticalAlignment.Center; todo.Children.Add(hTasks);
         tile(todo, 1, 1, () => App.Open(new TodayPanel()));
         // the round bell where the four tiles meet
@@ -309,7 +309,7 @@ partial class Notch
             {
                 if (i >= 0 && (s == "horizon" ? i == (int)Tab.More : i == (int)Tab.Home)) continue;
                 var n = new Notch(); n.weatherText.Text = "24\u00B0"; n.pill.BeginAnimation(OpacityProperty, null);
-                if (i >= 0) { n.expanded = true; n.tab = (Tab)i; n.tabChosen = true; n.ShowTab(); n.home.Stop(); }
+                if (i >= 0) { n.expanded = true; n.tab = (Tab)i; n.tabChosen = true; n.ShowTab(); n.home.Stop(); n.pcTick.Stop(); if (n.tab == Tab.Pc) n.PretendPc(); }
                 n.Layout(); n.UpdateMascot(DateTime.Now); if (n.springing) { CompositionTarget.Rendering -= n.Spring; n.springing = false; }
                 n.pill.BeginAnimation(WidthProperty, null); n.pill.BeginAnimation(HeightProperty, null); n.pill.Width = n.goalW; n.pill.Height = n.goalH; n.Round(n.goalH); n.shape.Fit(n.goalW, n.goalH); n.satMoving = false; CompositionTarget.Rendering -= n.SatStep; n.satGap = n.satOn ? 9 : -36; n.sat.Visibility = n.satOn ? Visibility.Visible : Visibility.Collapsed; ((Grid)n.Content).UpdateLayout(); n.PlaceSat();
                 foreach (var e in new UIElement[] { n.collapsed, n.open, n.strip, n.osd, n.note, n.expandedMedia, n.expandedIdle }) { e.BeginAnimation(OpacityProperty, null); e.Opacity = e == (i >= 0 ? (UIElement)n.open : n.collapsed) ? 1 : 0; }

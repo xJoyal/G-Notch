@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.50
+
+#### Added
+
+- **PC and Bluetooth in the notch.** A page with the processor, graphics and memory live, each with its last half minute as a curve, and every paired Bluetooth device: connected or not, with its battery when it tells one. In Horizon the dashboard's PC tile opens it.
+- **Optimize memory.** One button on that page, or `optimize` in the command bar: programs in the background hand back memory they aren't using. Nothing closes; the app in front and what plays are left alone.
+
 ### v3.49
 
 #### Added

@@ -15,6 +15,10 @@ Open it with **Alt+Space**, from the notch, or with a left click on the tray ico
 
 The pencil lets you drag tiles, hide them and set the transparency.
 
+## PC and Bluetooth
+
+A page in the open notch (every style but Classic), or type `pc`: processor, graphics and memory, and your Bluetooth devices with their battery. **Optimize memory** asks programs in the background to hand back memory they aren't using. They take back what they need, so the number rises again as you use them.
+
 ## Touchpad control
 
 Turn it on in **Settings > Shortcuts > Touchpad control**, then hold **Right Ctrl** (or Right Shift) and use the touchpad:
