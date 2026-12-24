@@ -15,12 +15,12 @@ using System.Windows.Shapes;
 // for the wallpaper page. Every new song reuses them.
 static class DeskLayout
 {
-    public static readonly string[] Pieces = { "music", "lyric", "clock", "st.bar", "st.cover", "st.list", "st.words", "st.clock", "rm.now", "rm.lamp", "rm.deck", "rm.pile", "rm.tv", "rm.plant", "rm.art", "rm.wall" };   // hit-test order: the music template's box is exact, the lyrics' box is wide and mostly empty, so music wins where they overlap
+    public static readonly string[] Pieces = { "music", "lyric", "clock", "st.bar", "st.cover", "st.list", "st.words", "st.clock", "rm.now", "rm.lamp", "rm.deck", "rm.pile", "rm.germu", "rm.tv", "rm.plant", "rm.art", "rm.wall" };   // hit-test order: the music template's box is exact, the lyrics' box is wide and mostly empty, so music wins where they overlap
     // The Stage scene has five pieces of its own: x, y, width, height in hundredths of the screen width. Keep in step with .pl in lively\index.html.
     static readonly Dictionary<string, double[]> OnStage = new Dictionary<string, double[]> {
         { "st.clock", new[] { 7, 6.4, 27, 17 } }, { "st.words", new[] { 7, 27.0, 50, 12 } }, { "st.list", new[] { 70, 7.0, 25, 22 } }, { "st.cover", new[] { 70.6, 33.5, 24.4, 9.6 } }, { "st.bar", new[] { 21, 49.25, 58, 4.4 } },
         // Record room, the same way; keep in step with .rk- in lively\index.html
-        { "rm.deck", new double[] { 35, 27.5, 26, 15 } }, { "rm.now", new double[] { 17.5, 21.5, 12.5, 17.5 } }, { "rm.pile", new double[] { 63.5, 38.5, 18, 9 } }, { "rm.lamp", new double[] { 80, 15.5, 11, 25 } }, { "rm.tv", new double[] { 64.5, 24.5, 15, 14 } }, { "rm.art", new double[] { 52, 3.6, 13, 17 } }, { "rm.plant", new double[] { 3, 17.5, 12, 23.0 } }, { "rm.wall", new double[] { 8, 7, 42, 9.0 } } };
+        { "rm.deck", new double[] { 35, 27.5, 26, 15 } }, { "rm.now", new double[] { 17.5, 21.5, 12.5, 17.5 } }, { "rm.pile", new double[] { 63.5, 38.5, 18, 9 } }, { "rm.lamp", new double[] { 80, 15.5, 11, 25 } }, { "rm.germu", new double[] { 27.5, 39.5, 9, 10 } }, { "rm.tv", new double[] { 64.5, 24.5, 15, 14 } }, { "rm.art", new double[] { 52, 3.6, 13, 17 } }, { "rm.plant", new double[] { 3, 17.5, 12, 23.0 } }, { "rm.wall", new double[] { 8, 7, 42, 9.0 } } };
     static double Low(string p) { return p == "st.bar" && Settings.Bool("dock.on", true) && Settings.Num("dock.side", 0) == 0 ? 4 : 0; }   // above a dock at the bottom
     static readonly double[] DefX = { 0.05, 0.5, 0.5 }, DefY = { 0.40, 0.70, 0.205 };
 

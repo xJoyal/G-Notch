@@ -478,7 +478,7 @@ function musicFrame(t) {
   if (tpl === 'cassette') deckFrame(t, b, p);
   if (tpl === 'half') box.querySelector('.rec').style.setProperty('--hit', b.toFixed(2));
   if (tpl === 'cascade') dustFrame(t);
-  if (tpl === 'stage') stageFrame(b, p); else if (tpl === 'desk') { germuRoom.frame(t, b, p, music); sayFrame(p); } else if (OWN[tpl]) ownWords(tpl, p);
+  if (tpl === 'stage') stageFrame(b, p); else if (tpl === 'desk') { germuRoom.frame(t, b, p, music, scene.sky); sayFrame(p); } else if (OWN[tpl]) ownWords(tpl, p);
 }
 // ---------- Cassette: a tape deck that really plays ----------
 // Every still part is painted once; after that only transforms move. Sizes on the tape are the real millimetres

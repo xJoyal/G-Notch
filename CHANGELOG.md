@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.59
+
+#### Added
+
+- **Germu in Record room.** She sits by the turntable, nods to the beat and wags her tail, and sleeps when nothing plays. Click her for hearts. Made of light, or a shadow with glowing eyes.
+- **A window on the wall.** The room's picture can be a window: sun or moon where they stand at this hour, and rain, snow or clouds as your weather is.
+
 ### v3.58
 
 #### Added

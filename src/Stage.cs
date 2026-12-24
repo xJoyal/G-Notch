@@ -76,6 +76,7 @@ static class Stage
         else if (id == "play") Media.PlayPause();
         else if (id == "next") Media.Next();
         else if (id == "seek" && z != null && Media.Duration > TimeSpan.Zero) Media.Seek(TimeSpan.FromTicks((long)(Media.Duration.Ticks * Math.Max(0, Math.Min(1, (x - z.At.X) / z.At.Width)))));
+        else if (id == "germu") Desk.Page("window.germuRoom&&germuRoom.pet()");
         else if (id == "lamp") { Settings.Set("rm.dark", !Settings.Bool("rm.dark", false)); DeskLayout.Write(); }
         else if (id == "search" && z != null) new SearchBox(z.At).Show();
         else if (id.StartsWith("song") && int.TryParse(id.Substring(4), out i) && i < recent.Count) Open(recent[i]["title"] + " " + recent[i]["artist"], recent[i]["site"]);
