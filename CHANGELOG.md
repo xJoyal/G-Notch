@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.06
+
+#### Added
+
+- **A card at each prayer time**, for the Christian and the Muslim times alike: a bell that swings to rest, or a crescent that rises with its star. Off until you turn it on in **Widgets > Weather and prayer times**. With sound you hear two strokes of a church bell, or a soft chime; never over your music.
+
 ### v4.05
 
 #### Added
