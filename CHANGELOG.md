@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.68
+
+#### Fixed
+
+- Christmas presents land in a tidy row, also when the tree stands at the edge of the screen.
+- Emoji rain can change its mind: a new one begins at once while the last still falls.
+
 ### v3.67
 
 #### Added
