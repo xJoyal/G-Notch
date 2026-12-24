@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.23
+
+#### Fixed
+
+- **No more white flash when a window goes into the dock or comes out of it.** The canvas the genie, dust, snow and fire are drawn on was white over the whole screen for one or two pictures, until it had painted itself. Now it paints first and appears then.
+
+#### Changed
+
+- **Windows come back the way they left.** Only the last one did; now each of the last four pours out of its icon again, instead of a plain zoom.
+- The plain zoom starts and lands more softly and fades only near the icon. Both animations cover just the way between the window and its icon, not the whole screen, so they start sooner.
+
 ### v4.22
 
 #### Added

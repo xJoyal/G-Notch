@@ -72,25 +72,28 @@ static class Morph
     // the picture as it is on the screen now, and the way out; done: when nothing of it is left
     internal static bool Play(int style, IntPtr window, System.Drawing.Rectangle at, Zoom.RECT icon, Action ready, Action done)
     {
-        var s = Scr.Px; var r = System.Drawing.Rectangle.Intersect(s, at); if (r.Width < 60 || r.Height < 40) return false; int[] pic = new int[r.Width * r.Height]; Flurry f;
+        var r = System.Drawing.Rectangle.Intersect(Scr.Px, at); var s = Page_(style, r, icon); if (r.Width < 60 || r.Height < 40) return false; int[] pic = new int[r.Width * r.Height]; Flurry f;
         try
         {
             using (var b = new System.Drawing.Bitmap(r.Width, r.Height, System.Drawing.Imaging.PixelFormat.Format32bppRgb)) { using (var g = System.Drawing.Graphics.FromImage(b)) g.CopyFromScreen(r.Location, System.Drawing.Point.Empty, r.Size); var d = b.LockBits(new System.Drawing.Rectangle(0, 0, r.Width, r.Height), System.Drawing.Imaging.ImageLockMode.ReadOnly, b.PixelFormat); System.Runtime.InteropServices.Marshal.Copy(d.Scan0, pic, 0, pic.Length); b.UnlockBits(d); } for (int i = 0; i < pic.Length; i++) pic[i] |= unchecked((int)0xFF000000);
-            f = new Flurry(s) { Seen = 1 }; f.Show();
+            f = new Flurry(s);
         }
         catch (Exception e) { App.Log("morph: " + e.Message); return false; }
-        int side = Settings.DockSide, ix = (side == 1 ? icon.Right : side == 2 ? icon.Left : (icon.Left + icon.Right) / 2) - s.Left, iy = (side == 0 ? icon.Top : (icon.Top + icon.Bottom) / 2) - s.Top, iw = Math.Max(12, side == 0 ? icon.Right - icon.Left : icon.Bottom - icon.Top); Action<double> show = p => { f.Begin(); f.Touch(Draw(style, pic, r.Width, r.Height, r.Left - s.Left, r.Top - s.Top, f.Page, s.Width, s.Height, ix, iy, iw, p, side)); f.End(); }; show(0); ready(); kept = window; keptPic = pic; keptAt = r; forget.Stop(); forget.Start(); if (style == 3) Season.Crumbs(r);
+        int side = Settings.DockSide, ix = (side == 1 ? icon.Right : side == 2 ? icon.Left : (icon.Left + icon.Right) / 2) - s.Left, iy = (side == 0 ? icon.Top : (icon.Top + icon.Bottom) / 2) - s.Top, iw = Math.Max(12, side == 0 ? icon.Right - icon.Left : icon.Bottom - icon.Top); Action<double> show = p => { f.Begin(); f.Touch(Draw(style, pic, r.Width, r.Height, r.Left - s.Left, r.Top - s.Top, f.Page, s.Width, s.Height, ix, iy, iw, p, side)); f.End(); }; f.Appear(() => f.Touch(Draw(style, pic, r.Width, r.Height, r.Left - s.Left, r.Top - s.Top, f.Page, s.Width, s.Height, ix, iy, iw, 0, side))); ready(); Keep(window, pic, r); forget.Stop(); forget.Start(); if (style == 3) Season.Crumbs(r);
         var clock = System.Diagnostics.Stopwatch.StartNew(); EventHandler tick = null; bool over = false; tick = (o, e) => { double p = clock.Elapsed.TotalSeconds / Long(style); if (over) return; try { show(Math.Min(1, p)); } catch (Exception x) { App.Log("morph: " + x.Message); p = 1; } if (p < 1) return; over = true; CompositionTarget.Rendering -= tick; f.Dispose(); done(); }; CompositionTarget.Rendering += tick; return true;
     }
-    // the picture of the last window that went, for ten minutes: so it can come back the way it left
-    static IntPtr kept; static int[] keptPic; static System.Drawing.Rectangle keptAt; static readonly System.Windows.Threading.DispatcherTimer forget = Forget(); static System.Windows.Threading.DispatcherTimer Forget() { var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(10) }; t.Tick += (s, e) => { t.Stop(); keptPic = null; kept = IntPtr.Zero; }; return t; }
-    internal static bool Has(IntPtr w, System.Drawing.Rectangle at) { return Style > 0 && Motions.Full && keptPic != null && kept == w && Near(System.Drawing.Rectangle.Intersect(Scr.Px, at), keptAt); }
+    // the pictures of the last windows that went, for ten minutes: so each can come back the way it left. The oldest goes first
+    static void Keep(IntPtr w, int[] pic, System.Drawing.Rectangle at) { kept.Remove(w); while (kept.Count >= (LightMode.Saving ? 1 : 4)) kept.Remove(order.First(kept.ContainsKey)); order.Remove(w); order.RemoveAll(q => !kept.ContainsKey(q)); order.Add(w); kept[w] = Tuple.Create(pic, at); }
+    // the genie needs only the window, its icon and what lies between; dust and snow fly wide
+    static System.Drawing.Rectangle Page_(int style, System.Drawing.Rectangle r, Zoom.RECT icon) { return style == 1 ? Zoom.Way(new Zoom.RECT { Left = r.Left, Top = r.Top, Right = r.Right, Bottom = r.Bottom }, icon, Scr.Px) : Scr.Px; }
+    static readonly Dictionary<IntPtr, Tuple<int[], System.Drawing.Rectangle>> kept = new Dictionary<IntPtr, Tuple<int[], System.Drawing.Rectangle>>(); static readonly List<IntPtr> order = new List<IntPtr>(); static readonly System.Windows.Threading.DispatcherTimer forget = Forget(); static System.Windows.Threading.DispatcherTimer Forget() { var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(10) }; t.Tick += (s, e) => { t.Stop(); kept.Clear(); order.Clear(); }; return t; }
+    internal static bool Has(IntPtr w, System.Drawing.Rectangle at) { return Style > 0 && Motions.Full && kept.ContainsKey(w) && Near(System.Drawing.Rectangle.Intersect(Scr.Px, at), kept[w].Item2); }
     // the same place: Windows counts a border you cannot see, up to a dozen pixels wide
     internal static bool Near(System.Drawing.Rectangle a, System.Drawing.Rectangle b) { return Math.Abs(a.Left - b.Left) < 14 && Math.Abs(a.Top - b.Top) < 14 && Math.Abs(a.Right - b.Right) < 14 && Math.Abs(a.Bottom - b.Bottom) < 14; }
     // backwards; bring: the window itself appears under its picture, which then fades
-    internal static bool Return(Zoom.RECT icon, Action bring, Action done)
+    internal static bool Return(IntPtr window, Zoom.RECT icon, Action bring, Action done)
     {
-        var s = Scr.Px; Flurry f; try { f = new Flurry(s) { Seen = 1 }; f.Show(); } catch (Exception e) { App.Log("morph: " + e.Message); return false; } var pic = keptPic; var r = keptAt; int style = Style, side = Settings.DockSide, ix = (side == 1 ? icon.Right : side == 2 ? icon.Left : (icon.Left + icon.Right) / 2) - s.Left, iy = (side == 0 ? icon.Top : (icon.Top + icon.Bottom) / 2) - s.Top, iw = Math.Max(12, side == 0 ? icon.Right - icon.Left : icon.Bottom - icon.Top); keptPic = null; kept = IntPtr.Zero;
+        var was = kept[window]; kept.Remove(window); int style = Style; var s = Page_(style, was.Item2, icon); Flurry f; try { f = new Flurry(s); f.Appear(null); } catch (Exception e) { App.Log("morph: " + e.Message); return false; } var pic = was.Item1; var r = was.Item2; int side = Settings.DockSide, ix = (side == 1 ? icon.Right : side == 2 ? icon.Left : (icon.Left + icon.Right) / 2) - s.Left, iy = (side == 0 ? icon.Top : (icon.Top + icon.Bottom) / 2) - s.Top, iw = Math.Max(12, side == 0 ? icon.Right - icon.Left : icon.Bottom - icon.Top);
         double lasts = Long(style) * .85; var clock = System.Diagnostics.Stopwatch.StartNew(); bool there = false; EventHandler tick = null; tick = (o, e) =>
         {
             double t = clock.Elapsed.TotalSeconds; try { if (!there) { double p = 1 - t / lasts; f.Begin(); f.Touch(Draw(style, pic, r.Width, r.Height, r.Left - s.Left, r.Top - s.Top, f.Page, s.Width, s.Height, ix, iy, iw, Math.Max(0, Math.Min(.985, p)), side)); f.End(); if (p <= 0) { there = true; bring(); } return; } } catch (Exception x) { App.Log("morph: " + x.Message); if (!there) bring(); there = true; }
@@ -112,9 +115,9 @@ static partial class Zoom
     // the live picture stands where the window was; two frames later it is on the screen and can be taken
     static bool Fancy(IntPtr w, RECT from, RECT icon)
     {
-        int style = Morph.Style; if (style == 0 || !Motions.Full || Private.Hidden(w)) return false; int frame = 0; EventHandler tick = null; tick = (s, e) => { if (++frame < 3) return; CompositionTarget.Rendering -= tick; Action clear = () => { if (thumb != IntPtr.Zero) DwmUnregisterThumbnail(thumb); thumb = IntPtr.Zero; HideOverlay(); }; if (!Morph.Play(style, w, System.Drawing.Rectangle.FromLTRB(from.Left, from.Top, from.Right, from.Bottom), icon, clear, () => End(w, null))) Run(from, icon, 255, 70, true, () => End(w, null)); }; CompositionTarget.Rendering += tick; return true;
+        int style = Morph.Style; if (style == 0 || !Motions.Full || Private.Hidden(w)) return false; int frame = 0; EventHandler tick = null; tick = (s, e) => { if (++frame < 3) return; CompositionTarget.Rendering -= tick; Action clear = () => { if (thumb != IntPtr.Zero) DwmUnregisterThumbnail(thumb); thumb = IntPtr.Zero; HideOverlay(); }; if (!Morph.Play(style, w, System.Drawing.Rectangle.FromLTRB(from.Left, from.Top, from.Right, from.Bottom), icon, clear, () => End(w, null))) Run(from, icon, 255, 0, true, () => End(w, null)); }; CompositionTarget.Rendering += tick; return true;
     }
-    static bool Back(IntPtr w, RECT to, RECT icon, Action bring) { if (!Morph.Has(w, System.Drawing.Rectangle.FromLTRB(to.Left, to.Top, to.Right, to.Bottom)) || Private.Hidden(w)) return false; busy = true; Transitions(w, false); if (Morph.Return(icon, bring, () => { busy = false; Transitions(w, true); })) return true; busy = false; Transitions(w, true); return false; }
+    static bool Back(IntPtr w, RECT to, RECT icon, Action bring) { if (!Morph.Has(w, System.Drawing.Rectangle.FromLTRB(to.Left, to.Top, to.Right, to.Bottom)) || Private.Hidden(w)) return false; busy = true; Transitions(w, false); if (Morph.Return(w, icon, bring, () => { busy = false; Transitions(w, true); })) return true; busy = false; Transitions(w, true); return false; }
 }
 
 partial class Season

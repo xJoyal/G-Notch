@@ -39,8 +39,8 @@ static partial class Zoom
     // Windows' own minimize/restore animation for a window: off while Germu draws its own (DWMWA_TRANSITIONS_FORCEDISABLED)
     static void Transitions(IntPtr w, bool on) { int v = on ? 0 : 1; DwmSetWindowAttribute(w, 3, ref v, 4); }
 
-    // A click-through, see-through, full-screen window the thumbnail is drawn in. Not a layered window: DWM thumbnails
-    // don't show in those, so it is a borderless window with the glass frame extended over all of it.
+    // A click-through, see-through window the thumbnail is drawn in, only as large as the way from the window to its icon. Not a layered
+    // window: DWM thumbnails don't show in those. See-through by a blur that lies nowhere: stretched glass, as it was before, Windows tints white
     static void Ensure()
     {
         if (overlay != null) return;
@@ -50,7 +50,7 @@ static partial class Zoom
         {
             ov = new WindowInteropHelper(overlay).Handle;
             HwndSource.FromHwnd(ov).CompositionTarget.BackgroundColor = Colors.Transparent;
-            var m = new MARGINS { L = -1, R = -1, T = -1, B = -1 }; DwmExtendFrameIntoClientArea(ov, ref m);
+            Clear(ov);
             SetWindowLong(ov, -20, GetWindowLong(ov, -20) | 0x20 | 0x80 | 0x08000000);   // click-through, no Alt+Tab, never takes focus
             int round = 1, border = unchecked((int)0xFFFFFFFE); DwmSetWindowAttribute(ov, 33, ref round, 4); DwmSetWindowAttribute(ov, 34, ref border, 4);   // no Windows 11 corners or edge
         };
@@ -58,6 +58,8 @@ static partial class Zoom
     }
 
     // Hidden behind WPF's back: a window WPF itself hides is no longer drawn, and the still in Hold would stay blank
+    [StructLayout(LayoutKind.Sequential)] struct BLUR { public int Flags; public bool On; public IntPtr Rgn; public bool Max; } [DllImport("dwmapi.dll")] static extern int DwmEnableBlurBehindWindow(IntPtr h, ref BLUR b); [DllImport("gdi32.dll")] static extern IntPtr CreateRectRgn(int l, int t, int r, int b); [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr o);
+    static void Clear(IntPtr h) { var none = CreateRectRgn(0, 0, -1, -1); var b = new BLUR { Flags = 3, On = true, Rgn = none }; DwmEnableBlurBehindWindow(h, ref b); DeleteObject(none); }
     static void HideOverlay() { SetWindowPos(ov, IntPtr.Zero, 0, 0, 0, 0, 0x1 | 0x2 | 0x4 | 0x10 | 0x80); }
 
     // What the overlay covers, in pixels: G-Notch's screen, and the window's own if that is another. The thumbnail's coordinates count from its corner
@@ -126,8 +128,8 @@ static partial class Zoom
     // already minimized: the picture (DWM keeps the last frame) shrinks from where the window was
     static void Shrink(IntPtr w, RECT from, RECT icon)
     {
-        if (from.Right <= from.Left || !Start(w, from, 255)) return; if (Fancy(w, from, icon)) return;
-        Run(from, icon, 255, 70, true, () => End(w, null));
+        if (from.Right <= from.Left || !Start(w, from, icon, 255)) return; if (Fancy(w, from, icon)) return;
+        Run(from, icon, 255, 0, true, () => End(w, null));
     }
 
     // icon: the dock icon's rectangle on screen, in pixels
@@ -136,11 +138,11 @@ static partial class Zoom
         RECT from = Bounds(w);
         if (Busy || from.Right <= from.Left) { Native.Minimize(w); return; }
         Transitions(w, false);
-        if (!Start(w, from, 255)) { Native.Minimize(w); Transitions(w, true); return; }
+        if (!Start(w, from, icon, 255)) { Native.Minimize(w); Transitions(w, true); return; }
         Native.Minimize(w);   // gone at once; the picture shrinks in its place
         if (!System.Threading.SpinWait.SpinUntil(() => Native.IsIconic(w), 120)) { End(w, null); return; }   // a window that can't be minimized: no picture either
         if (Fancy(w, from, icon)) return;
-        Run(from, icon, 255, 70, true, () => End(w, null));
+        Run(from, icon, 255, 0, true, () => End(w, null));
     }
 
     public static void Restore(IntPtr w, RECT icon, Action bring)
@@ -148,8 +150,8 @@ static partial class Zoom
         RECT to = RestoredBounds(w);
         if (Busy || to.Right <= to.Left) { bring(); return; } if (Back(w, to, icon, bring)) return;
         Transitions(w, false);
-        if (!Start(w, icon, 70)) { bring(); Transitions(w, true); return; }
-        Run(icon, to, 70, 255, false, () => Hold(w, to, bring));
+        if (!Start(w, icon, to, 0)) { bring(); Transitions(w, true); return; }
+        Run(icon, to, 0, 255, false, () => Hold(w, to, bring));
     }
 
     // Our own window opens out of the dock and closes back into it. It is cloaked meanwhile: there for the picture, but not on screen.
@@ -159,19 +161,19 @@ static partial class Zoom
         IntPtr w = new WindowInteropHelper(win).EnsureHandle(); Action front = () => { Cloak(w, false); win.Activate(); Native.Front(w); };
         if (icon == null || Busy || !Motions.Full) { win.Show(); front(); return; }
         Transitions(w, false); Cloak(w, true); EventHandler drawn = null;
-        drawn = (s, e) => { win.ContentRendered -= drawn; RECT to = Bounds(w); if (busy || !Start(w, icon.Value, 0)) { front(); Transitions(w, true); return; } Run(icon.Value, to, 40, 255, false, () => End(w, front)); };
+        drawn = (s, e) => { win.ContentRendered -= drawn; RECT to = Bounds(w); if (busy || !Start(w, icon.Value, to, 0)) { front(); Transitions(w, true); return; } Run(icon.Value, to, 40, 255, false, () => End(w, front)); };
         win.ContentRendered += drawn; win.ShowActivated = false; win.Show();   // it gets the keyboard once it is there to see
     }
     public static bool Close(Window win, RECT? icon, Action done)
     {
         IntPtr w = new WindowInteropHelper(win).Handle; if (icon == null || Busy || win.WindowState == WindowState.Minimized || !Motions.Full) return false;
-        RECT from = Bounds(w); Transitions(w, false); if (!Start(w, from, 255)) { Transitions(w, true); return false; }
+        RECT from = Bounds(w); Transitions(w, false); if (!Start(w, from, icon.Value, 255)) { Transitions(w, true); return false; }
         Cloak(w, true); Run(from, icon.Value, 255, 40, true, () => { End(w, null); done(); }); return true;
     }
 
-    static bool Start(IntPtr w, RECT at, byte opacity)
+    static bool Start(IntPtr w, RECT at, RECT way, byte opacity)
     {
-        Ensure(); var s = Screen = System.Drawing.Rectangle.Union(Scr.Px, Scr.Around(w));
+        Ensure(); var s = Screen = Way(at, way, System.Drawing.Rectangle.Union(Scr.Px, Scr.Around(w)));
         SetWindowPos(ov, new IntPtr(-1), s.Left, s.Top, s.Width, s.Height, 0x10 | 0x40);   // topmost, no activate, show
         if (DwmRegisterThumbnail(ov, w, out thumb) != 0) { HideOverlay(); return false; }
         busy = true;
@@ -179,6 +181,15 @@ static partial class Zoom
         return true;
     }
 
+    // is the empty window really clear? 40 x 40 pixels in the corner, for a tenth of a second: how much lighter or darker the place gets. glass: the old way
+    internal static void Look(bool glass)
+    {
+        Ensure(); var r = new System.Drawing.Rectangle(Scr.Px.Right - 60, Scr.Px.Top + 300, 40, 40); Func<double> light = () => { using (var b = new System.Drawing.Bitmap(40, 40)) { using (var g = System.Drawing.Graphics.FromImage(b)) g.CopyFromScreen(r.Location, System.Drawing.Point.Empty, r.Size); double sum = 0; for (int y = 0; y < 40; y += 4) for (int x = 0; x < 40; x += 4) { var c = b.GetPixel(x, y); sum += (c.R + c.G + c.B) / 3.0; } return sum / 100; } };
+        if (glass) { var m = new MARGINS { L = -1, R = -1, T = -1, B = -1 }; DwmExtendFrameIntoClientArea(ov, ref m); } double was = light(); SetWindowPos(ov, new IntPtr(-1), r.X, r.Y, 40, 40, 0x10 | 0x40); int n = 0; string all = ""; EventHandler tick = null;
+        tick = (s, e) => { n++; if (n % 3 == 0) all += " " + light().ToString("0"); if (n < 18) return; CompositionTarget.Rendering -= tick; HideOverlay(); if (glass) { var z = new MARGINS(); DwmExtendFrameIntoClientArea(ov, ref z); } App.Log("clear window, " + (glass ? "glass" : "new") + ": before " + was.ToString("0") + ", then" + all); }; CompositionTarget.Rendering += tick;
+    }
+    // both ends and all between them, inside the screens
+    internal static System.Drawing.Rectangle Way(RECT a, RECT b, System.Drawing.Rectangle all) { Func<RECT, System.Drawing.Rectangle> r = q => System.Drawing.Rectangle.FromLTRB(q.Left, q.Top, q.Right, q.Bottom); return System.Drawing.Rectangle.Intersect(all, System.Drawing.Rectangle.Inflate(System.Drawing.Rectangle.Union(r(a), r(b)), 8, 8)); }
     static void Set(RECT r, byte opacity)
     {
         var s = Screen;
@@ -187,6 +198,7 @@ static partial class Zoom
         DwmUpdateThumbnailProperties(thumb, ref p);
     }
 
+    internal static double Pace(double t, bool easeIn) { double q = easeIn ? t : 1 - t, k = .35 * q * q + .65 * q * q * q; return easeIn ? k : 1 - k; }
     static void Run(RECT a, RECT b, byte oa, byte ob, bool easeIn, Action done)
     {
         var clock = Stopwatch.StartNew();
@@ -194,8 +206,8 @@ static partial class Zoom
         tick = (s, e) =>
         {
             double t = Math.Min(1, clock.ElapsedMilliseconds / (double)Ms);
-            double k = easeIn ? t * t * t : 1 - Math.Pow(1 - t, 3);   // minimize speeds up into the icon, restore slows into place
-            Set(Lerp(a, b, k), (byte)Math.Round(oa + (ob - oa) * k));
+            double k = Pace(t, easeIn);   // minimize speeds up into the icon, restore slows into place
+            double seen = easeIn ? Math.Max(0, (k - .55) / .45) : Math.Min(1, k / .45); Set(Lerp(a, b, k), (byte)Math.Round(oa + (ob - oa) * seen));   // it fades only near the icon
             if (t >= 1) { CompositionTarget.Rendering -= tick; done(); }
         };
         CompositionTarget.Rendering += tick;

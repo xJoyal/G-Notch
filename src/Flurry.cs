@@ -25,6 +25,15 @@ class Flurry : Form
     protected override bool ShowWithoutActivation { get { return true; } } protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x80000 | 0x20 | 0x80 | 0x8 | 0x08000000; return p; } }   // layered, clicks go through, no Alt+Tab, on top, never active
     protected override void Dispose(bool all) { if (dc != IntPtr.Zero) { DeleteDC(dc); DeleteObject(bmp); dc = bmp = IntPtr.Zero; pinned.Free(); } base.Dispose(all); }
 
+    // a new window is white until it has painted itself for the first time: it does that while nobody can see it, and only then comes to sight
+    public void Appear(Action first) { Seen = 0; Show(); Begin(); if (first != null) first(); End(); Invalidate(); Update(); Seen = 1; Begin(); if (first != null) first(); End(); }
+    // the same place in the corner as Zoom.Look, for the window dust and genies are drawn in
+    internal static void Look(bool old)
+    {
+        var r = new System.Drawing.Rectangle(Scr.Px.Right - 60, Scr.Px.Top + 300, 40, 40); Func<double> light = () => { using (var b = new System.Drawing.Bitmap(40, 40)) { using (var g = System.Drawing.Graphics.FromImage(b)) g.CopyFromScreen(r.Location, System.Drawing.Point.Empty, r.Size); double sum = 0; for (int y = 0; y < 40; y += 4) for (int x = 0; x < 40; x += 4) { var c = b.GetPixel(x, y); sum += (c.R + c.G + c.B) / 3.0; } return sum / 100; } };
+        double was = light(); var f = new Flurry(r); if (old) { f.Seen = 1; f.Show(); f.Begin(); f.End(); } else f.Appear(null); string all = ""; int n = 0; EventHandler tick = null; tick = (s, e) => { n++; all += " " + light().ToString("0"); f.Begin(); f.End(); if (n < 10) return; CompositionTarget.Rendering -= tick; f.Dispose(); App.Log("canvas, " + (old ? "old" : "new") + ": before " + was.ToString("0") + ", then" + all); }; CompositionTarget.Rendering += tick;
+    }
+
     public void Touch(int[] r) { if (r != null) were.Add(r); }   // drawn into the page from outside
     public void Begin() { old.Clear(); foreach (var r in were) { for (int y = r[1]; y < r[3]; y++) Array.Clear(page, y * w + r[0], r[2] - r[0]); old.Add(r); } were.Clear(); }
     // a line two pixels wide, over what is there; colour: how solid, red, green, blue
