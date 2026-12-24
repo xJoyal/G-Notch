@@ -40,7 +40,7 @@ Half record, Cascade, Stage and Record room show the words themselves, so the ly
 | **Television** | Old television, flat screen, projected on the wall. Shows the video you play in Chrome, or the cover | Play or pause |
 | **Lamp** | Glowing bulb, lamp shade, lava lamp | On or off |
 | **Germu** | Made of light, a shadow. She nods to the music and sleeps without it | Hearts |
-| **Picture** | Flowers, a window with your weather, moon, waves, the song before | |
+| **Picture** | Flowers, a window with your weather, your own picture, moon, waves, the song before | |
 | **Plant** | Big leaves, cactus, dried grass | |
 | **Lyrics on the wall** | Written, glowing line, barrel, echo, boxed word | |
 | **Wall** and **table** | 5 and 4 colours, right-click an empty spot | |

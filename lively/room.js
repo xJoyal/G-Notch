@@ -31,6 +31,7 @@ function lamp(look) {
     <path d="M55 48C28 48 10 70 10 96c0 30 30 44 33 80h24c3-36 33-50 33-80 0-26-18-48-45-48z" fill="url(#rkB2)" stroke="#ffe6b0" stroke-opacity=".7" stroke-width="1.3"/><path class="fil" d="M48 176 44 120q3-16 5-2t5 0 5 0 5 2L62 176" fill="none" stroke="#fffdf0" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 78q6-16 20-20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".6"/>`);
 }
 function art(look) {
+  if (look === 'own') return '<div class="cast"></div><div class="frame"><img class="ownpic"></div>';
   if (look === 'window') return '<div class="cast"></div><div class="frame pane"><canvas class="out" width="190" height="260"></canvas><i class="bars"></i></div>';
   const inside = look === 'moon' ? `<defs>${lin('rkN', '#1a2358', '#6d5aa8')}</defs><path d="M0 0h98v138H0z" fill="url(#rkN)"/><circle cx="64" cy="38" r="15" fill="#fff4cf"/><path d="M0 96q24-30 50-6t48-14v62H0z" fill="#2b2a62"/><path d="M0 116q30-24 58-4t40-8v34H0z" fill="#14153a"/>${[[14, 18], [30, 40], [22, 62], [84, 70], [46, 14], [88, 14]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/>`).join('')}`
     : look === 'wave' ? `<path d="M0 0h98v138H0z" fill="#f3e2c0"/><circle cx="49" cy="46" r="22" fill="#e4572e"/>${[70, 84, 98, 112, 126].map((y, i) => `<path d="M-10 ${y}q15-14 30 0t30 0 30 0 30 0v60H-10z" fill="${['#8ecae6', '#5aa9d6', '#2f7fb8', '#1f5c92', '#123c66'][i]}"/>`).join('')}`
@@ -96,6 +97,7 @@ function place(layout) {
   const st = layout && layout.stage, L = layout && layout.looks || {}; if (!host || !st) return; const [a, b, c] = ROOM[L.room] || ROOM.amber, there = L.lamp !== 'off', on = there && !L.dark;
   host.style.setProperty('--w1', a); host.style.setProperty('--w2', b); host.style.setProperty('--w3', c); host.style.setProperty('--ink', L.room === 'cream' ? '#5a3a22' : '#fff0d4'); if (host.dataset.table !== L.table) { host.dataset.table = L.table; wood(q(host, '.rtable'), L.table); }
   lights = { x: st.lamp.x * 100 + 5.500 * st.lamp.s, y: st.lamp.y * 100 * innerHeight / innerWidth + 9.500 * st.lamp.s, on: on ? 1 : 0 }; host.style.setProperty('--lx', (there ? lights.x : 50) + 'vw'); host.style.setProperty('--ly', (there ? lights.y : 12) + 'vw'); host.classList.toggle('dim', !on);
+  const mine = q(host, '.ownpic'); if (mine && L.own && mine.dataset.of !== L.own) { mine.dataset.of = L.own; mine.src = 'room-own.jpg?' + L.own; }
   for (const e of host.querySelectorAll('.pl')) { const z = q(e, '.cast'); e.style.zIndex = e.classList.contains('onwall') ? 1 : Math.round(20 + (st[e.dataset.p].y * innerHeight + e.offsetHeight * st[e.dataset.p].s) / innerHeight * 60); if (!z) continue; const dx = st[e.dataset.p].x * 100 + e.offsetWidth / innerWidth * 50 * st[e.dataset.p].s - lights.x; z.style.transform = e.classList.contains('onwall') ? `translate(${Math.max(-1.400, Math.min(1.400, dx * .05))}vw,.9vw)` : `translateX(${Math.max(-2.600, Math.min(2.600, dx * .06))}vw)`; }
 }
 function start(box, layout) { host = q(box, '.rkroom'); host.dataset.table = ''; armed = calm = last = ''; place(layout); }

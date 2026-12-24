@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.61
+
+#### Added
+
+- **Your own picture in Record room.** Right-click the frame on the wall and choose any photo. It is copied into G-Notch's folder on this PC and goes nowhere else.
+
 ### v3.60
 
 #### Added
