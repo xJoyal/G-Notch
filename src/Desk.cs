@@ -109,7 +109,7 @@ static class Desk
             string page = new Uri(Path.Combine(Wallpaper.Live, "index.html")).AbsoluteUri;
             c.NavigationStarting += (s, e) => { if (!e.Uri.StartsWith(page, StringComparison.OrdinalIgnoreCase)) e.Cancel = true; };
             c.NewWindowRequested += (s, e) => e.Handled = true;
-            c.WebMessageReceived += (s, e) => { try { Stage.FromPage(e.TryGetWebMessageAsString()); } catch (Exception x) { App.Log("desk: " + x.Message); } };
+            c.WebMessageReceived += (s, e) => { try { string m = e.TryGetWebMessageAsString(); if (!Scene.Heard(m)) Stage.FromPage(m); } catch (Exception x) { App.Log("desk: " + x.Message); } };
             c.ProcessFailed += (s, e) => { App.Log("desk: web engine stopped (" + e.ProcessFailedKind + "), starting it again"); post.BeginInvoke(new Action(Drop)); };
             var loaded = new System.Threading.Tasks.TaskCompletionSource<bool>();
             c.NavigationCompleted += (s, e) => loaded.TrySetResult(e.IsSuccess);

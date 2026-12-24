@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.40
+
+#### Added
+- **Pet Germu in the living wallpapers:** click her, and she hops, wags her tail and sends hearts up. With the scenes' sound on, she purrs.
+
 ### v3.39
 
 #### Changed
