@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.52
+
+#### Changed
+
+- **Record room is lighter.** While a song plays it asks a third less of the graphics chip.
+
 ### v3.51
 
 #### Added
