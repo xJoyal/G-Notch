@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.84
+
+#### Added
+
+- **A line of your own in the notch.** Type *notch note water the plants* in the search bar, and it stays in the closed notch with a small yellow note beside it until you take it out (*notch note off*). A song takes its place while it plays. Also in **Notch > What shows where**.
+
+#### Changed
+
+- Typing *close* or *end* and an app in the search bar answers faster.
+
 ### v3.83
 
 #### Changed

@@ -43,7 +43,7 @@ partial class Notch
     {
         weatherGlyph.Margin = new Thickness(6, 0, 7, 0); weatherBox.Children.Add(weatherGlyph); weatherBox.Children.Add(weatherText);
         miniTitle.MaxWidth = 170; miniTitle.Margin = new Thickness(3, 0, 8, 0); miniTitle.Visibility = Visibility.Collapsed;
-        leftBox.Children.Add(weatherBox); leftBox.Children.Add(miniTitle);
+        leftBox.Children.Add(weatherBox); leftBox.Children.Add(miniTitle); BuildLine();
         callGlyph.Margin = new Thickness(0, 0, 5, 0); callBox.Children.Add(callGlyph); callBox.Children.Add(callTime); rightBox.Children.Insert(2, callBox);
         host.Children.Insert(0, tint); host.Children.Insert(0, paper); host.Children.Add(open); host.Children.Add(strip);
 

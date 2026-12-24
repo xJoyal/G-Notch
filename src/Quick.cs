@@ -83,7 +83,7 @@ static class Quick
     static void Windows_(string low, Action<string, string, string, Action> add)
     {
         if (low.Length >= 4) foreach (var p in parts.Where(p => p.Key.StartsWith(low)).Take(3)) { var to = p.Value; var w = DropPanel.Before; if (w != IntPtr.Zero && DockBar.OpenWindows().ContainsKey(w)) add("\uE7C4", char.ToUpper(p.Key[0]) + p.Key.Substring(1), "The window you were in", () => { if (Native.IsZoomed(w)) Native.Restore(w); Tiler.Fly(w, Tiler.Place(to, App.Free)); Native.Front(w); }); }
-        var m = Regex.Match(low, @"^(close|quit|end|kill)\s+(.{2,})$"); if (!m.Success) return; bool end = m.Groups[1].Value == "end" || m.Groups[1].Value == "kill"; string me = Process.GetCurrentProcess().MainModule.FileName;
+        var m = Regex.Match(low, @"^(close|quit|end|kill)\s+(.{2,})$"); if (!m.Success) return; bool end = m.Groups[1].Value == "end" || m.Groups[1].Value == "kill"; string me = System.Reflection.Assembly.GetExecutingAssembly().Location;
         foreach (var app in DockBar.OpenWindows().GroupBy(x => x.Value, StringComparer.OrdinalIgnoreCase).Where(g => !string.Equals(g.Key, me, StringComparison.OrdinalIgnoreCase)))
         {
             string name = DockBar.NameOf(app.Key); if (name.IndexOf(m.Groups[2].Value, StringComparison.CurrentCultureIgnoreCase) < 0) continue; var wins = app.Select(x => x.Key).ToList();

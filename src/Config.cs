@@ -460,6 +460,7 @@ class ConfigWindow : Window
         bool bar = global::Notch.Style == "horizon"; p.Children.Add(Set.Head("What shows where")); c = Set.Card(p); var hint = Set.Hint(bar ? "Tap to show or hide. Point at one to see what it is." : "Tap to show or hide. Only Horizon's dock has room for these as well.");
         Action<string, Func<Shown.Spot, bool>, Func<string, bool>, string> put = (lead, can, on, key) => Set.Chips(c, lead, hint, Shown.All.Where(can).Select(x => new Set.Chip { Glyph = x.Glyph, Name = x.Short ?? x.Name, Says = x.Name + (x.Says == null ? "" : ". " + x.Says), On = on(x.Id), Set = v => { Settings.Set(key + x.Id, v); App.PaintDock(); } }));
         put("Notch", x => x.CanTop, Shown.Top, "top."); if (bar) put("Dock", x => x.CanBar, Shown.Bar, "bar."); c.Children.Add(hint);
+        var line = Set.Input("Water the plants", NotchLine.Text, 230); line.Margin = new Thickness(0, 0, 8, 0); var lb = Set.Box(line); lb.MaxLength = NotchLine.Most; lb.LostFocus += (s, e) => { if (NotchLine.Clean(lb.Text) != NotchLine.Text) NotchLine.Put(lb.Text); }; lb.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) NotchLine.Put(lb.Text); }; Set.Row(c, "Your own line", "Stays in the closed notch until you take it out. A song takes its place while it plays.", line);
 
         p.Children.Add(Set.Head("Germu")); c = Set.Card(p);
         var acts = new StackPanel { Margin = new Thickness(16, 0, 16, 10), Visibility = Visibility.Collapsed };

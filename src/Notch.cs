@@ -146,7 +146,7 @@ partial class Notch : Window
         FocusTimer.Changed += Layout; HearSleep();
         Downloads.Finished += name => { if (Settings.Bool("downloads.on", true) && name.IndexOfAny(System.IO.Path.GetInvalidPathChars()) < 0) FileCell.Arrived(System.IO.Path.Combine(Native.Downloads, name)); };
         Osd.Shown += ShowOsd;
-        Settings.Changed += () => { batDirty = true; ApplyStyle(); Lyrics.Track(); };
+        Settings.Changed += () => { if (lineWas != null && lineWas != NotchLine.Text) Layout(); batDirty = true; ApplyStyle(); Lyrics.Track(); };
         ApplyStyle(); Refresh(); Tick();
     }
 
@@ -813,7 +813,7 @@ partial class Notch : Window
     void Squeeze(double most)
     {
         Loose(); Func<double> over = () => { double l, m, r; double all = Widths(out l, out m, out r); return all + (m > 0 ? 20 : 12) - most; }; if (over() <= 0) return;
-        var rest = new List<FrameworkElement> { weatherBox, zoneText, dateText, volText, volGlyph, netGlyph, bellText, bellGlyph, budsBox }; rest.AddRange(scripts.Children.OfType<FrameworkElement>().Skip(2).Reverse()); rest.AddRange(new FrameworkElement[] { batPct, batGlyph, miniTitle, dlBox, awakeBox, claudeBox });
+        var rest = new List<FrameworkElement> { weatherBox, zoneText, dateText, volText, volGlyph, netGlyph, bellText, bellGlyph, budsBox }; rest.AddRange(scripts.Children.OfType<FrameworkElement>().Skip(2).Reverse()); rest.AddRange(new FrameworkElement[] { batPct, batGlyph, lineBox, miniTitle, dlBox, awakeBox, claudeBox });
         foreach (var e in rest) { if (e.Visibility != Visibility.Visible) continue; Tight(e, 0, e.Margin); if (over() <= 0) return; }
         double last = meetText.DesiredSize.Width; Tight(meetText, Math.Max(40, last - over()), meetText.Margin);
     }
@@ -851,7 +851,7 @@ partial class Notch : Window
         lyricBox.Visibility = lyricMode ? Visibility.Visible : Visibility.Collapsed;
         bool mini = Mini, play = game && mini && !expanded && !showOsd && !showNote && !dragOver;
         if (mini) MiniPill(music); else { Show(weatherBox, !music && Shown.Top("weather") && weatherText.Text.Length > 0); Show(miniTitle, false); Show(callBox, false); Show(time, Shown.Top("clock")); }
-        double w, h, most = Math.Min(580, WinW / zoom.ScaleX - (Is("droplet") ? 104 : 64));
+        ShowLine(music); double w, h, most = Math.Min(580, WinW / zoom.ScaleX - (Is("droplet") ? 104 : 64));
         if (dragOver) { w = pockets.Wide; h = Pockets.Tall; }
         else if (expanded && mini) { MiniSize(out w, out h); if (tab == Tab.Music) Wave(); }
         else if (expanded) { w = Media.HasSession ? 440 : 400; h = (Media.HasSession ? 286 : 196) + 44 * Math.Min(MostPhones, Phone.Devices.Length); UpdateTiles(); }
