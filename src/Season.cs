@@ -20,7 +20,7 @@ partial class Season : Window
     internal static bool Festive(DateTime d) { return d.Month == 12 && d.Day >= 10 || d.Month == 1 && d.Day <= 6; }
     internal static int Pick(string mode, DateTime d) { return mode == "Automatic" ? Of(d) : Array.IndexOf(Names, mode); }
 
-    static Season open; static DispatcherTimer look;
+    static Season open; internal static bool Snowing { get { return open != null && open.kind == 0 && open.IsVisible; } } static DispatcherTimer look;
     public static void Start() { Settings.Changed += Set_; look = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; look.Tick += (s, e) => Set_(); look.Start(); }
     static void Set_()
     {
@@ -85,7 +85,7 @@ partial class Season : Window
             foreach (var l in s.On.Take(40)) all.Add(new Bit { X = s.T.L + l.X, Y = s.T.Y - 3, S = l.S, A = l.A, K = l.K, V = 40, U = (r.NextDouble() - .5) * 70, P = r.NextDouble() * 6, W = (r.NextDouble() - .5) * 220, Loose = true });
         }
         static bool Seen(Top_ t, double x) { foreach (var p in t.Seen) if (x >= p[0] && x <= p[1]) return true; return false; }
-        const double Full = 13;
+        const double Full = 6;   // how high it lies at most: a thin layer
         static void Drop(Shelf_ s, double x, double size, double most) { int i = (int)((x - s.T.L) / Cell); for (int d = -2; d <= 2; d++) { int k = i + d; if (k < 0 || k >= s.Heap.Length) continue; double room = Math.Max(0, 1 - s.Heap[k] / most), end = Math.Min(1, Math.Min(k, s.Heap.Length - 1 - k) / 3.0 + .15); s.Heap[k] += size * (d == 0 ? .5 : Math.Abs(d) == 1 ? .32 : .14) * room * end; } }
         public void Step(double dt, Point at)
         {
@@ -95,7 +95,7 @@ partial class Season : Window
                 if (kind == 3) { b.U += (Math.Sin(t * .7 + b.P * 3) * 34 - b.U) * dt * 1.4; b.V += (Math.Cos(t * .9 + b.P * 5) * 26 - b.V) * dt * 1.4; b.X = (b.X + b.U * dt + w + 40) % (w + 80) - 40 + 0; if (b.X < -40) b.X += w + 80; b.Y = Math.Max(30, Math.Min(h - 12, b.Y + b.V * dt)); continue; }
                 if (kind != 2) b.U *= Math.Pow(.16, dt); double sway = kind == 0 ? Math.Sin(b.Age * .9 + b.P) * 16 : kind == 2 ? 0 : kind == 6 ? Math.Sin(b.Age * 1.3 + b.P) * 10 : Math.Sin(b.Age * 1.5 + b.P) * 40; b.X += (b.U + sway) * dt; if (b.Heavy) { b.V += (260 - b.V) * dt * 2.6; } b.Y += b.V * dt * (kind == 0 || kind == 2 || kind == 6 ? 1 : 1 + .35 * Math.Cos(b.Age * 3 + b.P)); b.A += b.W * dt * (1 + .6 * Math.Sin(b.Age * 2 + b.P));
                 if (kind == 6) { if (b.Y < h * .35 || b.Age > 14) all[i] = New(-1); continue; } bool gone = b.Y > h + 30 || b.X < -120 || b.X > w + 120;
-                if (!gone && !b.Caught && b.Age > .25) foreach (var s in shelves.Values) { double x = b.X; if (x < s.T.L || x > s.T.R || y0 > s.T.Y + 2 || !Seen(s.T, x)) continue; double top = s.T.Y - (kind == 0 ? s.Heap[Math.Min(s.Heap.Length - 1, (int)((x - s.T.L) / Cell))] : 2); if (b.Y < top) continue; if (kind == 0) Drop(s, x, b.S * (b.Loose ? 2.6 : 1.7), s.T.H == IntPtr.Zero ? Full * 1.7 : Full); else if (kind == 2) { if (r.Next(3) == 0) splashes.Add(new Bit { X = x, Y = s.T.Y, S = 2 + r.NextDouble() * 3 }); } else { if (s.On.Count > (s.T.R - s.T.L) / 26) s.On.RemoveAt(r.Next(s.On.Count)); s.On.Add(new Lies { X = x - s.T.L, A = b.A, S = b.S, K = b.K }); } gone = true; break; }
+                if (!gone && !b.Caught && b.Age > .25) foreach (var s in shelves.Values) { double x = b.X; if (x < s.T.L || x > s.T.R || y0 > s.T.Y + 2 || !Seen(s.T, x)) continue; double top = s.T.Y - (kind == 0 ? s.Heap[Math.Min(s.Heap.Length - 1, (int)((x - s.T.L) / Cell))] : 2); if (b.Y < top) continue; if (kind == 0) Drop(s, x, b.S * (b.Loose ? 2.6 : 1.7), s.T.H == IntPtr.Zero ? Full * 1.3 : Full); else if (kind == 2) { if (r.Next(3) == 0) splashes.Add(new Bit { X = x, Y = s.T.Y, S = 2 + r.NextDouble() * 3 }); } else { if (s.On.Count > (s.T.R - s.T.L) / 26) s.On.RemoveAt(r.Next(s.On.Count)); s.On.Add(new Lies { X = x - s.T.L, A = b.A, S = b.S, K = b.K }); } gone = true; break; }
                 if (gone) { if (b.Loose || all.Count > want) all.RemoveAt(i); else all[i] = New(-14); }
             }
             owed += dt; if (all.Count < want && owed > .05) { owed = 0; all.Add(New(-14)); } for (int i = splashes.Count - 1; i >= 0; i--) { splashes[i].Age += dt; if (splashes[i].Age > .28) splashes.RemoveAt(i); }

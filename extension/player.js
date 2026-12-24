@@ -49,9 +49,11 @@ const ask = (to, data) => chrome.runtime.sendMessage({ to, data }).catch(() => n
 
 // ---------- the video, picture only: the sound stays in this tab ----------
 let quality = '', finer = '';   // the video the best quality was asked for: once a video, so your own choice in the player stands
-function fine() {
-  if (!/(^|\.)youtube\.com$/.test(location.hostname)) return; const at = new URL(location.href).searchParams.get('v') || location.pathname; if (at === finer) return;
-  finer = at; ask('quality', true).then(r => { quality = r || ''; });
+let raised = false;
+function plain() { if (!raised) return; raised = false; finer = ''; ask('quality', { need: 0 }); }   // the desktop no longer shows it: less to hold in memory
+function fine(tall) {
+  if (!/(^|\.)youtube\.com$/.test(location.hostname)) return; const at = (new URL(location.href).searchParams.get('v') || location.pathname) + ' ' + tall; if (at === finer) return;
+  finer = at; ask('quality', { need: tall }).then(r => { if (r) { quality = r.said || ''; raised = raised || r.raised; } });
 }
 // highest H.264 level first: the first in the list often stops at 720p
 const level = c => { const m = /profile-level-id=([0-9a-f]{6})/i.exec(c.sdpFmtpLine || ''); return m ? parseInt(m[1].slice(4), 16) * 2 + (m[1].slice(0, 2) === '64' ? 1 : 0) : 0; };
@@ -59,8 +61,8 @@ const level = c => { const m = /profile-level-id=([0-9a-f]{6})/i.exec(c.sdpFmtpL
 const quick = sdp => sdp.replace(/^(a=fmtp:\d+ (?!apt=).*)$/gm, '$1;x-google-start-bitrate=12000;x-google-min-bitrate=6000;x-google-max-bitrate=20000');
 let live = null;   // { round, v, src, pc, track }
 function stop() { if (!live) return; if (live.pc) live.pc.close(); if (live.track) live.track.stop(); live = null; }
-async function send(v, round) {
-  stop(); const me = live = { round, v, src: v.currentSrc };
+async function send(v, round, tall) {
+  stop(); const me = live = { round, v, src: v.currentSrc, tall };
   try { me.track = v.captureStream().getVideoTracks()[0]; } catch (e) { }   // refused: protected (DRM) videos, and files from another address
   if (!me.track) { if (v.currentSrc.startsWith('https:')) await ask('stream', { url: v.currentSrc }); return; }
   const pc = me.pc = new RTCPeerConnection(), out = pc.addTransceiver(me.track, { direction: 'sendonly' });
@@ -73,7 +75,7 @@ async function send(v, round) {
   if (live !== me) return;
   if (!a || !a.sdp) { stop(); return; }
   await pc.setRemoteDescription({ type: 'answer', sdp: quick(a.sdp) });
-  const p = out.sender.getParameters(); p.encodings[0].maxBitrate = 20e6; p.encodings[0].maxFramerate = 30; p.encodings[0].scaleResolutionDownBy = Math.max(1, v.videoHeight / Math.max(1080, Math.round(Math.min(screen.width, screen.height) * devicePixelRatio)));
+  const p = out.sender.getParameters(); p.encodings[0].maxBitrate = 20e6; p.encodings[0].maxFramerate = 30; p.encodings[0].scaleResolutionDownBy = Math.max(1, v.videoHeight / Math.max(360, tall || 1080));
   p.degradationPreference = 'maintain-resolution'; out.sender.setParameters(p).catch(() => {});
 }
 
@@ -87,12 +89,12 @@ async function tick() {
       const r = await ask('liked', { title: s.title.trim(), liked: s.liked, video: !!v, site: location.hostname, quality });
       if (!r) wait = 15000;   // G-Notch closed: ask again now and then
       if (r && r.press && s.button) s.button.click();
-      if (!r || !r.watch || !v) stop();
-      else fine();
-      if (r && r.watch && v && (!live || live.round !== r.watch || live.v !== v || live.src !== v.currentSrc || live.track && live.track.readyState === 'ended')) send(v, r.watch).catch(stop);
+      if (!r || !r.watch || !v) { stop(); plain(); }
+      else fine(r.tall || 1080);
+      if (r && r.watch && v && (!live || live.round !== r.watch || live.tall !== r.tall || live.v !== v || live.src !== v.currentSrc || live.track && live.track.readyState === 'ended')) send(v, r.watch, r.tall).catch(stop);
     } else stop();
   } catch (e) { stop(); }
-  setTimeout(tick, wait);
+  setTimeout(tick, live || wait > 1000 ? wait : 2000);
 }
 if (site) tick();
 })();

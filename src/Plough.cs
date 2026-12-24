@@ -29,7 +29,7 @@ partial class Season
         void Drive(double dt)
         {
             var s = Floor; if (s == null || dt <= 0) return;
-            if (truck == null) { if (t < ploughAt) return; double deep = s.Heap.Average(); if (deep < 7) { ploughAt = t + 8; return; } truck = new Truck { Way = r.Next(2) == 0 ? 1 : -1 }; truck.X = truck.Way > 0 ? -70 : w + 70; }
+            if (truck == null) { if (t < ploughAt) return; double deep = s.Heap.Average(); if (deep < 3.4) { ploughAt = t + 8; return; } truck = new Truck { Way = r.Next(2) == 0 ? 1 : -1 }; truck.X = truck.Way > 0 ? -70 : w + 70; }
             var c = truck; double pace = 82 - Math.Min(26, c.Load * .02), blade = c.X + c.Way * 31, go = pace * dt; c.X += c.Way * go; c.Turn += c.Way * go / 5.2 * 57.3; c.Hum += dt; double now = c.X + c.Way * 31;
             int a = (int)(Math.Min(blade, now) / Cell), b = (int)Math.Ceiling(Math.Max(blade, now) / Cell); for (int i = Math.Max(0, a); i <= b && i < s.Heap.Length; i++) { double take = Math.Max(0, s.Heap[i] - .8); s.Heap[i] -= take; c.Load += take; }
             if (r.Next(9) == 0 && now > 0 && now < w) all.Add(new Bit { X = now + c.Way * 8 * r.NextDouble(), Y = h - Wedge * (.4 + .5 * r.NextDouble()), U = c.Way * (30 + 60 * r.NextDouble()), V = -50 - 60 * r.NextDouble(), S = 1 + 1.4 * r.NextDouble(), P = r.NextDouble() * 6, Loose = true, Heavy = true });

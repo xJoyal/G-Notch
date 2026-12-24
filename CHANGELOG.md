@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.72
+
+#### Changed
+
+- **Frost all round the notch.** In the snow season ice covers its whole edge, thick at the corners, with crystals that reach in over the glass. The icicles are short, and snow lies as a thin layer instead of growing.
+- **The browser needs less memory.** The Chrome helper asked YouTube for the best quality there is, also when the desktop shows the video small, and never took it back. It now asks for what is sharp at the size shown, never lowers what you watch, and lets YouTube choose again once the desktop no longer shows the video.
+
+#### Added
+
+- **Keep the browser light.** While a browser plays your music, its idle tabs hand back the memory they only hold. Nothing is closed or reloaded. **Settings > Music and lyrics > The browser**.
+
 ### v3.71
 
 #### Added

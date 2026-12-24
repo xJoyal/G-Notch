@@ -134,7 +134,7 @@ partial class Notch : Window
         // text in the collapsed pill changes at most once a second, so the width check runs once a second, not every 250 ms tick
         int fitSecond = -1;
         barTimer.Tick += (s, e) => MoveBars();
-        clock.Tick += (s, e) => { Tick(); int sec = DateTime.Now.Second; if (sec != fitSecond) { fitSecond = sec; Refit(); if (Second != null) Second(); } }; clock.Start();
+        clock.Tick += (s, e) => { Tick(); int sec = DateTime.Now.Second; if (sec != fitSecond) { fitSecond = sec; Refit(); Ice(); if (Second != null) Second(); } }; clock.Start();
 
         AllowDrop = true;
         pill.DragEnter += (s, e) => { if (Is("nook") && e.Data.GetDataPresent(DataFormats.FileDrop)) { if (!expanded) Expand(true); Glow_(true); return; } dragOver = e.Data.GetDataPresent(DataFormats.FileDrop); Layout(); };

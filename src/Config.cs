@@ -363,6 +363,7 @@ class ConfigWindow : Window
         Set.SwitchRow(c, "Synced lyrics", "The notch widens to each line. Lyrics come from lrclib.net, which gets the song's title, artist and length. Ctrl + scroll shifts them.", "music.lyrics", Settings.Lyrics);
         var sv = Set.Input("http://192.168.1.5:4533", Settings.Get("music.server", ""), 230); sv.Margin = new Thickness(0, 0, 8, 0); TextBlock told = null;
         var sr = (DockPanel)Set.Row(c, "Your own music server", "Navidrome or Jellyfin. The open notch gets a button for it while nothing plays.", Set.Side(sv, Set.Button("Save", () => { string v = Set.Box(sv).Text.Trim(); bool ok = v.Length == 0 || global::Notch.Server(v) != null; told.Text = ok ? "Saved." : "That is not a web address. It starts with http:// or https://."; if (ok) Settings.Set("music.server", v); }))); told = (TextBlock)((StackPanel)sr.Children[1]).Children[1];
+        p.Children.Add(Set.Head("The browser")); Set.SwitchRow(Set.Card(p), "Keep the browser light", "While it plays your music, its tabs that do nothing hand back the memory they only hold. Nothing is closed.", "browser.light", BrowserLight.On);
         p.Children.Add(Set.Head("Chrome helper")); var card = Set.Card(p); string was = null;
         Action fill = () =>
         {

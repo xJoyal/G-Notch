@@ -27,6 +27,8 @@ static class Stage
     static DateTime filmAt = DateTime.MinValue;
     // The helper sends while this isn't 0. Another number: the page was opened or woken anew, so start again.
     public static int Round { get { return Film && Desk.Awake ? round : 0; } }
+    // how many lines the video is shown with: what is more only fills memory
+    public static int Tall { get { double w = Scr.Px.Width, h = Room ? w * .082 * DeskLayout.S("rm.tv") * 1.3 : StageMenu.Framed ? w * .27 * DeskLayout.S("st.film") * 1.2 : Scr.Px.Height; return (int)Math.Max(360, Math.Min(Scr.Px.Height, h)); } }
     public static bool Streaming { get { return Film && DateTime.UtcNow - filmAt < TimeSpan.FromSeconds(5); } }
     public static void StillPlaying() { filmAt = DateTime.UtcNow; }
 

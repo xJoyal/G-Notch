@@ -42,11 +42,12 @@ partial class Notch
     readonly Ellipse tabDot = new Ellipse { Width = 4, Height = 4, Fill = UI.Accent, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, RenderTransform = new TranslateTransform(), IsHitTestVisible = false };
     string dressed = "";
 
+    readonly IceEdge ice = new IceEdge(); void Ice() { ice.Fit(pill.ActualWidth, pill.ActualHeight, Floats, Season.Snowing && Force == null && !game); }   // frost round the notch while it snows
     void BuildLooks(Grid root)
     {
         var behind = new Grid { LayoutTransform = zoom, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
-        behind.Children.Add(sat); behind.Children.Add(shape); root.Children.Insert(0, behind);
-        pill.SizeChanged += (s, e) => { shape.Fit(pill.ActualWidth, pill.ActualHeight); PlaceSat(); };
+        behind.Children.Add(sat); behind.Children.Add(shape); root.Children.Insert(0, behind); root.Children.Add(new Grid { LayoutTransform = zoom, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, Children = { ice } });
+        pill.SizeChanged += (s, e) => { shape.Fit(pill.ActualWidth, pill.ActualHeight); Ice(); PlaceSat(); };
         sat.Child = new Grid { Children = { satTrack, satLine, satGlyph } };
         sat.MouseLeftButtonUp += (s, e) => { e.Handled = true; if (!FocusTimer.Active) Media.PlayPause(); else if (FocusTimer.Running) FocusTimer.Pause(); else FocusTimer.Resume(); PaintSat(); };
     }
