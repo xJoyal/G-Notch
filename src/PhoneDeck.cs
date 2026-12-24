@@ -32,6 +32,16 @@ static class PhoneDeck
             return new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "keys", Ring.Items.Select(i => new Dictionary<string, object> { { "k", Key(i) }, { "name", Ring.Name(i) } }).ToArray() }, { "cpu", sure ? Part(l[0]) : (object)null }, { "gpu", sure ? Part(l[1]) : (object)null }, { "ram", l.Length > 3 ? Part(l[3]) : (object)null }, { "bat", Shown.HasBattery ? Math.Round(p.BatteryLifePercent * 100) : -1 }, { "charging", p.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online }, { "muted", muted }, { "vol", vol }, { "bright", light < 0 ? -1 : light / 100.0 } });
         }), "application/json");
     }
+    // the song's lines as they are sung, and where it is just now. had: the phone has these lines already
+    internal static string Song(string title, string artist, int lines, double shift) { return Key(title + "\n" + artist + "\n" + lines + "\n" + shift.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+    public static Http.Res Words(string had)
+    {
+        return Http.Res.Of(On(() =>
+        {
+            var l = Lyrics.Lines ?? new List<Tuple<TimeSpan, string>>(); string k = Song(Media.Title, Media.Artist, l.Count, Lyrics.Shift); var d = new Dictionary<string, object> { { "k", k }, { "pos", Media.LivePosition().TotalSeconds }, { "playing", Media.HasSession && Media.Playing }, { "title", Media.Title }, { "artist", Media.Artist }, { "dur", Media.Duration.TotalSeconds } };
+            if (had != k) d["lines"] = l.Take(500).Select(x => new object[] { Math.Round(x.Item1.TotalSeconds, 2), x.Item2 }).ToArray(); return new JavaScriptSerializer { MaxJsonLength = 4 << 20 }.Serialize(d);
+        }), "application/json");
+    }
     public static Http.Res Icon(string key)
     {
         byte[] b; lock (icons) if (icons.TryGetValue(key ?? "", out b)) return new Http.Res { Body = b, Type = "image/png" };

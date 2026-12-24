@@ -122,6 +122,7 @@ static class Phone
             case "GET file": return PhoneOut.File_(q.Q("id"), () => { who.Seen = DateTime.UtcNow; lock (devices) return devices.Contains(who); }, who.Name);
             case "POST note": return PhoneIn.Take(q.Text(), who.Name);
             case "GET deck": return RemoteOn ? PhoneDeck.State() : Http.Res.No(403);
+            case "GET words": return RemoteOn ? PhoneDeck.Words(q.Q("k")) : Http.Res.No(403);
             case "GET icon": return RemoteOn ? PhoneDeck.Icon(q.Q("k")) : Http.Res.No(403);
             case "POST deck": return RemoteOn ? PhoneDeck.Press(q.Text()) : Http.Res.No(403);
             case "POST begin": App.UI.BeginInvoke(new Action(() => PhoneFx.Play(null))); return new Http.Res();
@@ -209,6 +210,7 @@ static class Phone
             case "play": App.UI.BeginInvoke(new Action(Media.PlayPause)); break;
             case "next": App.UI.BeginInvoke(new Action(Media.Next)); break;
             case "prev": App.UI.BeginInvoke(new Action(Media.Previous)); break;
+            case "seek": double sk = num(arg); if (sk >= 0) App.UI.BeginInvoke(new Action(() => Media.Seek(TimeSpan.FromSeconds(sk)))); break;
             case "vol": App.UI.BeginInvoke(new Action(() => Audio.Volume = num(arg))); break;
             case "move": var xy = arg.Split(' '); if (xy.Length == 2) Mouse(1, (int)num(xy[0]), (int)num(xy[1]), 0); break;
             case "click": Mouse(2, 0, 0, 0); Mouse(4, 0, 0, 0); break;

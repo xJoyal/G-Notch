@@ -36,6 +36,11 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 30px; }
 #keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } #keys button { aspect-ratio: 1; border-radius: 24px; padding: 8px; display: grid; justify-items: center; align-content: center; gap: 9px; font-size: 12.5px; position: relative; overflow: hidden; border: 1px solid #ffffff1f; background: linear-gradient(160deg, #ffffff26, #ffffff0c 60%); box-shadow: inset 0 1px 0 #ffffff33, 0 8px 18px #0006; transition: transform .35s cubic-bezier(.3,1.8,.5,1), box-shadow .2s; animation: in .45s var(--ease) backwards; } #keys button:active { transform: scale(.9); box-shadow: inset 0 3px 10px #000a; transition-duration: .06s; }
 #keys img { width: 46px; height: 46px; object-fit: contain; } #keys span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #keys button.hit::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--ink) 75%, transparent), transparent 68%); animation: hit .55s ease-out forwards; } @keyframes hit { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 #slides label { display: grid; grid-template-columns: 84px 1fr; align-items: center; font-size: 13px; color: #a1a1aa; } .row { display: flex; gap: 10px; } .row button { flex: 1; background: #ffffff14; border-radius: 18px; padding: 14px 6px; font-size: 14px; } .row button.on { background: var(--ink); color: var(--on); }
+#sing { position: fixed; inset: 0; z-index: 13; background: #08080c; opacity: 0; pointer-events: none; transform: translateY(8%) scale(.97); transition: opacity .3s, transform .5s cubic-bezier(.2,1.2,.4,1); overflow: hidden; } #sing.on { opacity: 1; pointer-events: auto; transform: none; }
+#sing .bg { position: absolute; inset: -30%; background: center/cover; filter: blur(46px) saturate(1.7) brightness(.5); animation: drift 26s ease-in-out infinite alternate; } @keyframes drift { from { transform: rotate(-7deg) scale(1.05); } to { transform: rotate(8deg) scale(1.25) translateX(4%); } }
+#sing .top { position: absolute; z-index: 2; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: calc(env(safe-area-inset-top) + 16px) 18px 26px; background: linear-gradient(#08080ccc, #08080c00); } #sing .top div { flex: 1; min-width: 0; } #sing .top b, #sing .top span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #sing .top span { color: #ffffffa8; font-size: 13px; } #sing .top button { background: #ffffff24; padding: 9px 15px; }
+#sing .roll { position: absolute; left: 22px; right: 22px; top: 0; transition: transform .75s cubic-bezier(.22,1.25,.36,1); will-change: transform; } #sing p { margin: 0; padding: 11px 0; font-size: 29px; line-height: 1.22; font-weight: 800; letter-spacing: -.02em; color: #ffffff52; transform-origin: 0 50%; transform: scale(.93); filter: blur(1.1px); transition: transform .5s cubic-bezier(.3,1.5,.5,1), filter .4s, color .4s; } #sing p.was { color: #ffffff2e; }
+#sing p.now { transform: none; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--ink) 60%, transparent)); } #sing p.now span { color: transparent; background: linear-gradient(90deg, #fff var(--p, 0%), #ffffff70 calc(var(--p, 0%) + 9%)); -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: slice; box-decoration-break: slice; } #sing .none { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #ffffffa0; padding: 40px; }
 #gift { position: fixed; inset: 0; z-index: 15; display: grid; grid-template: 1fr auto / 1fr 1fr; gap: 12px; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); background: #000d; opacity: 0; pointer-events: none; transition: opacity .25s; } #gift.on { opacity: 1; pointer-events: auto; }
 #gift img { grid-column: 1 / 3; min-height: 0; max-width: 100%; max-height: 74vh; margin: auto; border: 6px solid #fff; border-radius: 4px; transform: translateY(-110%) rotate(-4deg); transition: transform .6s cubic-bezier(.3,1.4,.5,1); } #gift.on img { transform: none; } #gift a, #gift button { text-align: center; text-decoration: none; background: var(--ink); color: var(--on); padding: 15px 20px; font-size: 16px; font-weight: 600; border-radius: 99px; }
 </style></head><body>
@@ -52,7 +57,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 30px; }
   <section id="rem">
     <p class="hint" id="off">The remote is off. On your PC, open G-Notch, then Phone sharing, and turn on "Use my phone as a remote".</p>
     <div id="ron" style="display:none;flex:1;min-height:0;flex-direction:column;gap:12px">
-      <div class="card"><div class="song"><img id="art" alt=""><div><b id="tt">Nothing playing</b><span id="ar"></span></div></div>
+      <div class="card"><div class="song" id="toSing" role="button" aria-label="Lyrics"><img id="art" alt=""><div><b id="tt">Nothing playing</b><span id="ar"></span></div></div>
         <div class="ctl"><button data-do="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="pp" data-do="play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="pp" d="M8 5v14l11-7z"/></svg></button><button data-do="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
         <input type="range" id="vol" min="0" max="1" step=".02" aria-label="Volume"></div>
       <div class="card" id="pad">Move with one finger, scroll with two, tap to click</div>
@@ -64,7 +69,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 30px; }
     <div id="dOn" style="display:none;flex-direction:column;gap:12px"><div class="card dials" id="dials"></div><div class="card" id="slides"><label>Volume<input type="range" id="dVol" min="0" max="1" step=".01"></label><label id="dBriL">Brightness<input type="range" id="dBri" min="0" max="1" step=".01"></label></div><div id="keys"></div><p class="hint" id="dNone" style="display:none">Your Ring is empty. Fill it on your PC: type ring in the search bar.</p><div class="row"><button data-key="desk">Desktop</button><button data-key="mute" id="kMute">Mute</button><button data-key="lock">Lock PC</button></div></div>
   </section>
 </main>
-<div id="gift"><img alt="Song card from your PC"><a class="big" download="song-card.png">Save</a><button class="big" id="giftX">Close</button></div><div id="from"><h2><span id="fromN" style="color:inherit;font-size:17px;margin:0"></span><button id="fromX">Later</button></h2><div class="l" id="fromL"></div></div><canvas id="glow"></canvas><div id="toast"></div>
+<div id="sing"><div class="bg"></div><div class="roll"></div><div class="none"></div><div class="top"><div><b></b><span></span></div><button id="singX">Close</button></div></div><div id="gift"><img alt="Song card from your PC"><a class="big" download="song-card.png">Save</a><button class="big" id="giftX">Close</button></div><div id="from"><h2><span id="fromN" style="color:inherit;font-size:17px;margin:0"></span><button id="fromX">Later</button></h2><div class="l" id="fromL"></div></div><canvas id="glow"></canvas><div id="toast"></div>
 <script>
 const $ = s => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 let st = { zone: 60, fx: 'Rainbow' }, tab = 'send', items = [];
@@ -111,6 +116,26 @@ let sliding = 0, slideDue = {};   // sent at most every 70 ms, the last place al
 for (const [q, what] of [['#dVol', 'vol'], ['#dBri', 'bright']]) $(q).oninput = e => { clearTimeout(sliding); sliding = setTimeout(() => sliding = 0, 1500); const q0 = e.target; if (!slideDue[what]) slideDue[what] = setTimeout(() => { slideDue[what] = 0; post('deck', what + ' ' + q0.value).catch(() => {}); }, 70); };
 document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => press(b, b.dataset.key));
 
+/* the song's words, in time. Between two answers of the PC the phone counts on by itself; a tap on a line goes there */
+let song = { k: '', lines: [], pos: 0, playing: false, at: 0 }, lineNow = -2; const sing = $('#sing'), roll = $('#sing .roll');
+const clock = () => song.pos + (song.playing ? (performance.now() - song.at) / 1000 : 0);
+async function sung() {
+  clearTimeout(sung.t); if (!sing.classList.contains('on') || document.hidden) return;
+  try {
+    const t0 = performance.now(), r = await fetch('words?k=' + song.k); if (r.ok) { const s = await r.json(), half = (performance.now() - t0) / 2000;
+      if (s.lines) { song.lines = s.lines; lineNow = -2; $('#sing .bg').style.backgroundImage = st.art ? 'url(art?' + st.art + ')' : 'linear-gradient(130deg, #3a2a96, #8a2f86 55%, #c2553a)'; $('#sing .top b').textContent = s.title || 'Nothing playing'; $('#sing .top span').textContent = s.artist; $('#sing .none').textContent = s.lines.length ? '' : s.title ? 'No lyrics for this one' : '';
+        roll.replaceChildren(...s.lines.map((l, i) => { const p = document.createElement('p'); const w = document.createElement('span'); w.textContent = l[1] || '\u266a'; p.append(w); p.onclick = () => { song.pos = l[0]; song.at = performance.now(); post('do', 'seek ' + l[0]); setTimeout(sung, 700); }; return p; })); }
+      const now = s.pos + (s.playing ? half : 0); if (Math.abs(now - clock()) > .18 || s.playing !== song.playing) { song.pos = now; song.at = performance.now(); } song.playing = s.playing; song.k = s.k; }
+  } catch (e) { }
+  sung.t = setTimeout(sung, 2500);
+}
+function step() {
+  if (!sing.classList.contains('on')) return; requestAnimationFrame(step); const t = clock(), l = song.lines; if (!l.length) return; let i = -1; while (i + 1 < l.length && l[i + 1][0] <= t + .12) i++;
+  if (i !== lineNow) { const ps = roll.children; lineNow = i; for (let n = 0; n < ps.length; n++) { ps[n].className = n === i ? 'now' : n < i ? 'was' : ''; } const p = ps[Math.max(0, i)]; roll.style.transform = 'translateY(' + (innerHeight * .4 - p.offsetTop - p.offsetHeight / 2) + 'px)'; }
+  if (i >= 0) { const end = i + 1 < l.length ? l[i + 1][0] : l[i][0] + 5, long = Math.min(end - l[i][0], .6 + (l[i][1] || '').length * .11); roll.children[i].style.setProperty('--p', clamp((t - l[i][0]) / Math.max(.3, long)) * 109 - 9 + '%'); }
+}
+$('#toSing').onclick = () => { if (!st.on) return; song.k = ''; sing.classList.add('on'); sung(); requestAnimationFrame(step); }; $('#singX').onclick = () => sing.classList.remove('on');
+
 /* words and links for the PC: a card there offers Copy and Open */
 async function note() {
   const n = $('#note'), v = n.value.trim(); if (!v) return n.focus(); $('#noteGo').disabled = true;
@@ -138,7 +163,7 @@ function files(l) {
 }
 $('#fromX').onclick = () => { later = had; $('#from').classList.remove('on'); };
 $('#giftX').onclick = () => $('#gift').classList.remove('on');
-document.onvisibilitychange = () => { if (!document.hidden) { poll(); deck(); } };
+document.onvisibilitychange = () => { if (!document.hidden) { poll(); deck(); sung(); } };
 
 /* ---- sending ---- */
 $('#pick').onclick = () => $('#file').click();

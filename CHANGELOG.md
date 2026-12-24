@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.97
+
+#### Added
+
+- **Lyrics on your phone.** On the phone's **Remote** page, tap the song: its words fill the screen in time with the PC, the line that is sung lights up letter by letter over the blurred cover. Tap a line and the song jumps there, where the player allows it. It needs **Use my phone as a remote**.
+
 ### v3.96
 
 #### Fixed

@@ -21,6 +21,10 @@ Drag files over the notch and drop them in the **Phone** pocket. They appear on 
 
 Text or a link goes the other way too: write it on the phone, press **Send**, and a card in the notch offers **Copy** or **Open**.
 
+## Lyrics
+
+On the **Remote** page, tap the song. Its words follow the PC; tap a line to jump there.
+
 ## Deck
 
 The **Deck** page has the favourites of your Ring as keys, dials for the PC, and Desktop, Mute and Lock PC. Turn on **Use my phone as a remote** for it. Change the keys on the PC: type *ring* in the search bar and click its middle.
