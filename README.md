@@ -30,8 +30,10 @@
 ## Features
 
 **Notch**
-- Six styles: Classic, Minimal, Horizon, Droplet, Nook and Pulse, each with its own dock.
+- Six styles: Classic, Minimal, Horizon, Droplet, Nook and Pulse, each with its own dock, and your own picture behind it if you like.
 - Shows your song, timer, battery, weather, notifications, downloads, meetings and calls. You choose what.
+- Processor, graphics, memory and your Bluetooth devices on one page, with a button that frees memory. A timer you drag like a ruler.
+- Hold a key and the touchpad's edges turn volume and brightness.
 - Drag a window up to it to arrange or park it. Alt+Tab shows live pictures of your windows.
 - Germu, a pup made of light, lives in it. She follows your cursor, sleeps at night, and can remind you to rest your eyes and stand up.
 - Light runs around it when something happens. Screenshots hang on a cord at the edge of the screen until you use them.
@@ -44,9 +46,12 @@
 - Pin any app with a right click in its Start menu, or open your favourites in a ring around the cursor.
 
 **Music**
-- Eight scenes on the desktop that move with the sound. **Stage** can show the video you play in Chrome.
+- Nine scenes on the desktop that move with the sound. In **Record room** a needle follows your song over a turning record, and you arrange the desk yourself: every lamp, plant and picture moves, resizes and changes. **Stage** can show the video you play in Chrome.
 - Lyrics word by word in nine styles, which you can shift when they are early or late.
+- A glow round the screen with any scene or lyrics: soft edges, a thin line or the whole screen.
 - Your month in music, a sleep timer, and the like button of the song that plays.
+
+<p align="center"><img src="docs/images/record-room-song.webp" alt="Record room: a new song begins, the old cover flies from its stand over the turntable onto the pile" width="820"></p>
 
 **Wallpaper**
 - Photos and moving wallpapers by kind or by your own words, to choose over the whole screen in eleven arrangements.
