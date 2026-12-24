@@ -117,7 +117,7 @@ static class Scene
 
     public static void Start()
     {
-        bool played = false; Media.Changed += () => { if (Media.Playing == played) return; played = Media.Playing; if (Chosen == "auto") Write(); }; Desktops.Moved += c => { if (Settings.Bool("world.each", false)) Write(); }; Settings.Changed += Write; Weather.Changed += () => { if (Chosen == "auto" || Chosen == "earth" || Chosen == "sky" || Chosen == "room") Write(); };
+        bool played = false; Media.Changed += () => { if (Media.Playing == played) return; played = Media.Playing; if (Chosen == "auto") Write(); }; Desktops.Moved += c => { if (Settings.Bool("world.each", false)) Write(); }; Settings.Changed += Write; Weather.Changed += () => { if (Chosen.Length > 0) Write(); };
         Theme.Changed += Write;
         Notch.Second += WriteMusic;
         Write();
@@ -150,7 +150,7 @@ static class Scene
             var a = Theme.Accent;
             var scene = new Dictionary<string, object>
             {
-                { "video", video }, { "world", world }, { "sky", world == "sky" || world == "room" ? Weather.Code : 0 }, { "here", world == "earth" && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
+                { "video", video }, { "world", world }, { "sky", world == "sky" || world == "room" ? Weather.Code : 0 }, { "here", world.Length > 0 && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
                 { "accent", string.Format("#{0:X2}{1:X2}{2:X2}", a.R, a.G, a.B) },
                 { "ink", Theme.DeskInk() },
                 { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }

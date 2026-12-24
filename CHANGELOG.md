@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.43
+
+#### Fixed
+- **South of the equator** the moon in the living wallpapers is now lit from the other side, as it is there.
+
 ### v3.42
 
 #### Added
