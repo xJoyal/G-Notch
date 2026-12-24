@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.22
+
+#### Changed
+- **Living wallpapers are much lighter on the graphics chip.** They time their own pictures and choose the sharpness and pace your PC can afford. The northern lights and the firefly forest also do less work per picture.
+
+#### Fixed
+- **A live video drawn in letters held about 220 MB too much memory,** so every five minutes G-Notch started its web engine afresh and the desktop flashed. The film now goes straight to the graphics chip.
+
 ### v3.21
 
 #### Added

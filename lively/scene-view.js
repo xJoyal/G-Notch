@@ -125,10 +125,10 @@ function filmStop() { filmOn++; if (inkCv.style.display === 'block') { inkCv.sty
 function filmMake() {
   gl = inkCv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!gl) return false;
   const vs = '#version 300 es\nvoid main(){ gl_Position=vec4(gl_VertexID==1?3.:-1., gl_VertexID==2?3.:-1.,0,1); }', fs = `#version 300 es
-precision highp float; uniform sampler2D Film, Font; uniform vec2 Cell, Grid; uniform vec3 Tint; uniform float T, H, Count; out vec4 o;
+precision highp float; uniform sampler2D Film, Font; uniform vec2 Cell, Grid; uniform vec4 Cut; uniform float Lod; uniform vec3 Tint; uniform float T, H, Count; out vec4 o;
 float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float lum(vec3 c){ return dot(c,vec3(.2126,.7152,.0722)); }
 void main(){ vec2 px=vec2(gl_FragCoord.x,H-gl_FragCoord.y), c=floor(px/Cell), f=fract(px/Cell), u=(c+.5)/Grid, d=.25/Grid;
- vec3 a=texture(Film,u+vec2(-d.x,-d.y)).rgb, b=texture(Film,u+d*vec2(1,-1)).rgb, e=texture(Film,u+d*vec2(-1,1)).rgb, g=texture(Film,u+d).rgb, k=(a+b+e+g)*.25;
+ u=Cut.xy+u*Cut.zw; d*=Cut.zw; vec3 a=textureLod(Film,u-d,Lod).rgb, b=textureLod(Film,u+d*vec2(1,-1),Lod).rgb, e=textureLod(Film,u+d*vec2(-1,1),Lod).rgb, g=textureLod(Film,u+d,Lod).rgb, k=(a+b+e+g)*.25;
  float A=lum(a),B=lum(b),E=lum(e),G=lum(g), l=lum(k), gx=(B+G)-(A+E), gy=(E+G)-(A+B), edge=length(vec2(gx,gy)); float n=floor(pow(clamp(l*1.12,0.,.999),.78)*17.);
  if(edge>.20){ float t=atan(gy,gx); t=mod(t+3.1416,3.1416); n = t<.42||t>2.72?19.: t<1.16?17.: t<1.98?20.:18.; }
  float r=h1(c+floor(T*5.)*.37); if(r<.006) n=1.+floor(h1(c+T)*15.);
@@ -150,10 +150,11 @@ function filmDraw(sc, t, paint, own) {
     const a = document.createElement('canvas'), x = a.getContext('2d'); a.width = cw * GLYPHS.length; a.height = tall; x.font = '600 ' + Math.round(tall * .92) + 'px Consolas, "Cascadia Mono", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; [...GLYPHS].forEach((c, i) => { x.save(); x.beginPath(); x.rect(i * cw, 0, cw, tall); x.clip(); x.fillText(c, (i + .5) * cw, tall * .53); x.restore(); });
     gl.bindTexture(gl.TEXTURE_2D, filmP.font); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   }
-  const sw = filmSmall.width, sh = filmSmall.height; if (paint) paint(filmGrid, sw * W / (cols * cw), sh * H / (rows * tall)); else { const k = Math.max(W / vid.videoWidth, H / vid.videoHeight), vw = W / k, vh = H / k; filmGrid.imageSmoothingQuality = 'medium'; filmGrid.drawImage(vid, (vid.videoWidth - vw) / 2, (vid.videoHeight - vh) / 2, vw, vh, 0, 0, sw * W / (cols * cw), sh * H / (rows * tall)); }
-  gl.viewport(0, 0, W, H); gl.useProgram(filmP.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, filmP.film); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, filmSmall); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v);
+  // the film goes straight to the graphics card, which makes it small itself: by way of a canvas it held 220 MB more
+  const sw = filmSmall.width, sh = filmSmall.height, k = paint ? 1 : Math.max(W / vid.videoWidth, H / vid.videoHeight), vw = vid.videoWidth, vh = vid.videoHeight; if (paint) paint(filmGrid, sw * W / (cols * cw), sh * H / (rows * tall));
+  gl.viewport(0, 0, W, H); gl.useProgram(filmP.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, filmP.film); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paint ? filmSmall : vid); if (!paint) gl.generateMipmap(gl.TEXTURE_2D); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, paint ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, filmP.font); const u = filmP.u, c = own ? hex(own.slice(1)).map(v => v / 255) : !paint && scene.look === 'accent' ? hex((scene.accent || '#34c759').slice(1)).map(v => v / 255) : [-1, 0, 0];
-  gl.uniform1i(u('Film'), 0); gl.uniform1i(u('Font'), 1); gl.uniform2f(u('Cell'), cw, tall); gl.uniform2f(u('Grid'), cols, rows); gl.uniform3f(u('Tint'), ...c); gl.uniform1f(u('T'), t / 1000 % 1000); gl.uniform1f(u('H'), H); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.uniform1i(u('Film'), 0); gl.uniform1i(u('Font'), 1); gl.uniform2f(u('Cell'), cw, tall); gl.uniform2f(u('Grid'), cols, rows); gl.uniform4f(u('Cut'), ...(paint ? [0, 0, 1, 1] : [(1 - W / k / vw) / 2, (1 - H / k / vh) / 2, cols * cw / k / vw, rows * tall / k / vh])); gl.uniform1f(u('Lod'), paint ? 0 : Math.max(0, Math.log2(tall / 2 / k))); gl.uniform3f(u('Tint'), ...c); gl.uniform1f(u('T'), t / 1000 % 1000); gl.uniform1f(u('H'), H); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 // Stage in letters: the song's own video, or its cover with the beat in it. The same drawing, moved into the scene while the scene shows
 const songPic = { el: null, src: '', bad: '' };
