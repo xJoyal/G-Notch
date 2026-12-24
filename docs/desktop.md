@@ -65,11 +65,36 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 
 **The plough:** it comes by itself when the snow at the bottom lies deep, and clears it away. Type `plough` to send it now.
 
-<p align="center"><img src="images/scenes.webp" alt="The twelve living wallpapers one after another" width="720"></p>
+<p align="center"><img src="images/scenes.webp" alt="Twelve of the living wallpapers one after another" width="720"></p>
 
-**Living wallpapers:** `living sky`, `sea`, `city`, `train`, `space`, `forest`, `village`, `pond`, `aurora`, `lanterns`, `drive`, `earth`, `room`, `fuji` or `sound` draws a scene live behind your desktop; `living photo` brings your own wallpaper to life, with depth, drifting sparks and rings where you click; `living next` takes the one after, also with a shortcut of your own; `living auto` follows your weather and the hour, and shows the sea of sound while your music plays. With **One for each desktop** in the settings, every virtual desktop keeps its own scene. Click the open desktop and the scene answers: rockets over the city, the sea, the train, the village and the neon road, a shooting star in space and among the northern lights, petals in the sky and before Mount Fuji, fireflies in the forest, food for the koi, and a lantern of your own at the festival. Click Germu in a scene to pet her, and the lamp in the lofi room to switch it. The record player there pauses and plays your music, or puts on your last radio station.
+**Living wallpapers:** scenes that the graphics chip draws live behind your desktop. Type `living` and a name, or choose one in **Settings > Wallpaper and clock**.
 
-The anime sky shows your real weather: it rains, snows and storms there as it does outside, and light rain by day brings a rainbow. The moon in the night scenes is tonight's real one.
+| Type | Scene | What is real in it | A click |
+| --- | --- | --- | --- |
+| `living sky` | Anime sky | Your hour and weather, tonight's moon | Petals |
+| `living sea` | Night sea with a lighthouse | Tonight's moon | A rocket |
+| `living city` | A rainy window; your cursor wipes it | | A rocket |
+| `living train` | Night train | Tonight's moon | A rocket outside |
+| `living space` | Space | | A shooting star |
+| `living forest` | Firefly forest | | Fireflies |
+| `living village` | Snowy village | | A rocket |
+| `living pond` | Koi pond; the fish come to your cursor | | Food for the koi |
+| `living aurora` | Northern lights | | A shooting star |
+| `living lanterns` | Lantern festival | Tonight's moon | A lantern of your own |
+| `living drive` | Neon drive; your cursor steers | | A rocket |
+| `living earth` | The Earth now | Sunlight, the space station, where you are | A shooting star |
+| `living room` | Lofi room | Your hour and weather, tonight's moon | The lamp, or the record player |
+| `living fuji` | Fuji in blossom | Your hour, tonight's moon | Petals |
+| `living sound` | Sea of sound | Your music | A rocket |
+| `living photo` | Your own wallpaper, alive | Your picture | Rings |
+
+- All of them move with the beat of your music. Click Germu in a scene to pet her.
+- `living next` takes the one after, also with a shortcut of your own. `living off` ends it.
+- `living auto` chooses by itself: the anime sky by day, another scene every night, the rainy city or the snowy village when it rains or snows then, and the sea of sound while your music plays.
+- **One for each desktop** in the settings gives every virtual desktop its own scene.
+- The record player in the lofi room pauses and plays your music, or puts on your last radio station.
+- **With its sound** lets you hear them: rain, waves, a fire, and your clicks.
+- They rest while windows cover the desktop, and choose the sharpness your PC can afford.
 
 **Christmas:** `santa` sends the sleigh, a click opens his present. `tree` puts up a tree: click to hang balls on it, drag to move it. `fireworks` works all year.
 

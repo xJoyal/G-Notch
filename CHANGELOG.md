@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.45
+
+#### Changed
+- The guide has a table of all living wallpapers: what is real in each and what a click does. The moving picture shows the newest ones.
+
 ### v3.44
 
 #### Added
