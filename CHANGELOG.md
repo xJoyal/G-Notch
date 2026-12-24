@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.71
+
+#### Added
+
+- **Finished downloads show themselves.** The file's own picture falls into the notch, a photo, a film's frame, a PDF's first page or its icon, and a green tick writes itself on the corner, with the name and size beside it. A click opens the folder with that file chosen.
+
 ### v3.70
 
 #### Added

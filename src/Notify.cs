@@ -251,7 +251,7 @@ static class Notify
         if (it.AppId != null && it.AppId.StartsWith("germu."))
         {
             if (it.AppId == "germu.phone" && System.IO.Directory.Exists(Phone.Folder)) System.Diagnostics.Process.Start("explorer.exe", "\"" + Phone.Folder + "\"");
-            if (it.AppId == "germu.download") System.Diagnostics.Process.Start("explorer.exe", "shell:Downloads");
+            if (it.AppId == "germu.download") FileCell.Open(it.Title);
             return;
         }
         if (!string.IsNullOrEmpty(it.AppId) && !it.AppId.StartsWith("Windows.SystemToast", StringComparison.OrdinalIgnoreCase)) AppId.Launch(AppId.Key(it.AppId));

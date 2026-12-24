@@ -143,7 +143,7 @@ partial class Notch : Window
 
         Media.Changed += () => { Lyrics.Track(); Refresh(); };
         FocusTimer.Changed += Layout; HearSleep();
-        Downloads.Finished += name => { if (Settings.Bool("downloads.on", true)) Say("germu.download", "Downloaded", name); };
+        Downloads.Finished += name => { if (Settings.Bool("downloads.on", true)) FileCell.Arrived(System.IO.Path.Combine(Native.Downloads, name)); };
         Osd.Shown += ShowOsd;
         Settings.Changed += () => { batDirty = true; ApplyStyle(); Lyrics.Track(); };
         ApplyStyle(); Refresh(); Tick();
