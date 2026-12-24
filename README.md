@@ -7,7 +7,7 @@
 **A living island at the top of Windows 11.**<br>
 Music, timers, messages and quick tools in one small notch, with a dock and a desktop that move with your day.
 
-<img src="https://img.shields.io/badge/version-4.20-FFD60A?style=flat-square" alt="Version 4.20">
+<img src="https://img.shields.io/badge/version-4.21-FFD60A?style=flat-square" alt="Version 4.21">
 <img src="https://img.shields.io/badge/Windows-11-0A84FF?style=flat-square" alt="Windows 11">
 <img src="https://img.shields.io/badge/channel-beta-FF9F0A?style=flat-square" alt="Beta">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-34C759?style=flat-square" alt="Licence: GPL-3.0"></a>
@@ -25,7 +25,7 @@ Music, timers, messages and quick tools in one small notch, with a dock and a de
 | **Notch** | Song, timer, battery, weather, downloads, meetings and messages. Seven styles. |
 | **Dock** | Replaces the taskbar if you like: live previews, groups, folders, volume for each app. |
 | **Music** | Nine desktop scenes that move with the sound, and lyrics word by word. |
-| **Wallpaper** | Sixteen living scenes, moving wallpapers, and seasons with snow you can play with. |
+| **Wallpaper** | Seventeen living scenes, moving wallpapers, and seasons with snow you can play with. |
 | **Study** | Focus timer, timetable, exam plans, quiz cards, tasks, notes and habits. |
 | **Tools** | One search bar for sums, units, translation, screenshots, recording, text from the screen and much more. |
 | **Phone** | Photos, files and links over your Wi-Fi, and your phone as a remote. No app needed. |

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.21
+
+#### Added
+
+- **A new living wallpaper: Balloon valley.** Hot-air balloons drift over woods, meadows and a river in the mist, and Germu rides in the basket of the nearest one. It follows your hour: morning light, blue noon, red evening, and at night the burners make the balloons glow from within. Type *living balloons*.
+
 ### v4.20
 
 #### Added
