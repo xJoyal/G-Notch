@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.23
+
+#### Added
+- **Greetings for special days:** the morning's film-like greeting knows New Year, Valentine's Day, Holi, Easter, both Eids, Onam, Diwali, Halloween and Christmas, and your own big days, and lets fitting emoji rain down after it.
+
 ### v3.22
 
 #### Changed

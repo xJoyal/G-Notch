@@ -11,8 +11,25 @@ static class TitleCard
     class Letter { public Flurry.Sprite Pic, Halo; public double X, Y, FX, FY, Turn, Wait, U, V; } class Mote { public double X, Y, U, V, Age, Life, S; public int C; } static bool on; static readonly Random r = new Random();
     public static void Start() { Microsoft.Win32.SystemEvents.SessionSwitch += (s, e) => { if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) App.UI.BeginInvoke(new Action(Unlocked)); }; string song = null; Media.Changed += () => { string now = Media.Title; if (now == song) return; bool first = song == null; song = now; if (!first && Settings.Bool("title.song", false) && Media.Playing && !string.IsNullOrEmpty(now)) App.UI.BeginInvoke(new Action(() => Show(now, Media.Artist, true))); }; }
     static void Unlocked() { string day = DateTime.Today.ToString("yyyy-MM-dd"); if (!Settings.Enabled || !Settings.Bool("title.hello", true) || Settings.Get("title.last", "") == day) return; Settings.Set("title.last", day); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) }; t.Tick += (s, e) => { t.Stop(); Hello(); }; t.Start(); }
-    internal static string Greet(DateTime n) { bool feast = n.Month == 12 && (n.Day == 24 || n.Day == 25); return feast ? "Merry Christmas" : n.Month == 1 && n.Day == 1 ? "Happy New Year" : n.Hour < 4 ? "Still awake?" : n.Hour < 12 ? "Good morning" : n.Hour < 17 ? "Good afternoon" : n.Hour < 22 ? "Good evening" : "Good night"; }
-    public static void Hello() { Show(Greet(DateTime.Now), DateTime.Now.ToString("dddd, d MMMM", new System.Globalization.CultureInfo("en-US")), false); }
+    // days that move and can't be worked out here: only the years on which the calendars agree. Holi: 2027 is given as the 22nd or the 23rd, so both
+    static readonly DateTime[] holi = { new DateTime(2027, 3, 22), new DateTime(2027, 3, 23), new DateTime(2028, 3, 11), new DateTime(2029, 3, 1), new DateTime(2030, 3, 20) }, onam = { new DateTime(2027, 9, 12), new DateTime(2029, 8, 22) };
+    internal static DateTime Easter(int y) { int a = y % 19, b = y / 100, c = y % 100, h = (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30, l = (32 + 2 * (b % 4) + 2 * (c / 4) - h - c % 4) % 7, m = (a + 11 * h + 22 * l) / 451, n = h + l - 7 * m + 114; return new DateTime(y, n / 31, n % 31 + 1); }
+    // the feast of a day and what rains for it; null on every other day. Your own big days come first
+    internal static Tuple<string, int> Feast(DateTime d, IEnumerable<BigDays.Day> own)
+    {
+        d = d.Date; var mine = own.FirstOrDefault(x => x.On.Date == d); if (mine != null) return Tuple.Create(mine.Name, mine.Name.IndexOf("birthday", StringComparison.OrdinalIgnoreCase) >= 0 ? 0x1F382 : 0x1F389);
+        int md = d.Month * 100 + d.Day; if (md == 1224 || md == 1225) return Tuple.Create("Merry Christmas", 0x1F384); if (md == 101) return Tuple.Create("Happy New Year", 0x1F389); if (md == 214) return Tuple.Create("Happy Valentine's Day", 0x2764); if (md == 1031) return Tuple.Create("Happy Halloween", 0x1F383);
+        if (Season.Diwali(d)) return Tuple.Create("Happy Diwali", 0x1FA94); if (holi.Contains(d)) return Tuple.Create("Happy Holi", 0x1F3A8); if (onam.Contains(d)) return Tuple.Create("Happy Onam", 0x1F33C); if (d == Easter(d.Year)) return Tuple.Create("Happy Easter", 0x1F423);
+        try { var u = new System.Globalization.UmAlQuraCalendar(); int m = u.GetMonth(d), n = u.GetDayOfMonth(d); if (m == 10 && n <= 2 || m == 12 && (n == 10 || n == 11)) return Tuple.Create("Eid Mubarak", 0x1F319); } catch (ArgumentOutOfRangeException) { }   // two days: the moon is seen a day later in some countries
+        return null;
+    }
+    static Tuple<string, int> Now_ { get { return Feast(DateTime.Now, BigDays.All); } }
+    internal static string Greet(DateTime n) { return n.Hour < 4 ? "Still awake?" : n.Hour < 12 ? "Good morning" : n.Hour < 17 ? "Good afternoon" : n.Hour < 22 ? "Good evening" : "Good night"; }
+    public static void Hello()
+    {
+        var feast = Now_; Show(feast != null ? feast.Item1 : Greet(DateTime.Now), DateTime.Now.ToString("dddd, d MMMM", new System.Globalization.CultureInfo("en-US")), false);
+        if (feast == null || !on) return; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3.4) }; t.Tick += (s, e) => { t.Stop(); EmojiRain.Start(feast.Item2); }; t.Start();
+    }
     // where a letter is at t: 0 far out, 1 in its place. A little too far, then back
     internal static double In(double t) { if (t <= 0) return 0; if (t >= 1) return 1; double u = 1 - t; return 1 - u * u * u * (1 - 2.6 * t * u); }
     static string Fit(string s, int most) { s = Regex.Replace(s ?? "", @"\s+", " ").Trim(); return s.Length <= most ? s : s.Substring(0, most - 1).TrimEnd() + "\u2026"; }
@@ -52,5 +69,5 @@ static class TitleCard
         }
         return o;
     }
-    public static IEnumerable<Orders.Order> Say(string q) { var m = Regex.Match(q, "^title (.{1,60})$", RegexOptions.IgnoreCase); if (m.Success) { yield return new Orders.Order { Glyph = "\uE8D2", Text = "Title card: " + m.Groups[1].Value, Kind = "Like the opening of a film", Act = () => Show(m.Groups[1].Value, "", false) }; yield break; } if (Regex.IsMatch(q, "^(hello|good (morning|afternoon|evening|night)|title card)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE8D2", Text = Greet(DateTime.Now), Kind = "Like the opening of a film", Act = Hello }; }
+    public static IEnumerable<Orders.Order> Say(string q) { var m = Regex.Match(q, "^title (.{1,60})$", RegexOptions.IgnoreCase); if (m.Success) { yield return new Orders.Order { Glyph = "\uE8D2", Text = "Title card: " + m.Groups[1].Value, Kind = "Like the opening of a film", Act = () => Show(m.Groups[1].Value, "", false) }; yield break; } if (Regex.IsMatch(q, "^(hello|good (morning|afternoon|evening|night)|title card)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE8D2", Text = Now_ != null ? Now_.Item1 : Greet(DateTime.Now), Kind = "Like the opening of a film", Act = Hello }; }
 }
