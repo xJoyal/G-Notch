@@ -120,6 +120,10 @@ static class Phone
             case "GET card": var pic = card; return pic == null ? Http.Res.No(404) : new Http.Res { Body = pic, Type = "image/png" };
             case "GET pic": return PhoneOut.Look(q.Q("id"));
             case "GET file": return PhoneOut.File_(q.Q("id"), () => { who.Seen = DateTime.UtcNow; lock (devices) return devices.Contains(who); }, who.Name);
+            case "POST note": return PhoneIn.Take(q.Text(), who.Name);
+            case "GET deck": return RemoteOn ? PhoneDeck.State() : Http.Res.No(403);
+            case "GET icon": return RemoteOn ? PhoneDeck.Icon(q.Q("k")) : Http.Res.No(403);
+            case "POST deck": return RemoteOn ? PhoneDeck.Press(q.Text()) : Http.Res.No(403);
             case "POST begin": App.UI.BeginInvoke(new Action(() => PhoneFx.Play(null))); return new Http.Res();
             case "POST up": return Take(q, who);
             case "POST do": return RemoteOn ? Do(q.Text()) : Http.Res.No(403);

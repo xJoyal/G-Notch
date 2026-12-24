@@ -4,6 +4,24 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
+// Words and links from the phone: a card in the notch with Copy, and Open for a link. Nothing opens or is copied by itself.
+static class PhoneIn
+{
+    static DateTime last; internal static string Clean(string s) { s = new string((s ?? "").Where(c => c == '\n' || c == '\t' || !char.IsControl(c)).ToArray()).Trim(); return s.Length > 4000 ? s.Substring(0, char.IsHighSurrogate(s[3999]) ? 3999 : 4000) : s; }
+    // what the card says: short and on one line
+    internal static string Short(string s) { s = System.Text.RegularExpressions.Regex.Replace(s, @"\s+", " "); return s.Length > 46 ? s.Substring(0, char.IsHighSurrogate(s[44]) ? 44 : 45) + "\u2026" : s; }
+    internal static Http.Res Take(string s, string who)
+    {
+        s = Clean(s); if (s.Length == 0) return Http.Res.No(400); lock (typeof(PhoneIn)) { if (DateTime.UtcNow - last < TimeSpan.FromMilliseconds(600)) return Http.Res.No(429); last = DateTime.UtcNow; }
+        App.UI.BeginInvoke(new Action(() => Show(s, who))); return new Http.Res();
+    }
+    internal static void Show(string s, string who)
+    {
+        Action copy = () => { try { System.Windows.Clipboard.SetText(s); Osd.Show("\uE8C8", "Copied", -1); } catch (Exception) { Osd.Show("\uE783", "The clipboard is busy, try again", -1); } }; var acts = new List<Tuple<string, Action>> { Tuple.Create("Copy", copy) };
+        if (PhoneOut.Link(s)) acts.Insert(0, Tuple.Create<string, Action>("Open", () => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(s) { UseShellExecute = true }))); Notify.Own("germu.phone.text", PhoneOut.Link(s) ? new Uri(s).Host : Short(s), PhoneOut.Link(s) ? "A link from " + who : "From " + who, acts.ToArray());
+    }
+}
+
 // Files on their way to the phone. Only what you dropped into the Phone pocket, only for phones that scanned the code, on the same Wi-Fi, and only for ten minutes.
 static class PhoneOut
 {

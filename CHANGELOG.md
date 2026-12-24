@@ -4,6 +4,22 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.88
+
+#### Added
+
+- **Your phone as a deck of keys.** A third page on the phone, **Deck**: everything in your Ring as large keys with its icons, dials for processor, graphics, memory and battery, and Desktop, Mute and Lock PC. It needs **Use my phone as a remote**, and only what is in the Ring can be started.
+
+### v3.87
+
+#### Added
+
+- **Text and links from your phone.** Write or paste something on the phone's G-Notch page and press **Send**: a card in the notch offers **Copy**, and **Open** for a link. Nothing opens or is copied by itself.
+
+#### Fixed
+
+- The phone's effect was not ready in time when a phone connected while the PC was still starting.
+
 ### v3.86
 
 #### Added

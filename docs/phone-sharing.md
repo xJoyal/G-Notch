@@ -19,6 +19,12 @@ Choose photos, videos or files on the phone, then drag one to the left edge and 
 
 Drag files over the notch and drop them in the **Phone** pocket. They appear on the phone's page, ready to save. Only phones that scanned the code can fetch them, on the same Wi-Fi, for ten minutes.
 
+Text or a link goes the other way too: write it on the phone, press **Send**, and a card in the notch offers **Copy** or **Open**.
+
+## Deck
+
+The **Deck** page has the favourites of your Ring as keys, dials for the PC, and Desktop, Mute and Lock PC. Turn on **Use my phone as a remote** for it. Change the keys on the PC: type *ring* in the search bar and click its middle.
+
 ## Effects
 
 | Group | Effect | What happens |

@@ -99,7 +99,7 @@ static class PhoneShow
                 else if (m.StartsWith("fail ")) { if (!ready.TrySetException(new Exception(m.Substring(5)))) On(() => Fail(m.Substring(5))); }
             };
             view = v; c.Navigate(page);
-            if (await Task.WhenAny(ready.Task, Task.Delay(Patience * 1000)) != ready.Task) throw new TimeoutException("the page did not open"); await ready.Task;
+            if (await Task.WhenAny(ready.Task, Task.Delay(Patience * (want == null ? 2500 : 1000))) != ready.Task) throw new TimeoutException("the page did not open"); await ready.Task;
             if (view != v) return;
             open = true; Js("meet(" + germu + ")");
             if (want != null) Go(); else { Js("ready(" + json.Serialize(name) + ")"); v.IsVisible = false; }
