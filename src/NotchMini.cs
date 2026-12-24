@@ -45,7 +45,7 @@ partial class Notch
         miniTitle.MaxWidth = 170; miniTitle.Margin = new Thickness(3, 0, 8, 0); miniTitle.Visibility = Visibility.Collapsed;
         leftBox.Children.Add(weatherBox); leftBox.Children.Add(miniTitle);
         callGlyph.Margin = new Thickness(0, 0, 5, 0); callBox.Children.Add(callGlyph); callBox.Children.Add(callTime); rightBox.Children.Insert(2, callBox);
-        host.Children.Insert(0, tint); host.Children.Add(open); host.Children.Add(strip);
+        host.Children.Insert(0, tint); host.Children.Insert(0, paper); host.Children.Add(open); host.Children.Add(strip);
 
         open.RowDefinitions.Add(new RowDefinition { Height = new GridLength(32) }); open.RowDefinitions.Add(new RowDefinition());
         BuildTray(); BuildMore(); var bar = tabBar;
@@ -190,7 +190,7 @@ partial class Notch
     {
         c = Motions.Brake(k, c); for (double left = dt; left > 0; left -= .004) { double d = Math.Min(.004, left); v += (k * (goal - x) - c * v) * d; x += v * d; }
     }
-    void Round(double h) { double r = Math.Min(h / 2, Is("droplet") ? 44 : Is("pulse") ? 20 : Is("horizon") ? 26 : 34); pill.CornerRadius = tint.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); }
+    void Round(double h) { double r = Math.Min(h / 2, Is("droplet") ? 44 : Is("pulse") ? 20 : Is("horizon") ? 26 : 34); pill.CornerRadius = tint.CornerRadius = paper.CornerRadius = paperShade.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); }
     void Still() { if (!expanded && !Caring && Height > SmallH) Height = SmallH; }
 
     // ---- music ----
@@ -238,7 +238,7 @@ partial class Notch
         cArt.Background = Media.Art != null ? new ImageBrush(Media.Art) { Stretch = Stretch.UniformToFill } : tileB;
         cPlay.Text = Media.Playing ? "\uE769" : "\uE768";
         // a 12-dot copy of the cover stretched over the card is already out of focus: no blur to work out while it moves
-        if (Media.Art == null) { tint.Background = null; return; }
+        if (expanded && Paper == "cover") PutPaper(); if (Media.Art == null) { tint.Background = null; return; }
         var small = new TransformedBitmap(Media.Art, new ScaleTransform(12.0 / Media.Art.PixelWidth, 12.0 / Media.Art.PixelHeight)); small.Freeze();
         tint.Background = new ImageBrush(small) { Stretch = Stretch.UniformToFill };
     }

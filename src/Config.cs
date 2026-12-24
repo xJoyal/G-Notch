@@ -328,6 +328,9 @@ class ConfigWindow : Window
             var b = new Border { Width = 78, Height = 22, CornerRadius = new CornerRadius(0, 0, 11, 11), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center }; fills.Add(b); return Set.Screen(b);
         }, cur, n => { cur = n; look(); Settings.Set("notch.surface", global::Notch.SurfaceNames[n]); }, .48);
         look(); p.Children.Add(Set.Note("Coloured surfaces, from Rosé to Candy glass, tint the dock and panels too. Light ones turn the notch's text dark."));
+        p.Children.Add(Set.Head("Behind the open notch")); c = Set.Card(p); Action<string> own = null; own = file => { try { global::Notch.Take(file, global::Notch.PaperFile); Settings.Set("notch.paper", "file"); Osd.Show("\uE8B9", "Open the notch to see it", -1); } catch (Exception e) { App.Log("notch picture: " + e.Message); Osd.Show("\uE783", "That picture can't be read", -1); } };
+        Set.Row(c, "Picture", "Works with every notch style. It is darkened a little, so the text stays readable. For clear glass, choose the surface Glass above.", Set.Choice(global::Notch.PaperNames, Math.Max(0, Array.IndexOf(global::Notch.Papers, global::Notch.Paper)), n => { if (n == 1) Pick("Choose a picture for the notch", "Pictures|*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.tif;*.tiff", own); else Settings.Set("notch.paper", global::Notch.Papers[n]); }));
+        Set.SwitchRow(c, "Volume and brightness in steps", "The bar in the notch is made of small blocks.", "osd.steps", Settings.Bool("osd.steps", false));
     }
 
     static readonly string[] TplNames = { "Off", "Orbit", "Edge glow", "Microdots", "Vinyl", "Cassette", "Half record", "Cascade", "Stage", "Record room" };

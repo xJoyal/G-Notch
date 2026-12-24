@@ -56,6 +56,7 @@ partial class Notch
     int frostNo;
     void Frost()
     {
+        PutPaper(); if (Papered) { frostNo++; Wear(UI.White, UI.B(0xFFDCDEE6), UI.Accent, UI.Tile); return; }
         if (!Is("horizon") || Force != null) return;
         shape.Frosted(null, 0, 0, 0, SurfaceLight[Surface()]); int no = ++frostNo; double k = Scr.K, wide = WinW, tall = 420; var tint = ((SolidColorBrush)UI.B(Fill(Surface()))).Color;
         var at = new System.Drawing.Rectangle((int)(Left * k), Scr.Px.Top, (int)(wide * k), (int)(tall * k)); double pw = pill.ActualWidth * zoom.ScaleX * k + 40, ph = (Top - Scr.T + pill.ActualHeight * zoom.ScaleY) * k;

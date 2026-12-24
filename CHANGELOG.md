@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.53
+
+#### Added
+
+- **A picture behind the open notch.** Your own, your wallpaper or the cover of the song, in every notch style: **Settings > Appearance > Behind the open notch**.
+- **Volume and brightness in steps.** The notch's bar can be made of small blocks.
+
+#### Fixed
+
+- The PC page opened with `pc` closes by itself again.
+
 ### v3.52
 
 #### Changed

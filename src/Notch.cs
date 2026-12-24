@@ -255,10 +255,10 @@ partial class Notch : Window
 
     void ApplyStyle()
     {
-        ApplySurface(); batDirty = true;   // battery text and charging colour follow the surface
+        ApplySurface(); Steps(); batDirty = true;   // battery text and charging colour follow the surface
         Top = Scr.T + (Floats ? 8 : 0);
         zoom.ScaleX = zoom.ScaleY = Math.Max(0.7, Math.Min(1.4, Settings.NotchSize));
-        Dress();
+        Dress(); if (expanded && (Papered || Paper != "")) { Frost(); Layout(); }
         if (!Settings.Enabled) { Visibility = Visibility.Hidden; return; }   // Germu switched off in settings
         if (!hidden) Visibility = Visibility.Visible;
         mascotKey = ""; Layout();
@@ -626,6 +626,7 @@ partial class Notch : Window
         NoKeys(); NoAct(); osdGlyph.Text = glyph; osdLabel.Text = label; deskOn = ballsOn = false;
         osdHasBar = level >= 0;
         osdBar.Visibility = osdPct.Visibility = osdHasBar ? Visibility.Visible : Visibility.Collapsed;
+        osdLabel.Visibility = osdHasBar && osdBar.OpacityMask != null ? Visibility.Collapsed : Visibility.Visible;
         if (osdHasBar) { osdPct.Text = (int)Math.Round(level * 100) + "%"; osdFill.Width = Math.Max(0, Math.Min(1, level)) * osdBar.Width; }
         bool wasShowing = DateTime.Now < osdUntil;
         osdUntil = DateTime.Now.AddMilliseconds(osdHasBar ? 1600 : 3500);
@@ -796,7 +797,7 @@ partial class Notch : Window
 
     void Expand(bool on)
     {
-        if (on && !expanded) Frost(); expanded = on;
+        if (on && !expanded) Frost(); else if (!on && expanded && Papered) ApplySurface(); expanded = on;
         if (Mini) { if (on) MiniOpened(); else MiniClosed(); }
         if (on && Is("pulse")) shape.Sweep(700); if (on && Is("horizon")) wideVol.Value = Audio.Muted ? 0 : Audio.Volume;
         if (on && !Media.HasSession) Weather.RefreshIfOld();
@@ -868,15 +869,15 @@ partial class Notch : Window
         if (caring) Height = Math.Max(Height, h * 1.1 * zoom.ScaleY + 10); else if (expanded) Height = mini ? Math.Max(Height, h * 1.1 * zoom.ScaleY + 10) : WinH; else if (Height > SmallH && !springs) shrink.Start();
         Move(w, h);
         double r = expanded || caring ? 30 : h / 2;
-        if (!mini) pill.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); else if (!springing) Round(h);
+        if (!mini) pill.CornerRadius = paper.CornerRadius = paperShade.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); else if (!springing) Round(h);
         pill.BorderBrush = dragOver ? UI.Accent : rim; pill.BorderThickness = new Thickness(dragOver ? 2 : rim != null ? 1 : 0);
         Split((music || FocusTimer.Active || SleepTimer.On && m) && !expanded && !showOsd && !showNote && !dragOver && !play && !lyricMode && !hidden);
         bool beats = Is("pulse") && music; if (!beats && !barTimer.IsEnabled) shape.Level = 0;
         SetBars((bars.Visibility == Visibility.Visible || beats) && (!expanded || beats) && !showOsd && !hidden && !minimal && !lyricMode && !play);
         bool cover = mini && Media.Art != null && !showOsd && !showNote && !dragOver && !play && !minimal && (expanded ? tab == Tab.Music : music);
-        UI.Animate(tint, OpacityProperty, cover ? 0.5 : 0, 300);
+        UI.Animate(tint, OpacityProperty, cover && !(expanded && Papered) ? 0.5 : 0, 300); UI.Animate(paper, OpacityProperty, expanded && Papered && !dragOver ? 1 : 0, 260);
         if (minimal) showOsd = false;
-        if (dragOver) { NoKeys(); NoAct(); showOsd = true; osdGlyph.Text = "\uE7B8"; osdLabel.Text = "Drop to add to the shelf"; osdBar.Visibility = osdPct.Visibility = Visibility.Collapsed; }
+        if (dragOver) { NoKeys(); NoAct(); showOsd = true; osdGlyph.Text = "\uE7B8"; osdLabel.Text = "Drop to add to the shelf"; osdLabel.Visibility = Visibility.Visible; osdBar.Visibility = osdPct.Visibility = Visibility.Collapsed; }
         Fade(collapsed, !expanded && !showOsd && !showNote && !minimal && !play);
         Fade(strip, play); strip.IsHitTestVisible = false; Fade(open, expanded && mini && !dragOver);
         Fade(note, showNote && !caring); Fade(careBox, caring);
