@@ -401,6 +401,7 @@ function edgeFrame(t, b) {
   c.fillStyle = '#fff'; for (let i = 0; i < 48; i++) { const x = i * W / 48, y = i * H / 48, m = Math.floor(i * SW / 48), n = Math.floor(i * SH / 48); c.globalAlpha = Math.min(1, T[m]); c.fillRect(x, 0, W / 48, 1); c.globalAlpha = Math.min(1, D[m]); c.fillRect(x, H - 1, W / 48, 1); c.globalAlpha = Math.min(1, L[n]); c.fillRect(0, y, 1, H / 48); c.globalAlpha = Math.min(1, r[n]); c.fillRect(W - 1, y, 1, H / 48); }
 }
 const band = (t, i) => liveAudio(t) ? bands[i] : null;   // 0..1 level of band i of 20, from the real sound when there is some
+window.germuBeat = t => music.on && music.playing || liveAudio(t) ? beat(t) : 0; window.germuBand = band;   // for the living wallpapers, which live outside of here
 // The endless CSS animations (turning covers and rings) are stepped from here, 30 times a second.
 // Left to the browser they redraw at the screen's own rate, 144 times a second on this laptop.
 let loops = null, turnedAt = 0;

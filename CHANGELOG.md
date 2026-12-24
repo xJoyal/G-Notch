@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.35
+
+#### Added
+- **Sea of sound,** a living wallpaper made of your music: towers of light for the notes from low to high, a ring of the whole song round the moon, ribbons in the sky, all mirrored in the water, while Germu listens. `living sound`, and by itself with `living auto` while music plays.
+
+#### Fixed
+- **The living wallpapers now really move with your music.** The beat never reached them before.
+
 ### v3.34
 
 #### Added

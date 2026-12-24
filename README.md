@@ -6,7 +6,7 @@
 <p align="center">G-Notch puts a small island at the top of your Windows 11 screen, with your music, timers, messages and quick tools.<br>If you like, it adds a dock in place of the taskbar and a desktop that moves with your music. Free and open source.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.34-FFD60A" alt="Version 3.34">
+  <img src="https://img.shields.io/badge/version-3.35-FFD60A" alt="Version 3.35">
   <img src="https://img.shields.io/badge/Windows-11-0A84FF" alt="Windows 11">
   <img src="https://img.shields.io/badge/channel-beta-FF9F0A" alt="Beta">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-34C759" alt="Licence: GPL-3.0"></a>
@@ -51,12 +51,12 @@
 **Wallpaper**
 - Photos and moving wallpapers by kind or by your own words, to choose over the whole screen in eleven arrangements.
 - Any photo or live video as moving text art, and a new video every day if you like.
-- **Living wallpapers:** twelve scenes drawn live by the graphics chip, from a lantern festival to the Earth as it is right now, or your own photo brought to life. They answer your cursor and your clicks, move with your music, and choose the sharpness your PC can afford.
+- **Living wallpapers:** thirteen scenes drawn live by the graphics chip, from a lantern festival to the Earth as it is right now and a sea made of the song you hear, or your own photo brought to life. They answer your cursor and your clicks, move with your music, and choose the sharpness your PC can afford.
 - Standby: the clock, your song or your focus timer in the sky of one of these scenes.
 - Seasons by the calendar: snow that settles on your windows and that you can shape, petals, rain, leaves, festival lamps, and on Christmas Eve Santa on his way round the globe.
 - Windows that leave like a genie, in dust, snow or fire, and come back the same way.
 
-<p align="center"><img src="docs/images/scenes.webp" alt="The twelve living wallpapers one after another: lanterns over an old town, a koi pond, a neon road, a snowy village, northern lights, the Earth, a rainy window, an evening sky, a forest with fireflies, a night train, the sea and space" width="820"></p>
+<p align="center"><img src="docs/images/scenes.webp" alt="Twelve of the living wallpapers one after another: lanterns over an old town, a koi pond, a neon road, a snowy village, northern lights, the Earth, a rainy window, an evening sky, a forest with fireflies, a night train, the sea and space" width="820"></p>
 
 **Study**
 - Focus timer with subjects and sounds, and a shield for apps that distract you.
