@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.11
+
+#### Added
+
+- **Startup apps.** Type *startup* to see what starts together with Windows, what it takes right now, and a switch for each. It sets the same mark as Task Manager, so nothing is removed and you can change it back any time.
+
 ### v4.10
 
 #### Added
