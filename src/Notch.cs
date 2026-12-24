@@ -504,7 +504,7 @@ partial class Notch : Window
         {
             Earbuds.Device was;
             bool wasOn = buds.TryGetValue(d.Name, out was) && was.Connected;
-            if (d.Connected && !wasOn && buds.Count > 0) Say("germu.buds", d.Name + " connected", "Battery " + d.Battery + "%");   // not on Germu's first look
+            if (d.Connected && !wasOn && buds.Count > 0) { var bd = d; Notify.Show(() => new BudsCell(bd.Battery), "germu.buds", d.Name + " connected", "Battery " + d.Battery + "%"); }   // not on Germu's first look
             if (d.Connected) Gear.Low(d);
             buds[d.Name] = d;
             if (d.Connected) shown = d;

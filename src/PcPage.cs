@@ -35,7 +35,8 @@ partial class Notch
     {
         if (says.Text == "\u2026") return; says.Text = "\u2026"; bool on = !b.On; Osd.Show("\uE702", (on ? "Connecting " : "Disconnecting ") + b.Name, -1);
         Task.Run(() => BlueAudio.Switch(b.Name, on)).ContinueWith(t => App.UI.BeginInvoke(new Action(() => { if (t.Exception != null || !t.Result) { if (t.Exception != null) App.Log("bluetooth sound: " + t.Exception.GetBaseException().Message); Osd.Show("\uE783", "Windows could not switch it", -1); } })));
-        var wait = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) }; wait.Tick += async (s, e) => { wait.Stop(); try { var l = await Task.Run(() => Blue.Read()); var now = l == null ? null : l.FirstOrDefault(d => d.Name == b.Name); if (on && (now == null || !now.On)) Osd.Show("\uE702", b.Name + " did not answer. Is it switched on and near?", -1); else if (on) Osd.Show("\uE7F6", b.Name + " connected", -1); if (here != null) { here.pcBeat = here.kBeat = 0; } } catch (Exception x) { App.Log("bluetooth sound: " + x.Message); } }; wait.Start();
+        var wait = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) }; wait.Tick += async (s, e) => { wait.Stop(); try { var l = await Task.Run(() => Blue.Read()); var now = l == null ? null : l.FirstOrDefault(d => d.Name == b.Name); if (on && (now == null || !now.On)) Osd.Show("\uE702", b.Name + " did not answer. Is it switched on and near?", -1); else if (on && now.Battery < 0) Notify.Show(() => new BudsCell(-1), "germu.buds", b.Name + " connected", "");   // with a battery the card comes by itself (Notch.Buds)
+            if (here != null) { here.pcBeat = here.kBeat = 0; } } catch (Exception x) { App.Log("bluetooth sound: " + x.Message); } }; wait.Start();
     }
     static void BlueRows(StackPanel to, List<Blue.Device> l, Brush ink, Brush soft, Brush lit)
     {

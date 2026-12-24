@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.70
+
+#### Added
+
+- **Headphones arrive in style.** When Bluetooth headphones connect, they drop into the notch and bounce, sound runs out of both cups, and a ring round them fills to their battery.
+
 ### v3.69
 
 #### Added
