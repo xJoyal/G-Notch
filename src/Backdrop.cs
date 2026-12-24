@@ -19,7 +19,7 @@ class Backdrop : Form
     static readonly string[] Night = { "lanterns", "aurora", "sea", "city", "train", "space", "forest", "pond", "drive" };
     public static bool Wanted { get { return Settings.Bool("standby.scene", true) && SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline && !Osd.Saver; } }
     // the scene you chose stays; otherwise the one of this hour comes first and others take turns
-    internal static string[] Turns(string chosen, string first, int hour) { if (chosen.Length > 0 && chosen != "auto") return new[] { chosen }; return new[] { first }.Concat(hour >= 6 && hour < 18 ? new[] { "sky", "pond" } : Night).Distinct().ToArray(); }
+    internal static string[] Turns(string chosen, string first, int hour) { if (chosen.Length > 0 && chosen != "auto" && chosen != "photo") return new[] { chosen }; return new[] { first }.Concat(hour >= 6 && hour < 18 ? new[] { "sky", "pond" } : Night).Distinct().ToArray(); }
 
     // under: the clock's window. ready: called once the scene is there; never when this PC can't show it, and Standby stays black
     public static Backdrop Open(IntPtr under, Action ready) { var b = new Backdrop(); b.Load_(under, ready); return b; }

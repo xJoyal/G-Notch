@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.24
+
+#### Added
+- **Your wallpaper, alive:** your own picture gets depth and leans away from your cursor, its bright parts glow and breathe with your music, sparks in its colours drift by, and a click sends rings through it. `living photo`, or Settings > Wallpaper and clock.
+
 ### v3.23
 
 #### Added
