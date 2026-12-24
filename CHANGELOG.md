@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.44
+
+#### Added
+- **Fuji in blossom,** a living wallpaper: the snowy mountain across a lake, a red gate in the water whose lanterns burn at night, and a cherry branch. It follows your hour and tonight's moon, your cursor makes the petals swirl, and Germu watches from the bank. `living fuji`.
+
 ### v3.43
 
 #### Fixed

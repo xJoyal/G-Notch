@@ -5,7 +5,7 @@ using System.Collections.Generic;
 static class TapSound
 {
     const int Rate = 44100; static readonly Dictionary<string, float[]> made = new Dictionary<string, float[]>();
-    internal static string Kind(string world) { switch (world) { case "": return null; case "pet": return "purr"; case "room": return "lamp"; case "pond": case "photo": return "drop"; case "space": case "aurora": case "earth": return "chime"; case "sky": return "petals"; case "forest": return "flies"; case "lanterns": return "lantern"; default: return "rocket"; } }
+    internal static string Kind(string world) { switch (world) { case "": return null; case "pet": return "purr"; case "room": return "lamp"; case "pond": case "photo": return "drop"; case "space": case "aurora": case "earth": return "chime"; case "sky": case "fuji": return "petals"; case "forest": return "flies"; case "lanterns": return "lantern"; default: return "rocket"; } }
     // x: 0 left to 1 right
     public static void Play(string world, double x) { string k = Kind(world); if (k == null || !Settings.Bool("world.sound", false) || Media.Playing) return; float[] w; if (!made.TryGetValue(k, out w)) made[k] = w = Make(k); TypeSound.Note(w, 1, .1 + .9 * Sounds.Volume * Sounds.Volume, x); }
     static void Bell(double[] o, double at, double hz, double loud, double life) { int a = (int)(at * Rate); for (int i = a; i < o.Length; i++) { double t = (i - a) / (double)Rate; if (t > life * 6) break; o[i] += loud * Math.Min(1, t * 300) * (Math.Exp(-t / life) * Math.Sin(6.28319 * hz * t) + .35 * Math.Exp(-t / life * 2.2) * Math.Sin(6.28319 * hz * 2.76 * t)); } }
