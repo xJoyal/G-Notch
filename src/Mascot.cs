@@ -6,7 +6,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-// Germu, as the dog she is. One drawing with moving parts, so one mood flows into the next. Drawn from numbers (Pose), sharp at any size.
+// Germu as a line of light: two ears, two eyes and a nose. One shape with moving parts, so one mood flows into the next. Drawn from numbers (Pose), sharp at any size.
 // Love .. Stargaze are the acts Germu plays by herself (see DayActs / NightActs).
 enum Mood { Idle, Blink, Happy, Sleep, Charge, Love, Surprised, Tilt, Treat, Yawn, Stargaze }
 
@@ -18,7 +18,7 @@ static partial class Mascot
     // on: what she stands on. On a pale surface light can't glow, so the line is dark there.
     public enum On { Any, Pale, Black }
 
-    // everything that can move. Drop: how low each ear hangs, below 0 it goes up; Flop: one ear raised; Lids 1 open; Smile: closed eyes curve up; Cut: a bite out of the eyes, so they look aside
+    // everything that can move. Drop: how far each ear hangs; Flop: how far each is folded over; Lids 1 open; Smile: closed eyes curve up; Cut: a bite out of the eyes, so they look aside
     public class Pose
     {
         public double DropL, DropR, FlopL, FlopR, Lids = 1, Big = 1, Smile, Cut, X, Y, Tilt, Jaw; public Color Line, Glow;
@@ -35,14 +35,14 @@ static partial class Mascot
         {
             case Mood.Blink: p.Lids = 0; break;
             case Mood.Happy: p.Lids = 0; p.Smile = 1; p.Jaw = .8; p.X = 0; p.Line = C(0xF9E3AE); p.Glow = C(0xF2B531); break;
-            case Mood.Treat: p.DropL = p.DropR = -.35; p.Big = 1.15; p.Jaw = 1; p.Y = -.8; p.Line = C(0xF9E3AE); p.Glow = C(0xF2B531); break;
+            case Mood.Treat: p.Big = 1.15; p.Jaw = 1; p.Y = -.8; p.Line = C(0xF9E3AE); p.Glow = C(0xF2B531); break;
             case Mood.Love: p.Lids = 0; p.Smile = 1; p.X = 0; p.Line = C(0xFBCFDB); p.Glow = C(0xFF4F86); break;
             case Mood.Sleep: p.Lids = 0; p.X = 0; p.DropL = p.DropR = 1; p.Glow = C(0x3E9BFF); break;
-            case Mood.Yawn: p.Lids = 0; p.X = 0; p.DropL = p.DropR = .55; p.Jaw = 1.9; p.Glow = C(0x3E9BFF); break;
+            case Mood.Yawn: p.Lids = 0; p.X = 0; p.DropL = p.DropR = .55; p.Jaw = 1.7; p.Glow = C(0x3E9BFF); break;
             case Mood.Charge: p.Line = C(0x86F7A2); p.Glow = C(0x22D65A); break;
-            case Mood.Surprised: p.DropL = p.DropR = -1; p.Big = 1.32; p.Line = C(0xDDF7FF); break;
+            case Mood.Surprised: p.Big = 1.5; p.Line = C(0xDDF7FF); break;
             case Mood.Tilt: p.FlopR = 1; p.Tilt = 8; p.Cut = 1; p.X = look == 0 ? 1.5 : look * 1.5; break;
-            case Mood.Stargaze: p.DropL = p.DropR = -.3; p.Big = 1.12; p.Y = -2.4; p.Cut = .8; p.X = 1.6; p.Line = C(0xDCD6FF); p.Glow = C(0x8A6CFF); break;
+            case Mood.Stargaze: p.Big = 1.12; p.Y = -2.4; p.Cut = .8; p.X = 1.6; p.Line = C(0xDCD6FF); p.Glow = C(0x8A6CFF); break;
         }
         return p;
     }
@@ -58,64 +58,41 @@ static partial class Mascot
         var all = new DrawingGroup(); using (var g = all.Open()) Draw(g, Of(mood, look), mood, .55, ground); all.Freeze(); img = new DrawingImage(all); img.Freeze(); cache[key] = img; return img;
     }
 
+    static readonly double[][] up = { new[] { 14.5, 43.0 }, new[] { 9, 36.0 }, new[] { 10.6, 22.0 }, new[] { 12, 10.4 }, new[] { 17, 10.5 }, new[] { 22, 11.0 }, new[] { 31.2, 28.9 } }, hang = { new[] { 15.5, 43.0 }, new[] { 9, 41.0 }, new[] { 3, 37.4 }, new[] { .4, 35.2 }, new[] { 5.6, 32.2 }, new[] { 18, 23.4 }, new[] { 31.2, 28.4 } }, fold = { new[] { 14.5, 43.0 }, new[] { 10.8, 36.4 }, new[] { 4.2, 38.6 }, new[] { 2.2, 22.4 }, new[] { 16.6, 20.6 }, new[] { 24.6, 21.6 }, new[] { 31.2, 28.9 } };
+    static readonly double[][] upIn = { new[] { 19, 18.6 }, new[] { 24.4, 23.4 }, new[] { 26, 30.4 }, new[] { 21.0, 32 }, new[] { 18.2, 36.6 } }, hangIn = { new[] { 16.2, 39.2 }, new[] { 18.0, 36 }, new[] { 20, 34.6 }, new[] { 21.4, 33.4 }, new[] { 23.4, 33.0 } }, foldIn = { new[] { 17.6, 37.6 }, new[] { 20.0, 35 }, new[] { 22.2, 32.2 }, new[] { 20.0, 28.6 }, new[] { 16.8, 26.0 } };
+    static Point At(double[][] a, double[][] b, double[][] c, int i, double drop, double flop, bool right) { double x = a[i][0] + (b[i][0] - a[i][0]) * drop + (c[i][0] - a[i][0]) * flop, y = a[i][1] + (b[i][1] - a[i][1]) * drop + (c[i][1] - a[i][1]) * flop; return new Point(right ? 80 - x : x, y); }
     static Geometry Freeze(StreamGeometry g) { g.Freeze(); return g; }
+    // the whole outline in one stroke: up the left side, round the ear, over the forehead, and down again
+    static Geometry Outline(Pose p) { Func<int, bool, Point> e = (i, r) => At(up, hang, fold, i, r ? p.DropR : p.DropL, r ? p.FlopR : p.FlopL, r); var s = new StreamGeometry(); using (var c = s.Open()) { c.BeginFigure(new Point(11.4, 56), false, false); c.QuadraticBezierTo(new Point(11.9, 48), e(0, false), true, true); for (int i = 1; i < 6; i += 2) c.QuadraticBezierTo(e(i, false), e(i + 1, false), true, true); c.QuadraticBezierTo(new Point(40, 25), e(6, true), true, true); for (int i = 5; i > 0; i -= 2) c.QuadraticBezierTo(e(i, true), e(i - 1, true), true, true); c.QuadraticBezierTo(new Point(68.1, 48), new Point(68.6, 56), true, true); } return Freeze(s); }
+    // the same, closed below and filled: her head on whatever is behind it
+    static Geometry Whole(Pose p) { var a = PathGeometry.CreateFromGeometry(Outline(p)); a.Figures[0].IsClosed = true; a.Figures[0].IsFilled = true; a.Figures[0].Segments.Add(new PolyLineSegment(new[] { new Point(68.6, 74), new Point(11.4, 74) }, false)); a.Freeze(); return a; }
+    static Geometry Inner(Pose p, bool r) { Func<int, Point> e = i => At(upIn, hangIn, foldIn, i, r ? p.DropR : p.DropL, r ? p.FlopR : p.FlopL, r); var s = new StreamGeometry(); using (var c = s.Open()) { c.BeginFigure(e(0), false, false); c.QuadraticBezierTo(e(1), e(2), true, true); c.QuadraticBezierTo(e(3), e(4), true, true); } return Freeze(s); }
     static Pen Line_(Color c, double w, byte a = 255) { var p = new Pen(Mat.S(Color.FromArgb(a, c.R, c.G, c.B)), w) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }; p.Freeze(); return p; }
     static Geometry Lid(double x, double y, double bend) { var s = new StreamGeometry(); using (var c = s.Open()) { c.BeginFigure(new Point(x - 5.2, y - bend * .32), false, false); c.QuadraticBezierTo(new Point(x, y + bend), new Point(x + 5.2, y - bend * .32), true, true); } return Freeze(s); }
 
-    // ---- a dog, seen from the front: ears that hang, a long snout with a big nose, a tongue, a red collar ----
-    static readonly Color fur = C(0xE0A05A), dark = C(0x4A3226), edge = C(0x2B1A12); static Brush G2(Color a, Color b, double way) { var g = new LinearGradientBrush(a, b, way); g.Freeze(); return g; }
-    static readonly Brush furB = G2(C(0xF0B870), C(0xCC8A45), 90), darkB = G2(C(0x5E4232), C(0x38241A), 90), creamB = G2(C(0xFFF3DF), C(0xEBCFA6), 90), eyeB = G2(C(0x2A160C), C(0x6B3E1E), 90), noseB = G2(C(0x4A3A36), C(0x140C0A), 90), tongueB = G2(C(0xFF6E88), C(0xFF9FB0), 90), redB = G2(C(0xF2473F), C(0xB1202A), 90);
-    static readonly Geometry head = Geometry.Parse("M40 7 C54 7 63.5 16 64.5 29 C65.2 38 62 46 56 52 C51 57 46 60 40 60 C34 60 29 57 24 52 C18 46 14.8 38 15.5 29 C16.5 16 26 7 40 7 Z"), mask = Geometry.Parse("M40 7 C54 7 63.5 16 64.5 29 C64.7 33 64.2 36 63.4 39 C61 31 56 26 50.6 25.6 C46.6 25.4 44 23 43 16 L40 11 L37 16 C36 23 33.4 25.4 29.4 25.6 C24 26 19 31 16.6 39 C15.8 36 15.3 33 15.5 29 C16.5 16 26 7 40 7 Z"), blaze = Geometry.Parse("M40 13 C42.4 20 43 28 45.6 36 H34.4 C37 28 37.6 20 40 13 Z"),
-        ear = Geometry.Parse("M27 11 C17 5.6 8 11 4.6 23 C1.6 34 2.6 46 8.4 49.6 C14.6 53 20.6 45 23.4 36 C25 30.6 28.4 26 30.6 20 Z"), earIn = Geometry.Parse("M23 15.6 C15.6 12.4 10.4 17.4 8 26 C5.8 34.4 6.4 42 9.8 44.4 C13.6 46.4 18 40 20 33 Z"), muzzle = Geometry.Parse("M40 32.6 C45 32.6 47.6 36 50.4 40 C54.6 43.4 55.4 49.6 51 53.4 C48 56 43.6 56.4 40 54 C36.4 56.4 32 56 29 53.4 C24.6 49.6 25.4 43.4 29.6 40 C32.4 36 35 32.6 40 32.6 Z"), nose = Geometry.Parse("M40 34 C44.6 34 47.8 35.6 47.4 38.6 C47 41.6 43.4 44.4 40 44.4 C36.6 44.4 33 41.6 32.6 38.6 C32.2 35.6 35.4 34 40 34 Z"), lips = Geometry.Parse("M40 44.4 V48.4 M31 48.2 C33.4 52.2 38 52 40 48.4 C42 52 46.6 52.2 49 48.2"), collar = Geometry.Parse("M21.6 55 C28 64.4 52 64.4 58.4 55");
-    static double Pulse(double t, double at, double len) { double u = (t - at) / len; return u <= 0 || u >= 1 ? 0 : Math.Sin(u * Math.PI); }
-
-    // t: seconds since the mood began, or .55 for a still picture. alive: how much she moves by herself, 0 to 1
-    public static void Draw(DrawingContext g, Pose p, Mood m, double t, On ground, double alive = 0)
+    // t: seconds into the round of what floats around her
+    public static void Draw(DrawingContext g, Pose p, Mood m, double t, On ground, bool solid = false)
     {
-        bool pale = ground == On.Pale; double a = alive, beat = t * 7.4, pant = .5 + .5 * Math.Sin(t * 15), hop = 0, sway = 0, breath = Math.Sin(t * 2.1), lift = 0, flap = 0, lick = 0, jaw = p.Jaw, toss = 0;
-        switch (m)
+        bool pale = ground == On.Pale; var ink = pale ? Dark(p.Glow) : p.Line; var glow = p.Glow; Action<Geometry, double, byte> stroke = (s, w, a) => { if (!pale) { g.DrawGeometry(null, Line_(glow, w + 6.5, (byte)(a * .11)), s); g.DrawGeometry(null, Line_(glow, w + 3, (byte)(a * .24)), s); } g.DrawGeometry(null, Line_(ink, w, a), s); }; Action<Geometry, byte> fill = (s, a) => { if (!pale) { g.DrawGeometry(null, Line_(glow, 5.5, (byte)(a * .14)), s); g.DrawGeometry(null, Line_(glow, 2.4, (byte)(a * .28)), s); } g.DrawGeometry(Mat.S(Color.FromArgb(a, ink.R, ink.G, ink.B)), null, s); };
+        var frame = new Rect(0, 0, 80, 66); g.DrawRectangle(Brushes.Transparent, null, frame); g.PushClip(new RectangleGeometry(frame)); g.PushTransform(new TranslateTransform(-2.6 * (p.FlopR - p.FlopL), 0)); g.PushTransform(new RotateTransform(p.Tilt, 40, 52));
+        var shape = Outline(p); if (solid) g.DrawGeometry(Mat.S(Color.FromArgb(0xEC, 9, 13, 22)), Line_(Color.FromRgb(9, 13, 22), 8), Whole(p)); if (!pale) g.DrawGeometry(Mat.S(Color.FromArgb(22, glow.R, glow.G, glow.B)), null, shape); stroke(shape, 2.7, 255); foreach (bool r in new[] { false, true }) g.DrawGeometry(null, Line_(pale ? ink : Between(p.Line, p.Glow, .4), 2, 200), Inner(p, r));
+        double ey = 48 + p.Y, open = Math.Max(0, Math.Min(1.2, p.Lids)); foreach (double x0 in new[] { 27.3, 52.7 })
         {
-            case Mood.Happy: case Mood.Love: hop = 3.4 * Math.Abs(Math.Sin(beat)) * a; sway = 6.5 * Math.Sin(beat) * a; flap = 15 * Math.Cos(beat * 2 - .9) * a; break;   // she dances; the ears come after
-            case Mood.Treat: { double u = t % 1.7 / 1.7; toss = u; hop = 5 * Pulse(u, .05, .3) * a - 1.6 * Pulse(u, .84, .16) * a; jaw = a > 0 ? .3 + 1.2 * Pulse(u, .62, .36) * a + (1 - a) * jaw : jaw; flap = 22 * Math.Sin(u * 12.6 - .6) * a; break; }
-            case Mood.Surprised: { double d = Math.Exp(-t * 2.6); hop = 13 * Math.Abs(Math.Sin(t * 8)) * d * a; flap = 30 * Math.Cos(t * 16) * d * a; break; }
-            case Mood.Charge: hop = .7 * Math.Sin(t * 31) * a; flap = 16 + 7 * Math.Sin(t * 27) * a; break;   // the current runs through her
-            case Mood.Tilt: sway = -16 * a * (.5 - .5 * Math.Cos(Math.Min(1, Math.Max(0, t % 3.4 - 1.5) * 3.4) * Math.PI)) * (t % 3.4 > 3.1 ? (3.4 - t % 3.4) / .3 : 1); flap = 9 * Pulse(t % 3.4, 1.5, .5) * a; break;   // to the other side, as if she didn't understand
-            case Mood.Yawn: { double u = Pulse(t % 3.6, .3, 2.2); jaw = a > 0 ? jaw * (1 - a) + 2.3 * u * a : jaw; lift = -14 * u * a; sway = -4 * u * a; break; }
-            case Mood.Stargaze: flap = 5 * Math.Sin(t * 1.9) * a; sway = 2.4 * Math.Sin(t * .9) * a; break;
-            case Mood.Sleep: break;
-            default: { double c = t % 5; sway = 2.2 * Math.Sin(t * 1.6) * a; flap = 24 * (Pulse(c, 1.2, .16) - .6 * Pulse(c, 1.36, .14)) * a; lick = Pulse(c, 3.1, .75) * a; break; }   // an ear twitches at a sound, and she licks her nose
+            double x = x0 + p.X; if (open < .22) { stroke(Lid(x, ey, 3.7 - 10.2 * p.Smile), 2.4, 255); continue; } double rx = 4.1 * p.Big, ry = 4.6 * p.Big * Math.Min(1.1, open); Geometry eye = new EllipseGeometry(new Point(x, ey), rx, ry); if (p.Cut > .05) { eye = Geometry.Combine(new EllipseGeometry(new Point(x, ey), rx * 1.12, ry * 1.12), new EllipseGeometry(new Point(x + Math.Sign(p.X) * rx * .55, ey + (p.Y < -1 ? -.9 : 0)), rx * .74 * p.Cut, ry * .74 * p.Cut), GeometryCombineMode.Exclude, null); } eye.Freeze(); fill(eye, 255);
         }
-        bool open = jaw > .08 || m == Mood.Idle || m == Mood.Blink || m == Mood.Happy || m == Mood.Charge; double tongue = m == Mood.Sleep || m == Mood.Tilt || m == Mood.Stargaze ? 0 : m == Mood.Surprised || m == Mood.Yawn ? .25 : .8 + (.45 * pant - .1) * a;
-        var frame = new Rect(0, 0, 80, 66); g.DrawRectangle(Brushes.Transparent, null, frame); g.PushClip(new RectangleGeometry(frame)); double bs = 1 + (m == Mood.Sleep ? .028 : .010) * breath * a; g.PushTransform(new MatrixTransform(.8 * (2 - bs), 0, 0, .8 * bs, 40 * (1 - .8 * (2 - bs)), 65.4 - 68.6 * .8 * bs - hop * .8 + (m == Mood.Sleep ? 3 : 0))); g.PushTransform(new RotateTransform(p.Tilt + sway, 40, 60));
-        // a soft light in the colour of her mood behind her, and a thin light edge: dark ears are seen on black too
-        var rim = Line_(pale ? edge : Between(p.Line, p.Glow, .25), pale ? 2.2 : 3.4, 255); var lp = p.X * .8; Action<bool, Action> side = (r, draw) => { double drop = r ? p.DropR : p.DropL, flop = r ? p.FlopR : p.FlopL, ang = 62 * Math.Max(0, -drop) - 5 * Math.Max(0, drop) + 34 * flop + lift + (r && m == Mood.Idle ? .25 : 1) * flap; if (r) g.PushTransform(new MatrixTransform(-1, 0, 0, 1, 80, 0)); ang = Math.Max(-30, Math.Min(46, ang)); g.PushTransform(new TranslateTransform(-1.8, 0)); g.PushTransform(new RotateTransform(ang, 25, 15)); g.PushTransform(new ScaleTransform(1, 1 - .2 * Math.Max(0, ang) / 46, 25, 12)); draw(); g.Pop(); g.Pop(); g.Pop(); if (r) g.Pop(); };
-        if (!pale) { var g1 = Line_(p.Glow, 13, 26); var g2 = Line_(p.Glow, 7.5, 60); foreach (var q in new[] { g1, g2 }) { g.DrawGeometry(null, q, head); side(false, () => g.DrawGeometry(null, q, ear)); side(true, () => g.DrawGeometry(null, q, ear)); } } g.DrawGeometry(null, rim, head); g.DrawGeometry(null, rim, collar); side(false, () => g.DrawGeometry(null, rim, ear)); side(true, () => g.DrawGeometry(null, rim, ear));
-        g.DrawGeometry(null, Line_(C(0x7E121A), 7.4), collar); g.DrawGeometry(null, new Pen(redB, 5.4) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, collar); g.DrawGeometry(furB, null, head); g.DrawGeometry(darkB, null, mask); g.DrawGeometry(creamB, null, blaze);
-        foreach (double s in new[] { -1.0, 1 }) g.DrawEllipse(creamB, null, new Point(40 + s * 10.6 + lp * .6, 24.4 + p.Y * .6), 3, 2);   // the light dots over her eyes
-        var thin = Line_(edge, 1.3); foreach (bool r in new[] { false, true }) side(r, () => { g.DrawGeometry(darkB, thin, ear); g.DrawGeometry(Mat.S(C(0x74533F)), null, earIn); });
-        double ey = 31.4 + p.Y, lid = Math.Max(0, Math.Min(1.15, p.Lids)); foreach (double s in new[] { -1.0, 1 })
-        {
-            double x = 40 + s * 11.4 + lp; if (lid < .22) { g.DrawGeometry(null, Line_(edge, 2.6), Lid(x, ey + 1, 3.6 - 9.6 * p.Smile)); continue; } double rx = 5.1 * p.Big, ry = 5.6 * p.Big * Math.Min(1.1, lid); g.DrawEllipse(Mat.S(Color.FromArgb(120, 0xFF, 0xE6, 0xC2)), null, new Point(x, ey), rx + 1.2, ry + 1.2); g.DrawEllipse(eyeB, Line_(edge, 1), new Point(x, ey), rx, ry); double hx = x + p.X * .5 - 1.3, hy = ey - ry * .36; g.DrawEllipse(Brushes.White, null, new Point(hx, hy), rx * .36, ry * .34); g.DrawEllipse(UI.B(0xAAFFFFFF), null, new Point(hx + rx * .8, hy + ry * .85), rx * .17, ry * .17);
-        }
-        g.PushTransform(new TranslateTransform(lp * 1.4, p.Y * .5));
-        if (jaw > .08 || open) { double jw = 6.2 + 1.2 * Math.Min(2, jaw), jh = 2.4 + 5.4 * jaw; g.DrawGeometry(creamB, thin, Geometry.Parse("M" + F(40 - jw - 2) + " 49 Q40 " + F(57 + jh * 1.7) + " " + F(40 + jw + 2) + " 49 Z")); g.DrawGeometry(Mat.S(C(0x5A1620)), null, Geometry.Parse("M" + F(40 - jw) + " 49 Q40 " + F(52 + jh * 1.8) + " " + F(40 + jw) + " 49 Z")); }
-        if (tongue > 0) { double l = 51 + (9 + 3 * Math.Min(1.4, jaw)) * tongue; g.DrawGeometry(tongueB, Line_(C(0xB83A54), .9), Geometry.Parse("M35.6 48.6 L35.8 " + F(l - 2.6) + " C36 " + F(l + 2.2) + " 44 " + F(l + 2.2) + " 44.2 " + F(l - 2.6) + " L44.4 48.6 Z")); g.DrawLine(Line_(C(0xD9506A), .9), new Point(40, 49), new Point(40, l - 2.4)); }
-        g.DrawGeometry(creamB, null, muzzle); g.DrawGeometry(null, Line_(edge, 1.7), lips); foreach (double s in new[] { -1.0, 1 }) { g.DrawEllipse(Mat.S(C(0xA98256)), null, new Point(40 + s * 7.6, 46), .8, .8); g.DrawEllipse(Mat.S(C(0xA98256)), null, new Point(40 + s * 10.4, 48.2), .7, .7); }
-        g.DrawGeometry(noseB, null, nose); g.DrawEllipse(UI.B(0xB8FFFFFF), null, new Point(37.4, 36.8), 2.5, 1.2); if (lick > .02) g.DrawGeometry(tongueB, Line_(C(0xB83A54), .9), Geometry.Parse("M36 48.8 C35 " + F(48 - 9 * lick) + " 36.4 " + F(47 - 14 * lick) + " 40.6 " + F(47 - 14.6 * lick) + " C45 " + F(47 - 13 * lick) + " 45 " + F(48 - 8 * lick) + " 44 48.8 Z")); g.Pop();
-        g.DrawEllipse(redB, null, new Point(40, 62.4), 0, 0); g.PushTransform(new RotateTransform(-sway * 2.2, 40, 60)); g.DrawEllipse(Mat.S(C(0xFFD25E)), Line_(C(0x9A6410), 1), new Point(40, 64.6), 3.8, 3.8); g.Pop();
-        g.Pop(); g.Pop(); string wear = Bond.Wear; if (wear.Length > 0) { var d = new DrawingGroup(); Dress(d, wear); g.PushTransform(new TranslateTransform(0, -hop * .86)); g.PushTransform(new RotateTransform(p.Tilt + sway, 40, 61)); g.DrawDrawing(d); g.Pop(); g.Pop(); } Floats(g, m, t, pale, a, toss); g.Pop();
+        var nose = new StreamGeometry(); using (var c = nose.Open()) { double nx = 40 + p.X * .35, ny = 55.4 + p.Y * .3; c.BeginFigure(new Point(nx - 4.2, ny - .7), true, true); c.QuadraticBezierTo(new Point(nx - 4, ny - 2.3), new Point(nx, ny - 2.3), true, true); c.QuadraticBezierTo(new Point(nx + 4, ny - 2.3), new Point(nx + 4.2, ny - .7), true, true); c.QuadraticBezierTo(new Point(nx + 3.2, ny + 2.8), new Point(nx, ny + 2.9), true, true); c.QuadraticBezierTo(new Point(nx - 3.2, ny + 2.8), new Point(nx - 4.2, ny - .7), true, true); } nose.Freeze(); fill(nose, 255);
+        if (p.Jaw > .08) { double w = 2.6 + p.Jaw, h = 3.2 * p.Jaw; g.DrawGeometry(Mat.S(Color.FromArgb(235, 0xFF, 0x7C, 0x98)), Line_(ink, 1.1), new EllipseGeometry(new Point(40 + p.X * .35, 59.6 + h * .5), w, h * .62)); }
+        string wear = Bond.Wear; if (wear.Length > 0) { var d = new DrawingGroup(); Dress(d, wear); g.DrawDrawing(d); }
+        g.Pop(); g.Pop(); Floats(g, m, t, pale); g.Pop();
     }
     static Color Between(Color a, Color b, double k) { return Color.FromRgb((byte)(a.R + (b.R - a.R) * k), (byte)(a.G + (b.G - a.G) * k), (byte)(a.B + (b.B - a.B) * k)); }
     static Color Dark(Color glow) { return Between(glow, Color.FromRgb(18, 24, 40), .62); }
     static double Fade(double u) { return Math.Max(0, Math.Min(1, Math.Min(u / .18, (1 - u) / .3))); }
 
     // hearts, Zs, a bolt, sparks, stars: what is in the air around her
-    static void Floats(DrawingContext g, Mood m, double t, bool pale, double alive, double toss)
+    static void Floats(DrawingContext g, Mood m, double t, bool pale)
     {
-        double all = Round_(m); if (m == Mood.Treat)
-        {
-            // the bone flies up, turns over, and she catches it
-            double u = toss, y = alive > 0 ? 34 - 118 * u * (1 - u) * alive : 9, turn = alive > 0 ? 540 * u * alive : 0; if (alive > 0 && u > .93) return; g.PushTransform(new TranslateTransform(40, Math.Max(5, y))); g.PushTransform(new RotateTransform(turn - 28)); foreach (bool under in new[] { true, false }) { double o = under ? 1.2 : 0; var ink = Mat.S(C(under ? 0x6B4E2Cu : 0xFFF6E2u)); g.DrawRoundedRectangle(ink, null, new Rect(-8 - o, -2 - o, 16 + 2 * o, 4 + 2 * o), 1, 1); foreach (int e in new[] { 0, 1, 2, 3 }) g.DrawEllipse(ink, null, new Point(e < 2 ? -8.6 : 8.6, e % 2 == 0 ? -2.5 : 2.5), 3 + o, 3 + o); } g.Pop(); g.Pop(); return; } if (all == 0) return; t = t % all / all;
+        double all = Round_(m); if (m == Mood.Treat) { g.DrawGeometry(Mat.S(C(pale ? 0x9A7B4Fu : 0xF5EBDC)), null, Geometry.Parse("M37.2 13.6 A2.6 2.6 0 1 1 40.2 10.1 L48.2 14.6 A2.6 2.6 0 1 1 50.2 18.6 A2.6 2.6 0 1 1 46.2 20.6 L38.2 16.1 A2.6 2.6 0 1 1 37.2 13.6 Z")); return; } if (all == 0) return; t = t % all / all;
         Action<Geometry, Color, double> lit = (s, c, a) => { if (a <= 0) return; g.PushOpacity(Math.Min(1, a)); if (!pale) { g.DrawGeometry(null, Line_(c, 5, 40), s); g.DrawGeometry(null, Line_(c, 2.2, 80), s); } g.DrawGeometry(Mat.S(pale ? Between(c, Colors.Black, .3) : c), null, s); g.Pop(); };
         if (m == Mood.Love) for (int i = 0; i < 2; i++) { double u = (t + i * .5) % 1, k = .75 + .75 * u; lit(Geometry.Parse(Heart(35.5 + i * 9 + 2.2 * Math.Sin(u * 5 + i * 2), 23 - 15 * u, k * .95)), i == 0 ? C(0xFF4F78) : C(0xFF8FAE), Fade(u)); }
         else if (m == Mood.Sleep) for (int i = 0; i < 2; i++) { double u = (t + i * .5) % 1, k = 1.8 + 2.8 * u, x = 48 + 23 * u + 1.2 * Math.Sin(u * 6), y = 24 - 19 * u; var s = new StreamGeometry(); using (var c = s.Open()) { c.BeginFigure(new Point(x - k * .7, y - k), false, false); c.LineTo(new Point(x + k * .7, y - k), true, true); c.LineTo(new Point(x - k * .7, y + k), true, true); c.LineTo(new Point(x + k * .7, y + k), true, true); } s.Freeze(); g.PushOpacity(Fade(u)); if (!pale) g.DrawGeometry(null, Line_(C(0x2E8BFF), 4.4, 70), s); g.DrawGeometry(null, Line_(C(pale ? 0x2459A8u : 0x7DBBFF), 1.5), s); g.Pop(); }
@@ -134,32 +111,17 @@ static partial class Mascot
     static void E(DrawingGroup g, double cx, double cy, double rx, double ry, uint fill) { g.Children.Add(new GeometryDrawing(B(fill), null, new EllipseGeometry(new Point(cx, cy), rx, ry))); }
 }
 
-// Her in the notch: she moves from one mood to the next, and lives for the first seconds of a mood. Then nothing runs until something changes.
+// Her in the notch: she moves from one mood to the next, and what floats around her moves for the first seconds of a mood. Then nothing runs until something changes.
 class Pup : FrameworkElement
 {
-    const double Plays = 9; double[] now, speed, goal; Mood mood; Mascot.On ground; double t = .55, left; readonly SpringRun run; readonly DispatcherTimer slow = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
-    public Pup() { IsHitTestVisible = false; run = new SpringRun(Move); slow.Tick += (s, e) => { double dt = slow.Interval.TotalSeconds; t += dt; left -= dt; double all = Mascot.Round_(mood); if (left <= 0 && (all == 0 || Math.Abs(t % all - .55) < .04) || left < -5 || !IsVisible) { slow.Stop(); left = 0; t = .55; } InvalidateVisual(); }; IsVisibleChanged += (s, e) => { if (!IsVisible) slow.Stop(); }; Unloaded += (s, e) => slow.Stop(); }
+    public bool Solid; const double Plays = 9; double[] now, speed, goal; Mood mood; Mascot.On ground; double t = .55, left; readonly SpringRun run; readonly DispatcherTimer slow = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(55) };
+    public Pup() { IsHitTestVisible = false; run = new SpringRun(Move); slow.Tick += (s, e) => { t += .055; left -= .055; if (left <= 0 && Math.Abs(t % Mascot.Round_(mood) - .55) < .06 || left < -5 || !IsVisible) { slow.Stop(); t = .55; } InvalidateVisual(); }; IsVisibleChanged += (s, e) => { if (!IsVisible) slow.Stop(); }; Unloaded += (s, e) => slow.Stop(); }
     public void Show(Mood m, int look, Mascot.On on)
     {
-        goal = Mascot.Of(m, look).Numbers(); ground = on; if (now == null || !Motions.Any) { now = (double[])goal.Clone(); speed = new double[goal.Length]; } if (m != mood || t == 0) { bool blink = t > 0 && (m == Mood.Blink || mood == Mood.Blink && m == Mood.Idle); mood = m; if (!blink) { t = 0; left = Plays; } }   // a blink is no new mood slow.Stop(); if (left > 0 && Motions.Full) { slow.Interval = TimeSpan.FromMilliseconds(LightMode.Saving ? 66 : 33); slow.Start(); } else { t = .55; left = 0; } InvalidateVisual(); run.Go();
+        goal = Mascot.Of(m, look).Numbers(); ground = on; if (now == null || !Motions.Any) { now = (double[])goal.Clone(); speed = new double[goal.Length]; } if (m != mood || t == 0) { mood = m; t = 0; left = Plays; } slow.Stop(); if (Mascot.Round_(m) > 0 && left > 0 && Motions.Full) slow.Start(); else t = .55; InvalidateVisual(); run.Go();
     }
     // the lids are quick, colours don't swing, all the rest may go a little too far and come back
     internal static bool Step(double[] now, double[] speed, double[] goal, double dt) { bool more = false; for (int i = 0; i < now.Length; i++) { double hard = i == 4 ? 900 : i >= 12 ? 90 : 210, brake = i == 4 ? 60 : i >= 12 ? 19 : Motions.Brake(210, 14); for (int n = 0; n < 4; n++) { speed[i] += ((goal[i] - now[i]) * hard - speed[i] * brake) * dt / 4; now[i] += speed[i] * dt / 4; } double near = i >= 12 ? .8 : .004; if (Math.Abs(goal[i] - now[i]) > near || Math.Abs(speed[i]) > near * 12) more = true; else { now[i] = goal[i]; speed[i] = 0; } } return more; }
     bool Move(double dt) { bool more = Step(now, speed, goal, Math.Min(.034, dt)); InvalidateVisual(); return more && IsVisible; }
-    protected override void OnRender(DrawingContext g) { if (now == null) return; double k = Math.Min(ActualWidth / 80, ActualHeight / 66); g.PushTransform(new MatrixTransform(k, 0, 0, k, (ActualWidth - 80 * k) / 2, (ActualHeight - 66 * k) / 2)); Mascot.Draw(g, Mascot.Pose.From(now), mood, t, ground, slow.IsEnabled ? Math.Min(1, Math.Max(0, left)) * Math.Min(1, t * 3) : 0); g.Pop(); }
-}
-static partial class Mascot
-{
-    // for a picture: every mood still and at four moments, on black and on white
-    internal class Film : FrameworkElement
-    {
-        public Film() { Width = 1210; Height = 11 * 92; }
-        protected override void OnRender(DrawingContext g)
-        {
-            g.DrawRectangle(Mat.S(C(0x0A0A0C)), null, new Rect(0, 0, 1210, 1012)); g.DrawRectangle(Mat.S(C(0xF2F2F5)), null, new Rect(1000, 0, 110, 1012)); int r = 0; foreach (Mood m in Enum.GetValues(typeof(Mood)))
-            {
-                for (int i = 0; i < 11; i++) { double k = i == 10 ? .45 : 1.3; g.PushTransform(new MatrixTransform(k, 0, 0, k, 4 + i * 100 + (i == 10 ? 130 : 0), 3 + r * 92)); bool still = i == 0 || i > 8; Draw(g, Of(m, i == 0 ? -2 : 0), m, still ? .55 : .12 + .21 * i + (i > 5 ? 1.4 : 0), i == 9 ? On.Pale : i == 10 ? On.Black : On.Any, still ? 0 : 1); g.Pop(); } r++;
-            }
-        }
-    }
+    protected override void OnRender(DrawingContext g) { if (now == null) return; double k = Math.Min(ActualWidth / 80, ActualHeight / 66); g.PushTransform(new MatrixTransform(k, 0, 0, k, (ActualWidth - 80 * k) / 2, (ActualHeight - 66 * k) / 2)); Mascot.Draw(g, Mascot.Pose.From(now), mood, t, ground, Solid); g.Pop(); }
 }

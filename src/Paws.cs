@@ -44,7 +44,7 @@ class Paws : Window
 // Germu at her keyboard, 158 x 132: used at the edge of the screen and in the study room
 class Typist : Canvas
 {
-    const double W = 158, H = 132; readonly Pup pup = new Pup { Width = 122, Height = 100.6 }; readonly Desk desk = new Desk { Width = W, Height = H }; readonly TranslateTransform bob = new TranslateTransform(); readonly SpringRun run; double yb, vb;
+    const double W = 158, H = 132; readonly Pup pup = new Pup { Width = 122, Height = 100.6, Solid = true }; readonly Desk desk = new Desk { Width = W, Height = H }; readonly TranslateTransform bob = new TranslateTransform(); readonly SpringRun run; double yb, vb;
     public Typist() { Width = W; Height = H; IsHitTestVisible = false; SetLeft(pup, (W - 122) / 2); SetTop(pup, 1); pup.RenderTransform = bob; Children.Add(pup); Children.Add(desk); run = new SpringRun(Move); Unloaded += (s, e) => run.Stop(); }
     public void Show(Mood m, int look = 0) { pup.Show(m, look, Mascot.On.Black); var p = Mascot.Of(m, 0); desk.Line = p.Line; desk.Glow = p.Glow; desk.InvalidateVisual(); }
     public void Rise() { yb = 40; run.Go(); }
@@ -57,7 +57,6 @@ class Typist : Canvas
     class Desk : FrameworkElement
     {
         public readonly double[] At = new double[2], Speed = new double[2], To = new double[2], Lit = new double[2]; public Color Line = Color.FromRgb(0xC9, 0xF0, 0xFA), Glow = Color.FromRgb(0x4F, 0xC3, 0xF0);
-        static readonly Color edge = Color.FromRgb(0x2B, 0x1A, 0x12); static readonly Brush cream = Mat.S(Color.FromRgb(0xF8, 0xE6, 0xCB));   // her light paws
         Pen P(Color c, double w, double a) { return new Pen(Mat.S(Color.FromArgb((byte)(255 * a), c.R, c.G, c.B)), w) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }; }
         protected override void OnRender(DrawingContext g)
         {
@@ -66,7 +65,7 @@ class Typist : Canvas
             for (int k = 0; k < 2; k++)
             {
                 double x = k == 0 ? 37 : W - 37, y = 92 + 11 * At[k], w = 12.5 + 1.6 * Math.Max(0, At[k]), h = 9.6 - 1.4 * Math.Max(0, At[k]); if (Lit[k] > .02) g.DrawEllipse(null, P(Glow, 2, .6 * Lit[k]), new Point(x, 104), 15 + 12 * (1 - Lit[k]), 6 + 5 * (1 - Lit[k])); var c = new Point(x, y);
-                g.DrawEllipse(null, P(Glow, 6, .22), c, w, h); g.DrawEllipse(cream, P(edge, 1.8, 1), c, w, h); foreach (double t in new[] { -3.8, 3.8 }) g.DrawLine(P(edge, 1.7, 1), new Point(x + t, y + h * .25), new Point(x + t, y + h * .72));
+                g.DrawEllipse(night, P(Glow, 8, .13), c, w, h); g.DrawEllipse(null, P(Glow, 5, .25), c, w, h); g.DrawEllipse(null, P(Line, 2.5, 1), c, w, h); foreach (double t in new[] { -3.8, 3.8 }) g.DrawLine(P(Line, 1.8, .85), new Point(x + t, y + h * .25), new Point(x + t, y + h * .72));
             }
         }
     }

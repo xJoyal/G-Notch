@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.18
+
+#### Changed
+
+- **The neon Germu is back** in the notch, with your music, on the break screen, at the keyboard and on the phone, just as she was before v4.15. The drawn dog stays in the living wallpapers and in *Germu runs*.
+
 ### v4.17
 
 #### Changed
