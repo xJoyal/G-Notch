@@ -4,6 +4,20 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.80
+
+#### Added
+
+- **Copying files in the notch.** When Explorer copies, moves or deletes files, the notch shows how far it is and how long it still takes, and says when it is done. **Notch > Alerts > Copying files**.
+
+#### Changed
+
+- **The connection comes alive.** Back online, the arcs of the Wi-Fi sign spring up one by one; when it goes, they break off and tumble down. A VPN draws a shield whose lock snaps shut.
+
+#### Fixed
+
+- Files dragged from a window that is in front no longer fall through the notch to what is behind it.
+
 ### v3.79
 
 #### Fixed

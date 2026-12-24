@@ -112,6 +112,6 @@ static class NetWatch
     {
         bool now = false; string on = null;
         await Task.Run(() => { try { foreach (var n in NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)) { bool v = IsVpn(n.Name, n.Description, n.NetworkInterfaceType); if (v && n.GetIPProperties().UnicastAddresses.Any(a => a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)) on = on ?? n.Name; if (!v && n.GetIPProperties().GatewayAddresses.Count > 0) now = true; } } catch (NetworkInformationException e) { App.Log("network: " + e.Message); now = online ?? true; on = vpn; } });
-        if (online != null && Settings.Bool("net.on", true)) { if (online != now) Osd.Show(now ? "\uE701" : "\uEB55", now ? "Back online" : "No connection", -1); else if (vpn != on) Osd.Show("\uE705", on != null ? "VPN on \u00B7 " + on : "VPN off", -1); } online = now; vpn = on;
+        if (online != null && Settings.Bool("net.on", true)) { if (online != now) NetCell.Tell(now ? NetCell.Kind.On : NetCell.Kind.Off, now ? "Back online" : "No connection"); else if (vpn != on) NetCell.Tell(on != null ? NetCell.Kind.Vpn : NetCell.Kind.NoVpn, on != null ? "VPN on \u00B7 " + on : "VPN off"); } online = now; vpn = on;
     }
 }

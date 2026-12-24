@@ -127,7 +127,7 @@ partial class Notch : Window
             App.Open(new PopMenu(at.X / k, Scr.T + 52) { Down = true }.Header("Notch").Item(on("notch.thin", false), "Thin over full apps", () => flip("notch.thin", false)).Item(on("notch.fshide", true), "Hide in full screen", () => flip("notch.fshide", true))
                 .Item(off ? "\uE7B3" : "\uED1A", off ? "Show the notch" : "Hide the notch", () => { flip("notch.hide", false); if (!off) Say("germu.hide", "The notch is hidden", "Rest the cursor at the top edge to see it. Right-click it to bring it back."); }).Line().Item("\uE721", "Search", () => App.Open(new SearchPanel())).Item("\uE73F", "Parked windows", () => App.Open(new ParkPanel())).Item("\uE713", "Settings", App.ShowConfig));
         };
-        openTimer.Tick += (s, e) => { openTimer.Stop(); if (CursorOnPill() && !NoteShowing && !Reading && !TapeHeld) Expand(true); };
+        openTimer.Tick += (s, e) => { openTimer.Stop(); if (CursorOnPill() && DateTime.Now > dropped && !NoteShowing && !Reading && !TapeHeld) Expand(true); };
         Notify.Arrived += it => { if (Quiet.Holds(it)) return; felt = Mascot.Feels(it.AppId); feltTill = DateTime.MaxValue; notes.Enqueue(it); while (notes.Count > 5) notes.Dequeue(); if (!NoteShowing) NextNote(false); };
         Action listTurned = () => { if (expanded && !BgApps.IsOpen) { collapseTimer.Stop(); collapseTimer.Start(); } }; Loaded += (s, e) => { BgApps.Turned += listTurned; here = this; }; Closed += (s, e) => { BgApps.Turned -= listTurned; if (here == this) here = null; };
         collapseTimer.Tick += (s, e) => { if (CursorOnPill() || BgApps.IsOpen && !Mini || DateTime.Now < keepOpenUntil) return; collapseTimer.Stop(); Expand(false); };
@@ -177,7 +177,8 @@ partial class Notch : Window
         bool on = CursorOnPill() || OnSat();
         if (!on) overSince = DateTime.MaxValue; else if (overSince == DateTime.MaxValue) overSince = now;
         bool armed = on && now - overSince >= TimeSpan.FromSeconds(1);
-        bool want = !expanded && !armed && !Reading && Native.ForegroundIsApp() && DateTime.Now >= keepOpenUntil;
+        bool bring = (System.Windows.Forms.Control.MouseButtons & System.Windows.Forms.MouseButtons.Left) != 0 && Shake.Dragging();   // something is on its way: be there for it
+        bool want = !expanded && !armed && !Reading && !dragOver && !bring && Native.ForegroundIsApp() && DateTime.Now >= keepOpenUntil;
         if (want != clickThrough)
         {
             clickThrough = want;

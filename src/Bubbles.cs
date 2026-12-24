@@ -46,7 +46,7 @@ class Bubble : Window
         public void Go() { run.Go(); } public void Stop() { run.Stop(); } public void Burst(Action then) { after = then; gone = 0; run.Go(); }
         bool Step(double dt)
         {
-            dt = Math.Min(.05, dt); InvalidateVisual(); if (gone >= 0) { gone += dt / .34; if (gone < 1) return true; var a = after; after = null; if (a != null) Dispatcher.BeginInvoke(a); return false; }
+            dt = Math.Min(.05, dt); InvalidateVisual(); if (gone >= 0) { gone += dt / .5; if (gone < 1) return true; var a = after; after = null; if (a != null) Dispatcher.BeginInvoke(a); return false; }
             Notch.Step(ref seen, ref vs, Shown, dt, 260, 16); over += (Over - over) * Math.Min(1, dt * 12); if (Over > 0 && gleam < 1) gleam += dt / .7; else if (Over == 0) gleam = 0; return Math.Abs(seen - Shown) + Math.Abs(vs) * .02 > .004 || Math.Abs(Over - over) > .01 || Over > 0 && gleam < 1;
         }
         protected override void OnRender(DrawingContext g)

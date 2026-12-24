@@ -60,9 +60,9 @@ class Pockets : FrameworkElement
 
 partial class Notch
 {
-    readonly Pockets pockets = new Pockets(); int dragSeen;
+    readonly Pockets pockets = new Pockets(); int dragSeen; DateTime dropped;
     void Pick(DragEventArgs e) { dragSeen++; if (dragOver) return; pockets.Show((string[])e.Data.GetData(DataFormats.FileDrop) ?? new string[0]); dragOver = true; Layout(); Fade(pockets, true); }
     // Windows says leave and enter again at every part of the notch the cursor crosses: gone is only who does not come back at once
     void Leave() { int seen = dragSeen; var wait = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) }; wait.Tick += (s, e) => { wait.Stop(); if (seen != dragSeen || pockets.Falling || !dragOver) return; pockets.Hide(); dragOver = false; Layout(); Fade(pockets, false); }; wait.Start(); }
-    void Fall(DragEventArgs e) { dragSeen++; e.Handled = true; pockets.Drop(e.GetPosition(pockets).X, () => { dragOver = false; Layout(); Fade(pockets, false); }); }
+    void Fall(DragEventArgs e) { dragSeen++; dropped = DateTime.Now.AddSeconds(3); e.Handled = true; pockets.Drop(e.GetPosition(pockets).X, () => { dragOver = false; Layout(); Fade(pockets, false); }); }
 }

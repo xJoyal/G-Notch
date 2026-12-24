@@ -31,7 +31,7 @@ static class Shake
         else if (msg == 0x202) { held = false; App.UI.BeginInvoke(new Action(() => { if (tray != null) tray.LetGo(); })); }
     }
     static void Tell(int x, int y, double way) { App.UI.BeginInvoke(new Action(() => Shaken(x, y, way))); }   // apart from Mouse, so a plain move makes no garbage
-    static bool Dragging() { for (IntPtr h = IntPtr.Zero; (h = FindWindowEx(IntPtr.Zero, h, "SysDragImage", null)) != IntPtr.Zero;) if (IsWindowVisible(h)) return true; return false; }
+    internal static bool Dragging() { for (IntPtr h = IntPtr.Zero; (h = FindWindowEx(IntPtr.Zero, h, "SysDragImage", null)) != IntPtr.Zero;) if (IsWindowVisible(h)) return true; return false; }
     static void Shaken(int x, int y, double way) { if (tray != null || !held || !Dragging()) return; Open(x, y, way, false); if (App.Tracing) App.Log("shake: a drag"); }
     static void Open(int x, int y, double way, bool sure) { try { var t = new ShakeTray(way, sure); tray = t; t.Closed += (s, e) => tray = null; t.Put(x, y); t.Show(); } catch (Exception e) { tray = null; App.Log("shake: " + e.Message); } }
     internal static void Try() { if (tray != null) { tray.Leave(); return; } var p = WF.Control.MousePosition; Open(p.X, p.Y, 1, true); Task.Delay(9000).ContinueWith(x => App.UI.BeginInvoke(new Action(() => { if (tray != null) tray.Leave(); }))); }
