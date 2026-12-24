@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.07
+
+#### Added
+
+- **A rosary.** Type *rosary*: a ring of beads, one click or space for each. The light goes from bead to bead and what is prayed stays gold, with the words of the prayer and the mystery of the day beside it. Close it and it remembers your place until midnight.
+
 ### v4.06
 
 #### Added
