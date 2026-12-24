@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.39
+
+#### Changed
+- **Tonight's real moon in the living wallpapers:** new, crescent, half or full, over the sea, the lantern festival, the night train and the anime sky, and its light on them grows and fades with it.
+
 ### v3.38
 
 #### Added

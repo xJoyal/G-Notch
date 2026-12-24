@@ -69,7 +69,7 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 
 **Living wallpapers:** `living sky`, `sea`, `city`, `train`, `space`, `forest`, `village`, `pond`, `aurora`, `lanterns`, `drive`, `earth` or `sound` draws a scene live behind your desktop; `living photo` brings your own wallpaper to life, with depth, drifting sparks and rings where you click; `living next` takes the one after, also with a shortcut of your own; `living auto` follows your weather and the hour, and shows the sea of sound while your music plays. With **One for each desktop** in the settings, every virtual desktop keeps its own scene. Click the open desktop and the scene answers: rockets over the city, the sea, the train, the village and the neon road, a shooting star in space and among the northern lights, petals in the sky, fireflies in the forest, food for the koi, and a lantern of your own at the festival.
 
-The anime sky shows your real weather: it rains, snows and storms there as it does outside, and light rain by day brings a rainbow.
+The anime sky shows your real weather: it rains, snows and storms there as it does outside, and light rain by day brings a rainbow. The moon in the night scenes is tonight's real one.
 
 **Christmas:** `santa` sends the sleigh, a click opens his present. `tree` puts up a tree: click to hang balls on it, drag to move it. `fireworks` works all year.
 
