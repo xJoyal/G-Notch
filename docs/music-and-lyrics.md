@@ -4,12 +4,16 @@
 
 ![Music and lyrics settings](images/settings-music.webp)
 
+## Glow round the screen
+
+**Settings > Music and lyrics > Glow round the screen**: soft edges, a thin line or the whole screen, faint, medium or full. It goes with every template and lyric style. **By the template** gives soft edges to Edge glow and none to the others.
+
 ## Desktop scenes
 
 | Scene | What you see |
 |---|---|
 | **Orbit** | The cover in a ring of beat bars, with moons circling it |
-| **Edge glow** | A bright line runs round the screen with the beat, and threads of glowing smoke drift over the desktop |
+| **Edge glow** | Soft light round the screen that flashes with the beat and rises and falls with the sound |
 | **Microdots** | The cover as dots that ripple |
 | **Vinyl** | A record at 33 rpm with a tone arm |
 | **Cassette** | A tape deck: the reels turn as on a real tape, the meter follows the sound, and the tape is changed for every song |

@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.49
+
+#### Added
+
+- **Choose the glow round the screen.** Soft edges that pulse with the beat, a thin wandering line, or threads of light over the whole screen, each faint, medium or full. It goes with every music template and every lyric style, or stands alone: **Settings > Music and lyrics > Glow round the screen**.
+
+#### Changed
+
+- **Edge glow** has its soft edges back: they flash with the beat, rise and fall with the sound, and lights run round the screen. The threads are now the choice **Whole screen**.
+
 ### v3.48
 
 #### Added

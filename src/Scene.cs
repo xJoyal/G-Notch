@@ -52,6 +52,9 @@ static class Scene
     internal static string ByItself(int code, DateTime now) { bool wet = code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95; if (wet) return now.Hour >= 6 && now.Hour < 18 ? "sky" : "city"; if (code >= 71 && code <= 77 || code == 85 || code == 86 || Season.Festive(now) && (now.Hour < 6 || now.Hour >= 17)) return "village"; if (now.Hour >= 5 && now.Hour < 20) return "sky"; return new[] { "sea", "train", "space", "forest", "aurora", "lanterns", "drive", "earth", "room", "fuji" }[(int)(now.AddHours(-12).Date.Ticks / TimeSpan.TicksPerDay % 10)]; }
     public static IEnumerable<Orders.Order> Say(string q) { if (System.Text.RegularExpressions.Regex.IsMatch(q, "^(?:standby|screen ?saver)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE7F4", Text = "Standby", Kind = "A living scene and the clock over the whole screen", Act = () => new Standby().Show() }; if (System.Text.RegularExpressions.Regex.IsMatch(q, "^(?:focus|study) scene$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE823", Text = "Focus scene", Kind = "Your focus timer in the sky of a living scene, with its sound", Act = Standby.Focus }; var m = System.Text.RegularExpressions.Regex.Match(q, "^(?:living|anime) (sky|sea|city|train|space|forest|village|pond|aurora|lanterns|drive|earth|room|fuji|sound|photo|auto|next|off)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase); if (!m.Success) yield break; string w = m.Groups[1].Value.ToLowerInvariant(); if (w == "next") w = After(World); if (w == "off") w = ""; yield return new Orders.Order { Glyph = "\uE91B", Text = w == "" ? "No living wallpaper" : "Living wallpaper: " + WorldNames[Array.IndexOf(Worlds, w)], Kind = "Drawn live behind your desktop", Act = () => Pick(w) }; }
     // the playing video, or the cover, drawn in letters: "", "colour" or "accent"
+    // the glow round the screen, with any template and lyrics. "" goes by the template: soft edges with Edge glow, none with the others
+    public static readonly string[] Glows = { "", "off", "soft", "line", "full" }, GlowNames = { "By the template", "Off", "Soft edges", "Thin line", "Whole screen" };
+    public static string Glow { get { string g = Settings.Get("music.glow", ""); return Array.IndexOf(Glows, g) > 0 ? g : ""; } }
     public static string Paint { get { string p = Settings.Get("music.paint", ""); return p == "colour" || p == "accent" ? p : ""; } }
     public static bool OwnWords { get { string t = Settings.Get("music.tpl", "off"); return t == "half" || t == "cascade" || t == "stage"; } }
     public static readonly string[] Clocks = { "glass", "flip", "analog", "stack", "words", "ring", "neon", "month" };
@@ -153,7 +156,7 @@ static class Scene
                 { "video", video }, { "world", world }, { "sky", world == "sky" || world == "room" ? Weather.Code : 0 }, { "here", world.Length > 0 && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
                 { "accent", string.Format("#{0:X2}{1:X2}{2:X2}", a.R, a.G, a.B) },
                 { "ink", Theme.DeskInk() },
-                { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
+                { "glow", Glow }, { "glowPower", Math.Max(.2, Math.Min(1, Settings.Num("music.glow.power", 1))) }, { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
             };
             string js = "window.GERMU_SCENE = " + new JavaScriptSerializer().Serialize(scene) + ";";
             if (js == lastScene) return;
@@ -329,7 +332,7 @@ static class Scene
     {
         try
         {
-            bool want = Settings.Get("music.tpl", "off") != "off" || Settings.Get("music.style", "off") != "off";
+            bool want = Settings.Get("music.tpl", "off") != "off" || Settings.Get("music.style", "off") != "off" || Glow != "" && Glow != "off";
             if (Stage.On) Stage.Note();
             var m = new Dictionary<string, object> { { "on", want && Media.HasSession } };
             if (want && Media.HasSession)

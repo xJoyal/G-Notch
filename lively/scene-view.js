@@ -362,7 +362,7 @@ function listen(url) {
 function hitBeat(strength, at) {
   kick = strength; kickAt = at;
   if (scene && scene.template === 'stage') { rim.waves.push({ at, s: strength }); if (rim.waves.length > 3) rim.waves.shift(); }
-  if (scene && scene.template === 'edge') silk.to += .1 + .16 * strength;
+  if (glowIs()) { silk.to += .1 + .16 * strength; runs.push({ at, s: strength }); if (runs.length > 4) runs.shift(); }
 }
 const liveAudio = t => bands && t - bandsAt < 500;
 function beat(t) {
@@ -371,34 +371,71 @@ function beat(t) {
   return kick * Math.exp(-Math.max(0, t - kickAt) / 190);
 }
 
-// Edge glow: a thin bright line around the screen whose light wanders from side to side, a step further with each beat, and
+// Which glow: your choice, or the soft one that belongs to the Edge glow template
+const glowIs = () => !scene || !music.on || scene.glow === 'off' ? '' : scene.glow || (scene.template === 'edge' ? 'soft' : '');
+// Thin line and whole screen: a thin bright line around the screen whose light wanders from side to side, a step further with each beat, and
 // threads of glowing smoke that drift over the desktop. The threads are where a slow sea of waves passes through zero.
 // Worked out at 192 x 108 and stretched, so it stays soft and costs little.
 const SW = 192, SH = 108, silk = { at: 0, to: 0, sea: 0, t: 0, still: '' };
 function silkInit() {
   silk.small = document.createElement('canvas'); silk.small.width = SW; silk.small.height = SH; silk.c = silk.small.getContext('2d'); silk.img = silk.c.createImageData(SW, SH); silk.f = new Float32Array(SW * SH);
-  const near = n => Float32Array.from({ length: n }, (_, e) => .62 * Math.exp(-e / 1.1) + .28 * Math.exp(-e / 5) + .13 * Math.exp(-e / 17)); silk.x = near(SW); silk.y = near(SH);
+  const near = (n, far) => Float32Array.from({ length: n }, (_, e) => .62 * Math.exp(-e / 1.1) + .28 * Math.exp(-e / 5) + far * Math.exp(-e / 17)); silk.near = [0, .13].map(far => [near(SW, far), near(SH, far)]);
 }
 // how bright the line is at u (0..1, clockwise from the top left)
 const lamp = (u, at) => .05 + Math.pow(.5 + .5 * Math.cos(6.2832 * (u - at)), 2.4) + .5 * Math.pow(.5 + .5 * Math.cos(6.2832 * (2 * u + at * 1.7)), 5);
-function edgeFrame(t, b) {
-  const ink = window.GERMU_INK, key = ink + edge.width; if (!music.playing && silk.still === key) return;   // paused: a calm glow, drawn once
+function silkFrame(t, b, threads) {
+  const ink = window.GERMU_INK, key = ink + threads; if (!music.playing && silk.still === key) return;   // paused: a calm glow, drawn once
   silk.still = music.playing ? '' : key; if (!silk.f) silkInit();
   const dt = Math.min(.1, (t - silk.t) / 1000); silk.t = t; silk.to += dt * .035; silk.at += (silk.to - silk.at) * Math.min(1, dt * 3.2); silk.sea += dt * (.2 + .8 * b);
-  const F = silk.f, s = silk.sea, d = silk.img.data, [R, G, B] = String(ink).split(',').map(Number), power = music.playing ? .5 + .8 * b : .34, round = 2 * (SW + SH), side = (n, u0, dir) => Float32Array.from({ length: n }, (_, i) => power * lamp((u0 + dir * i) / round, silk.at));
+  [silk.x, silk.y] = silk.near[threads ? 1 : 0]; const F = silk.f, s = silk.sea, d = silk.img.data, [R, G, B] = String(ink).split(',').map(Number), power = music.playing ? .5 + .8 * b : .34, round = 2 * (SW + SH), side = (n, u0, dir) => Float32Array.from({ length: n }, (_, i) => power * lamp((u0 + dir * i) / round, silk.at));
   const T = side(SW, 0, 1), r = side(SH, SW, 1), D = side(SW, 2 * SW + SH, -1), L = side(SH, round, -1);
-  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+  if (threads) for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
     const u = x / 30, v = y / 30, a = u + .9 * Math.sin(v * 1.1 + s * .53) + .35 * Math.sin(v * 2.7 - s * .8), w = v + .8 * Math.sin(u * .9 - s * .41) + .3 * Math.sin(u * 2.3 + s * .7);
     F[y * SW + x] = Math.sin(a * 1.05 + s * .33) + Math.sin(w * 1.5 - s * .27) + .45 * Math.sin((a + w) * .8 + s * .5);
   }
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
-    const q = y * SW + x, f = F[q], gx = F[x < SW - 1 ? q + 1 : q - 1] - f, gy = F[y < SH - 1 ? q + SW : q - SW] - f, far = f / (Math.sqrt(gx * gx + gy * gy) + .012);   // in dots, from the thread
+    const q = y * SW + x, f = F[q], gx = F[x < SW - 1 ? q + 1 : q - 1] - f, gy = F[y < SH - 1 ? q + SW : q - SW] - f, far = threads ? f / (Math.sqrt(gx * gx + gy * gy) + .012) : 99;   // in dots, from the thread
     let v = T[x] * silk.y[y] + D[x] * silk.y[SH - 1 - y] + L[y] * silk.x[x] + r[y] * silk.x[SW - 1 - x];
     if (far > -4 && far < 24) { const seen = Math.sin(x * .031 + s * .6) + Math.sin(y * .052 - s * .47) + .5; if (seen > 0) v += Math.min(1, seen) * (.5 + .4 * b) * (far < 0 ? Math.exp(far * 1.15) : .72 * Math.exp(-far * .85) + .28 * Math.exp(-far / 7)); }
     const white = Math.min(1, v * v * .9), k = q * 4; d[k] = R + (255 - R) * white; d[k + 1] = G + (255 - G) * white; d[k + 2] = B + (255 - B) * white; d[k + 3] = Math.min(255, 255 * v);
   }
   silk.c.putImageData(silk.img, 0, 0); const c = ectx, W = edge.width, H = edge.height; c.globalAlpha = 1; c.clearRect(0, 0, W, H); c.imageSmoothingQuality = 'high'; c.drawImage(silk.small, 0, 0, W, H);
   c.fillStyle = '#fff'; for (let i = 0; i < 48; i++) { const x = i * W / 48, y = i * H / 48, m = Math.floor(i * SW / 48), n = Math.floor(i * SH / 48); c.globalAlpha = Math.min(1, T[m]); c.fillRect(x, 0, W / 48, 1); c.globalAlpha = Math.min(1, D[m]); c.fillRect(x, H - 1, W / 48, 1); c.globalAlpha = Math.min(1, L[n]); c.fillRect(0, y, 1, H / 48); c.globalAlpha = Math.min(1, r[n]); c.fillRect(W - 1, y, 1, H / 48); }
+}
+// Glow round the screen, with any template or lyrics. Soft edges, three things on top of each other: the whole edge flashes on each beat, the top and bottom rise and fall
+// like a sound wave (bass in the middle, high notes at the corners), and each beat sends two lights from the bottom
+// middle around the screen. Drawn small and stretched, so it costs about 0.3 MB instead of four blurred strips.
+let spot = null, spotInk = '', edgeStill = '', runs = [];
+function softFrame(t, b) {
+  if (!music.playing && edgeStill === window.GERMU_INK) return;   // paused: a calm glow, drawn once
+  edgeStill = music.playing ? '' : window.GERMU_INK;
+  const W = edge.width, H = edge.height, ink = window.GERMU_INK, c = ectx;
+  if (spotInk !== ink) {   // one soft round light, reused for everything
+    spotInk = ink; spot = document.createElement('canvas'); spot.width = spot.height = 64;
+    const s = spot.getContext('2d'), g = s.createRadialGradient(32, 32, 0, 32, 32, 32);
+    for (const [at, a] of [[0, 1], [0.3, 0.62], [0.6, 0.2], [1, 0]]) g.addColorStop(at, 'rgba(' + ink + ',' + a + ')');
+    s.fillStyle = g; s.fillRect(0, 0, 64, 64);
+  }
+  const light = (x, y, r, a) => { c.globalAlpha = Math.min(1, a); c.drawImage(spot, x - r, y - r, 2 * r, 2 * r); };
+  c.globalAlpha = 1; c.clearRect(0, 0, W, H);
+  const deep = 14 + 44 * b;
+  for (const [x0, y0, x1, y1, x, y, w, h] of [[0, 0, 0, deep, 0, 0, W, deep], [0, H, 0, H - deep, 0, H - deep, W, deep], [0, 0, deep, 0, 0, 0, deep, H], [W, 0, W - deep, 0, W - deep, 0, deep, H]]) {
+    const g = c.createLinearGradient(x0, y0, x1, y1), a = 0.22 + 0.63 * b;
+    g.addColorStop(0, 'rgba(' + ink + ',' + a + ')'); g.addColorStop(0.35, 'rgba(' + ink + ',' + a * 0.38 + ')'); g.addColorStop(1, 'rgba(' + ink + ',0)');
+    c.fillStyle = g; c.fillRect(x, y, w, h);
+  }
+  if (!music.playing) return;
+  for (let i = 0; i < 20; i++) {
+    const real = band(t, i), v = real !== null ? real : 0.25 + 0.5 * Math.abs(Math.sin(t / (170 + i * 23) + i * 1.7)) * (0.5 + 0.5 * b);
+    for (const x of [W / 2 - (i + 0.5) * W / 40, W / 2 + (i + 0.5) * W / 40]) { light(x, H + 2, 8 + 50 * v, 0.5 * v); light(x, -2, 6 + 34 * v, 0.4 * v); }
+  }
+  runs = runs.filter(r => t - r.at < 1100);
+  const half = W / 2;
+  for (const r of runs) for (let n = 0; n < 6; n++) {   // a bright head with a fading tail
+    const q = Math.max(0, (t - r.at) / 1100 - n * 0.022), d = (1 - Math.pow(1 - q, 1.6)) * (W + H), side = Math.min(H, Math.max(0, d - half));
+    const x = d < half ? d : d < half + H ? half : W + H - d, y = H - side, a = r.s * (1 - q) * (1 - n / 6);
+    light(half + x, y, 34 - n * 3, a); light(half - x, y, 34 - n * 3, a);
+  }
 }
 const band = (t, i) => liveAudio(t) ? bands[i] : null;   // 0..1 level of band i of 20, from the real sound when there is some
 window.germuBeat = t => music.on && music.playing || liveAudio(t) ? beat(t) : 0; window.germuBand = band;   // for the living wallpapers, which live outside of here
@@ -413,16 +450,16 @@ function turn(t) {
   const dt = Math.min(100, t - turnedAt); turnedAt = t;
   if (music.playing) for (const a of loops) a.currentTime = (a.currentTime || 0) + dt;
 }
+let glowWas = '';
 function musicFrame(t) {
   const tpl = scene && scene.template || 'off', show = music.on && tpl !== 'off';
   box.style.opacity = show ? 1 : 0;
   document.body.classList.toggle('playing', !!music.playing);
   document.body.classList.toggle('on-stage', show && tpl === 'stage');
   const b = beat(t); if (tpl === 'stage' || inkCv.parentNode !== vid.parentNode) songInk(show && tpl === 'stage' && !!scene.paint, t, b);
-  edge.style.display = show && tpl === 'edge' ? 'block' : 'none';
+  const glow = glowIs(); edge.style.display = glow ? 'block' : 'none'; if (glow !== glowWas) { glowWas = glow; edgeStill = silk.still = ''; } if (glow) { edge.style.opacity = scene.glowPower || 1; if (glow === 'soft') softFrame(t, b); else silkFrame(t, b, glow === 'full'); }
   if (!show) return;
   turn(t);
-  if (tpl === 'edge') edgeFrame(t, b);
   const p = songPos(), bar = box.querySelector('.prog i');
   if (bar) bar.style.width = (music.dur > 0 ? Math.min(100, p / music.dur * 100) : 0) + '%';
   if (tpl === 'orbit') {
@@ -926,7 +963,7 @@ function frame(t) {
 }
 function pollScene() { if (!window.GERMU_RESTING) load('scene.js', applyScene); }
 window.germuScene = pollScene;   // Germu calls this when a setting changed
-function pollMusic() { if (window.GERMU_RESTING) return; if (scene && (scene.template !== 'off' || scene.style !== 'off')) load('music.js', applyMusic); else if (music.on) music = { on: false }; }
+function pollMusic() { if (window.GERMU_RESTING) return; if (scene && (scene.template !== 'off' || scene.style !== 'off' || scene.glow && scene.glow !== 'off')) load('music.js', applyMusic); else if (music.on) music = { on: false }; }
 pollScene(); setInterval(pollMusic, 1000);
 // Desktop layout (clock, music template, lyrics): read once, then Germu says when something moves. During a drag that is
 // many times a second; only the newest place is drawn, once per screen refresh.

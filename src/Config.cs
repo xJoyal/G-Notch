@@ -342,6 +342,9 @@ class ConfigWindow : Window
         });
         p.Children.Add(Set.Note("Half record, Cascade and Stage sing the words themselves, so the lyric style below steps aside while one of them is on. Stage shows the video when a YouTube, Spotify or Apple Music tab in Chrome is playing one; that needs the Chrome helper below."));
         var ink = Set.Card(p); Set.Row(ink, "Stream in letters (ASCII)", "The playing YouTube or music video is drawn in letters over the whole desktop, and the cover when there is no video. Videos need the Chrome helper below. This turns Stage on.", Set.Choice(new[] { "Off", "In its colours", "In your colour" }, Array.IndexOf(new[] { "", "colour", "accent" }, Scene.Paint), n => { Settings.Set("music.paint", new[] { "", "colour", "accent" }[n]); if (n > 0 && !Stage.On) { Settings.Set("music.tpl", "stage"); Settings.Set("music.lyrics", true); Again(); } }));
+        p.Children.Add(Set.Head("Glow round the screen")); Set.Gallery(p, 3, Scene.GlowNames, GlowPicture, Array.IndexOf(Scene.Glows, Scene.Glow), n => Settings.Set("music.glow", Scene.Glows[n]));
+        p.Children.Add(Set.Note("Goes with every template above and every lyric style below, or stands alone. By the template means soft edges for Edge glow and none for the others."));
+        double power = Settings.Num("music.glow.power", 1); Set.Row(Set.Card(p), "Strength", null, Set.Choice(new[] { "Faint", "Medium", "Full" }, power < .5 ? 0 : power < .9 ? 1 : 2, n => Settings.Set("music.glow.power", new[] { "0.35", "0.65", "1" }[n])));
         p.Children.Add(Set.Head("Lyrics on the desktop, word by word"));
         Set.Gallery(p, 3, StyleNames, i => i == 0 ? Set.Off("Off") : Set.Thumb("lyric-" + Scene.Styles[i]), Math.Max(0, Array.IndexOf(Scene.Styles, Settings.Get("music.style", "off"))), n =>
         {
@@ -366,6 +369,15 @@ class ConfigWindow : Window
             else Set.Row(card, Liked.Live ? "Added and live" : "Added", Liked.Live ? "The round mark next to the song is green when you have liked it; click it to like or unlike." : "It goes live when Chrome is open.", Set.Side(round, Set.Button("Add again", HelperSteps)));
         };
         fill(); var look = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; look.Tick += (s, e) => fill(); look.Start(); var before = leave; leave = () => { look.Stop(); if (before != null) before(); };
+    }
+    // the glows as small pictures, in your colour
+    static UIElement GlowPicture(int i)
+    {
+        if (i == 1) return Set.Off("Off"); var a = Theme.Accent; Func<double, Brush> ink = o => Mat.S(Color.FromArgb((byte)(255 * o), a.R, a.G, a.B)); var g = new Grid { Background = UI.B(0xFF0B0C12), ClipToBounds = true }; string kind = Scene.Glows[i];
+        Action<System.Windows.Controls.Dock, double, double> side = (d, deep, o) => { bool flat = d == System.Windows.Controls.Dock.Top || d == System.Windows.Controls.Dock.Bottom; var b = new LinearGradientBrush(Color.FromArgb((byte)(255 * o), a.R, a.G, a.B), Color.FromArgb(0, a.R, a.G, a.B), 0) { StartPoint = d == System.Windows.Controls.Dock.Right ? new Point(1, 0) : d == System.Windows.Controls.Dock.Bottom ? new Point(0, 1) : new Point(0, 0), EndPoint = d == System.Windows.Controls.Dock.Left ? new Point(1, 0) : d == System.Windows.Controls.Dock.Top ? new Point(0, 1) : new Point(0, 0) }; g.Children.Add(new Border { Background = b, Width = flat ? double.NaN : deep, Height = flat ? deep : double.NaN, HorizontalAlignment = flat ? HorizontalAlignment.Stretch : d == System.Windows.Controls.Dock.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right, VerticalAlignment = !flat ? VerticalAlignment.Stretch : d == System.Windows.Controls.Dock.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom }); };
+        if (kind == "full") foreach (string way in new[] { "M0,70 C50,20 90,110 150,50 S240,60 300,20", "M40,140 C70,80 130,120 170,90 S250,120 300,90" }) foreach (double w in new[] { 12.0, 6, 1.6 }) g.Children.Add(new System.Windows.Shapes.Path { Data = Geometry.Parse(way), Stroke = ink(w > 10 ? .16 : w > 5 ? .3 : 1), StrokeThickness = w, Stretch = Stretch.UniformToFill });
+        foreach (System.Windows.Controls.Dock d in Enum.GetValues(typeof(System.Windows.Controls.Dock))) side(d, kind == "soft" ? 34 : 12, kind == "soft" ? .85 : .6); if (kind == "line" || kind == "full") g.Children.Add(new Border { BorderBrush = Mat.S(Color.FromArgb(230, 255, 255, 255)), BorderThickness = new Thickness(1.2) });
+        if (kind == "") { var t = UI.Text("Auto", 14, UI.White, FontWeights.SemiBold); t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(t); } return g;
     }
     static bool Chrome(string page) { try { Process.Start(new ProcessStartInfo("chrome.exe", page) { UseShellExecute = true }); return true; } catch (Exception) { return false; } }
     void LayoutRow(StackPanel c)
