@@ -49,6 +49,8 @@ Drag a piece to move it, Ctrl + scroll to resize it, right-click it for its styl
 
 ## Change Stage from the desktop
 
+Right-click an empty spot, then **Video**, to have the playing video over the whole screen, in a card, as a polaroid, on a tilted screen or in a round window. Framed, it moves and resizes like the other pieces.
+
 **Right-click a piece** on the desktop for its styles, **Hide** and **Reset**. Drag it to move it, Ctrl + scroll to resize it.
 
 | Piece | Styles |

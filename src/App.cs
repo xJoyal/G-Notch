@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.63";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.64";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -692,7 +692,7 @@ static class SelfTest
           Settings.Write(b8, "new"); bool kept = File.ReadAllText(b8) == "old"; Settings.Lines(b8); Settings.Write(b8, "new"); check("saving: never over a file that could not be read", threw && kept && File.ReadAllText(b8) == "new" && Settings.Lines(b8 + "x").Length == 0); }
         App.TestFiles(check); MyKeys.Test(check);
         {
-            string page = File.ReadAllText(Path.Combine(Wallpaper.Live, "index.html")); string roomJs = File.ReadAllText(Path.Combine(Wallpaper.Live, "room.js")); bool whole = StageMenu.All.Where(p => p.Id[0] == 'r').All(p => p.Looks.Length == p.Says.Length && p.Looks.Skip(1).All(l => p.Id == "rm.wall" ? page.Contains(".say[data-look=" + l + "]") || l == "line" : roomJs.Contains("'" + l + "'") || roomJs.Contains(l + ": [") || page.Contains("[data-look=" + l + "]"))) && StageMenu.All.Where(p => p.Id[0] == 's').All(p => p.Looks.Length == p.Says.Length && p.Looks.Skip(1).All(l => page.Contains("." + (p.Id == "st.list" ? "pl" : p.Id == "st.clock" ? "sck" : p.Id == "st.words" ? "say" : p.Id == "st.cover" ? "cov" : "bar") + "[data-look=" + l + "]")));
+            string page = File.ReadAllText(Path.Combine(Wallpaper.Live, "index.html")); string roomJs = File.ReadAllText(Path.Combine(Wallpaper.Live, "room.js")); bool whole = StageMenu.All.Where(p => p.Id[0] == 'r').All(p => p.Looks.Length == p.Says.Length && p.Looks.Skip(1).All(l => p.Id == "rm.wall" ? page.Contains(".say[data-look=" + l + "]") || l == "line" : roomJs.Contains("'" + l + "'") || roomJs.Contains(l + ": [") || page.Contains("[data-look=" + l + "]"))) && StageMenu.All.Where(p => p.Id[0] == 's').All(p => p.Looks.Length == p.Says.Length && p.Looks.Skip(1).All(l => page.Contains("." + (p.Id == "st.list" ? "pl" : p.Id == "st.clock" ? "sck" : p.Id == "st.words" ? "say" : p.Id == "st.cover" ? "cov" : p.Id == "st.film" ? "stage" : "bar") + "[data-look=" + l + "]")));
             int built = 0; foreach (var p in StageMenu.All.Concat(new StageMenu.Piece[] { null })) { StageMenu.For(p, 300, 300).Close(); built++; } StageMenu.AddWidget(300, 300).Close(); check("Stage's right-click menu: every piece opens, every style is on the page", whole && built == StageMenu.All.Length + 1);
         }
         {

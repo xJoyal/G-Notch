@@ -21,7 +21,7 @@ class LayoutEditor : Window
     readonly double k = Scr.K;   // pixels per DIP
     readonly double W = Scr.Px.Width, H = Scr.Px.Height;
     static readonly Dictionary<string, string> Label = new Dictionary<string, string> { { "clock", "Clock and date" }, { "music", "Music template" }, { "lyric", "Word-by-word lyrics" },
-        { "st.clock", "Clock and date" }, { "st.words", "Words" }, { "st.list", "Played recently" }, { "st.cover", "Covers" }, { "st.bar", "Player" },
+        { "st.clock", "Clock and date" }, { "st.words", "Words" }, { "st.list", "Played recently" }, { "st.cover", "Covers" }, { "st.bar", "Player" }, { "st.film", "Video" },
         { "rm.deck", "Turntable" }, { "rm.now", "This song's cover" }, { "rm.pile", "Earlier records" }, { "rm.lamp", "Lamp" }, { "rm.tv", "Television" }, { "rm.germu", "Germu" }, { "rm.art", "Picture" }, { "rm.plant", "Plant" }, { "rm.wall", "Lyrics on the wall" } };
 
     public LayoutEditor()

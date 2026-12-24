@@ -228,7 +228,9 @@ function buildTemplate() { songInk(false); songPic.bad = '';
 let zonesDue = 0;
 function placeStage() {
   const at = layout && layout.stage; if (!at) return; const room = box.querySelector('.rkroom');
-  for (const e of box.querySelectorAll('.pl')) { const q = at[e.dataset.p]; e.style.left = q.x * 100 + 'vw'; e.style.top = q.y * 100 + 'vh'; e.style.transform = 'scale(' + q.s + ')'; const l = (layout.looks || {})[e.dataset.p] || ''; if (e.dataset.look !== l) { e.dataset.look = l; e.style.display = l === 'off' ? 'none' : ''; clockText = ''; if (e.classList.contains('say')) { own.line = -2; e.textContent = ''; e.drum = null; e.className = room ? 'pl onwall say wallsay' : 'pl say'; } else if (room) germuRoom.look(e); } }
+  const st = box.querySelector('.stage'), sv = st && !room && box.querySelector('.sv'), how = (layout.looks || {}).film || 'full'; if (sv && at.film) {   // the video: over the whole screen, or in a frame of its own
+    st.dataset.film = how; const f = at.film, on = how !== 'full'; for (const [k, v] of [['left', f.x * 100 + 'vw'], ['top', f.y * 100 + 'vh'], ['width', 48 * f.s + 'vw'], ['height', (how === 'round' ? 48 : 27) * f.s + 'vw'], ['right', 'auto'], ['bottom', 'auto']]) sv.style[k] = on ? v : ''; sv.style.setProperty('--fs', f.s); }
+  for (const e of box.querySelectorAll('.pl')) { const q = at[e.dataset.p]; if (!q) continue; e.style.left = q.x * 100 + 'vw'; e.style.top = q.y * 100 + 'vh'; e.style.transform = 'scale(' + q.s + ')'; const l = (layout.looks || {})[e.dataset.p] || ''; if (e.dataset.look !== l) { e.dataset.look = l; e.style.display = l === 'off' ? 'none' : ''; clockText = ''; if (e.classList.contains('say')) { own.line = -2; e.textContent = ''; e.drum = null; e.className = room ? 'pl onwall say wallsay' : 'pl say'; } else if (room) germuRoom.look(e); } }
   if (room) germuRoom.place(layout);
   clearTimeout(zonesDue); if (!layout.editing) zonesDue = setTimeout(zones, 60);
 }

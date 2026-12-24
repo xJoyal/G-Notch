@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.64
+
+#### Added
+
+- **Stage's video has a place of its own.** Over the whole screen as before, or in a card, as a polaroid, on a tilted screen or in a round window, with the soft cover behind it. Drag it, Ctrl + scroll to resize it. Right-click an empty spot of the desktop, then **Video**.
+
 ### v3.63
 
 #### Added
