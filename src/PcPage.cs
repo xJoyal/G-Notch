@@ -30,6 +30,13 @@ partial class Notch
     }
     static double Part(string percent) { double v; return double.TryParse(percent.TrimEnd('%'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) ? v / 100 : 0; }
     void PaintBlue(List<Blue.Device> l) { BlueRows(pcBlue, l, fg, fg2, UI.Accent); }
+    // headphones and speakers: a click connects them, or lets them go
+    static void Join(Blue.Device b, TextBlock says)
+    {
+        if (says.Text == "\u2026") return; says.Text = "\u2026"; bool on = !b.On; Osd.Show("\uE702", (on ? "Connecting " : "Disconnecting ") + b.Name, -1);
+        Task.Run(() => BlueAudio.Switch(b.Name, on)).ContinueWith(t => App.UI.BeginInvoke(new Action(() => { if (t.Exception != null || !t.Result) { if (t.Exception != null) App.Log("bluetooth sound: " + t.Exception.GetBaseException().Message); Osd.Show("\uE783", "Windows could not switch it", -1); } })));
+        var wait = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) }; wait.Tick += async (s, e) => { wait.Stop(); try { var l = await Task.Run(() => Blue.Read()); var now = l == null ? null : l.FirstOrDefault(d => d.Name == b.Name); if (on && (now == null || !now.On)) Osd.Show("\uE702", b.Name + " did not answer. Is it switched on and near?", -1); else if (on) Osd.Show("\uE7F6", b.Name + " connected", -1); if (here != null) { here.pcBeat = here.kBeat = 0; } } catch (Exception x) { App.Log("bluetooth sound: " + x.Message); } }; wait.Start();
+    }
     static void BlueRows(StackPanel to, List<Blue.Device> l, Brush ink, Brush soft, Brush lit)
     {
         to.Children.Clear(); if (l == null || l.Count == 0) { var none = UI.Text(l == null ? "Bluetooth is off" : "No devices yet", 11.5, soft, FontWeights.Normal); none.Margin = new Thickness(0, 8, 0, 0); to.Children.Add(none); return; }
@@ -37,7 +44,8 @@ partial class Notch
         {
             var row = new DockPanel { Height = 24, Opacity = b.On ? 1 : .5, ToolTip = b.Name + (b.On ? ", connected" : ", not connected") }; var i = UI.Glyph(b.Glyph, 13, b.On ? lit : soft); i.Width = 22; i.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(i);
             var r = UI.Text(!b.On ? "Off" : b.Battery >= 0 ? b.Battery + "%" : "On", 11, b.On && b.Battery >= 0 && b.Battery <= 20 ? UI.B(0xFFFF6B5E) : soft, FontWeights.SemiBold); r.VerticalAlignment = VerticalAlignment.Center; r.Margin = new Thickness(6, 0, 4, 0); DockPanel.SetDock(r, Dock.Right); row.Children.Add(r);
-            var n = UI.Text(b.Name, 12, ink, b.On ? FontWeights.SemiBold : FontWeights.Normal); n.TextTrimming = TextTrimming.CharacterEllipsis; n.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(n); to.Children.Add(row);
+            var n = UI.Text(b.Name, 12, ink, b.On ? FontWeights.SemiBold : FontWeights.Normal); n.TextTrimming = TextTrimming.CharacterEllipsis; n.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(n); if (!b.Audio) { to.Children.Add(row); continue; }
+            var one = b; var hit = UI.Clickable(row, 8, () => Join(one, r), b.On ? "Disconnect" : "Connect"); hit.Padding = new Thickness(0); hit.MouseLeftButtonDown += (s, e) => e.Handled = true; hit.MouseEnter += (s, e) => { if (r.Text != "\u2026") r.Text = one.On ? "Disconnect" : "Connect"; }; string was = r.Text; hit.MouseLeave += (s, e) => { if (r.Text != "\u2026") r.Text = was; }; to.Children.Add(hit);
         }
     }
     async void Free()
@@ -69,13 +77,14 @@ static class Optimize
 // Every paired Bluetooth device, connected ones first, with its battery when it tells one. null: Bluetooth is off or missing.
 static class Blue
 {
-    public class Device { public string Name; public bool On; public int Battery = -1; public string Glyph { get { return Look(Name); } } }
+    public class Device { public string Name; public bool On, Audio;   // Audio: headphones or a speaker that can be connected from here
+        public int Battery = -1; public string Glyph { get { return Look(Name); } } }
     internal static string Look(string name) { name = name.ToLowerInvariant(); Func<string, bool> has = l => l.Split('|').Any(name.Contains); return has("mouse|mx master|mx anywhere") ? "\uE962" : has("keyboard|keys") ? "\uE92E" : has("controller|gamepad|dualsense|dualshock") ? "\uE7FC" : has("phone|galaxy|pixel|redmi|oneplus|realme") && !has("headphone|earphone") ? "\uE8EA" : has("bud|pod|head|ear|airdopes|wh-|wf-|boat|jbl|rockerz") ? "\uE7F6" : has("speaker|soundbar|boom") ? "\uE7F5" : "\uE702"; }
     public static async Task<List<Device>> Read()
     {
         var radio = await Radios.Find(Windows.Devices.Radios.RadioKind.Bluetooth); if (radio == null || radio.State != Windows.Devices.Radios.RadioState.On) return null; var all = new List<Device>();
         Func<string, Task<List<string>>> names = async q => (await WinRt.Run(DeviceInformation.FindAllAsync(q))).Select(d => (d.Name ?? "").Trim()).Where(n => n.Length > 0).ToList();
-        var on = (await names(BluetoothDevice.GetDeviceSelectorFromConnectionStatus(BluetoothConnectionStatus.Connected))).Concat(await names(BluetoothLEDevice.GetDeviceSelectorFromConnectionStatus(BluetoothConnectionStatus.Connected))).ToList(); var paired = (await names(BluetoothDevice.GetDeviceSelectorFromPairingState(true))).Concat(await names(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true))).ToList(); return Merge(on, paired, Gear.Read());
+        var on = (await names(BluetoothDevice.GetDeviceSelectorFromConnectionStatus(BluetoothConnectionStatus.Connected))).Concat(await names(BluetoothLEDevice.GetDeviceSelectorFromConnectionStatus(BluetoothConnectionStatus.Connected))).ToList(); var paired = (await names(BluetoothDevice.GetDeviceSelectorFromPairingState(true))).Concat(await names(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true))).ToList(); var all_ = Merge(on, paired, Gear.Read()); try { var can = BlueAudio.Can(all_.Select(d => d.Name)); foreach (var d in all_) d.Audio = can.Contains(d.Name); } catch (Exception e) { App.Log("bluetooth sound: " + e.Message); } return all_;
     }
     internal static List<Device> Merge(List<string> on, List<string> paired, List<Earbuds.Device> power)
     {

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.69
+
+#### Added
+
+- **Connect your headphones from the notch.** Click a paired Bluetooth headphone or speaker on the PC page, or on the Devices card, to connect it or to let it go. If it doesn't answer, the notch says so.
+
 ### v3.68
 
 #### Fixed

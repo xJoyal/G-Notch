@@ -17,7 +17,7 @@ The pencil lets you drag tiles, hide them and set the transparency.
 
 ## PC and Bluetooth
 
-A page in the open notch (every style but Classic), or type `pc`: processor, graphics and memory, and your Bluetooth devices with their battery. **Optimize memory** asks programs in the background to hand back memory they aren't using. They take back what they need, so the number rises again as you use them.
+A page in the open notch (every style but Classic), or type `pc`: processor, graphics and memory, and your Bluetooth devices with their battery. Click a headphone or speaker to connect or disconnect it. **Optimize memory** asks programs in the background to hand back memory they aren't using. They take back what they need, so the number rises again as you use them.
 
 ## Touchpad control
 
