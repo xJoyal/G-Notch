@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.09
+
+#### Added
+
+- **A guitar tuner.** Type *tuner* and play a string: the hand shows if it is too low or too high, the string swings with you, and a tuned one stays green. **Any note** works for other instruments. The microphone is open only while the tuner is, and nothing it hears is kept.
+
 ### v4.08
 
 #### Added

@@ -18,7 +18,7 @@ using Windows.Media.Transcoding;
 // when it is unplugged or the disk fills up, the sound simply ends there and the file still gets its proper end.
 static class VoiceNote
 {
-    const int Rate = 48000, Bytes = Rate * 2, Chunk = Bytes / 20;   // 16 bit, one channel, in pieces of 50 ms
+    internal const int Rate = 48000; const int Bytes = Rate * 2, Chunk = Bytes / 20;   // 16 bit, one channel, in pieces of 50 ms
     const long Spare = 100L << 20;
     static volatile bool stop, paused; static bool on; static long heard; static Task making = Task.FromResult(0); static volatile float level; static AutoResetEvent wake = new AutoResetEvent(false);
     public static bool On { get { return on; } } public static bool Paused { get { return paused; } } public static float Level { get { return paused ? 0 : level; } }
@@ -28,13 +28,20 @@ static class VoiceNote
     public static void Toggle() { if (on) Stop(); else Begin(null); }
     public static void Pause() { paused = !paused; wake.Set(); }
     public static void Stop() { stop = true; wake.Set(); }
+    // the tuner borrows the microphone; nothing is written, and a voice note waits until it is back. over gets what went wrong, or null
+    static bool lent; public static bool Lend(Action<byte[]> put, Action<string> over)
+    {
+        if (on || lent) return false; if (Denied) { over("Windows keeps the microphone closed: Settings, Privacy, Microphone"); return true; } lent = true; stop = paused = false;
+        Task.Run(() => Listen(put)).ContinueWith(r => App.UI.BeginInvoke(new Action(() => { lent = false; over(r.Exception != null ? "The microphone stopped" : r.Result != null && r.Result.StartsWith("The microphone was unplugged") ? "The microphone was unplugged" : r.Result); }))); return true;
+    }
+    public static void GiveBack() { if (lent) Stop(); }
     // G-Notch closes: the file gets its end first. None of this needs the UI thread
     public static void Finish(int ms) { Stop(); try { if (!making.Wait(ms)) App.Log("voice note: not finished in time"); } catch (AggregateException) { } }
 
     // pretend: made-up sound for live tests, the microphone stays shut
     static async void Begin(Func<Action<byte[]>, string> pretend)
     {
-        if (on || !Settings.Enabled) return; if (pretend == null && Denied) { Notify.Own("germu.voice", "Windows keeps the microphone closed", "Allow it for desktop apps.", Tuple.Create<string, Action>("Open settings", () => WinTools.Page("privacy-microphone"))); return; }
+        if (on || !Settings.Enabled) return; if (lent) { Osd.Show("\uE720", "Close the tuner first", -1); return; } if (pretend == null && Denied) { Notify.Own("germu.voice", "Windows keeps the microphone closed", "Allow it for desktop apps.", Tuple.Create<string, Action>("Open settings", () => WinTools.Page("privacy-microphone"))); return; }
         if (ReadAloud.On) ReadAloud.End(null); on = true; stop = paused = false; heard = 0; level = 0; string file = null, why = null, wrong = null; var now = DateTime.Now;
         try
         {
