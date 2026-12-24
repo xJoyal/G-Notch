@@ -30,6 +30,7 @@ partial class Season
         internal static bool Xmas(DateTime d) { return d.Month == 12 && (d.Day == 25 || d.Day == 26); }
         bool NightDue { get { if (laid || !Xmas(Clock) || (int)Settings.Num("xmas.came", 0) == Clock.Year) return false; Balls(); return true; } }
         internal static int[] Opened(string saved, int year) { var p = (saved ?? "").Split(':'); int y; if (p.Length != 2 || !int.TryParse(p[0], out y) || y != year) return new int[0]; return p[1].Split(',').Select(q => { int n; return int.TryParse(q, out n) ? n : 0; }).Where(n => n > 0 && n <= Six).Distinct().ToArray(); }
+        internal static void PretendOver() { Pretend = null; if (open != null) { open.world.gifts.RemoveAll(q => q.N > 0); open.world.laid = false; } }
         static void Note(string key, string v) { if (Pretend == null) Settings.Set(key, v); else Settings.Hold(key, v); }   // a made-up night leaves no trace
         double Spot { get { return TreeOn ? treeX : w * .5; } }   // under the tree; without one, in the middle
         void Lay(bool falling)

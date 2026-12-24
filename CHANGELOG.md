@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.94
+
+#### Added
+
+- **Restart OneDrive from the card.** When OneDrive is the busy app, the card offers **Restart it**: it ends cleanly, starts again and goes on where it was. No file is touched.
+
 ### v3.93
 
 #### Added

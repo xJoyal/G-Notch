@@ -54,7 +54,15 @@ static class BusyApp
     {
         var see = Tuple.Create<string, Action>("Look", () => App.Open(new BgApps())); string pc = Math.Round(part * 100) + "%"; App.Log("busy: " + (memory ? "memory " : exe + " ") + pc);
         if (memory) Notify.Show(() => new HeatCell(part), "germu.busy", "Memory is " + pc + " full", name, Tuple.Create<string, Action>("Free some", Optimize.Order), see);
-        else Notify.Show(() => new HeatCell(part * 2.4), "germu.busy", name + " is working hard", pc + " of the processor, for minutes", Tuple.Create<string, Action>("Calm it", () => Calm(exe, name)), see);
+        else Notify.Show(() => new HeatCell(part * 2.4), "germu.busy", name + " is working hard", pc + " of the processor, for minutes", Tuple.Create<string, Action>("Calm it", () => Calm(exe, name)), Again(exe) ? Tuple.Create<string, Action>("Restart it", () => Restart(exe, name)) : see);
+    }
+    // OneDrive can hang in a loop for days. It has a switch of its own to end cleanly; after a start it goes on where it was, and no file is touched
+    internal static bool Again(string exe) { return string.Equals(exe, "onedrive", StringComparison.OrdinalIgnoreCase); }
+    static void Restart(string exe, string name)
+    {
+        string path = null; foreach (var p in Process.GetProcessesByName(exe)) using (p) try { path = path ?? p.MainModule.FileName; } catch (Exception) { } if (path == null) { Osd.Show("\uE783", name + " isn't running", -1); return; } Osd.Show("\uE72C", "Restarting " + name + "\u2026", -1);
+        Task.Run(() => { using (var end = Process.Start(new ProcessStartInfo(path, "/shutdown") { UseShellExecute = false })) end.WaitForExit(20000); for (int i = 0; i < 40 && Process.GetProcessesByName(exe).Length > 0; i++) System.Threading.Thread.Sleep(500); bool gone = Process.GetProcessesByName(exe).Length == 0; if (gone) using (Process.Start(new ProcessStartInfo(path, "/background") { UseShellExecute = false })) { } return gone; })
+            .ContinueWith(t => App.UI.BeginInvoke(new Action(() => { if (t.Exception != null) App.Log("restart " + exe + ": " + t.Exception.GetBaseException().Message); bool ok = t.Exception == null && t.Result; Osd.Show(ok ? "\uE73E" : "\uE783", ok ? name + " runs afresh" : name + " doesn't end by itself", -1); })));
     }
     internal static bool Eco(IntPtr h, bool on) { var t = new Throttle { Version = 1, Mask = on ? 1u : 0u, State = on ? 1u : 0u }; return SetProcessInformation(h, 4, ref t, 12); }   // Windows' own efficiency mode, the leaf in Task Manager
     static void Calm(string exe, string name)
