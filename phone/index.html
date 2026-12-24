@@ -96,7 +96,7 @@ async function poll() {
 /* the board of keys: what is in the Ring on the PC, and how hard the PC works */
 let keysWere = '';
 const dials = {}; for (const [k, n] of [['cpu', 'Processor'], ['gpu', 'Graphics'], ['ram', 'Memory'], ['bat', 'Battery']]) { const d = document.createElement('div'); d.className = 'dial'; d.innerHTML = '<svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="31"/><circle class="v" cx="37" cy="37" r="31"/></svg><b></b>'; d.append(n); $('#dials').append(d); dials[k] = d; }
-function dial(k, v) { const d = dials[k]; d.style.display = v < 0 ? 'none' : ''; if (v < 0) return; const bad = k === 'bat' ? v <= 20 : v >= 85; d.style.setProperty('--c', bad ? '#ff6b4e' : ''); if (!bad) d.style.removeProperty('--c'); d.querySelector('.v').style.strokeDasharray = v / 100 * 194.8 + ' 999'; d.querySelector('b').textContent = Math.round(v); }
+function dial(k, v) { const d = dials[k]; if (v === null) { d.querySelector('b').textContent = '\u2026'; return; } d.style.display = v < 0 ? 'none' : ''; if (v < 0) return; const bad = k === 'bat' ? v <= 20 : v >= 85; d.style.setProperty('--c', bad ? '#ff6b4e' : ''); if (!bad) d.style.removeProperty('--c'); d.querySelector('.v').style.strokeDasharray = v / 100 * 194.8 + ' 999'; d.querySelector('b').textContent = Math.round(v); }
 async function press(b, what) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); if (navigator.vibrate) navigator.vibrate(12); try { const r = await post('deck', what); if (!r.ok) say("That one isn't in your Ring any more"); } catch (e) { say('Not connected to your PC'); } setTimeout(deck, 400); }
 async function deck() {
   clearTimeout(deck.t); if (tab !== 'deck' || document.hidden) return;
@@ -105,7 +105,7 @@ async function deck() {
     if (r.ok) { const s = await r.json(); for (const k in dials) dial(k, s[k]); $('#kMute').classList.toggle('on', s.muted); for (const [q, v] of [['#dVol', s.vol], ['#dBri', s.bright]]) if (!sliding && v >= 0) $(q).value = v; $('#dBriL').style.display = s.bright < 0 ? 'none' : ''; $('#dNone').style.display = s.keys.length ? 'none' : '';
       const now = s.keys.map(k => k.k).join(); if (now !== keysWere) { keysWere = now; $('#keys').replaceChildren(...s.keys.map((k, i) => { const b = document.createElement('button'), p = new Image(), n = document.createElement('span'); p.src = 'icon?k=' + k.k; p.alt = ''; n.textContent = k.name; b.append(p, n); b.style.animationDelay = i * .04 + 's'; b.onclick = () => press(b, k.k); return b; })); } }
   } catch (e) { }
-  deck.t = setTimeout(deck, 2000);
+  deck.t = setTimeout(deck, [...document.querySelectorAll('.dial b')].some(b => b.textContent === '\u2026') ? 700 : 2000);
 }
 let sliding = 0, slideDue = {};   // sent at most every 70 ms, the last place always; the PC's own value waits until you let go
 for (const [q, what] of [['#dVol', 'vol'], ['#dBri', 'bright']]) $(q).oninput = e => { clearTimeout(sliding); sliding = setTimeout(() => sliding = 0, 1500); const q0 = e.target; if (!slideDue[what]) slideDue[what] = setTimeout(() => { slideDue[what] = 0; post('deck', what + ' ' + q0.value).catch(() => {}); }, 70); };

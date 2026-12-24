@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.96
+
+#### Fixed
+
+- The dials on the phone's Deck said 0 for the first seconds. They show dots until they know, and know sooner.
+
 ### v3.95
 
 #### Added

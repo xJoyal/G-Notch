@@ -13,7 +13,7 @@ using System.Windows.Threading;
 // Ring at that moment can be started: the phone sends its name back, and it is looked up here.
 static class PhoneDeck
 {
-    static readonly string[] keys = { "mute", "lock", "desk" }; static string[] last = new string[0]; static readonly Dictionary<string, byte[]> icons = new Dictionary<string, byte[]>();
+    static readonly string[] keys = { "mute", "lock", "desk" }; static string[] last = new string[0]; static int asked; static readonly Dictionary<string, byte[]> icons = new Dictionary<string, byte[]>();
     static T On<T>(Func<T> f) { return App.UI.Invoke(f, DispatcherPriority.Background, System.Threading.CancellationToken.None, TimeSpan.FromSeconds(4)); }
     internal static string Key(string item) { using (var h = System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(h.ComputeHash(System.Text.Encoding.UTF8.GetBytes(item)), 0, 8).Replace("-", "").ToLowerInvariant(); }
     internal static string Find(string key, IEnumerable<string> items) { return items.FirstOrDefault(i => Http.Same(Key(i), key)); }
@@ -28,8 +28,8 @@ static class PhoneDeck
         double vol = 0; try { vol = Audio.Volume; } catch (Exception) { } int light = Bright();
         return Http.Res.Of(On(() =>
         {
-            Game.Sample(v => last = v); var l = last; var p = System.Windows.Forms.SystemInformation.PowerStatus; bool muted = false; try { muted = Audio.Muted; } catch (Exception) { }
-            return new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "keys", Ring.Items.Select(i => new Dictionary<string, object> { { "k", Key(i) }, { "name", Ring.Name(i) } }).ToArray() }, { "cpu", l.Length > 3 ? Part(l[0]) : 0 }, { "gpu", l.Length > 3 ? Part(l[1]) : 0 }, { "ram", l.Length > 3 ? Part(l[3]) : 0 }, { "bat", Shown.HasBattery ? Math.Round(p.BatteryLifePercent * 100) : -1 }, { "charging", p.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online }, { "muted", muted }, { "vol", vol }, { "bright", light < 0 ? -1 : light / 100.0 } });
+            if (asked == 0) { asked = 1; Game.Sample(v => { last = v; asked = 2; }); } else Game.Sample(v => { last = v; asked = 3; }); var l = last; bool sure = asked > 2; var p = System.Windows.Forms.SystemInformation.PowerStatus; bool muted = false; try { muted = Audio.Muted; } catch (Exception) { }
+            return new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "keys", Ring.Items.Select(i => new Dictionary<string, object> { { "k", Key(i) }, { "name", Ring.Name(i) } }).ToArray() }, { "cpu", sure ? Part(l[0]) : (object)null }, { "gpu", sure ? Part(l[1]) : (object)null }, { "ram", l.Length > 3 ? Part(l[3]) : (object)null }, { "bat", Shown.HasBattery ? Math.Round(p.BatteryLifePercent * 100) : -1 }, { "charging", p.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online }, { "muted", muted }, { "vol", vol }, { "bright", light < 0 ? -1 : light / 100.0 } });
         }), "application/json");
     }
     public static Http.Res Icon(string key)
