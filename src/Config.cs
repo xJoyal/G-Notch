@@ -31,8 +31,11 @@ class ConfigWindow : Window
     void Tuck() { var icon = App.DockIcon(); if (icon == null) WindowState = WindowState.Minimized; else Zoom.Minimize(new WindowInteropHelper(this).Handle, icon.Value); }
     bool closing;
 
+    // The notification centre hands the front back to the app before it, when it has been open for a moment (see Notify): not over a window you asked for meanwhile
+    static DateTime asked; public static void Reclaim(IntPtr was, DateTime since) { if (open == null || !open.IsVisible || asked < since.AddSeconds(-1) || Native.GetForegroundWindow() != was) return; IntPtr w = new WindowInteropHelper(open).Handle; if (w != was && !Native.IsIconic(w)) Native.Front(w); }
     public static void ShowOrFocus()
     {
+        asked = DateTime.Now;
         if (open == null || !open.IsLoaded) { open = new ConfigWindow(); open.Deactivated += (s, e) => lostFocusAt = DateTime.Now; Zoom.Open(open, App.DockIcon()); return; }
         IntPtr w = new WindowInteropHelper(open).Handle; Action front = () => { if (Native.IsIconic(w)) Native.Restore(w); open.Activate(); Native.Front(w); }; var icon = App.DockIcon();
         if (Native.IsIconic(w) && icon != null) Zoom.Restore(w, icon.Value, front); else front();
@@ -78,7 +81,7 @@ class ConfigWindow : Window
         add("\uE774", "World clock", "The time in your country and anywhere else.", true, "world clock time zone country city cities timezone local utc", ClocksPage);
         add("\uE91B", "Wallpaper and clock", "What is behind your icons.", true, "wallpaper photo live video wikimedia ascii date time clock crystal flip analog stacked words ring neon month layout drag resize", Looks);
         add("\uE916", "Focus and health", "Timer, water, reminders and daily tasks.", true, "focus shield distract veil block screen time apps used today pomodoro break water glasses reminder reminders daily task tasks routine repeat", Focus);
-        add("\uE765", "Shortcuts", "", true, "keys keyboard mouse hotkeys hot corners corner own record paste text snippet open app web alt drag move resize throw toss window", Keys);
+        add("\uE765", "Shortcuts", "", true, "keys keyboard mouse hotkeys hot corners corner own touchpad pad edge volume brightness record paste text snippet open app web alt drag move resize throw toss window", Keys);
         add("\uE946", "About", "", true, "version services remove undo", About);
 
         ThinBars(this);
@@ -766,6 +769,7 @@ class ConfigWindow : Window
         Set.SwitchRow(c, "Move windows with Alt", "Hold Alt and drag anywhere in a window, or with the right button to resize it. Apps then get no Alt+click.", "altdrag.on", Settings.Bool("altdrag.on", false));
         MyKeys.Card(p, (t, f, done) => Pick(t, f, done), Again);
         p.Children.Add(Set.Head("Hot corners")); c = Set.Card(p); Set.Row(c, "Rest the cursor in a corner of the screen", "Click a corner to choose what it does. Not in games or full screen.", null); c.Children.Add(Corners.Picture());
+        PadControl.Card(p);
         p.Children.Add(Set.Head("Keys and mouse")); c = Set.Card(p);
         string[,] rows = {
             { "Alt+Space", "Open or close Control Center" }, { "Ctrl+Alt+F", "Search, or say what to do" }, { "Alt+Tab", "Switch windows, with live pictures" }, { "Ctrl+Alt+Shift+M", "Turn the microphone off or on" }, { "Volume keys", "Change the volume, shown in the notch" },

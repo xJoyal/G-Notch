@@ -219,6 +219,11 @@ static class Notify
 
     static void SetDnd(bool on)
     {
+        IntPtr was = Native.GetForegroundWindow(); var at = DateTime.Now; Switch(on); if (!on) return;
+        for (int i = 0; i < 40 && Native.GetForegroundWindow() != was; i++) System.Threading.Thread.Sleep(50); App.UI.BeginInvoke(new Action(() => ConfigWindow.Reclaim(was, at)));
+    }
+    static void Switch(bool on)
+    {
         try
         {
             Native.PressKeys(0x5B, 0x4E);   // Win+N: the panel opens with its Do not disturb button focused

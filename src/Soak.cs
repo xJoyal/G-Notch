@@ -218,7 +218,7 @@ static class Soak
         Settings.Set("weather.city", "Nowhere"); Glide.Start(); Scr.Start(); var pill = new global::Notch(); typeof(App).GetField("notch", Any).SetValue(null, pill); pill.Show();
         // not started: what listens to the real PC (music, notifications, sound, keys, downloads, phone) or needs WebView2 (Desk, Scene, the big effects)
         foreach (var b in typeof(UI).GetFields(Any).Where(f => !((Freezable)(f.GetValue(null) as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Red)).IsFrozen)) { var f = (Freezable)b.GetValue(null); string n = b.Name; f.Changed += (s, e) => { if (f.IsFrozen) Note("frozen for ever: UI." + n, new StackTrace(true).ToString()); }; }   // shared, and recoloured later: whoever freezes one breaks every settings change after it
-        foreach (var a in new Action[] { Private.Start, () => App.SetDock(true), Park.Start, Tiler.Start, DeskWidgets.Start, ScreenTime.Start, Recap.Start, Shield.Start, Corners.Start, Shake.Start, Desktops.Start }) Step("start " + a.Method.Name, a, 0);
+        foreach (var a in new Action[] { Private.Start, () => App.SetDock(true), Park.Start, Tiler.Start, DeskWidgets.Start, ScreenTime.Start, Recap.Start, Shield.Start, Corners.Start, PadControl.Start, Shake.Start, Desktops.Start }) Step("start " + a.Method.Name, a, 0);
         Step("settings made", () => new_ = new ConfigWindow(), 0); var acts = Acts(); foreach (var a in acts) Step(a.Key, a.Value, 60);
         Calm(); foreach (var a in acts) Step(a.Key, a.Value, 5); Calm(); var A = Count(); int n0 = steps;
         Action<double> half = sec =>

@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.48
+
+#### Added
+
+- **Touchpad control.** Hold Right Ctrl and your touchpad turns into a control pad: slide along the right edge for volume, the left edge for brightness, the bottom edge to move through the video or song. Four buttons lie along the top (screenshot, dark mode, play, mute), and drawing a circle opens Standby. A glowing picture of the touchpad shows what your finger does. Let go and it is an ordinary touchpad again. Every part can be changed by clicking it in **Settings > Shortcuts > Touchpad control**. Off until you turn it on; needs a precision touchpad.
+
+#### Fixed
+
+- **G-Notch's window no longer drops behind your other windows when you start it.** To avoid double pop-ups it opened Windows' notification centre for a moment to switch Do not disturb on, and when that closed, Windows brought your previous app back over it. Now it goes back to G-Notch.
+
 ### v3.47
 
 #### Fixed

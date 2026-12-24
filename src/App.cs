@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.47";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.48";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -116,7 +116,7 @@ static class App
         else if (what.StartsWith("walls refill ")) { Settings.Hold("wallpaper.from", what.Substring(13)); Walls.Refill(what.Substring(13)).ContinueWith(x => Log("walls refill: " + (x.IsFaulted ? x.Exception.GetBaseException().Message : x.Result + " new in " + Wallpaper.Pool))); } else if (what.StartsWith("walls test ")) Walls.Test(what.Substring(11)); else if (what == "walls") Open(new WallsPanel(false, "")); else if (what.StartsWith("walls ")) Open(new WallsPanel(what.StartsWith("walls live"), what.Replace("walls live", "").Replace("walls", "").Trim()));
         else if (what == "time tools") { var sw = Stopwatch.StartNew(); var tp = new ToolsPanel(); long made = sw.ElapsedMilliseconds; tp.Show(); tp.UpdateLayout(); Log("tools: made " + made + " ms, shown " + sw.ElapsedMilliseconds + " ms"); tp.Close(); }
         else if (what == "demo") Tour.Start(false); else if (what == "demo reel") Tour.Start(true);
-        else if (what.StartsWith("js ")) Desk.Page(what.Substring(3)); else if (what == "standby") new Standby().Show(); else if (what == "standby santa") Standby.Santa(); else if (what == "iss") Station.Say("iss").First().Act(); else if (what.StartsWith("pick ")) Scene.Pick(what.Substring(5)); else if (what == "standby focus") Standby.Focus(); else if (what == "focus reset") FocusTimer.Reset(); else if (what == "standby self") new Standby(true).Show(); else if (what == "standby song") { Standby.Demo = true; var sb_ = new Standby(); sb_.Closed += (s, e) => Standby.Demo = false; sb_.Show(); }
+        else if (what.StartsWith("js ")) Desk.Page(what.Substring(3)); else if (what == "standby") new Standby().Show(); else if (what == "standby santa") Standby.Santa(); else if (what == "quit") Application.Current.Shutdown(); else if (what == "where") { var ic = DockIcon(); Log("dock icon " + (ic == null ? "none" : ic.Value.Left + " " + ic.Value.Top + " " + ic.Value.Right + " " + ic.Value.Bottom)); } else if (what.StartsWith("pad ")) PadControl.Try(what.Substring(4)); else if (what == "iss") Station.Say("iss").First().Act(); else if (what.StartsWith("pick ")) Scene.Pick(what.Substring(5)); else if (what == "standby focus") Standby.Focus(); else if (what == "focus reset") FocusTimer.Reset(); else if (what == "standby self") new Standby(true).Show(); else if (what == "standby song") { Standby.Demo = true; var sb_ = new Standby(); sb_.Closed += (s, e) => Standby.Demo = false; sb_.Show(); }
         else if (what.StartsWith("outside ")) Outside.Come((Outside.Edge)int.Parse(what.Substring(8)));
         else if (what.StartsWith("tap ")) foreach (char ch in what.Substring(4)) { Paws.Key(ch, true); Paws.Key(ch, false); }
         else if (what == "time pages") { var sw = Stopwatch.StartNew(); var cw = new ConfigWindow(); cw.Show(); cw.UpdateLayout(); Log("settings: opened in " + sw.ElapsedMilliseconds + " ms"); Log("settings: " + cw.Times()); cw.Close(); }
@@ -241,7 +241,7 @@ static class App
         then(Liked.Start); then(ClaudeCode.Start); then(Tiler.Start);
         then(Desk.Start);
         then(DeskWidgets.Start);
-        then(ScreenTime.Start); then(Recap.Start); then(Sounds.Start); then(Shield.Start); then(VoiceNote.Start); then(AutoStandby.Start); then(ScriptShow.Start); then(Corners.Start); then(AutoDark.Start); then(Shake.Start); then(Desktops.Start);
+        then(ScreenTime.Start); then(Recap.Start); then(Sounds.Start); then(Shield.Start); then(VoiceNote.Start); then(AutoStandby.Start); then(ScriptShow.Start); then(Corners.Start); then(PadControl.Start); then(AutoDark.Start); then(Shake.Start); then(Desktops.Start);
         then(Outside.Start); then(Paws.Start); then(EdgeLight.Start); then(Season.Start); then(Confetti.Start); then(Fireworks.Start); then(Toss.Start); then(CursorTrail.Start); then(TitleCard.Start); then(Scores.Start); then(Station.Start); then(Scene.Hand); then(Scene.Listen); then(Halo.Start); then(Walls.Start); if (Environment.GetCommandLineArgs().Contains("--bench")) then(Bench);
         if (Tracing) then(() => { string ask = Path.Combine(Path.GetTempPath(), "germu-open.txt"); var look = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; look.Tick += (s, e) => { if (!File.Exists(ask)) return; string w = File.ReadAllText(ask).Trim(); File.Delete(ask); Show_(w); }; look.Start(); });   // for tests: opens a panel by name
         then(() => Task.Delay(5000).ContinueWith(x => System.Runtime.ProfileOptimization.StartProfile(null)));   // saves it now: Windows only does so when the app closes, and a sign-out ends it before that

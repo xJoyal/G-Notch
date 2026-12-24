@@ -15,6 +15,20 @@ Open it with **Alt+Space**, from the notch, or with a left click on the tray ico
 
 The pencil lets you drag tiles, hide them and set the transparency.
 
+## Touchpad control
+
+Turn it on in **Settings > Shortcuts > Touchpad control**, then hold **Right Ctrl** (or Right Shift) and use the touchpad:
+
+| Part | Does, until you change it |
+|---|---|
+| **Right edge** | Volume |
+| **Left edge** | Brightness |
+| **Bottom edge** | Moves through the video or song |
+| **Top edge** | Four buttons: screenshot, dark mode, play, mute |
+| **A drawn circle** | Standby |
+
+The cursor stands still while the key is down. It needs a precision touchpad, which most Windows laptops have.
+
 ## Panels
 
 ![Draw on the screen: pen, marker, arrow and box, with the tools hanging from the notch](images/draw.webp)
