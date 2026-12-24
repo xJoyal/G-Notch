@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.38
+
+#### Added
+- **Your real weather in the anime sky:** grey clouds, rain, snow, a storm with lightning, and a rainbow when it rains lightly by day.
+
 ### v3.37
 
 #### Added
