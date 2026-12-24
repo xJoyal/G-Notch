@@ -29,7 +29,7 @@ static class StageMenu
         new Piece { Id = "rm.art", Name = "Picture", Looks = new[] { "bloom", "window", "own", "moon", "wave", "last" }, Says = new[] { "Flowers", "A window, with your weather", "Your own picture\u2026", "Moon", "Waves", "The song before" } },
         new Piece { Id = "rm.plant", Name = "Plant", Looks = new[] { "leaves", "cactus", "vase" }, Says = new[] { "Big leaves", "Cactus", "Dried grass" } },
         new Piece { Id = "rm.wall", Name = "Lyrics on the wall", Looks = new[] { "wall", "line", "roll", "echo", "box" }, Says = new[] { "Written on the wall", "Glowing line", "Barrel", "Echo", "Boxed word" } },
-        new Piece { Id = "rm.room", Name = "Wall", Looks = new[] { "amber", "night", "sage", "rose", "cream" }, Says = new[] { "Amber", "Night blue", "Sage green", "Rose", "Cream" } },
+        new Piece { Id = "rm.room", Name = "Wall", Looks = new[] { "amber", "auto", "night", "sage", "rose", "cream" }, Says = new[] { "Amber", "By the hour", "Night blue", "Sage green", "Rose", "Cream" } },
         new Piece { Id = "rm.table", Name = "Table", Looks = new[] { "walnut", "oak", "black", "white" }, Says = new[] { "Walnut", "Oak", "Black", "White" } } };
     static IEnumerable<Piece> Here { get { return All.Where(p => p.Id[0] == (Stage.Room ? 'r' : 's')); } } static bool Fixed(Piece p) { return p.Id == "rm.room" || p.Id == "rm.table"; }   // the wall and the table stay where they are
 

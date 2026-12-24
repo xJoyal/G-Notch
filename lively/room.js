@@ -94,12 +94,13 @@ function look(e) {   // a piece got another style: draw it anew
 function fill(e) { const d = now.title ? now : recent[0] || now; for (const i of e.querySelectorAll('img.art')) if (d.art) i.src = d.art; else i.removeAttribute('src'); for (const [s, v] of [['.t', d.title], ['.a', d.artist]]) for (const i of e.querySelectorAll(s)) i.textContent = v || ''; const pic = q(e, '.lastpic'), r = recent.filter(s => s.art)[1]; if (pic) if (r) pic.src = r.art; else if (now.art) pic.src = now.art; }
 // where everything stands: the light goes out from the lamp, and shadows fall away from it
 function place(layout) {
-  const st = layout && layout.stage, L = layout && layout.looks || {}; if (!host || !st) return; const [a, b, c] = ROOM[L.room] || ROOM.amber, there = L.lamp !== 'off', on = there && !L.dark;
-  host.style.setProperty('--w1', a); host.style.setProperty('--w2', b); host.style.setProperty('--w3', c); host.style.setProperty('--ink', L.room === 'cream' ? '#5a3a22' : '#fff0d4'); if (host.dataset.table !== L.table) { host.dataset.table = L.table; wood(q(host, '.rtable'), L.table); }
+  kept = layout; const st = layout && layout.stage, L = layout && layout.looks || {}; if (!host || !st) return; const hour = new Date().getHours(), wall = L.room === 'auto' ? hour >= 6 && hour < 10 ? 'cream' : hour < 6 || hour >= 20 ? 'night' : hour < 16 ? 'sage' : 'amber' : L.room, [a, b, c] = ROOM[wall] || ROOM.amber, there = L.lamp !== 'off', on = there && !L.dark;
+  host.style.setProperty('--w1', a); host.style.setProperty('--w2', b); host.style.setProperty('--w3', c); host.style.setProperty('--ink', wall === 'cream' ? '#5a3a22' : '#fff0d4'); if (host.dataset.table !== L.table) { host.dataset.table = L.table; wood(q(host, '.rtable'), L.table); }
   lights = { x: st.lamp.x * 100 + 5.500 * st.lamp.s, y: st.lamp.y * 100 * innerHeight / innerWidth + 9.500 * st.lamp.s, on: on ? 1 : 0 }; host.style.setProperty('--lx', (there ? lights.x : 50) + 'vw'); host.style.setProperty('--ly', (there ? lights.y : 12) + 'vw'); host.classList.toggle('dim', !on);
   const mine = q(host, '.ownpic'); if (mine && L.own && mine.dataset.of !== L.own) { mine.dataset.of = L.own; mine.src = 'room-own.jpg?' + L.own; }
   for (const e of host.querySelectorAll('.pl')) { const z = q(e, '.cast'); e.style.zIndex = e.classList.contains('onwall') ? 1 : Math.round(20 + (st[e.dataset.p].y * innerHeight + e.offsetHeight * st[e.dataset.p].s) / innerHeight * 60); if (!z) continue; const dx = st[e.dataset.p].x * 100 + e.offsetWidth / innerWidth * 50 * st[e.dataset.p].s - lights.x; z.style.transform = e.classList.contains('onwall') ? `translate(${Math.max(-1.400, Math.min(1.400, dx * .05))}vw,.9vw)` : `translateX(${Math.max(-2.600, Math.min(2.600, dx * .06))}vw)`; }
 }
+let kept = null, hourly = 0;
 function start(box, layout) { host = q(box, '.rkroom'); host.dataset.table = ''; armed = calm = last = ''; place(layout); }
 function songs(R) { recent = R || []; if (!host) return; const e = q(host, '.rk-pile'); if (e && q(e, '.recs')) pile(e, recent); for (const f of host.querySelectorAll('.pl')) fill(f); }
 // a new song: the cover that stood there flies over to the pile
@@ -116,7 +117,8 @@ function drawArm(e) {
   set('.al', `M${top} L${f(m[0])} ${f(m[1])} L${f(t[0])} ${f(t[1])}`); set('.ah', `M${f(t[0] + (m[0] - t[0]) * .32)} ${f(t[1] + (m[1] - t[1]) * .32)} L${f(t[0])} ${f(t[1])}`); set('.aw', `M${top} L${f(k[0])} ${f(k[1])}`); set('.as', `M${J[0]} 48 L${f(t[0] + 2 + lift * 3)} ${f(t[1] + 4 + lift * 8)}`);
 }
 function frame(t, b, p, m, sky) {
-  if (!host) return; if (m.title + m.art !== last) { last = m.title + m.art; song(m); } const dt = Math.min(.1, (t - was) / 1000 || 0); was = t; const plays = !!(m.on && m.playing), e = q(host, '.rk-deck');
+  if (!host) return; if (t - hourly > 60000) { hourly = t; if (kept && kept.looks && kept.looks.room === 'auto') place(kept); }   // the wall goes with the hour
+  if (m.title + m.art !== last) { last = m.title + m.art; song(m); } const dt = Math.min(.1, (t - was) / 1000 || 0); was = t; const plays = !!(m.on && m.playing), e = q(host, '.rk-deck');
   sv += (((plays ? 1 : 0) - speed) * 9 - sv * 5) * dt; speed += sv * dt; const disc = q(e, '.disc'); if (disc && Math.abs(speed) > .002) { spin = (spin + speed * 200 * dt) % 360; disc.style.transform = `rotate(${spin.toFixed(2)}deg)`; }
   const down = plays || m.on && p > 0 && m.dur > 0, goal = down ? turnTo(80 - 46 * Math.max(0, Math.min(1, p / (m.dur || 1)))) : REST; av += ((goal - arm) * 40 - av * 11) * dt; arm += av * dt; lift += ((plays && Math.abs(goal - arm) < .02 ? 0 : 1) - lift) * Math.min(1, dt * 6); const key = arm.toFixed(3) + lift.toFixed(2); if (disc && key !== armed) { armed = key; drawArm(e); }
   const led = q(e, '.led'); if (led) led.style.fill = plays ? '#ff5a3c' : '#5a2a20';

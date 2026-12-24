@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.63
+
+#### Added
+
+- **Touchpad control knows a tick.** Hold the key and draw one: it plays or pauses, or does whatever you choose, beside the circle.
+- **Record room by the hour.** The wall can change through the day: cream in the morning, green by day, amber in the evening, blue at night. Right-click the wall, **Wall**, **By the hour**.
+
 ### v3.62
 
 #### Added

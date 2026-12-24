@@ -30,6 +30,7 @@ Turn it on in **Settings > Shortcuts > Touchpad control**, then hold **Right Ctr
 | **Bottom edge** | Moves through the video or song |
 | **Top edge** | Four buttons: screenshot, dark mode, play, mute |
 | **A drawn circle** | Standby |
+| **A drawn tick** | Play or pause |
 
 The cursor stands still while the key is down. It needs a precision touchpad, which most Windows laptops have.
 

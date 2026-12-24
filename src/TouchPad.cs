@@ -26,6 +26,8 @@ static class PadControl
     public static string[] Top { get { var p = Settings.Get("pad.top", "shot,dark,play,mute").Split(','); return Enumerable.Range(0, 4).Select(i => i < p.Length ? Act(p[i]).Id : "").ToArray(); } }
     public static string Circle { get { return Act(Settings.Get("pad.circle", "standby")).Id; } }
 
+    public static string Tick { get { return Act(Settings.Get("pad.tick", "play")).Id; } }
+
     // ---- where a finger is, and what it means. All from 0 to 1: x to the right, y down ----
     internal const double Side = .13, Rim = .19;
     internal static string Zone(double x, double y) { return y < Rim && x > .04 && x < .96 ? "top" : x < Side ? "left" : x > 1 - Side ? "right" : y > 1 - Rim ? "bottom" : "middle"; }
@@ -34,6 +36,13 @@ static class PadControl
     {
         if (p.Count < 12) return false; double x0 = p.Min(q => q.X), x1 = p.Max(q => q.X), y0 = p.Min(q => q.Y), y1 = p.Max(q => q.Y), w = x1 - x0, h = y1 - y0; if (Math.Min(w, h) < .10 || w / h > 2.2 || h / w > 2.2 || (p[0] - p[p.Count - 1]).Length > .45 * Math.Max(w, h)) return false;
         var c = new Point((x0 + x1) / 2, (y0 + y1) / 2); double turn = 0, was = Math.Atan2(p[0].Y - c.Y, p[0].X - c.X); foreach (var q in p.Skip(1)) { double a = Math.Atan2(q.Y - c.Y, q.X - c.X), d = a - was; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; turn += d; was = a; } return Math.Abs(turn) > 5.0 && Math.Abs(turn) < 8.5;
+    }
+
+    // a drawn tick: down to the right, then up again further than it came, in one go
+    internal static bool Ticked(IList<Point> p)
+    {
+        if (p.Count < 8 || Round(p)) return false; int low = 0; for (int i = 1; i < p.Count; i++) if (p[i].Y > p[low].Y) low = i; var a = p[0]; var z = p[p.Count - 1]; var m = p[low]; if (low < p.Count * .1 || low > p.Count * .85) return false;
+        return m.Y - a.Y > .08 && m.Y - z.Y > .16 && m.Y - z.Y > (m.Y - a.Y) * .9 && m.X > a.X + .02 && z.X > m.X + .06 && p.Skip(low).Zip(p.Skip(low + 1), (q, r) => r.Y - q.Y).All(d => d < .03);
     }
 
     // ---- the key ----
@@ -70,6 +79,7 @@ static class PadControl
         if (s == "brightness" && bright >= 0 && moved >= .02) { int v = (int)Math.Round(bright * 100); System.Threading.Tasks.Task.Run(() => Brightness.Set(v)); } if (s == "scrub" && lit && moved >= .02) Media.Seek(song + TimeSpan.FromSeconds((last.X - first.X) / .8 * 90));
         if (z == "top" && moved < .09 && (DateTime.UtcNow - down).TotalSeconds < .8) { int i = Math.Max(0, Math.Min(3, (int)((first.X - .04) / .92 * 4))); if (glow != null) glow.Press(i); Run(Top[i]); }
         else if (z == "middle" && Round(path)) { if (glow != null) glow.Press(4); Run(Circle); }
+        else if (z == "middle" && Ticked(path)) { if (glow != null) glow.Press(5); Run(Tick); }
     }
     static void Run(string id) { try { Act(id).Open(); } catch (Exception e) { App.Log("touchpad " + id + ": " + e.Message); } }
     internal static void Try(string what) { var n = what.Split(' '); if (n[0] == "begin") { zone = null; glow = new PadGlow(1.62); glow.Show(); bright = -1; } else if (n[0] == "end") End(); else if (n[0] == "up") Lift(); else Touch(double.Parse(n[0], System.Globalization.CultureInfo.InvariantCulture), double.Parse(n[1], System.Globalization.CultureInfo.InvariantCulture)); }   // for tests, without a finger
@@ -79,15 +89,15 @@ static class PadControl
     {
         p.Children.Add(global::Set.Head("Touchpad control")); var c = global::Set.Card(p); if (!there && (there = Fingers.Found)) Sync();   // one that was plugged in since
         if (!there) { global::Set.Row(c, "Needs a precision touchpad", "This PC has none that Windows can read finger by finger.", null); return; }
-        global::Set.SwitchRow(c, "Hold a key and use the touchpad's edges", "Slide along an edge for volume, brightness or the video, tap the buttons along the top, or draw a circle. Let go of the key and it is an ordinary touchpad again.", "pad.on", Settings.Bool("pad.on", false));
+        global::Set.SwitchRow(c, "Hold a key and use the touchpad's edges", "Slide along an edge for volume, brightness or the video, tap the buttons along the top, or draw a circle or a tick. Let go of the key and it is an ordinary touchpad again.", "pad.on", Settings.Bool("pad.on", false));
         global::Set.Row(c, "The key to hold", "It still works in shortcuts with other keys.", global::Set.Choice(KeyNames, Math.Max(0, Array.IndexOf(Keys, (int)Settings.Num("pad.key", 0xA3))), i => Settings.Set("pad.key", Keys[i].ToString())));
         global::Set.Row(c, "What each part does", "Click a part of the touchpad to change it.", null); var pic = new PadPicture { Width = 420, Height = 262, Margin = new Thickness(16, 2, 16, 18), Cursor = Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Center }; c.Children.Add(pic);
         pic.MouseMove += (s, e) => { var q = e.GetPosition(pic); pic.Finger = new Point(q.X / pic.ActualWidth, q.Y / pic.ActualHeight); pic.Zone = Zone(pic.Finger.X, pic.Finger.Y); pic.InvalidateVisual(); }; pic.MouseLeave += (s, e) => { pic.Zone = null; pic.InvalidateVisual(); };
         pic.MouseLeftButtonUp += (s, e) =>
         {
-            string part = pic.Hit(e.GetPosition(pic)); double z = Scr.K; var at = System.Windows.Forms.Control.MousePosition; bool edge = part == "left" || part == "right" || part == "bottom"; var m = new PopMenu(at.X / z, at.Y / z + 6) { Down = true }.Header(edge ? "The " + part + " edge" : part == "middle" ? "Drawing a circle" : "Button " + (part[3] - '0' + 1)); Action<string, string> put = (k, v) => { Settings.Set(k, v); pic.InvalidateVisual(); };
+            string part = pic.Hit(e.GetPosition(pic)); double z = Scr.K; var at = System.Windows.Forms.Control.MousePosition; bool edge = part == "left" || part == "right" || part == "bottom"; var m = new PopMenu(at.X / z, at.Y / z + 6) { Down = true }.Header(edge ? "The " + part + " edge" : part == "middle" ? "Drawing a circle" : part == "tick" ? "Drawing a tick" : "Button " + (part[3] - '0' + 1)); Action<string, string> put = (k, v) => { Settings.Set(k, v); pic.InvalidateVisual(); };
             if (edge) for (int i = 0; i < Slides.Length; i++) { string v = Slides[i]; m.Item(v == Slide(part) ? "\uE73E" : v == "" ? "\uE711" : PadPicture.Glyph(v), SlideNames[i], () => put("pad." + part, v)); }
-            else { string now = part == "middle" ? Circle : Top[part[3] - '0']; foreach (var a in Acts) { string v = a.Id; m.Item(v == now ? "\uE73E" : a.Glyph, a.Name, () => { if (part == "middle") put("pad.circle", v); else { var t = Top; t[part[3] - '0'] = v; put("pad.top", string.Join(",", t)); } }); } } m.Show();
+            else { string now = part == "middle" ? Circle : part == "tick" ? Tick : Top[part[3] - '0']; foreach (var a in Acts) { string v = a.Id; m.Item(v == now ? "\uE73E" : a.Glyph, a.Name, () => { if (part == "middle") put("pad.circle", v); else if (part == "tick") put("pad.tick", v); else { var t = Top; t[part[3] - '0'] = v; put("pad.top", string.Join(",", t)); } }); } } m.Show();
         };
     }
 
@@ -146,7 +156,7 @@ class Fingers : IDisposable
 class PadPicture : FrameworkElement
 {
     public static readonly Color Teal = Color.FromRgb(0x2B, 0xE8, 0xC8), Gold = Color.FromRgb(0xFF, 0xD0, 0x3A), Fire = Color.FromRgb(0xFF, 0x7A, 0x38), Green = Color.FromRgb(0x4A, 0xE8, 0x6E), Ice = Color.FromRgb(0xC8, 0xD8, 0xFF);
-    public string Zone; public Point Finger; public List<Point> Path_ = new List<Point>(); public double[] Flash = new double[5]; public double Sweep = 1;
+    public string Zone; public Point Finger; public List<Point> Path_ = new List<Point>(); public double[] Flash = new double[6]; public double Sweep = 1;
     static Pen P(Color c, double a, double w) { return new Pen(Mat.S(Color.FromArgb((byte)(255 * Math.Max(0, Math.Min(1, a))), c.R, c.G, c.B)), w) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }; }
     static void Lit(DrawingContext g, Rect r, Color c, double hot, string glyph, string name, double part)
     {
@@ -156,7 +166,7 @@ class PadPicture : FrameworkElement
     static void Text(DrawingContext g, string s, double size, Point at, Color c, bool icon) { var t = new FormattedText(s, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(new FontFamily(icon ? "Segoe Fluent Icons, Segoe MDL2 Assets" : "Segoe UI Variable, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), size, Mat.S(c), 1); g.DrawText(t, new Point(at.X - t.Width / 2, at.Y - t.Height / 2)); }
     public static string Glyph(string slide) { return slide == "volume" ? "\uE767" : slide == "brightness" ? "\uE706" : slide == "scrub" ? "\uE916" : ""; }
     // which part lies under a point of the picture: left, right, bottom, middle, or top0 to top3
-    public string Hit(Point p) { string z = PadControl.Zone(p.X / ActualWidth, p.Y / ActualHeight); return z == "top" ? "top" + Math.Max(0, Math.Min(3, (int)((p.X / ActualWidth - .04) / .92 * 4))) : z; }
+    public string Hit(Point p) { string z = PadControl.Zone(p.X / ActualWidth, p.Y / ActualHeight); return z == "top" ? "top" + Math.Max(0, Math.Min(3, (int)((p.X / ActualWidth - .04) / .92 * 4))) : z == "middle" && p.X > ActualWidth / 2 ? "tick" : z; }
     protected override void OnRender(DrawingContext g)
     {
         double w = ActualWidth, h = ActualHeight, s = Math.Max(0, Math.Min(1, Sweep)), sw = w * PadControl.Side, rh = h * PadControl.Rim, m = 7; if (w < 40) return; var all = new Rect(0, 0, w, h);
@@ -164,7 +174,7 @@ class PadPicture : FrameworkElement
         string l = PadControl.Slide("left"), r = PadControl.Slide("right"), b = PadControl.Slide("bottom"); double y0 = rh + m * 1.4, yh = h - rh - m * 2.4;
         Lit(g, new Rect(m, y0, sw - m * 1.6, yh), Gold, hot("left"), Glyph(l), "", l.Length > 0 ? k : .25 * k); Lit(g, new Rect(w - sw + m * .6, y0, sw - m * 1.6, yh), Teal, hot("right"), Glyph(r), "", r.Length > 0 ? k : .25 * k); Lit(g, new Rect(sw + m * .4, h - rh + m * .4, w - 2 * sw - m * .8, rh - m * 1.4), Green, hot("bottom"), Glyph(b), "", b.Length > 0 ? k : .25 * k);
         var top = PadControl.Top; double cw = (w * .92) / 4; for (int i = 0; i < 4; i++) { var a = PadControl.Act(top[i]); bool here = Zone == "top" && (int)Math.Max(0, Math.Min(3, (Finger.X - .04) / .92 * 4)) == i; Lit(g, new Rect(w * .04 + cw * i + 3, m, cw - 6, rh - m), Fire, Math.Max(here ? .8 : 0, Flash[i]), top[i].Length > 0 ? a.Glyph : "", "", top[i].Length > 0 ? k : .25 * k); }
-        var c = PadControl.Act(PadControl.Circle); double cx = w / 2, cy = (rh + h - rh) / 2 + 2, cr = Math.Min(w, h) * .155; if (Path_.Count < 2) { var ring = new EllipseGeometry(new Point(cx, cy), cr, cr); g.DrawGeometry(null, new Pen(Mat.S(Color.FromArgb((byte)(110 * k + 120 * Flash[4]), Ice.R, Ice.G, Ice.B)), 1.8) { DashStyle = new DashStyle(new double[] { 2.2, 2.6 }, 0) }, ring); if (Flash[4] > 0) for (int i = 4; i > 0; i--) g.DrawGeometry(null, P(Ice, .12 * Flash[4], i * 5), ring); if (c.Id.Length > 0) Text(g, c.Glyph, 16, new Point(cx, cy), Color.FromArgb((byte)(200 * k), 255, 255, 255), true); }
+        var c = PadControl.Act(PadControl.Circle); double cx = w * .36, cy = (rh + h - rh) / 2 + 2, cr = Math.Min(w, h) * .155; if (Path_.Count < 2) { var ring = new EllipseGeometry(new Point(cx, cy), cr, cr); g.DrawGeometry(null, new Pen(Mat.S(Color.FromArgb((byte)(110 * k + 120 * Flash[4]), Ice.R, Ice.G, Ice.B)), 1.8) { DashStyle = new DashStyle(new double[] { 2.2, 2.6 }, 0) }, ring); if (Flash[4] > 0) for (int i = 4; i > 0; i--) g.DrawGeometry(null, P(Ice, .12 * Flash[4], i * 5), ring); if (c.Id.Length > 0) Text(g, c.Glyph, 16, new Point(cx, cy), Color.FromArgb((byte)(200 * k), 255, 255, 255), true); var v = PadControl.Act(PadControl.Tick); double tx = w * .64; var mark = Geometry.Parse(string.Format(System.Globalization.CultureInfo.InvariantCulture, "M{0:0.#},{1:0.#} L{2:0.#},{3:0.#} L{4:0.#},{5:0.#}", tx - cr * .95, cy + cr * .1, tx - cr * .35, cy + cr * .8, tx + cr * .95, cy - cr * .8)); g.DrawGeometry(null, new Pen(Mat.S(Color.FromArgb((byte)(110 * k + 120 * Flash[5]), Ice.R, Ice.G, Ice.B)), 1.8) { DashStyle = new DashStyle(new double[] { 2.2, 2.6 }, 0), LineJoin = PenLineJoin.Round }, mark); if (Flash[5] > 0) for (int i = 4; i > 0; i--) g.DrawGeometry(null, P(Ice, .12 * Flash[5], i * 5), mark); if (v.Id.Length > 0) Text(g, v.Glyph, 16, new Point(tx + cr * .55, cy + cr * .55), Color.FromArgb((byte)(200 * k), 255, 255, 255), true); }
         if (Zone == null) return; var f = new Point(Finger.X * w, Finger.Y * h); if (Zone == "middle" && Path_.Count > 1) { var geo = new StreamGeometry(); using (var o = geo.Open()) { o.BeginFigure(new Point(Path_[0].X * w, Path_[0].Y * h), false, false); o.PolyLineTo(Path_.Skip(1).Select(q => new Point(q.X * w, q.Y * h)).ToList(), true, true); } g.DrawGeometry(null, P(Ice, .10, 16), geo); g.DrawGeometry(null, P(Ice, .22, 9), geo); g.DrawGeometry(null, P(Colors.White, .95, 3.2), geo); }
         g.DrawEllipse(new RadialGradientBrush(Color.FromArgb(210, 255, 255, 255), Color.FromArgb(0, 255, 255, 255)), null, f, 19, 19);
     }
@@ -176,7 +186,7 @@ class PadGlow : Window
     public PadGlow(double wide)
     {
         UI.Overlay(this, true); Title = "Touchpad"; IsHitTestVisible = false; pic.Width = 400; pic.Height = 400 / wide; pic.Margin = new Thickness(40); pic.RenderTransformOrigin = new Point(.5, 1); pic.RenderTransform = new ScaleTransform(1, 1); Content = pic; Width = 480; Height = pic.Height + 80; Left = Scr.Mid - Width / 2; Top = Scr.B - Height - 26; SourceInitialized += (s, e) => Native.MakeClickThrough(new WindowInteropHelper(this).Handle);
-        run = new SpringRun(dt => { double to = gone ? 0 : 1; v += ((to - seen) * 260 - v * 24) * dt; seen += v * dt; for (int i = 0; i < 5; i++) pic.Flash[i] = Math.Max(0, pic.Flash[i] - dt * 2.2); pic.Sweep = seen; Put(); bool on = Math.Abs(to - seen) + Math.Abs(v) * .02 > .004 || pic.Flash.Any(q => q > 0); if (gone && seen < .03) { Close(); return false; } return on; }); if (Motions.Any) { Put(); Loaded += (s, e) => run.Go(); } else { seen = 1; Put(); } Closed += (s, e) => run.Stop();
+        run = new SpringRun(dt => { double to = gone ? 0 : 1; v += ((to - seen) * 260 - v * 24) * dt; seen += v * dt; for (int i = 0; i < 6; i++) pic.Flash[i] = Math.Max(0, pic.Flash[i] - dt * 2.2); pic.Sweep = seen; Put(); bool on = Math.Abs(to - seen) + Math.Abs(v) * .02 > .004 || pic.Flash.Any(q => q > 0); if (gone && seen < .03) { Close(); return false; } return on; }); if (Motions.Any) { Put(); Loaded += (s, e) => run.Go(); } else { seen = 1; Put(); } Closed += (s, e) => run.Stop();
     }
     void Put() { double o = Math.Max(0, Math.Min(1, seen)); pic.Opacity = o; var z = (ScaleTransform)pic.RenderTransform; z.ScaleX = z.ScaleY = .82 + .18 * seen; pic.InvalidateVisual(); }
     public void At(string zone, Point p, List<Point> path) { pic.Zone = zone; pic.Finger = p; pic.Path_ = path == null ? new List<Point>() : path; int t = Environment.TickCount; if (zone == null || t - calm > 14) { calm = t; pic.InvalidateVisual(); } }
