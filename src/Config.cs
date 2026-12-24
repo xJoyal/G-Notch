@@ -298,7 +298,7 @@ class ConfigWindow : Window
         var area = new DockPanel { Margin = new Thickness(18) }; DockPanel.SetDock(wheel, System.Windows.Controls.Dock.Left); area.Children.Add(wheel); area.Children.Add(right); Set.Add(c, area);
         p.Children.Add(Set.Note("Move over the wheel to try a colour everywhere, click to keep it. It is used by the notch, dock, panels, desktop clock, music, lyrics, this window" + (Wallpaper.On ? " and Windows' accent colour." : ".")));
 
-        p.Children.Add(Set.Head("Day and night")); c = Set.Card(p); c.Children.Add(new DayNight(DarkMode.On, night => { if (DarkMode.On != night) DarkMode.On = night; }) { Margin = new Thickness(4) });
+        p.Children.Add(Set.Head("Day and night")); c = Set.Card(p); Set.Row(c, "Day or night", "Light or dark for Windows and your apps.", new DayNight(DarkMode.On, night => { if (DarkMode.On != night) DarkMode.On = night; }));
         Set.Row(c, "Dark mode by itself", "From sunset to sunrise where your weather is, or from 7 PM to 7 AM. Change it by hand and it stays so until the next switch.", Set.Choice(new[] { "Off", "Sunset", "7 to 7" }, AutoDark.Mode, n => AutoDark.Mode = n));
 
         Set.Row(c, "Evening light", "Warmer after sunset, and darker than the screen can go by itself.", Set.Button("Choose", () => App.Open(new EveningPanel())));

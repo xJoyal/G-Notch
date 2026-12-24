@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.02
+
+#### Changed
+
+- **Germu runs, as a whole dog.** The little game showed a glowing face on a body. Now she gallops from the side: legs with joints, a back that bends with every leap, ears, tongue and tail in the wind. She stretches in a jump, is glad about a bone, and sees stars after a bump.
+- **Day or night** in Appearance is a small switch in a row, like the options beside it.
+
 ### v4.01
 
 #### Added

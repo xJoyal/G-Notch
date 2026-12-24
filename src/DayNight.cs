@@ -7,17 +7,18 @@ using System.Windows.Media;
 // Light and dark, as day and night: a drop of glass slides over, the sun in it goes behind the moon until only a gold ring is left, and comes out as a crescent, while the light on the cloth behind goes with it.
 class DayNight : FrameworkElement
 {
-    const double H = 176, PW = 236, PH = 92, KW = 100; double p, from, t; int to; bool down, moved; double grab; readonly SpringRun run; Action<bool> pick;
+    const double H = 176, PW = 236, PH = 92, KW = 100, Z = .4;   // Z: drawn large and shown this small, as the other switches
+     double p, from, t; int to; bool down, moved; double grab; readonly SpringRun run; Action<bool> pick;
     public DayNight(bool night, Action<bool> pick)
     {
-        this.pick = pick; to = night ? 1 : 0; p = to; Height = H; Cursor = Cursors.Hand; Focusable = true; FocusVisualStyle = null; Say(); ToolTip = "Day and night"; run = new SpringRun(Step); Unloaded += (s, e) => run.Stop(); GotKeyboardFocus += (s, e) => InvalidateVisual(); LostKeyboardFocus += (s, e) => InvalidateVisual();
-        MouseLeftButtonDown += (s, e) => { double x = e.GetPosition(this).X; if (Math.Abs(x - ActualWidth / 2) > PW / 2 + 10) return; run.Stop(); down = true; moved = false; grab = x - Knob; CaptureMouse(); e.Handled = true; };
-        MouseMove += (s, e) => { if (!down) return; double q = (e.GetPosition(this).X - grab - Left_) / Way; if (Math.Abs(q - p) * Way > 3) moved = true; if (!moved) return; p = Math.Max(0, Math.Min(1, q)); InvalidateVisual(); };
+        this.pick = pick; to = night ? 1 : 0; p = to; Width = (PW + 8) * Z; Height = (PH + 6) * Z; Cursor = Cursors.Hand; Focusable = true; FocusVisualStyle = null; Say(); ToolTip = "Day and night"; run = new SpringRun(Step); Unloaded += (s, e) => run.Stop(); GotKeyboardFocus += (s, e) => InvalidateVisual(); LostKeyboardFocus += (s, e) => InvalidateVisual();
+        MouseLeftButtonDown += (s, e) => { double x = e.GetPosition(this).X / Z; if (Math.Abs(x - ActualWidth / Z / 2) > PW / 2 + 10) return; run.Stop(); down = true; moved = false; grab = x - Knob; CaptureMouse(); e.Handled = true; };
+        MouseMove += (s, e) => { if (!down) return; double q = (e.GetPosition(this).X / Z - grab - Left_) / Way; if (Math.Abs(q - p) * Way > 3) moved = true; if (!moved) return; p = Math.Max(0, Math.Min(1, q)); InvalidateVisual(); };
         MouseLeftButtonUp += (s, e) => { if (!down) return; down = false; ReleaseMouseCapture(); Go(moved ? (p > .5 ? 1 : 0) : 1 - to); }; LostMouseCapture += (s, e) => { if (down) { down = false; Go(p > .5 ? 1 : 0); } }; KeyDown += (s, e) => { if (e.Key == Key.Space || e.Key == Key.Enter) { Go(1 - to); e.Handled = true; } };
     }
     internal double At { set { p = value; InvalidateVisual(); } }   // for pictures
     void Say() { System.Windows.Automation.AutomationProperties.SetName(this, to == 1 ? "Night, dark mode is on" : "Day, light mode is on"); }
-    double Left_ { get { return ActualWidth / 2 - PW / 2 + 4 + KW / 2; } } double Way { get { return PW - 8 - KW; } } double Knob { get { return Left_ + Way * p; } }
+    double Left_ { get { return ActualWidth / Z / 2 - PW / 2 + 4 + KW / 2; } } double Way { get { return PW - 8 - KW; } } double Knob { get { return Left_ + Way * p; } }
     void Go(int side) { to = side; from = p; t = 0; Say(); if (!Motions.Full) { p = to; InvalidateVisual(); Done(); return; } run.Go(); }
     bool Step(double dt) { t += dt; p = Path(from, to, t); InvalidateVisual(); if (t < 1.5) return true; p = to; Done(); return false; }
     void Done() { bool night = to == 1; Task.Run(() => pick(night)); }   // Windows and every open app repaint now, which takes a moment: not on this thread, and not before the end
@@ -31,7 +32,7 @@ class DayNight : FrameworkElement
     static Color C(uint c) { return Color.FromArgb((byte)(c >> 24), (byte)(c >> 16), (byte)(c >> 8), (byte)c); }
     protected override void OnRender(DrawingContext g)
     {
-        double w = ActualWidth; if (w < 260) return; double night = S(.14, .44, p), day = 1 - night; Func<uint, uint, Color> mix = (a, b) => Mix(C(a), C(b), night); double cx = w / 2, cy = H / 2, kx = Knob; g.PushClip(new RectangleGeometry(new Rect(0, 0, w, H), 14, 14));
+        double w = ActualWidth / Z; if (w < PW) return; double night = S(.14, .44, p), day = 1 - night; Func<uint, uint, Color> mix = (a, b) => Mix(C(a), C(b), night); double cx = w / 2, cy = H / 2, kx = Knob; g.PushTransform(new ScaleTransform(Z, Z)); g.PushTransform(new TranslateTransform(0, (PH + 6 - H) / 2)); g.PushClip(new RectangleGeometry(new Rect(cx - PW / 2 - 2, cy - PH / 2 - 2, PW + 4, PH + 4), PH / 2 + 2, PH / 2 + 2));
         // cloth: folds of light, one from the upper left, one to the upper right, one from below
         g.DrawRectangle(new LinearGradientBrush(mix(0xFFFBF6F2, 0xFF08080B), mix(0xFFCFC5BC, 0xFF16120F), 68), null, new Rect(0, 0, w, H)); var lamp = new RadialGradientBrush(mix(0x90FFFFFF, 0x2E8A6A50), mix(0x00FFFFFF, 0x008A6A50)) { MappingMode = BrushMappingMode.Absolute, Center = new Point(kx, cy), GradientOrigin = new Point(kx, cy), RadiusX = 250, RadiusY = 170 }; g.DrawRectangle(lamp, null, new Rect(0, 0, w, H));
         Func<double, double> X = v => cx + v; Action<Point, Point, Point, Point, Point> fold = (a, b, c, d, shade) =>
