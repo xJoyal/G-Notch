@@ -8,7 +8,7 @@ All changes to G-Notch, newest first, grouped by date.
 
 #### Fixed
 
-- **No more white flash when a window goes into the dock or comes out of it.** The canvas the genie, dust, snow and fire are drawn on was white over the whole screen for one or two pictures, until it had painted itself. Now it paints first and appears then.
+- **No more white flash when a window goes into the dock or comes out of it.** The canvas the genie, dust, snow and fire are drawn on was white over the whole screen for one or two pictures, until it had painted itself. Now it paints first and appears then; the same for confetti, fireworks, thrown windows and title cards.
 
 #### Changed
 

@@ -25,13 +25,11 @@ class Flurry : Form
     protected override bool ShowWithoutActivation { get { return true; } } protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x80000 | 0x20 | 0x80 | 0x8 | 0x08000000; return p; } }   // layered, clicks go through, no Alt+Tab, on top, never active
     protected override void Dispose(bool all) { if (dc != IntPtr.Zero) { DeleteDC(dc); DeleteObject(bmp); dc = bmp = IntPtr.Zero; pinned.Free(); } base.Dispose(all); }
 
-    // a new window is white until it has painted itself for the first time: it does that while nobody can see it, and only then comes to sight
-    public void Appear(Action first) { Seen = 0; Show(); Begin(); if (first != null) first(); End(); Invalidate(); Update(); Seen = 1; Begin(); if (first != null) first(); End(); }
     // the same place in the corner as Zoom.Look, for the window dust and genies are drawn in
-    internal static void Look(bool old)
+    internal static void Look()
     {
         var r = new System.Drawing.Rectangle(Scr.Px.Right - 60, Scr.Px.Top + 300, 40, 40); Func<double> light = () => { using (var b = new System.Drawing.Bitmap(40, 40)) { using (var g = System.Drawing.Graphics.FromImage(b)) g.CopyFromScreen(r.Location, System.Drawing.Point.Empty, r.Size); double sum = 0; for (int y = 0; y < 40; y += 4) for (int x = 0; x < 40; x += 4) { var c = b.GetPixel(x, y); sum += (c.R + c.G + c.B) / 3.0; } return sum / 100; } };
-        double was = light(); var f = new Flurry(r); if (old) { f.Seen = 1; f.Show(); f.Begin(); f.End(); } else f.Appear(null); string all = ""; int n = 0; EventHandler tick = null; tick = (s, e) => { n++; all += " " + light().ToString("0"); f.Begin(); f.End(); if (n < 10) return; CompositionTarget.Rendering -= tick; f.Dispose(); App.Log("canvas, " + (old ? "old" : "new") + ": before " + was.ToString("0") + ", then" + all); }; CompositionTarget.Rendering += tick;
+        double was = light(); var f = new Flurry(r); f.Seen = 1; f.Show(); f.Begin(); f.End(); string all = ""; int n = 0; EventHandler tick = null; tick = (s, e) => { n++; all += " " + light().ToString("0"); f.Begin(); f.End(); if (n < 10) return; CompositionTarget.Rendering -= tick; f.Dispose(); App.Log("canvas: before " + was.ToString("0") + ", then" + all); }; CompositionTarget.Rendering += tick;
     }
 
     public void Touch(int[] r) { if (r != null) were.Add(r); }   // drawn into the page from outside
@@ -92,8 +90,9 @@ class Flurry : Form
     }
     public void End()
     {
-        old.AddRange(were); double now = Math.Max(0, Math.Min(1, Seen)); if (shown != now) { shown = now; SetLayeredWindowAttributes(Handle, 0, (byte)(255 * now), 2); }
+        old.AddRange(were); double now = Math.Max(0, Math.Min(1, Seen));
         uint few = GdiSetBatchLimit(1000); var to = GetDC(Handle); foreach (var r in Patches(old, 160)) for (int l = r[0]; l < r[2]; l += 160) { int n = Math.Min(160, r[2] - l), t, d; if (Fresh(pinned.AddrOfPinnedObject(), bits, w, l, r[1], n, r[3], out t, out d)) BitBlt(to, l, t, n, d - t, dc, l, t, 0xCC0020); } ReleaseDC(Handle, to); GdiSetBatchLimit(few);
+        if (shown != now) { if (shown < 0) { Invalidate(); Update(); } shown = now; SetLayeredWindowAttributes(Handle, 0, (byte)(255 * now), 2); }   // a new window is white until it has painted itself once: only then it comes to sight
     }
     internal static Sprite Make(double hw, double hh, double k, Action<DrawingContext> draw) { int n = Math.Max(2, (int)Math.Ceiling(hw * 2 * k)), m = Math.Max(2, (int)Math.Ceiling(hh * 2 * k)); var v = new DrawingVisual(); using (var g = v.RenderOpen()) { g.PushTransform(new MatrixTransform(k, 0, 0, k, n / 2.0, m / 2.0)); draw(g); g.Pop(); } var b = new RenderTargetBitmap(n, m, 96, 96, PixelFormats.Pbgra32); b.Render(v); var s = new Sprite { W = n, H = m, Px = new int[n * m] }; b.CopyPixels(s.Px, n * 4, 0); return s; }
     // a small drawing as a sprite: half is how far it reaches from its middle, k how many pixels a point has
