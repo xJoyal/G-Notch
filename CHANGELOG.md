@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.20
+
+#### Added
+
+- **Germu sleeps at night in the living wallpapers.** From 23:00 to 5:30 she curls up with her head on her paws; come near and she wakes. By day a butterfly visits her, in the evening a firefly: she follows it with her head and snaps at it.
+
+#### Fixed
+
+- In the *Snowy village* her old scarf no longer hangs in the air.
+
 ### v4.19
 
 #### Changed
