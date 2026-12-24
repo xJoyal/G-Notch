@@ -18,13 +18,13 @@ static class Desktops
     const string Place = @"Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops";
     static readonly object gate = new object(); static RegistryKey key; static AutoResetEvent bell; static RegisteredWaitHandle wait; static string last;
     static readonly Dictionary<string, ImageSource> pictures = new Dictionary<string, ImageSource>();   // small ones, for the cards
-    public static event Action<Card> Moved;
+    public static event Action<Card> Moved; public static string Now { get { if (last == null) using (var k = Registry.CurrentUser.OpenSubKey(Place)) last = k == null ? null : Id(k.GetValue("CurrentVirtualDesktop") as byte[]); return last; } }   // the id of the desktop you are on; null when Windows does not say
     public class Card { public int From, To; public string Name; public ImageSource[] Pictures; }
 
     public static void Start() { Sync(); Settings.Changed += Sync; }
     static void Sync()
     {
-        bool on = Settings.Enabled && Settings.Bool("desktops.on", true);
+        bool on = Settings.Enabled && (Settings.Bool("desktops.on", true) || Settings.Bool("world.each", false));
         lock (gate)
         {
             if (on == (key != null)) return;
@@ -145,7 +145,7 @@ class DeskCards : Grid
 partial class Notch
 {
     readonly DeskCards desks = new DeskCards(); bool deskOn;
-    void HearDesktops() { osd.Children.Add(desks); Desktops.Moved += ShowDesks; Closed += (s, e) => Desktops.Moved -= ShowDesks; }
+    void HearDesktops() { osd.Children.Add(desks); Action<Desktops.Card> show = c => { if (Settings.Bool("desktops.on", true)) ShowDesks(c); }; Desktops.Moved += show; Closed += (s, e) => Desktops.Moved -= show; }
     void ShowDesks(Desktops.Card c)
     {
         if (expanded || !Settings.Enabled) return; bool fresh = !deskOn || DateTime.Now >= osdUntil; NoAct(); deskOn = true; ballsOn = false; osdUntil = DateTime.Now.AddMilliseconds(1700); desks.Go(c, fresh); Recolor(desks, fg, fg2, fgA, tileB); Layout();

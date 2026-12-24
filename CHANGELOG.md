@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.37
+
+#### Added
+- **A living wallpaper for each virtual desktop:** switch on **One for each desktop** in Settings > Wallpaper and clock, choose a scene on each, and they fade as you switch.
+
 ### v3.36
 
 #### Changed
