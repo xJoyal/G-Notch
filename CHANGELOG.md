@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.25
+
+#### Added
+- **The next living wallpaper with one word or key:** `living next`, or give it, and standby, a shortcut of your own in Settings > Shortcuts.
+
+#### Changed
+- Living wallpapers fade into each other instead of jumping.
+
 ### v3.24
 
 #### Added
