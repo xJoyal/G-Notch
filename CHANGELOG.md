@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.27
+
+#### Added
+
+- **Play ball with Germu.** Click anywhere in a living wallpaper and a ball flies from there: she follows it with her eyes, snaps it out of the air, is proud of it for a moment and lets it bounce away.
+
 ### v4.26
 
 #### Fixed

@@ -90,7 +90,7 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 | `living sound` | Sea of sound | Your music | A rocket |
 | `living photo` | Your own wallpaper, alive | Your picture | Rings |
 
-- All of them move with the beat of your music. Click Germu in a scene to pet her.
+- All of them move with the beat of your music. Click Germu in a scene to pet her, or click beside her and she catches a ball.
 - `living next` takes the one after, also with a shortcut of your own. `living off` ends it.
 - `living auto` chooses by itself: another scene every day and every night, the rainy city or the snowy village when it rains or snows then, and the sea of sound while your music plays.
 - **One for each desktop** in the settings gives every virtual desktop its own scene.
