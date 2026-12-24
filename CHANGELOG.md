@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.03
+
+#### Added
+
+- **Zoomies.** Germu gallops along the top of your dock, from one side of the screen to the other, and hops on the way. Click her and she leaps for joy. Type *zoomies*; if you let her out (**Notch > Germu**), she also comes by herself now and then, and when a focus round is done. Never in full screen.
+
 ### v4.02
 
 #### Changed
