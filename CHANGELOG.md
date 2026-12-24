@@ -4,6 +4,15 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.16
+
+#### Changed
+
+- **Germu is alive in the living wallpapers.** The dark shape is now a drawn dog with joints, in the light of each scene. She wags her tail, her ears fly in the wind, she sniffs, pants, yawns, scratches behind her ear and howls at the moon. Come near with the cursor and she turns to you; click her and she jumps for joy.
+- **Five scenes are drawn anew, like the background of an animated film.** *Anime sky* has soft towering clouds over a meadow with flowers and wind in the grass. *Rainy city* is a skyline in neon rain, with a lit train that glides by. In the *Night sea* moonlit clouds stand on the horizon, foam runs up the sand, and now and then a whale leaps. The *Night train* crosses a sea as still as a mirror, by day, at sunset and at night. The *Firefly forest* has a stream, ferns and mushrooms that glow.
+- The sky takes about half the time to draw that it did.
+- A shorter README with new pictures.
+
 ### v4.15
 
 #### Changed
