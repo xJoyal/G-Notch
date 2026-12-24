@@ -8,6 +8,7 @@
 |---|---|
 | **System** | Windows 11, 64-bit |
 | **Needs** | .NET Framework 4.8 and the WebView2 runtime, both part of Windows 11 |
+| **Slow PCs** | The notch and dock need no graphics card. With four processor threads or fewer, less than 7 GB of memory or no graphics driver, **Light mode** comes on by itself. Scenes, living wallpapers and video on the desktop do want a graphics chip; one built into the processor is enough |
 | **Installer** | None. The app runs from its own folder |
 | **Administrator rights** | Not needed. Three extras ask once: phone sharing, the frame rate in games and the network use of apps |
 

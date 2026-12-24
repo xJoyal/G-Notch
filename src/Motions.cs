@@ -6,8 +6,8 @@ using System.Windows.Media.Animation;
 // Windows' own "Animation effects" switched off is stronger than both: then everything is simply there.
 static class Motions
 {
-    public static bool Calm { get; private set; }   // kept, not looked up: springs ask for it hundreds of times a second
-    static Motions() { Calm = Settings.Bool("motion.calm", false); Settings.Changed += () => Calm = Settings.Bool("motion.calm", false); }
+    static bool chosen; public static bool Chosen { get { return chosen; } } public static bool Calm { get { return chosen || LightMode.On; } }   // kept, not looked up: springs ask for it hundreds of times a second
+    static Motions() { chosen = Settings.Bool("motion.calm", false); Settings.Changed += () => chosen = Settings.Bool("motion.calm", false); }
     public static bool Any { get { return SystemParameters.ClientAreaAnimation; } }
     public static bool Full { get { return Any && !Calm; } }   // may it fly, hop and overshoot?
     // a spring's brake; in Calm at least so strong that it can't swing past its goal
@@ -29,16 +29,16 @@ static class Motions
     // the same keycaps at the same moments: Full above, Calm below
     internal static Window Film()
     {
-        var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 6 }; bool was = Calm;
+        var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 6 }; bool was = chosen;
         foreach (bool calm in new[] { false, true }) foreach (double at in new[] { .04, .08, .12, .18, .26, .5 })
         {
-            Calm = calm; var k = new KeyCaps(46, true, true); k.Measure(new Size(180, 90)); k.Arrange(new Rect(0, 0, 180, 60)); k.Hold(new[] { "Ctrl", "Z" }, "Z"); for (double t = 0; t < at; t += .004) k.Step(.004); g.Children.Add(new System.Windows.Controls.Border { Background = App.Dusk_, Margin = new Thickness(3), Padding = new Thickness(0, 26, 0, 20), Child = k });
+            chosen = calm; var k = new KeyCaps(46, true, true); k.Measure(new Size(180, 90)); k.Arrange(new Rect(0, 0, 180, 60)); k.Hold(new[] { "Ctrl", "Z" }, "Z"); for (double t = 0; t < at; t += .004) k.Step(.004); g.Children.Add(new System.Windows.Controls.Border { Background = App.Dusk_, Margin = new Thickness(3), Padding = new Thickness(0, 26, 0, 20), Child = k });
         }
-        Calm = was; return new Window { Content = g };
+        chosen = was; return new Window { Content = g };
     }
     internal static void Test(Action<string, bool> check)
     {
         Func<double> most = () => { var s = new KeyCaps.Spring(0, 420, 15) { To = 1 }; double top = 0, p = 0, v = 0; for (int i = 0; i < 500; i++) { s.Step(.004); Notch.Step(ref p, ref v, 1, .004, 330, 13); top = Math.Max(top, Math.Max(s.Is, p)); } return Math.Abs(s.Is - 1) < .01 && Math.Abs(p - 1) < .01 ? top : 9; };
-        bool was = Calm; try { Calm = false; double full = most(); Calm = true; double calm = most(); check("calm movement: no spring swings past its goal, and all arrive", full > 1.1 && full < 2 && calm <= 1.001 && !Full && Brake(100, 50) == 50); } finally { Calm = was; }
+        bool was = chosen; try { chosen = false; double full = most(); chosen = true; double calm = most(); check("calm movement: no spring swings past its goal, and all arrive", full > 1.1 && full < 2 && calm <= 1.001 && !Full && Brake(100, 50) == 50); } finally { chosen = was; }
     }
 }

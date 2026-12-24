@@ -132,7 +132,7 @@ static class Beat
             var ring = new float[N]; int at = 0; var block = new float[0]; int quiet = 0;
             while (Wanted())
             {
-                int step = Page() ? 25 : 40; Thread.Sleep(step);   // the bars alone need less
+                int step = (Page() ? 25 : 40) * (LightMode.On ? 2 : 1); Thread.Sleep(step);   // the bars alone need less
                 uint frames; bool any = false; Check(cap.GetNextPacketSize(out frames));
                 while (frames > 0)
                 {

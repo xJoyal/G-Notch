@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.90
+
+#### Added
+
+- **Light mode for slow PCs.** With four processor threads or fewer, less than 7 GB of memory or no driver for a graphics chip it comes on by itself: things fade instead of springing, the desktop's music moves half as often, and snow, leaves and rain stay away unless you pick one. **Settings > Appearance > Movement**, or type *light mode*.
+
+#### Changed
+
+- **Music costs less memory, in browsers and in music apps.** While one plays in the background, Windows is told to take memory from it first, and its processes that do nothing hand back what they only hold. That worked for browsers' idle tabs only; now it is the whole browser, Firefox too, and apps such as Spotify. What plays is left alone, and when you go to the app it has everything again.
+
 ### v3.89
 
 #### New since the last download, v1.11

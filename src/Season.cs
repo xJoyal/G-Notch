@@ -18,7 +18,7 @@ partial class Season : Window
     internal static int Of(DateTime d) { if (diwali.Any(x => Math.Abs((d.Date - x).TotalDays) <= 3)) return 6; if (d.Month == 2 && d.Day >= 7 && d.Day <= 14) return 5; int m = d.Month; return m == 12 || m <= 2 ? 0 : m <= 4 ? 1 : m == 5 ? 3 : m <= 8 ? 2 : 4; }
     internal static bool Diwali(DateTime d) { return diwali.Contains(d.Date); }
     internal static bool Festive(DateTime d) { return d.Month == 12 && d.Day >= 10 || d.Month == 1 && d.Day <= 6; }
-    internal static int Pick(string mode, DateTime d) { return mode == "Automatic" ? Of(d) : Array.IndexOf(Names, mode); }
+    internal static int Pick(string mode, DateTime d) { return mode == "Automatic" ? LightMode.On ? -1 : Of(d) : Array.IndexOf(Names, mode); }
 
     static Season open; internal static bool Snowing { get { return open != null && open.kind == 0 && open.IsVisible; } } static DispatcherTimer look;
     public static void Start() { Settings.Changed += Set_; look = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; look.Tick += (s, e) => Set_(); look.Start(); }
