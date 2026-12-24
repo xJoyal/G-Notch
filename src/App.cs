@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.26";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.27";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -67,7 +67,7 @@ static class App
         else if (what == "speed") Open(new SpeedPanel(true)); else if (what.StartsWith("speed ")) { var sp_ = new SpeedPanel(false); Open(sp_); sp_.Pretend(double.Parse(what.Substring(6))); }
         else if (what.StartsWith("names ")) { var np_ = new RenamePanel(Directory.GetFiles(what.Substring(6).Split('|')[0]).ToList()); Open(np_); np_.Try(what.Split('|')[1]); }
         else if (what == "ruler") Lens.Open(true); else if (what == "lens") Lens.Open(false); else if (what == "keyclean") { KeyClean.Toggle(); Log("keys caught: " + KeyClean.Caught); } else if (what == "breathe") Open(new BreathPanel());
-        else if (what == "news") Open(new NewsPanel()); else if (what == "scores") Open(new ScoresPanel(-1)); else if (what.StartsWith("score ")) Scores.Demo(int.Parse(what.Substring(6))); else if (what == "scores off") Scores.Leave(); else if (what == "brief") Open(new MorningPanel());
+        else if (what == "news") Open(new NewsPanel()); else if (what == "scores") Open(new ScoresPanel(-1)); else if (what.StartsWith("score live ")) Scores.First(int.Parse(what.Substring(11))); else if (what.StartsWith("score ")) Scores.Demo(int.Parse(what.Substring(6))); else if (what == "scores off") Scores.Leave(); else if (what == "brief") Open(new MorningPanel());
         else if (what.StartsWith("space")) { var sm = new SpacePanel(); Open(sm); if (what.Length > 6) sm.Look(what.Substring(6)); } else if (what == "battery") Open(new BatteryPanel()); else if (what == "battery demo") { for (int bi = 280; bi > 0; bi--) BatteryCare.Day.Insert(BatteryCare.Day.Count, new BatteryCare.Dot { At = DateTime.Now.AddMinutes(-bi * 5), Level = (int)(60 + 35 * Math.Sin(bi / 40.0)), Plugged = Math.Cos(bi / 40.0) < 0 }); Open(new BatteryPanel()); }
         else if (what.StartsWith("typing")) { var ty_ = new TypingPanel(); Open(ty_); if (what.Length > 7) ty_.Try(int.Parse(what.Substring(7))); } else if (what == "metronome") Open(new MetronomePanel());
         else if (what == "shot") { var sb_ = new System.Windows.Media.Imaging.BitmapImage(new Uri(Directory.GetFiles(Path.Combine(Wallpaper.Root, "thumbs"))[0])); if (Shooting) Open(new ShotCard(sb_)); else Shots.Show(sb_); }
@@ -116,7 +116,7 @@ static class App
         else if (what.StartsWith("walls refill ")) { Settings.Hold("wallpaper.from", what.Substring(13)); Walls.Refill(what.Substring(13)).ContinueWith(x => Log("walls refill: " + (x.IsFaulted ? x.Exception.GetBaseException().Message : x.Result + " new in " + Wallpaper.Pool))); } else if (what.StartsWith("walls test ")) Walls.Test(what.Substring(11)); else if (what == "walls") Open(new WallsPanel(false, "")); else if (what.StartsWith("walls ")) Open(new WallsPanel(what.StartsWith("walls live"), what.Replace("walls live", "").Replace("walls", "").Trim()));
         else if (what == "time tools") { var sw = Stopwatch.StartNew(); var tp = new ToolsPanel(); long made = sw.ElapsedMilliseconds; tp.Show(); tp.UpdateLayout(); Log("tools: made " + made + " ms, shown " + sw.ElapsedMilliseconds + " ms"); tp.Close(); }
         else if (what == "demo") Tour.Start(false); else if (what == "demo reel") Tour.Start(true);
-        else if (what.StartsWith("js ")) Desk.Page(what.Substring(3)); else if (what == "standby") new Standby().Show(); else if (what == "standby self") new Standby(true).Show(); else if (what == "standby song") { Standby.Demo = true; var sb_ = new Standby(); sb_.Closed += (s, e) => Standby.Demo = false; sb_.Show(); }
+        else if (what.StartsWith("js ")) Desk.Page(what.Substring(3)); else if (what == "standby") new Standby().Show(); else if (what == "standby focus") Standby.Focus(); else if (what == "focus reset") FocusTimer.Reset(); else if (what == "standby self") new Standby(true).Show(); else if (what == "standby song") { Standby.Demo = true; var sb_ = new Standby(); sb_.Closed += (s, e) => Standby.Demo = false; sb_.Show(); }
         else if (what.StartsWith("outside ")) Outside.Come((Outside.Edge)int.Parse(what.Substring(8)));
         else if (what.StartsWith("tap ")) foreach (char ch in what.Substring(4)) { Paws.Key(ch, true); Paws.Key(ch, false); }
         else if (what == "time pages") { var sw = Stopwatch.StartNew(); var cw = new ConfigWindow(); cw.Show(); cw.UpdateLayout(); Log("settings: opened in " + sw.ElapsedMilliseconds + " ms"); Log("settings: " + cw.Times()); cw.Close(); }

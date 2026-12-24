@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.27
+
+#### Added
+- **Focus scene:** your focus timer over the whole screen, in the sky of a living scene, with its rain, waves or fire. `focus scene`; Space pauses, a click leaves and the round goes on.
+
 ### v3.26
 
 #### Added
