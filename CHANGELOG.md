@@ -6,6 +6,18 @@ All changes to G-Notch, newest first, grouped by date.
 
 ### v3.89
 
+#### New since the last download, v1.11
+
+- **Notch:** Cards, a seventh style you arrange yourself. Your own picture behind the open notch. A page with processor, graphics, memory and Bluetooth devices, with a button that frees memory. A timer you drag like a ruler, or pull out on a cord with a lamp. Messages you flick aside wait as bubbles. Files dropped on it go into pockets: keep, smaller, PDF, trim, zip, copy or to your phone. It shows how far Explorer is with copying, and a line of your own. Live scores.
+- **Music:** Record room, a desk with a turntable where every piece moves and changes. Lyrics as constellations and more, a choice of glow round the screen, the playing video drawn in letters, radio and podcasts, your month in music, also told as a night ride. The music pauses when your headphones go.
+- **Living wallpapers:** fifteen scenes drawn live, with the weather, the moon and the hour as they really are, moving to your music and answering your clicks. Also behind Standby, and one for each virtual desktop.
+- **Seasons:** snow that lies on your windows and your dock and that you can shape, frost round the notch that melts under your cursor, a tree to decorate, colour, size and throw, a plough, fireworks, festival greetings, and Santa on his way round the globe.
+- **Phone:** files, pictures, text and links go both ways over your own Wi-Fi, and the phone can be a deck of keys for your PC.
+- **Windows:** keep a window on top of all others. Hold a key and the touchpad's edges turn volume and brightness. Throw windows, minimize them like a genie, park them in the notch, move them with Alt, change keys.
+- **Tools:** calendar, habits, alarms, spending, reading list, exam planner, quiz cards, translate, read aloud, voice notes, screen recording with trimming, drawing on the screen, emoji, a text expander, games and many more. Type `help` in the command bar to see them all.
+- **Germu:** a new face, moods and treats. She walks on your windows, types along and reminds you to take breaks.
+- **Lighter and steadier:** much less memory on the desktop and in the browser, a card for background apps that keep the processor busy, and more than 600 self-tests before every version. Each version's own changes are listed in CHANGELOG.md.
+
 #### Changed
 
 - **Busy apps** also finds what works quietly but never stops: a background app that keeps a whole processor core busy for ten minutes without a break. That slows a laptop and empties its battery, and is easily missed.
@@ -253,17 +265,6 @@ All changes to G-Notch, newest first, grouped by date.
 - The picture of **Edge glow** in the settings shows its soft edges.
 - In the menu of Cards, **Tasks** no longer looks ticked while it is off.
 - Building from source works in a deep folder again: the list of files had become too long for one Windows command.
-
-#### New since the last download, v1.11
-
-- **Notch:** Cards, a seventh style you arrange yourself. Your own picture behind the open notch. A page with processor, graphics, memory and Bluetooth devices, with a button that frees memory. A timer you drag like a ruler. Live scores.
-- **Music:** Record room, a desk with a turntable where every piece moves and changes. Lyrics as constellations and more, a choice of glow round the screen, the playing video drawn in letters, radio and podcasts, your month in music.
-- **Living wallpapers:** fifteen scenes drawn live, with the weather, the moon and the hour as they really are, moving to your music and answering your clicks. Also behind Standby, and one for each virtual desktop.
-- **Seasons:** snow that lies on your windows and your dock and that you can shape, a tree to decorate, a plough, fireworks, festival greetings, and Santa on his way round the globe.
-- **Windows:** hold a key and the touchpad's edges turn volume and brightness. Throw windows, minimize them like a genie, park them in the notch, move them with Alt, change keys.
-- **Tools:** calendar, habits, alarms, spending, reading list, exam planner, quiz cards, translate, read aloud, voice notes, screen recording with trimming, drawing on the screen, emoji, a text expander, games and many more. Type `help` in the command bar to see them all.
-- **Germu:** a new face, moods and treats. She walks on your windows, types along and reminds you to take breaks.
-- **Lighter and steadier:** much less memory on the desktop, and more than 500 self-tests before every version. Each version's own changes are listed in CHANGELOG.md.
 
 ### v3.55
 
