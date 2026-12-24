@@ -19,14 +19,15 @@ static class Stage
     // Record room: the desk with the turntable (lively\room.js). It is there without music too.
     public static bool Room { get { return Settings.Get("music.tpl", "off") == "desk"; } }
     public static bool Pieces { get { return Shown || Room && Settings.Enabled; } }   // something with pieces and buttons of its own is on the desktop
+    static bool Film { get { return Shown || Room && Settings.Enabled && Media.HasSession && !StageMenu.Hidden("rm.tv"); } }   // something here can show the playing video
     public static bool Shown { get { return On && Media.HasSession && Settings.Enabled; } }
 
     // ---- the video ----
     static int round = 1; static string answer; static readonly AutoResetEvent answered = new AutoResetEvent(false); static readonly object one = new object();
     static DateTime filmAt = DateTime.MinValue;
     // The helper sends while this isn't 0. Another number: the page was opened or woken anew, so start again.
-    public static int Round { get { return Shown && Desk.Awake ? round : 0; } }
-    public static bool Streaming { get { return Shown && DateTime.UtcNow - filmAt < TimeSpan.FromSeconds(5); } }
+    public static int Round { get { return Film && Desk.Awake ? round : 0; } }
+    public static bool Streaming { get { return Film && DateTime.UtcNow - filmAt < TimeSpan.FromSeconds(5); } }
     public static void StillPlaying() { filmAt = DateTime.UtcNow; }
 
     // {sdp} a connection offered by the tab, answered by the page; {url} a short clip the page can open itself. Runs on the helper's web thread.

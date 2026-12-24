@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.58
+
+#### Added
+
+- **A television in Record room.** It shows the YouTube, Spotify or Apple Music video you are playing, through the Chrome helper, and the cover when there is none: an old wooden set, a flat screen, or a picture projected on the wall. Move it, resize it or hide it like every other piece; a click plays or pauses.
+- **Four more cards** for the Cards notch: a timer with its ruler, world clocks, your Bluetooth devices with their battery, and a countdown to your next big day or New Year.
+
 ### v3.57
 
 #### Fixed

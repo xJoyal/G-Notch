@@ -33,6 +33,7 @@ Half record, Cascade, Stage and Record room show the words themselves, so the ly
 | **Turntable** | Cream, walnut, black, mint | Play or pause |
 | **This song's cover** | On a stand, on an easel, framed, cover only | |
 | **Earlier records** | Piled up, spread out, in a crate | Finds that song |
+| **Television** | Old television, flat screen, projected on the wall. Shows the video you play in Chrome, or the cover | Play or pause |
 | **Lamp** | Glowing bulb, lamp shade, lava lamp | On or off |
 | **Picture** | Flowers, moon, waves, the song before | |
 | **Plant** | Big leaves, cactus, dried grass | |

@@ -22,7 +22,7 @@ class LayoutEditor : Window
     readonly double W = Scr.Px.Width, H = Scr.Px.Height;
     static readonly Dictionary<string, string> Label = new Dictionary<string, string> { { "clock", "Clock and date" }, { "music", "Music template" }, { "lyric", "Word-by-word lyrics" },
         { "st.clock", "Clock and date" }, { "st.words", "Words" }, { "st.list", "Played recently" }, { "st.cover", "Covers" }, { "st.bar", "Player" },
-        { "rm.deck", "Turntable" }, { "rm.now", "This song's cover" }, { "rm.pile", "Earlier records" }, { "rm.lamp", "Lamp" }, { "rm.art", "Picture" }, { "rm.plant", "Plant" }, { "rm.wall", "Lyrics on the wall" } };
+        { "rm.deck", "Turntable" }, { "rm.now", "This song's cover" }, { "rm.pile", "Earlier records" }, { "rm.lamp", "Lamp" }, { "rm.tv", "Television" }, { "rm.art", "Picture" }, { "rm.plant", "Plant" }, { "rm.wall", "Lyrics on the wall" } };
 
     public LayoutEditor()
     {

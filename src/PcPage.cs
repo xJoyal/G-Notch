@@ -29,14 +29,15 @@ partial class Notch
         Task.Run(() => Blue.Read()).ContinueWith(t => App.UI.BeginInvoke(new Action(() => { if (t.Exception != null) App.Log("bluetooth: " + t.Exception.GetBaseException().Message); else PaintBlue(t.Result); })));
     }
     static double Part(string percent) { double v; return double.TryParse(percent.TrimEnd('%'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) ? v / 100 : 0; }
-    void PaintBlue(List<Blue.Device> l)
+    void PaintBlue(List<Blue.Device> l) { BlueRows(pcBlue, l, fg, fg2, UI.Accent); }
+    static void BlueRows(StackPanel to, List<Blue.Device> l, Brush ink, Brush soft, Brush lit)
     {
-        pcBlue.Children.Clear(); if (l == null || l.Count == 0) { var none = UI.Text(l == null ? "Bluetooth is off" : "No devices yet", 11.5, fg2, FontWeights.Normal); none.Margin = new Thickness(0, 8, 0, 0); pcBlue.Children.Add(none); return; }
+        to.Children.Clear(); if (l == null || l.Count == 0) { var none = UI.Text(l == null ? "Bluetooth is off" : "No devices yet", 11.5, soft, FontWeights.Normal); none.Margin = new Thickness(0, 8, 0, 0); to.Children.Add(none); return; }
         foreach (var b in l.Take(4))
         {
-            var row = new DockPanel { Height = 24, Opacity = b.On ? 1 : .5, ToolTip = b.Name + (b.On ? ", connected" : ", not connected") }; var i = UI.Glyph(b.Glyph, 13, b.On ? UI.Accent : fg2); i.Width = 22; i.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(i);
-            var r = UI.Text(!b.On ? "Off" : b.Battery >= 0 ? b.Battery + "%" : "On", 11, b.On && b.Battery >= 0 && b.Battery <= 20 ? UI.B(0xFFFF6B5E) : fg2, FontWeights.SemiBold); r.VerticalAlignment = VerticalAlignment.Center; r.Margin = new Thickness(6, 0, 4, 0); DockPanel.SetDock(r, Dock.Right); row.Children.Add(r);
-            var n = UI.Text(b.Name, 12, fg, b.On ? FontWeights.SemiBold : FontWeights.Normal); n.TextTrimming = TextTrimming.CharacterEllipsis; n.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(n); pcBlue.Children.Add(row);
+            var row = new DockPanel { Height = 24, Opacity = b.On ? 1 : .5, ToolTip = b.Name + (b.On ? ", connected" : ", not connected") }; var i = UI.Glyph(b.Glyph, 13, b.On ? lit : soft); i.Width = 22; i.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(i);
+            var r = UI.Text(!b.On ? "Off" : b.Battery >= 0 ? b.Battery + "%" : "On", 11, b.On && b.Battery >= 0 && b.Battery <= 20 ? UI.B(0xFFFF6B5E) : soft, FontWeights.SemiBold); r.VerticalAlignment = VerticalAlignment.Center; r.Margin = new Thickness(6, 0, 4, 0); DockPanel.SetDock(r, Dock.Right); row.Children.Add(r);
+            var n = UI.Text(b.Name, 12, ink, b.On ? FontWeights.SemiBold : FontWeights.Normal); n.TextTrimming = TextTrimming.CharacterEllipsis; n.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(n); to.Children.Add(row);
         }
     }
     async void Free()
