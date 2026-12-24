@@ -12,6 +12,13 @@ static class LightMode
     public static readonly string[] Names = { "By itself", "On", "Off" }; public static int Choice { get { return (int)Settings.Num("light.mode", 0, 0, 2); } }
     static readonly double gb = Math.Round(new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory / 1073741824.0); static readonly bool drawn = Drawn(), weak = Weak(Environment.ProcessorCount, gb, drawn), plain = Array.Exists(Environment.GetCommandLineArgs(), a => a == "--selftest" || a == "--render");
     static bool on; static LightMode() { Action look = () => on = Choice == 1 || Choice == 0 && weak && !plain; look(); Settings.Changed += look; } public static bool On { get { return on; } }   // kept: asked many times a second
+    // on battery everything keeps moving, only with fewer pictures a second: what the eye hardly misses, the battery does not have to give
+    static volatile bool cell; public static bool Saving { get { return !On && cell && Settings.Bool("light.battery", true); } }
+    public static void Start() { Cell(); Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode != Microsoft.Win32.PowerModes.StatusChange) return; Cell(); App.UI.BeginInvoke(new Action(Tell)); }; Settings.Changed += Tell; Tell(); }
+    static int told = 26; static void Tell() { if (told == Now) return; told = Now; Scene.Paced(); }
+    static void Cell() { cell = System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline; }
+    // the milliseconds between two pictures on the desktop
+    internal static int Pace(bool light, bool saving) { return light ? 59 : saving ? 42 : 26; } public static int Now { get { return Pace(On, Saving); } }
     // drawn: Windows has no driver for a graphics chip, so the processor paints the whole screen
     internal static bool Weak(int cores, double gb, bool drawn) { return cores <= 4 || gb > 0 && gb < 7 || drawn; }
     static bool Drawn() { bool any = false, real = false; for (uint i = 0; i < 16; i++) { var d = new DISPLAY(); d.Size = Marshal.SizeOf(typeof(DISPLAY)); if (!EnumDisplayDevices(null, i, ref d, 0)) break; if ((d.Flags & 1) == 0) continue; any = true; real |= !Basic(d.Says); } return any && !real; }

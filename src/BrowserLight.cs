@@ -37,9 +37,10 @@ static class BrowserLight
                 if (p.SessionId != me) continue; if (Priority(p.Id, 2)) lock (low) low.Add(p.Id); if (p.MainWindowHandle != IntPtr.Zero) continue; double cpu = p.TotalProcessorTime.TotalMilliseconds, was; now[p.Id] = cpu; if (!before.TryGetValue(p.Id, out was) || !Idle(cpu - was, tick.Interval.TotalMilliseconds, p.WorkingSet64)) continue; double had = Ram.Private(p.Id); if (had < 25) continue; Ram.HandBack(p.Id); mb += had;
             } catch (Exception) { }   // ended meanwhile
             before = now; return mb;
-        }).ContinueWith(t => App.UI.BeginInvoke(new Action(() => { busy = false; if (held.Length == 0) { held = b; Release(); } if (t.Exception == null && t.Result > 40) App.Log("music: idle processes of " + b + " handed back up to " + Math.Round(t.Result) + " MB"); })));
+        }).ContinueWith(t => App.UI.BeginInvoke(new Action(() => { busy = false; if (held.Length == 0) { held = b; Release(); } if (t.Exception == null && t.Result > 40) { saved += t.Result; from = b; } if (t.Exception == null && t.Result > 40) App.Log("music: idle processes of " + b + " handed back up to " + Math.Round(t.Result) + " MB"); })));
     }
     static void Release() { front.Stop(); held = ""; int[] l; lock (low) { l = low.ToArray(); low.Clear(); } if (l.Length > 0) Task.Run(() => { foreach (int id in l) Priority(id, 5); }); }
+    static double saved; static string from = ""; public static string Says { get { return saved < 1 ? "" : " Since the start, " + char.ToUpper(from[0]) + from.Substring(1) + " handed back " + (saved < 1000 ? Math.Round(saved / 10) * 10 + " MB" : (saved / 1024).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " GB") + " in all."; } }
     // for a test: what these processes hold, before and after
     internal static void Rehearse(int[] ids) { double had = ids.Sum(i => Ram.Private(i)); foreach (int i in ids) { Priority(i, 2); Ram.HandBack(i); } App.Log("music light: " + ids.Length + " processes, " + Math.Round(had) + " MB, now " + Math.Round(ids.Sum(i => Ram.Private(i))) + " MB"); }
 }

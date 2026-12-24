@@ -130,6 +130,7 @@ static class Scene
     }
 
     // ---- scene.js ----
+    internal static void Paced() { Write(); }
     static void Write()
     {
         try
@@ -161,7 +162,7 @@ static class Scene
                 { "ink", Theme.DeskInk() },
                 { "glow", Glow }, { "tint", One("music.tint", Tints) }, { "font", One("words.font", Fonts) }, { "halo", One("words.halo", Halos) }, { "glowPower", Math.Max(.2, Math.Min(1, Settings.Num("music.glow.power", 1))) }, { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
             };
-            scene["light"] = LightMode.On; string js = "window.GERMU_SCENE = " + new JavaScriptSerializer().Serialize(scene) + ";";
+            string js = "window.GERMU_PACE = " + LightMode.Now + "; window.GERMU_SCENE = " + new JavaScriptSerializer().Serialize(scene) + ";";
             if (js == lastScene) return;
             lastScene = js;
             File.WriteAllText(Path.Combine(Dir, "scene.js"), js);

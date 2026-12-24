@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.91
+
+#### Added
+
+- **Easier on the battery.** Without a charger the desktop's music, the living scenes and the snow draw about a third fewer pictures a second. Everything keeps moving. **Settings > Appearance > Movement**.
+
 ### v3.90
 
 #### Added

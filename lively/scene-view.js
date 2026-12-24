@@ -973,7 +973,7 @@ function frame(t) {
   if (window.GERMU_RESTING) return;
   if (scene) { asciiFrame(t); musicFrame(t); lyricFrame(); }
   if (!grid && !music.on) return;   // no ASCII picture, no music: nothing moves until the scene or the music changes
-  turning = true; setTimeout(() => requestAnimationFrame(frame), scene && scene.light ? 59 : 26);   // about 30 a second, and none while the page is hidden
+  turning = true; setTimeout(() => requestAnimationFrame(frame), window.GERMU_PACE || 26);   // about 30 a second, and none while the page is hidden
 }
 function pollScene() { if (!window.GERMU_RESTING) load('scene.js', applyScene); }
 window.germuScene = pollScene;   // Germu calls this when a setting changed

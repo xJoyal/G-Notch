@@ -307,6 +307,7 @@ class ConfigWindow : Window
         Set.Row(c, "How things move", Motions.Any ? "Full has springs. Calm has short, plain fades." : "Windows' animation effects are off, so nothing moves.", Set.Side(tile, Set.Choice(new[] { "Full", "Calm" }, Motions.Chosen ? 1 : 0, n => { Settings.Set("motion.calm", n == 1); sample(n == 1); })));
 
         Set.Row(c, "Light mode", "For slow PCs: plain fades, the desktop's music moves half as often, no snow or leaves unless you pick them. " + LightMode.Says, Set.Choice(LightMode.Names, LightMode.Choice, n => Settings.Set("light.mode", n)));
+        Set.SwitchRow(c, "Easier on the battery", "Without a charger the desktop's music, scenes and snow draw about a third fewer pictures a second.", "light.battery", Settings.Bool("light.battery", true));
         Set.SwitchRow(c, "Greeting like a film", "Bars slide in and glowing letters fly together, the first time you unlock the PC each day. Festivals and your own big days get their own greeting.", "title.hello", Settings.Bool("title.hello", true));
         Set.SwitchRow(c, "Title card for each new song", "Its name flies in at the bottom, away from the dock.", "title.song", Settings.Bool("title.song", false));
         Set.Row(c, "Cursor trail", "Something follows your cursor. It rests in full screen.", Set.Choice(CursorTrail.Names, CursorTrail.Kind, n => Settings.Set("trail.kind", n)));
@@ -364,7 +365,7 @@ class ConfigWindow : Window
         Set.SwitchRow(c, "Synced lyrics", "The notch widens to each line. Lyrics come from lrclib.net, which gets the song's title, artist and length. Ctrl + scroll shifts them.", "music.lyrics", Settings.Lyrics);
         var sv = Set.Input("http://192.168.1.5:4533", Settings.Get("music.server", ""), 230); sv.Margin = new Thickness(0, 0, 8, 0); TextBlock told = null;
         var sr = (DockPanel)Set.Row(c, "Your own music server", "Navidrome or Jellyfin. The open notch gets a button for it while nothing plays.", Set.Side(sv, Set.Button("Save", () => { string v = Set.Box(sv).Text.Trim(); bool ok = v.Length == 0 || global::Notch.Server(v) != null; told.Text = ok ? "Saved." : "That is not a web address. It starts with http:// or https://."; if (ok) Settings.Set("music.server", v); }))); told = (TextBlock)((StackPanel)sr.Children[1]).Children[1];
-        p.Children.Add(Set.Head("The program that plays")); Set.SwitchRow(Set.Card(p), "Keep it light", "While a browser or music app plays in the background, it keeps to little memory: what does nothing hands back what it only holds. Nothing is closed, and when you go to it, it has everything again.", "browser.light", BrowserLight.On);
+        p.Children.Add(Set.Head("The program that plays")); Set.SwitchRow(Set.Card(p), "Keep it light", "While a browser or music app plays in the background, it keeps to little memory: what does nothing hands back what it only holds. Nothing is closed, and when you go to it, it has everything again." + BrowserLight.Says, "browser.light", BrowserLight.On);
         p.Children.Add(Set.Head("Chrome helper")); var card = Set.Card(p); string was = null;
         Action fill = () =>
         {
