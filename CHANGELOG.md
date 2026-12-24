@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.46
+
+#### Fixed
+- The night train was the only living wallpaper that did not move with the music. Now its lamps pulse with the beat.
+
 ### v3.45
 
 #### Changed
