@@ -50,8 +50,8 @@ static class FadeBack
         try
         {
             var lv = new[] { .37f, 1f }; Func<string, SleepTimer.Fader> fade = key => new SleepTimer.Fader(() => Note(key, () => lv.ToArray(), v => v.CopyTo(lv, 0))) { Gain = .25f };
-            var a = fade("a.exe"); Thread.Sleep(250); string left = File.ReadAllText(File_); bool low = lv[1] == .25f; a.Stop(); a.Wait(); check("volume after a crash: noted while it is turned down, gone when it is back", low && left.StartsWith("a.exe\t") && lv[1] == 1 && !File.Exists(File_));
-            File.WriteAllText(File_, left + "b.exe\t0.5\r\n"); lv = new[] { .1f, .25f }; a = fade("a.exe"); Thread.Sleep(250); a.Stop(); a.Wait(); check("volume after a crash: a new fade starts from the real volume, other players keep their line", lv[0] == .37f && lv[1] == 1 && File.ReadAllText(File_).Trim() == "b.exe\t0.5");
+            var a = fade("a.exe"); SleepTimer.Soon(() => lv[1] == .25f && File.Exists(File_)); string left = File.ReadAllText(File_); bool low = lv[1] == .25f; a.Stop(); a.Wait(); SleepTimer.Soon(() => lv[1] == 1 && !File.Exists(File_)); check("volume after a crash: noted while it is turned down, gone when it is back", low && left.StartsWith("a.exe\t") && lv[1] == 1 && !File.Exists(File_));
+            File.WriteAllText(File_, left + "b.exe\t0.5\r\n"); lv = new[] { .1f, .25f }; a = fade("a.exe"); SleepTimer.Soon(() => lv[0] < .3f && lv[1] == .25f && lv[0] != .1f); a.Stop(); a.Wait(); SleepTimer.Soon(() => lv[1] == 1); check("volume after a crash: a new fade starts from the real volume, other players keep their line", lv[0] == .37f && lv[1] == 1 && File.ReadAllText(File_).Trim() == "b.exe\t0.5");
             lv = new[] { .2f }; Mend("b.exe", () => lv, v => lv = v); check("volume after a crash: put back once", lv[0] == .5f && !File.Exists(File_));
             check("volume after a crash: only ever up", Raise(new[] { .6f }, new[] { .5f }) == null && Raise(new[] { .2f, .9f, .2f }, new[] { .5f, .3f }).SequenceEqual(new[] { .5f, .9f, .5f }) && Raise(new float[0], new[] { .5f }) == null);
         }

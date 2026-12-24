@@ -74,6 +74,8 @@ static class SleepTimer
         public float[] Step(float[] now, float gain) { return now.Where((v, i) => Moved(v, put[i])).Any() ? null : put = was.Select(v => v * gain).ToArray(); }   // null: changed by hand
         public float[] Back(float[] now) { return now.Select((v, i) => Moved(v, put[i]) ? v : was[i]).ToArray(); }
     }
+    // for tests: as soon as it is so, at most ten seconds. A busy PC may need a while
+    internal static bool Soon(Func<bool> so) { return SpinWait.SpinUntil(() => { Thread.Sleep(5); return so(); }, 10000); }
     internal class Fader
     {
         internal static readonly object One = new object(); volatile bool stop; public volatile bool Touched; public volatile float Gain = 1; readonly Thread th;
@@ -117,10 +119,10 @@ static class SleepTimer
         d = new Dimmer(was); now = d.Step(was, .25f); now = new[] { now[0], .6f, now[2] }; check("sleep timer: a volume changed by hand wins, the others go back", d.Step(now, .2f) == null && d.Back(now).SequenceEqual(new[] { .37f, .6f, 0f }));
         foreach (bool touch in new[] { false, true })
         {
-            var lv = new[] { .37f, 1f }; var fd = new Fader(() => Tuple.Create<Func<float[]>, Action<float[]>>(() => lv.ToArray(), v => v.CopyTo(lv, 0))) { Gain = .25f }; Thread.Sleep(250); bool low = lv[1] == .25f; if (touch) { lv[1] = .7f; Thread.Sleep(250); } else fd.Stop(); fd.Wait();
+            var lv = new[] { .37f, 1f }; var fd = new Fader(() => Tuple.Create<Func<float[]>, Action<float[]>>(() => lv.ToArray(), v => v.CopyTo(lv, 0))) { Gain = .25f }; bool low = Soon(() => lv[1] == .25f); if (touch) { lv[1] = .7f; Soon(() => fd.Touched); } else fd.Stop(); fd.Wait(); Soon(() => lv[1] == (touch ? .7f : 1f));
             check("sleep timer: the running fade ends as it began" + (touch ? ", changed by hand" : ""), low && fd.Touched == touch && lv[0] == .37f && lv[1] == (touch ? .7f : 1f));
         }
-        var two = new[] { .37f, 1f }; Func<float, Fader> fader = g => new Fader(() => Tuple.Create<Func<float[]>, Action<float[]>>(() => two.ToArray(), v => v.CopyTo(two, 0))) { Gain = g }; var first = fader(.25f); Thread.Sleep(250); first.Stop(); var second = fader(.5f); Thread.Sleep(300); bool half = two[1] == .5f; second.Stop(); second.Wait();
+        var two = new[] { .37f, 1f }; Func<float, Fader> fader = g => new Fader(() => Tuple.Create<Func<float[]>, Action<float[]>>(() => two.ToArray(), v => v.CopyTo(two, 0))) { Gain = g }; var first = fader(.25f); Soon(() => two[1] == .25f); first.Stop(); var second = fader(.5f); bool half = Soon(() => two[1] == .5f); second.Stop(); second.Wait(); Soon(() => two[1] == 1f);
         check("sleep timer: a fade right after another keeps the real volume", half && two[0] == .37f && two[1] == 1f);
         check("sleep timer: from full to silence, never beyond", Gain(20, 15) == 1 && Gain(15, 15) == 1 && Gain(0, 15) == 0 && Gain(-1, 15) == 0 && Gain(5, 15) < Gain(6, 15));
         var all = new[] { "C:\\a\\Spotify.exe|C:\\a\\Spotify.exe|Spotify", "C:\\b\\chrome.exe|C:\\b\\chrome.exe|Google Chrome", "C:\\c\\firefox.exe|C:\\c\\firefox.exe|Firefox", AppId.Key("Ms.Zune_8!App") + "|C:\\d\\Player.exe|Media Player" }.Select(x => new AppVolume.Item { Key = x.Split('|')[0], Path = x.Split('|')[1], Name = x.Split('|')[2] }).ToList(); Func<string, string, string> f = (id, name) => { var x = Find(all, id, name); return x == null ? "" : x.Name; };
