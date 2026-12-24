@@ -6,7 +6,7 @@
 
 ## Looks
 
-**Settings > Music and lyrics > Looks** keeps the scene, the lyrics, the glow, the colours and the place of every piece under a name, up to twelve. Six are ready to start from. Before a look is put on, the desktop as it was is kept, and **Go back** brings it back. In the command bar: `look`, `look neon`, `look back`.
+**Settings > Music and lyrics > Looks** keeps the scene, the lyrics, the glow, the colours and the place of every piece under a name, up to twelve. Six are ready to start from. Before a look is put on, the desktop as it was is kept, and **Go back** brings it back. **Copy** gives a look as a line of text to send to someone, **Paste one** takes one in; your own pictures never go with it. One look can come on by day and another in the evening. In the command bar: `look`, `look neon`, `look back`.
 
 ## Colour and letters
 

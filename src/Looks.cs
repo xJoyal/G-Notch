@@ -58,10 +58,33 @@ static class Looks
     {
         p.Children.Add(Set.Head("Looks")); var l = Ready.Concat(Mine).ToList(); int at = l.FindIndex(On);
         Set.Gallery(p, 3, l.Select(x => x.Name).ToArray(), i => Set.Thumb(l[i].Pic ?? Pic(l[i])), at, n => { Wear(l[n]); again(); }); p.Children.Add(Set.Note("A look is the music scene, the lyrics, the glow and where everything stands. Those with a room are always there, the others show while music plays. Trying one never loses yours: Go back brings it back."));
-        var c = Set.Card(p); var name = Set.Input("A name", "", 190); TextBlock told = null; var row = (DockPanel)Set.Row(c, "Keep the desktop as it is now", "Under a name of your own.", Set.Side(name, Set.Button("Save", () => { string s = Save(Set.Box(name).Text); if (s == "Saved.") again(); else told.Text = s; }, true))); told = (TextBlock)((StackPanel)row.Children[1]).Children[1]; name.Margin = new System.Windows.Thickness(0, 0, 8, 0);
+        var c = Set.Card(p); var name = Set.Input("A name", "", 190); TextBlock told = null; var row = (DockPanel)Set.Row(c, "Keep the desktop as it is now", "Under a name of your own, or paste a look someone gave you.", Set.Side(name, Set.Button("Paste one", () => { string s = Paste(); if (s == "Saved.") again(); else told.Text = s; }), Set.Button("Save", () => { string s = Save(Set.Box(name).Text); if (s == "Saved.") again(); else told.Text = s; }, true))); told = (TextBlock)((StackPanel)row.Children[1]).Children[1]; name.Margin = new System.Windows.Thickness(0, 0, 8, 0);
         if (Back) Set.Row(c, "Back to how it was", "Your own desktop, from before you tried a look.", Set.Button("Go back", () => { GoBack(); again(); }));
-        foreach (var m in Mine.ToList()) { var one = m; Set.Row(c, one.Name, "Saved by you.", Set.Side(Set.Button("Save over it", () => { Save(one.Name); again(); }), Set.Button("Remove", () => { Remove(one.Name); again(); }))); }
+        var names = new[] { "" }.Concat(Mine.Concat(Ready).Select(x => x.Name)).ToArray(); Action<string, string, string> when = (key, title, says) => { TextBlock now = Set.T("", 12.5, true, null); Action paint = () => now.Text = Settings.Get(key, "") == "" ? "None" : Settings.Get(key, ""); paint(); now.VerticalAlignment = System.Windows.VerticalAlignment.Center; now.Margin = new System.Windows.Thickness(0, 0, 10, 0); Set.Row(c, title, says, Set.Side(now, Set.Button("Choose", () => { double z = Scr.K; var mp = System.Windows.Forms.Control.MousePosition; var menu = new PopMenu(mp.X / z, mp.Y / z + 6) { Down = true }.Header(title); foreach (string q in names) { string v = q; menu.Item(v == Settings.Get(key, "") ? "\uE73E" : " ", v == "" ? "None" : v, () => { Settings.Set(key, v); paint(); }); } menu.Show(); }))); };
+        when("looks.day", "By day", "Put on at 7 in the morning."); when("looks.evening", "In the evening", "Put on at 6.");
+        foreach (var m in Mine.ToList()) { var one = m; Set.Row(c, one.Name, "Saved by you.", Set.Side(Set.Button("Copy", () => { try { System.Windows.Clipboard.SetText(Pack(one)); Osd.Show("\uE8C8", "Copied: paste it to a friend", -1); } catch (System.Runtime.InteropServices.COMException) { Osd.Show("\uE783", "The clipboard is busy", -1); } }), Set.Button("Save over it", () => { Save(one.Name); again(); }), Set.Button("Remove", () => { Remove(one.Name); again(); }))); }
     }
+    // ---- a look as text, to give to someone: "gnotch-look:" and the settings, packed. Only settings of a look are read back, and each is checked where it is used ----
+    const string Mark = "gnotch-look:";
+    internal static string Pack(Look l) { using (var m = new MemoryStream()) { using (var z = new System.IO.Compression.DeflateStream(m, System.IO.Compression.CompressionMode.Compress)) { var b = System.Text.Encoding.UTF8.GetBytes(Write(l)); z.Write(b, 0, b.Length); } return Mark + Convert.ToBase64String(m.ToArray()); } }
+    internal static Look Unpack(string text)
+    {
+        var m = Regex.Match(text ?? "", Mark + "([A-Za-z0-9+/=]{8,8000})"); if (!m.Success) return null;
+        try { using (var z = new System.IO.Compression.DeflateStream(new MemoryStream(Convert.FromBase64String(m.Groups[1].Value)), System.IO.Compression.CompressionMode.Decompress)) { var b = new byte[32768]; int n = 0, k; while (n < b.Length && (k = z.Read(b, n, b.Length - n)) > 0) n += k; if (n == b.Length) return null; var l = Read(System.Text.Encoding.UTF8.GetString(b, 0, n)); if (l == null || Old(l)) return null; l.Name = Clean(l.Name); if (l.Name.Length == 0) return null; foreach (var p in l.Has.Where(p => p.Value.Length > 24 || !Regex.IsMatch(p.Value, @"^[\w.\-]*$") || p.Value == "own").ToList()) l.Has.Remove(p.Key); return l.Has.Count == 0 ? null : l; } }
+        catch (FormatException) { return null; } catch (InvalidDataException) { return null; }
+    }
+    static string Paste()
+    {
+        string t = ""; try { t = System.Windows.Clipboard.GetText(); } catch (System.Runtime.InteropServices.COMException) { } var l = Unpack(t); if (l == null) return "There is no look in the clipboard"; if (Mine.Count() >= Most) return "Twelve looks fit; remove one first"; string name = l.Name; for (int i = 2; Ready.Concat(Mine).Any(x => string.Equals(x.Name, l.Name, StringComparison.CurrentCultureIgnoreCase)); i++) l.Name = name + " " + i; Put(l); return "Saved.";
+    }
+
+    // ---- one by day, another in the evening ----
+    static string part = "";
+    public static void Start() { part = Part(DateTime.Now); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) }; t.Tick += (s, e) => Turn(DateTime.Now); t.Start(); if (Settings.Get("looks.part", "") != part) { part = ""; Turn(DateTime.Now); } }
+    internal static string Part(DateTime n) { return n.Hour >= 7 && n.Hour < 18 ? "day" : "evening"; }
+    static Look Called(string name) { return name == "" ? null : Mine.Concat(Ready).FirstOrDefault(l => l.Name == name); }
+    // only when the day turns: what you change in between stays until then
+    static void Turn(DateTime n) { string now = Part(n); if (now == part || !Settings.Enabled) return; part = now; if (Settings.Get("looks.part", "") != now) Settings.Set("looks.part", now); var l = Called(Settings.Get("looks." + now, "")); if (l != null && !On(l)) Wear(l); }
     static string Pic(Look l) { string t, s; l.Has.TryGetValue("music.tpl", out t); l.Has.TryGetValue("music.style", out s); return t != null && t != "off" && t != "" ? "music-" + t : s != null && s != "off" && s != "" ? "lyric-" + s : "music-orbit"; }
     // "look night radio", "looks", "look back"
     public static IEnumerable<Orders.Order> Say(string q)

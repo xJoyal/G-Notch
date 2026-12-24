@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.66
+
+#### Added
+
+- **Give a look away.** Copy one of your looks as a line of text and send it; **Paste one** adds a look someone gave you. Your own pictures never go with it.
+- **A look for the day, another for the evening.** Chosen under **Looks**, put on at 7 and at 18 o'clock.
+
 ### v3.65
 
 #### Added
