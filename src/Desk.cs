@@ -140,7 +140,7 @@ static class Desk
         var ids = new List<int> { System.Diagnostics.Process.GetCurrentProcess().Id };
         if (view != null) try { foreach (var p in env.GetProcessInfos()) ids.Add(p.ProcessId); } catch (Exception) { }
         double mb = ids.Sum(id => Ram.Private(id));
-        if (mb < 170) { high = 0; return; }
+        OwnCost.Heard(ids, mb); if (mb < 170) { high = 0; return; }
         GC.Collect();
         foreach (int id in ids) Ram.HandBack(id);
         high = mb > 190 ? high + 1 : 0;

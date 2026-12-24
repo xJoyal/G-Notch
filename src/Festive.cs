@@ -28,13 +28,14 @@ partial class Season
         // ---- Christmas night: the first time the desktop is there on the 25th, Santa comes and leaves six presents under the tree. They wait until you open them ----
         internal static DateTime? Pretend; static DateTime Clock { get { return Pretend ?? DateTime.Now; } } bool night, laid; internal const int Six = 6;
         internal static bool Xmas(DateTime d) { return d.Month == 12 && (d.Day == 25 || d.Day == 26); }
-        bool NightDue { get { if (laid || !TreeOn || !Xmas(Clock) || (int)Settings.Num("xmas.came", 0) == Clock.Year) return false; Balls(); return true; } }
+        bool NightDue { get { if (laid || !Xmas(Clock) || (int)Settings.Num("xmas.came", 0) == Clock.Year) return false; Balls(); return true; } }
         internal static int[] Opened(string saved, int year) { var p = (saved ?? "").Split(':'); int y; if (p.Length != 2 || !int.TryParse(p[0], out y) || y != year) return new int[0]; return p[1].Split(',').Select(q => { int n; return int.TryParse(q, out n) ? n : 0; }).Where(n => n > 0 && n <= Six).Distinct().ToArray(); }
         static void Note(string key, string v) { if (Pretend == null) Settings.Set(key, v); else Settings.Hold(key, v); }   // a made-up night leaves no trace
+        double Spot { get { return TreeOn ? treeX : w * .5; } }   // under the tree; without one, in the middle
         void Lay(bool falling)
         {
             Balls(); var gone = Opened(Settings.Get("xmas.opened", ""), Clock.Year); double[] at = { -96, -62, -30, 30, 64, 98 };
-            for (int i = 0; i < Six; i++) { if (gone.Contains(i + 1)) continue; double x = Math.Max(118, Math.Min(w - 120, treeX)) + at[i]; gifts.Add(falling ? new Gift { X = treeX, Y = At(sleigh).Y + 36, U = (x - treeX) * 1.25, V = -90 - 40 * r.NextDouble(), W = (r.NextDouble() - .5) * 300, C = i % 5, N = i + 1, Goal = x } : new Gift { X = x, Goal = x, Y = h - 60, V = 10, C = i % 5, N = i + 1 }); }
+            for (int i = 0; i < Six; i++) { if (gone.Contains(i + 1)) continue; double x = Math.Max(118, Math.Min(w - 120, Spot)) + at[i]; gifts.Add(falling ? new Gift { X = Spot, Y = At(sleigh).Y + 36, U = (x - Spot) * 1.25, V = -90 - 40 * r.NextDouble(), W = (r.NextDouble() - .5) * 300, C = i % 5, N = i + 1, Goal = x } : new Gift { X = x, Goal = x, Y = h - 60, V = 10, C = i % 5, N = i + 1 }); }
         }
         void Surprise(int n)
         {
@@ -48,7 +49,7 @@ partial class Season
         internal void Pose() { foreach (var q in icicles) if (q.Len > 20 && q.State != 3) { q.State = 3; q.FX = iceX + q.X / iceK; q.Y = 150; q.A = .1; break; } for (int i = 0; i < 9; i++) Splinter(900, 560, 200, 3); foreach (var s in shards) { s.X += s.U * .1; s.Y += s.V * .1; } sleigh = .52; for (int i = 40; i > 0; i--) been.Add(new[] { At(.52 - i * .004).X, At(.52 - i * .004).Y, i * .042, i * .7, .8 }); swirl = 2.6; treeX = 210; hung = Settings.Get("tree.balls", ""); balls.Clear(); balls.AddRange(new[] { new[] { -20.0, -50, 0 }, new[] { 14.0, -72, 1 }, new[] { 0.0, -104, 2 }, new[] { -9.0, -134, 3 }, new[] { 26.0, -40, 4 } }); gifts.Add(new Gift { X = 780, Y = 420, A = 24, C = 0 }); gifts.Add(new Gift { X = 860, Y = 420, C = 2, Open = .22 }); }
         void Feast(double dt)
         {
-            if (double.IsNaN(sleigh)) { if (festive && t > 5 && NightDue) { night = laid = true; Fetch(); dropAt = treeX; } else if (festive && !laid && TreeOn && Xmas(Clock) && !NightDue) { laid = true; Lay(false); } else if (festive && t > santaAt && Eve(DateTime.Now)) Fetch(); }
+            if (double.IsNaN(sleigh)) { if (festive && t > 5 && NightDue) { night = laid = true; Fetch(); dropAt = Spot; } else if (festive && !laid && Xmas(Clock) && !NightDue) { laid = true; Lay(false); } else if (festive && t > santaAt && Eve(DateTime.Now)) Fetch(); }
             else { sleigh += dt / Flight; double at = At(sleigh).X; if (!dropped && at > dropAt && night) { dropped = true; night = false; Note("xmas.came", Clock.Year.ToString()); Lay(true); } else if (!dropped && at > dropAt) { dropped = true; gifts.Add(new Gift { X = dropAt, Y = At(sleigh).Y + 36, U = 90, V = -60, W = 130, C = r.Next(4) }); } if (sleigh >= 1) { sleigh = double.NaN; been.Clear(); santaAt = t + 1500 + r.Next(900); } }
             Magic(dt);
             foreach (var g in gifts.ToList())

@@ -20,7 +20,7 @@ partial class Season : Window
     internal static bool Festive(DateTime d) { return d.Month == 12 && d.Day >= 10 || d.Month == 1 && d.Day <= 6; }
     internal static int Pick(string mode, DateTime d) { return mode == "Automatic" ? LightMode.On ? -1 : Of(d) : Array.IndexOf(Names, mode); }
 
-    static Season open; internal static bool Snowing { get { return open != null && open.kind == 0 && open.IsVisible; } } static DispatcherTimer look;
+    static Season open; internal static bool Going { get { return open != null && open.IsVisible; } } internal static bool Snowing { get { return open != null && open.kind == 0 && open.IsVisible; } } static DispatcherTimer look;
     public static void Start() { Settings.Changed += Set_; look = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; look.Tick += (s, e) => Set_(); look.Start(); }
     static void Set_()
     {

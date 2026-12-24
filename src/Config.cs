@@ -306,7 +306,7 @@ class ConfigWindow : Window
         p.Children.Add(Set.Head("Movement")); c = Set.Card(p); Action<bool> sample; var tile = Motions.Sample(out sample);
         Set.Row(c, "How things move", Motions.Any ? "Full has springs. Calm has short, plain fades." : "Windows' animation effects are off, so nothing moves.", Set.Side(tile, Set.Choice(new[] { "Full", "Calm" }, Motions.Chosen ? 1 : 0, n => { Settings.Set("motion.calm", n == 1); sample(n == 1); })));
 
-        Set.Row(c, "Light mode", "For slow PCs: plain fades, the desktop's music moves half as often, no snow or leaves unless you pick them. " + LightMode.Says, Set.Choice(LightMode.Names, LightMode.Choice, n => Settings.Set("light.mode", n)));
+        OwnCost.Row(c); Set.Row(c, "Light mode", "For slow PCs: plain fades, the desktop's music moves half as often, no snow or leaves unless you pick them. " + LightMode.Says, Set.Choice(LightMode.Names, LightMode.Choice, n => Settings.Set("light.mode", n)));
         Set.SwitchRow(c, "Easier on the battery", "Without a charger the desktop's music, scenes and snow draw about a third fewer pictures a second.", "light.battery", Settings.Bool("light.battery", true));
         Set.SwitchRow(c, "Greeting like a film", "Bars slide in and glowing letters fly together, the first time you unlock the PC each day. Festivals and your own big days get their own greeting.", "title.hello", Settings.Bool("title.hello", true));
         Set.SwitchRow(c, "Title card for each new song", "Its name flies in at the bottom, away from the dock.", "title.song", Settings.Bool("title.song", false));

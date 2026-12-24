@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.93
+
+#### Added
+
+- **What G-Notch takes.** Its share of the processor and its memory, desktop engine included, live in the settings, with what is at work just now: **Settings > Appearance > Movement**.
+
+#### Changed
+
+- **Santa comes without a tree too.** On Christmas night he leaves his six presents in the middle of the screen's foot when no tree stands there.
+
 ### v3.92
 
 #### Added
