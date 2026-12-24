@@ -46,6 +46,7 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 | `clean keyboard` | Let the keys do nothing while you wipe |
 | `breathe` | A calm minute |
 | `morning`, `news` | Your day at a glance, or headlines |
+| `scores`, `cricket`, `football` | Today's matches. Follow one and its score stays on top |
 | `disk space`, `battery` | See what fills the disk, or how the battery is |
 | `typing test`, `metronome` | See how fast you type, or keep the beat |
 | `dictate` | Type by voice, with Windows' own voice typing |

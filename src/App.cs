@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.25";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v3.26";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -67,7 +67,7 @@ static class App
         else if (what == "speed") Open(new SpeedPanel(true)); else if (what.StartsWith("speed ")) { var sp_ = new SpeedPanel(false); Open(sp_); sp_.Pretend(double.Parse(what.Substring(6))); }
         else if (what.StartsWith("names ")) { var np_ = new RenamePanel(Directory.GetFiles(what.Substring(6).Split('|')[0]).ToList()); Open(np_); np_.Try(what.Split('|')[1]); }
         else if (what == "ruler") Lens.Open(true); else if (what == "lens") Lens.Open(false); else if (what == "keyclean") { KeyClean.Toggle(); Log("keys caught: " + KeyClean.Caught); } else if (what == "breathe") Open(new BreathPanel());
-        else if (what == "news") Open(new NewsPanel()); else if (what == "brief") Open(new MorningPanel());
+        else if (what == "news") Open(new NewsPanel()); else if (what == "scores") Open(new ScoresPanel(-1)); else if (what.StartsWith("score ")) Scores.Demo(int.Parse(what.Substring(6))); else if (what == "scores off") Scores.Leave(); else if (what == "brief") Open(new MorningPanel());
         else if (what.StartsWith("space")) { var sm = new SpacePanel(); Open(sm); if (what.Length > 6) sm.Look(what.Substring(6)); } else if (what == "battery") Open(new BatteryPanel()); else if (what == "battery demo") { for (int bi = 280; bi > 0; bi--) BatteryCare.Day.Insert(BatteryCare.Day.Count, new BatteryCare.Dot { At = DateTime.Now.AddMinutes(-bi * 5), Level = (int)(60 + 35 * Math.Sin(bi / 40.0)), Plugged = Math.Cos(bi / 40.0) < 0 }); Open(new BatteryPanel()); }
         else if (what.StartsWith("typing")) { var ty_ = new TypingPanel(); Open(ty_); if (what.Length > 7) ty_.Try(int.Parse(what.Substring(7))); } else if (what == "metronome") Open(new MetronomePanel());
         else if (what == "shot") { var sb_ = new System.Windows.Media.Imaging.BitmapImage(new Uri(Directory.GetFiles(Path.Combine(Wallpaper.Root, "thumbs"))[0])); if (Shooting) Open(new ShotCard(sb_)); else Shots.Show(sb_); }
@@ -242,7 +242,7 @@ static class App
         then(Desk.Start);
         then(DeskWidgets.Start);
         then(ScreenTime.Start); then(Recap.Start); then(Sounds.Start); then(Shield.Start); then(VoiceNote.Start); then(AutoStandby.Start); then(ScriptShow.Start); then(Corners.Start); then(AutoDark.Start); then(Shake.Start); then(Desktops.Start);
-        then(Outside.Start); then(Paws.Start); then(EdgeLight.Start); then(Season.Start); then(Confetti.Start); then(Fireworks.Start); then(Toss.Start); then(CursorTrail.Start); then(TitleCard.Start); then(Scene.Hand); then(Scene.Listen); then(Halo.Start); then(Walls.Start); if (Environment.GetCommandLineArgs().Contains("--bench")) then(Bench);
+        then(Outside.Start); then(Paws.Start); then(EdgeLight.Start); then(Season.Start); then(Confetti.Start); then(Fireworks.Start); then(Toss.Start); then(CursorTrail.Start); then(TitleCard.Start); then(Scores.Start); then(Scene.Hand); then(Scene.Listen); then(Halo.Start); then(Walls.Start); if (Environment.GetCommandLineArgs().Contains("--bench")) then(Bench);
         if (Tracing) then(() => { string ask = Path.Combine(Path.GetTempPath(), "germu-open.txt"); var look = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; look.Tick += (s, e) => { if (!File.Exists(ask)) return; string w = File.ReadAllText(ask).Trim(); File.Delete(ask); Show_(w); }; look.Start(); });   // for tests: opens a panel by name
         then(() => Task.Delay(5000).ContinueWith(x => System.Runtime.ProfileOptimization.StartProfile(null)));   // saves it now: Windows only does so when the app closes, and a sign-out ends it before that
         then(() => Task.Delay(8000).ContinueWith(x => { try { Update.Clear(); } catch (Exception) { } }));   // an update's leftovers, once its installer has closed

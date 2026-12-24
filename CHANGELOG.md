@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.26
+
+#### Added
+- **Live scores:** type `scores`, `cricket` or `football` for today's matches, live ones first. Follow one and its score stays on top in the teams' colours, like on television: drag it anywhere, click it for the match's page. A goal, a wicket or a win gets a big moment on the screen. The scores come from ESPN's scoreboard, asked only while the list is open or your match is near or on.
+
 ### v3.25
 
 #### Added

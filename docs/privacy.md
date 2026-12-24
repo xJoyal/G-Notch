@@ -24,6 +24,7 @@
 | Radio | radio-browser.info for the list: what you search for, or your country under **Near you**. Then the station itself | Only while you use Radio |
 | Trivia | opentdb.com | When you start a round |
 | News | The feeds you choose (bbci.co.uk at first), api.wikimedia.org | Only while News is open |
+| Live scores | site.web.api.espn.com: which sport or league | Only while the list is open, or while you follow a match |
 | Speed test | speed.cloudflare.com | Only when you start one |
 | Your city | ipwho.is | Only if Windows location is off |
 | Song title, artist and length | lrclib.net | Only with lyrics on, and only for songs whose lyrics are not kept on your PC yet, or when you open **Other lyrics** |
