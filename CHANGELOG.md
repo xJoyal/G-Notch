@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.18
+
+#### Added
+- **Lantern festival,** a living wallpaper: hundreds of paper lanterns rise over an old town with a pagoda, all mirrored in the river, while Germu watches from the jetty. The air your cursor stirs moves them, and a click lets one go. `living lanterns`, and one of the night scenes of `living auto`.
+
+#### Fixed
+- **Night train:** the fireworks burst outside the window, not in the carriage.
+
 ### v3.17
 
 #### Added
