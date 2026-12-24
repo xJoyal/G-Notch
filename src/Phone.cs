@@ -141,7 +141,7 @@ static class Phone
         var art = Media.ArtBytes;
         return new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
             { "on", Media.HasSession }, { "title", Media.Title }, { "artist", Media.Artist }, { "playing", Media.Playing }, { "art", art == null ? 0 : art.Length }, { "vol", vol }, { "card", card == null ? "" : cardAt.ToString() },
-            { "files", PhoneOut.Say() }, { "remote", RemoteOn }, { "fx", PhoneFx.Chosen }, { "zone", Settings.Num("phone.zone", 60) }, { "color", Hex(Theme.Accent) } });
+            { "files", PhoneOut.Say() }, { "liked", Liked.State }, { "remote", RemoteOn }, { "fx", PhoneFx.Chosen }, { "zone", Settings.Num("phone.zone", 60) }, { "color", Hex(Theme.Accent) } });
     }
     static string Hex(System.Windows.Media.Color c) { return string.Format("#{0:X2}{1:X2}{2:X2}", c.R, c.G, c.B); }
 
@@ -211,6 +211,7 @@ static class Phone
             case "next": App.UI.BeginInvoke(new Action(Media.Next)); break;
             case "prev": App.UI.BeginInvoke(new Action(Media.Previous)); break;
             case "seek": double sk = num(arg); if (sk >= 0) App.UI.BeginInvoke(new Action(() => Media.Seek(TimeSpan.FromSeconds(sk)))); break;
+            case "like": App.UI.BeginInvoke(new Action(Liked.Toggle)); break;
             case "vol": App.UI.BeginInvoke(new Action(() => Audio.Volume = num(arg))); break;
             case "move": var xy = arg.Split(' '); if (xy.Length == 2) Mouse(1, (int)num(xy[0]), (int)num(xy[1]), 0); break;
             case "click": Mouse(2, 0, 0, 0); Mouse(4, 0, 0, 0); break;
