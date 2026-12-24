@@ -336,6 +336,12 @@ class DeskWidget : Window
                 var next = T("", 12.5, UI.Accent, FontWeights.SemiBold); var rows = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; p.Children.Add(next); p.Children.Add(rows); p.Width = 220; string was = null;
                 tick = () =>
                 {
+                    if (Church.Way > 0)
+                    {
+                        int way = Church.Way; var t0 = DateTime.Now; string mark = "church" + way + t0.ToString("yyyyMMddHHmm"); if (mark == was) return; was = mark; var hs = Church.Hours(way); var ns = Church.Names(way); double h0 = t0.TimeOfDay.TotalHours; int n0 = Church.Next(hs, h0); double wait = hs[n0] - h0; if (wait <= 0) wait += 24; int mins = (int)Math.Ceiling(wait * 60); next.Text = ns[n0] + " in " + (mins >= 60 ? mins / 60 + " h " : "") + mins % 60 + " min"; rows.Children.Clear();
+                        for (int k = 0; k < hs.Length; k++) { var d = new DockPanel { Margin = new Thickness(10, 5, 10, 5) }; var t = T(Prayer.Clock(hs[k]), 14, UI.White, FontWeights.SemiBold); DockPanel.SetDock(t, Dock.Right); d.Children.Add(t); d.Children.Add(T(ns[k], 14, UI.White, FontWeights.Normal)); rows.Children.Add(new Border { CornerRadius = new CornerRadius(10), Background = k == n0 ? UI.Tile : Brushes.Transparent, Child = d }); }
+                        var verse = Church.Verse(t0); var says = T(verse[0], 12.5, UI.White, FontWeights.Normal); says.TextWrapping = TextWrapping.Wrap; says.TextTrimming = TextTrimming.None; says.Margin = new Thickness(10, 12, 10, 0); rows.Children.Add(says); var by = T(verse[1], 11, UI.Grey, FontWeights.Normal); by.Margin = new Thickness(10, 2, 10, 0); rows.Children.Add(by); var fe = Church.Coming(t0, 1)[0]; var feast = T(fe.Name + ", " + Church.When(fe.Day, t0), 12, UI.Accent, FontWeights.SemiBold); feast.Margin = new Thickness(10, 9, 10, 2); rows.Children.Add(feast); return;
+                    }
                     Weather.RefreshIfOld(); if (double.IsNaN(Weather.Lat)) { next.Text = "Finding your place\u2026"; return; }
                     DateTime there; var at = Prayer.Today(out there); string key = there.ToString("yyyyMMddHHmm") + Weather.Lat + Weather.Lon + Prayer.Method + Settings.Get("prayer.hanafi", ""); if (key == was) return; was = key;
                     double now = there.TimeOfDay.TotalHours; int up = -1; for (int k = 0; k < 6 && up < 0; k++) if (k != 1 && at[k] > now) up = k;

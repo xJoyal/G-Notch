@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.05
+
+#### Added
+
+- **Christian prayer times.** Beside the Muslim World League and the others, **Widgets > Weather and prayer times** now has Christian hours, Catholic (Angelus, Hour of Mercy, Rosary) and the seven hours of the Syriac churches. The widget then also shows a verse for the day, from the King James Version, and the next feast.
+- Type *verse* for the day's verse, *church* for the next feasts, *easter 2027* or *orthodox easter* for the date.
+
 ### v4.04
 
 #### Added
