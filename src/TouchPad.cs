@@ -77,7 +77,8 @@ static class PadControl
     // ---- the settings: a picture of the touchpad, click a part of it to choose what it does ----
     public static void Card(StackPanel p)
     {
-        p.Children.Add(global::Set.Head("Touchpad control")); var c = global::Set.Card(p); if (!there) { global::Set.Row(c, "Needs a precision touchpad", "This PC has none that Windows can read finger by finger.", null); return; }
+        p.Children.Add(global::Set.Head("Touchpad control")); var c = global::Set.Card(p); if (!there && (there = Fingers.Found)) Sync();   // one that was plugged in since
+        if (!there) { global::Set.Row(c, "Needs a precision touchpad", "This PC has none that Windows can read finger by finger.", null); return; }
         global::Set.SwitchRow(c, "Hold a key and use the touchpad's edges", "Slide along an edge for volume, brightness or the video, tap the buttons along the top, or draw a circle. Let go of the key and it is an ordinary touchpad again.", "pad.on", Settings.Bool("pad.on", false));
         global::Set.Row(c, "The key to hold", "It still works in shortcuts with other keys.", global::Set.Choice(KeyNames, Math.Max(0, Array.IndexOf(Keys, (int)Settings.Num("pad.key", 0xA3))), i => Settings.Set("pad.key", Keys[i].ToString())));
         global::Set.Row(c, "What each part does", "Click a part of the touchpad to change it.", null); var pic = new PadPicture { Width = 420, Height = 262, Margin = new Thickness(16, 2, 16, 18), Cursor = Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Center }; c.Children.Add(pic);

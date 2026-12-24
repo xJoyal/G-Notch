@@ -4,10 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
-### v3.56
+### v3.57
 
 #### Fixed
 
+- **Touchpad control** finds a touchpad that was connected after G-Notch started.
+- The picture of **Edge glow** in the settings shows its soft edges.
 - In the menu of Cards, **Tasks** no longer looks ticked while it is off.
 - Building from source works in a deep folder again: the list of files had become too long for one Windows command.
 
