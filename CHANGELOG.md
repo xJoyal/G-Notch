@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.04
+
+#### Added
+
+- From 24 to 26 December Germu runs in a Santa hat, in her game and along the dock.
+
 ### v4.03
 
 #### Added

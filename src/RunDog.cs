@@ -23,6 +23,14 @@ static class RunDog
         double o = outline ? 3 : 0; var g1 = G(c => { c.BeginFigure(a, false, false); c.LineTo(j, true, true); }); var g2 = G(c => { c.BeginFigure(j, false, false); c.LineTo(b, true, true); }); d.DrawGeometry(null, new Pen(f, w0 + o) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, g1); d.DrawGeometry(null, new Pen(f, w1 + o) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, g2);
     }
 
+    // over Christmas she wears a red hat; its tip flies behind her
+    internal static bool Hat(DateTime now) { return now.Month == 12 && now.Day >= 24 && now.Day <= 26; }
+    static void Cap(DrawingContext d, double wind, double t)
+    {
+        double a = (200 + Math.Min(26, wind) - 14 + 5 * Math.Sin(t * 13)) * Math.PI / 180, x = 1 + 19 * Math.Cos(a), y = -15 + 19 * Math.Sin(a) * .55 - 3; var cap = G(c => { c.BeginFigure(new Point(-5, -11), true, true); c.QuadraticBezierTo(new Point(-4, -25), new Point(x, y), true, true); c.QuadraticBezierTo(new Point(6, -27), new Point(8, -9.5), true, true); });
+        d.DrawGeometry(null, ink, cap); d.DrawGeometry(F(new LinearGradientBrush(C(0xF2473F), C(0xB9202A), 90)), null, cap); d.DrawEllipse(lineB, null, new Point(x, y), 4.6, 4.6); d.DrawEllipse(Brushes.White, null, new Point(x, y), 3.2, 3.2); d.DrawLine(P(line, 7.4), new Point(-5, -10.5), new Point(8, -9.4)); d.DrawLine(P(C(0xFFFFFF), 4.8), new Point(-5, -10.5), new Point(8, -9.4));
+    }
+
     // run: the gallop's round in radians; air: 0 on the ground to 1 in a jump; v: up or down speed, -1 to 1; going: she runs; hurt: she bumped into something; joy: she got a bone; t: the clock
     public static void Draw(DrawingContext d, double run, double air, double v, bool going, bool hurt, bool joy, double t)
     {
@@ -57,6 +65,7 @@ static class RunDog
         if (pant > .1) { var jaw = G(c => { c.BeginFigure(new Point(6, 4), true, true); c.QuadraticBezierTo(new Point(10, 6 + 5.5 * pant), new Point(17, 5 + 3.4 * pant), true, true); c.QuadraticBezierTo(new Point(18.5, 4 + 1.5 * pant), new Point(17, 3), true, true); }); d.DrawGeometry(null, ink, jaw); d.DrawGeometry(Mat.S(C(0x8A3A3E)), null, jaw); var tongue = G(c => { c.BeginFigure(new Point(9, 5.5), true, true); c.BezierTo(new Point(12, 7 + 5 * pant), new Point(10 - 3 * go, 12 * pant + 3 + flap), new Point(8 - 5 * go, 12.5 * pant + 2 + flap), true, true); c.BezierTo(new Point(4 - 3 * go, 10 * pant + 2 + flap * .6), new Point(5.5, 7), new Point(7, 5), true, true); }); d.DrawGeometry(null, fine, tongue); d.DrawGeometry(tongueB, null, tongue); }
         var skull = G(c => { c.BeginFigure(new Point(-11, 1), true, true); c.BezierTo(new Point(-12, -10), new Point(-3, -13), new Point(4, -10.5), true, true); c.BezierTo(new Point(8, -9), new Point(9, -5), new Point(13, -4), true, true); c.BezierTo(new Point(19, -3.4), new Point(23, -2.5), new Point(22.5, 1.5), true, true); c.BezierTo(new Point(22, 5), new Point(15, 5.6), new Point(9, 5.8), true, true); c.BezierTo(new Point(4, 10), new Point(-10, 11), new Point(-11, 1), true, true); });
         d.DrawGeometry(null, ink, skull); d.DrawGeometry(furB, null, skull); d.PushClip(skull); d.DrawEllipse(paleB, null, new Point(16, 4.5), 11, 6); d.DrawEllipse(paleB, null, new Point(3, 9), 8, 5); d.DrawEllipse(backB, null, new Point(-6, -12), 9, 6); d.Pop();
+        if (Hat(DateTime.Now)) Cap(d, wind * .5 + (hurt ? 30 : 0), t);
         ear(-4.5, -7.5, backB, true); d.DrawEllipse(lineB, null, new Point(21.6, -1.6), 3.3, 2.7); d.DrawEllipse(UI.B(0xA0FFFFFF), null, new Point(20.8, -2.7), 1, .7);
         if (hurt) { foreach (int q in new[] { -1, 1 }) d.DrawLine(P(line, 1.9), new Point(3.6, -3 - 2.6 * q), new Point(8.4, -3 + 2.6 * q)); }
         else if (joy) d.DrawGeometry(null, P(line, 2), G(c => { c.BeginFigure(new Point(2.6, -2), false, false); c.QuadraticBezierTo(new Point(5.8, -6.5), new Point(9, -2.4), true, true); }));
