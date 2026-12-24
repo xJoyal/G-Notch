@@ -19,12 +19,17 @@ static class PhoneDeck
     internal static string Find(string key, IEnumerable<string> items) { return items.FirstOrDefault(i => Http.Same(Key(i), key)); }
     static double Part(string s) { double v; return double.TryParse((s ?? "").TrimEnd('%', ' '), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) ? Math.Max(0, Math.Min(100, v)) : 0; }
 
+    // the screen's brightness, asked at most every ten seconds: Windows takes its time to answer
+    static int bright = -1; static DateTime brightAt; static int Bright() { if (DateTime.UtcNow - brightAt > TimeSpan.FromSeconds(10)) { brightAt = DateTime.UtcNow; bright = Brightness.Get(); } return bright; }
+    // "vol 0.4", "bright 0.7": how much, 0 to 1; the screen never goes quite dark. null: not such a one
+    internal static double? Slide(string s, string what) { double v; return s.StartsWith(what + " ") && double.TryParse(s.Substring(what.Length + 1), System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out v) && v <= 1 ? Math.Max(what == "bright" ? .05 : 0, v) : (double?)null; }
     public static Http.Res State()
     {
+        double vol = 0; try { vol = Audio.Volume; } catch (Exception) { } int light = Bright();
         return Http.Res.Of(On(() =>
         {
             Game.Sample(v => last = v); var l = last; var p = System.Windows.Forms.SystemInformation.PowerStatus; bool muted = false; try { muted = Audio.Muted; } catch (Exception) { }
-            return new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "keys", Ring.Items.Select(i => new Dictionary<string, object> { { "k", Key(i) }, { "name", Ring.Name(i) } }).ToArray() }, { "cpu", l.Length > 3 ? Part(l[0]) : 0 }, { "gpu", l.Length > 3 ? Part(l[1]) : 0 }, { "ram", l.Length > 3 ? Part(l[3]) : 0 }, { "bat", Shown.HasBattery ? Math.Round(p.BatteryLifePercent * 100) : -1 }, { "charging", p.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online }, { "muted", muted } });
+            return new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "keys", Ring.Items.Select(i => new Dictionary<string, object> { { "k", Key(i) }, { "name", Ring.Name(i) } }).ToArray() }, { "cpu", l.Length > 3 ? Part(l[0]) : 0 }, { "gpu", l.Length > 3 ? Part(l[1]) : 0 }, { "ram", l.Length > 3 ? Part(l[3]) : 0 }, { "bat", Shown.HasBattery ? Math.Round(p.BatteryLifePercent * 100) : -1 }, { "charging", p.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online }, { "muted", muted }, { "vol", vol }, { "bright", light < 0 ? -1 : light / 100.0 } });
         }), "application/json");
     }
     public static Http.Res Icon(string key)
@@ -36,6 +41,8 @@ static class PhoneDeck
     public static Http.Res Press(string what)
     {
         what = (what ?? "").Trim(); if (Array.IndexOf(keys, what) >= 0) { App.UI.BeginInvoke(new Action(() => { if (what == "mute") Audio.Muted = !Audio.Muted; else if (what == "lock") SessionCmd.Lock(); else Native.PressKeys(0x5B, 0x44); })); return new Http.Res(); }
+        double? v = Slide(what, "vol"), b = Slide(what, "bright"); if (v.HasValue) { App.UI.BeginInvoke(new Action(() => { Audio.Volume = v.Value; if (Audio.Muted && v.Value > 0) Audio.Muted = false; })); return new Http.Res(); }
+        if (b.HasValue) { bright = (int)Math.Round(b.Value * 100); brightAt = DateTime.UtcNow; int to = bright; System.Threading.Tasks.Task.Run(() => Brightness.Set(to)); return new Http.Res(); }
         string i = On(() => Find(what, Ring.Items)); if (i == null) return Http.Res.No(404); App.UI.BeginInvoke(new Action(() => { if (App.Tracing) App.Log("phone key: " + Ring.Name(i)); Ring.Go(i); })); return new Http.Res();
     }
 }

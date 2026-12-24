@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.95
+
+#### Added
+
+- **Volume and brightness on the phone's Deck.** Two slides above the keys. The PC follows while your finger moves, and the screen never goes quite dark.
+
 ### v3.94
 
 #### Added
