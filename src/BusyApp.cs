@@ -59,7 +59,7 @@ static class BusyApp
         if (calm.Count == 0) { Osd.Show("\uE783", "Windows did not let me calm " + name, -1); return; } calmed = exe.ToLowerInvariant(); back.Start(); Osd.Show("\uEC0A", name + " takes it easy until you open it", -1);
     }
     static void Release() { back.Stop(); foreach (var c in calm) try { using (var p = Process.GetProcessById(c.Key)) { if (p.ProcessName.ToLowerInvariant() != calmed) continue; p.PriorityClass = c.Value; Eco(p.Handle, false); } } catch (Exception) { } calm.Clear(); calmed = ""; }
-    internal static bool Rehearse(int id) { using (var p = Process.GetProcessById(id)) { Calm(p.ProcessName, "it"); p.Refresh(); bool low = p.PriorityClass == ProcessPriorityClass.BelowNormal; Release(); p.Refresh(); return low && p.PriorityClass == ProcessPriorityClass.Normal; } }
+    internal static bool Rehearse(int id) { using (var p = Process.GetProcessById(id)) { p.PriorityClass = ProcessPriorityClass.Normal; Calm(p.ProcessName, "it"); p.Refresh(); bool low = p.PriorityClass == ProcessPriorityClass.BelowNormal; Release(); p.Refresh(); return low && p.PriorityClass == ProcessPriorityClass.Normal; } }
 }
 
 // A small dial: the needle swings up into the red, overshoots, trembles there, and sparks rise from it.

@@ -452,6 +452,7 @@ class ConfigWindow : Window
         bool thin = !global::Notch.Mini; int rest = Settings.Bool("notch.hide", false) ? 2 : thin && Settings.NotchMinimal ? 1 : 0, over = Settings.Bool("notch.fshide", true) ? 2 : Settings.Bool("notch.thin", false) ? 1 : 0;
         Set.Row(c, "At rest", "Thin and hidden come back when the cursor rests at the top edge.", Set.Choice(thin ? new[] { "Shown", "Thin line", "Hidden" } : new[] { "Shown", "Hidden" }, thin ? rest : rest / 2, n => { if (!thin) n *= 2; Settings.Set("notch.hide", n == 2); if (thin) Settings.Set("notch.minimal", n == 1); }));
         Set.Row(c, "Over full-screen apps", "The thin line is also there over maximized ones.", Set.Choice(new[] { "Shown", "Thin line", "Hidden" }, over, n => { Settings.Set("notch.thin", n == 1); Settings.Set("notch.fshide", n == 2); }));
+        Set.SwitchRow(c, "Pull a timer out", "Press on the notch and pull down: the further, the longer.", "notch.cord", Settings.Bool("notch.cord", true));
         Set.SlideRow(c, "Opens after", "How long the cursor rests on the notch, or on the edge of a hidden dock.", "reveal.delay", Settings.RevealDelay, 0, 6, .5, x => x == 0 ? "At once" : x + " s", null);
         Set.Row(c, "Light", "Runs around the notch when something happens. For a message a wave of it goes down the screen.", Set.Choice(Halo.Styles, Math.Max(0, Array.IndexOf(Halo.Styles, Halo.Style)), v => { Settings.Set("halo.style", Halo.Styles[v]); if (v > 0) Halo.Flash(true); }));
 

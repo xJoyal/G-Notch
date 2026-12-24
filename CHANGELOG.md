@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.77
+
+#### Added
+
+- **Pull a timer out of the notch.** Press on the notch and pull down: a cord comes out with a lamp on its end, and the further you pull, the longer the timer. Let go, and the lamp flies back up and the time runs. Push it back up to call it off. With the notch open, pull at its top edge.
+
 ### v3.76
 
 #### Added
