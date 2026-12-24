@@ -16,7 +16,7 @@ class Backdrop : Form
     protected override bool ShowWithoutActivation { get { return true; } }
     protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x08000000 | 0x80; return p; } }   // never active, no Alt+Tab
 
-    static readonly string[] Night = { "lanterns", "aurora", "sea", "city", "train", "space", "forest", "pond", "drive" };
+    static readonly string[] Night = { "lanterns", "aurora", "sea", "city", "train", "space", "forest", "pond", "drive", "earth" };
     public static bool Wanted { get { return Settings.Bool("standby.scene", true) && SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline && !Osd.Saver; } }
     // the scene you chose stays; otherwise the one of this hour comes first and others take turns
     internal static string[] Turns(string chosen, string first, int hour) { if (chosen.Length > 0 && chosen != "auto" && chosen != "photo") return new[] { chosen }; return new[] { first }.Concat(hour >= 6 && hour < 18 ? new[] { "sky", "pond" } : Night).Distinct().ToArray(); }
@@ -36,6 +36,7 @@ class Backdrop : Form
             c.NavigationStarting += (s, e) => { if (!e.Uri.StartsWith(page, StringComparison.OrdinalIgnoreCase)) e.Cancel = true; }; c.NewWindowRequested += (s, e) => e.Handled = true;
             c.ProcessFailed += (s, e) => App.Log("standby scene: " + e.ProcessFailedKind);
             var done = new TaskCompletionSource<bool>(); c.NavigationCompleted += (s, e) => done.TrySetResult(e.IsSuccess);
+            c.SetVirtualHostNameToFolderMapping("desk.g-notch", Wallpaper.Live, CoreWebView2HostResourceAccessKind.Allow);   // so a scene may read its picture
             c.Navigate(page + "#" + (stays ?? string.Join(",", Turns(Scene.Chosen, Scene.ByItself(Weather.Code, DateTime.Now), DateTime.Now.Hour))));
             bool there = await done.Task; if (!there) App.Log("standby scene: the page did not open"); if (!there || gone) return;
             Show(); SetWindowPos(Handle, under, 0, 0, 0, 0, 0x13); v.IsVisible = false; v.IsVisible = true; ready();   // right below the clock, which is above every other window

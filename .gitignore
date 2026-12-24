@@ -11,5 +11,6 @@ lively/*
 !lively/scene-view.js
 !lively/worlds.js
 !lively/scene.html
+!lively/earth.jpg
 GermuCheck.exe
 GermuNotch.exe

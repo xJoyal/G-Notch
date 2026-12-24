@@ -44,7 +44,7 @@ function applyScene() {
     vid.style.display = 'block'; vid.play().catch(() => {});
   } else if (vid.getAttribute('src')) { vid.pause(); vid.removeAttribute('src'); vid.load(); vid.style.display = 'none'; }
   if (inLetters) filmStart(sc); else filmStop();
-  if (sc.world) worldStart(sc.world); else worldStop();
+  window.GERMU_HERE = sc.here || null; if (sc.world) worldStart(sc.world); else worldStop();
   fx.style.display = sc.ascii ? 'block' : 'none';
   if (sc.ascii) { asc.style.display = 'block'; if (sc.ascii !== asciiId) load('ascii.js', prepareAscii); }
   else { asc.style.display = 'none'; grid = null; asciiId = ''; cells = []; lit = null; stillKey = ''; asc.width = asc.height = fx.width = fx.height = 0; }

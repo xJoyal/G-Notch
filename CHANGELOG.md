@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.28
+
+#### Added
+- **The Earth now,** a living wallpaper: our planet from space with the sun where it really stands at this moment, city lights where it is night, clouds, northern lights, a glint on the sea, a station going round, and Germu on the moon. A small light shows where your weather is from; your cursor turns the globe. `living earth`. The maps are NASA's.
+
 ### v3.27
 
 #### Added
