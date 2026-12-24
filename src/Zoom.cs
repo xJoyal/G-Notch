@@ -156,7 +156,7 @@ static partial class Zoom
     static void Cloak(IntPtr w, bool on) { int v = on ? 1 : 0; DwmSetWindowAttribute(w, 13, ref v, 4); }
     public static void Open(Window win, RECT? icon)
     {
-        IntPtr w = new WindowInteropHelper(win).EnsureHandle(); Action front = () => { Cloak(w, false); win.Activate(); Native.SetForegroundWindow(w); };
+        IntPtr w = new WindowInteropHelper(win).EnsureHandle(); Action front = () => { Cloak(w, false); win.Activate(); Native.Front(w); };
         if (icon == null || Busy || !Motions.Full) { win.Show(); front(); return; }
         Transitions(w, false); Cloak(w, true); EventHandler drawn = null;
         drawn = (s, e) => { win.ContentRendered -= drawn; RECT to = Bounds(w); if (busy || !Start(w, icon.Value, 0)) { front(); Transitions(w, true); return; } Run(icon.Value, to, 40, 255, false, () => End(w, front)); };

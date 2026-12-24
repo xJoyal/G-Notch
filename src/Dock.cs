@@ -814,7 +814,7 @@ class Preview : Window
                 var m = new PopMenu(at.X / k, at.Y / k).Header(sb.ToString()).Item("\uE8A7", "Open", () => DockBar.Bring(w));
                 if (!small) m.Item("\uE921", "Minimize", () => Native.Minimize(w));
                 Park.Offer(m, w);
-                m.Item(big ? "\uE923" : "\uE922", big ? "Restore size" : "Maximize", () => { if (big) Native.Restore(w); else Native.Maximize(w); Native.SetForegroundWindow(w); }).Line().Item("\uE711", "Close window", () => DockBar.CloseWindow(w)); App.Open(m);
+                m.Item(big ? "\uE923" : "\uE922", big ? "Restore size" : "Maximize", () => { if (big) Native.Restore(w); else Native.Maximize(w); Native.Front(w); }).Line().Item("\uE711", "Close window", () => DockBar.CloseWindow(w)); App.Open(m);
             };
             Canvas.SetLeft(hit, x); Canvas.SetTop(hit, Pad - 4); canvas.Children.Add(hit);
             var x_ = UI.IconButton("\uE711", 10.5, () => { var rest = wins.Where(o => o != w).ToList(); if (rest.Count == 0) Hide(); else ShowFor(rest, centerPx, topPx); DockBar.CloseWindow(w); }, "Close"); System.Windows.Automation.AutomationProperties.SetName(x_, "Close " + sb);

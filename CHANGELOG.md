@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.47
+
+#### Fixed
+- **The settings window stays in front.** It could open and then drop behind your other windows, because Windows refused to give it the front after its opening animation. Search, the clipboard and folder stacks take the front the same safe way now.
+
 ### v3.46
 
 #### Fixed

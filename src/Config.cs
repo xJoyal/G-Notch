@@ -34,7 +34,7 @@ class ConfigWindow : Window
     public static void ShowOrFocus()
     {
         if (open == null || !open.IsLoaded) { open = new ConfigWindow(); open.Deactivated += (s, e) => lostFocusAt = DateTime.Now; Zoom.Open(open, App.DockIcon()); return; }
-        IntPtr w = new WindowInteropHelper(open).Handle; Action front = () => { if (Native.IsIconic(w)) Native.Restore(w); open.Activate(); Native.SetForegroundWindow(w); }; var icon = App.DockIcon();
+        IntPtr w = new WindowInteropHelper(open).Handle; Action front = () => { if (Native.IsIconic(w)) Native.Restore(w); open.Activate(); Native.Front(w); }; var icon = App.DockIcon();
         if (Native.IsIconic(w) && icon != null) Zoom.Restore(w, icon.Value, front); else front();
     }
     public static void OpenPage(string title) { ShowOrFocus(); open.Go(open.sections.FindIndex(x => x.Title == title)); }

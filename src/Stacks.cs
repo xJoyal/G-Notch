@@ -27,7 +27,7 @@ abstract class DockPop : DropPanel
         SizeChanged += (s, e) => Place();
         Loaded += (s, e) =>
         {
-            Native.SetForegroundWindow(new System.Windows.Interop.WindowInteropHelper(this).Handle);   // the dock never takes focus: without this a click elsewhere wouldn't close the panel
+            Native.Front(new System.Windows.Interop.WindowInteropHelper(this).Handle);   // the dock never takes focus: without this a click elsewhere wouldn't close the panel
             Place(); if (!Lively) return;
             var from = From; el.RenderTransformOrigin = new Point(from.X / Math.Max(1, ActualWidth), from.Y / Math.Max(1, ActualHeight));
             var ease = new BackEase { Amplitude = .32, EasingMode = EasingMode.EaseOut }; var t = TimeSpan.FromMilliseconds(340);

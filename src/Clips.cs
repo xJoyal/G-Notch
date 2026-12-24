@@ -91,7 +91,7 @@ class ClipboardPanel : DropPanel
         var foot = UI.Text("Enter pastes plain  \u00B7  Right-click: paste as\u2026  \u00B7  Ctrl+P pins  \u00B7  Del deletes", 11, UI.Grey, FontWeights.Normal); foot.HorizontalAlignment = HorizontalAlignment.Center; foot.Margin = new Thickness(0, 10, 0, 0); Body.Children.Add(foot);
         Fill(); rows.Settle(); view.Height = Math.Max(92, Math.Min(430, rows.Height)); if (ClipHistory.Items.Count == 0) { foot.Visibility = Visibility.Collapsed; clear.Visibility = Visibility.Hidden; }   // stays this high while you search: the panel doesn't jump
         box.TextChanged += (s, e) => { hint.Visibility = box.Text.Length > 0 ? Visibility.Collapsed : Visibility.Visible; at = null; Fill(); view.ScrollToTop(); };
-        PreviewKeyDown += Keys; Loaded += (s, e) => { Native.SetForegroundWindow(new System.Windows.Interop.WindowInteropHelper(this).Handle); box.Focus(); };
+        PreviewKeyDown += Keys; Loaded += (s, e) => { Native.Front(new System.Windows.Interop.WindowInteropHelper(this).Handle); box.Focus(); };
     }
     void Fill()
     {

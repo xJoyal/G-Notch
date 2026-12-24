@@ -42,7 +42,7 @@ class SearchPanel : DropPanel
             if (e.Key == Key.Enter && at < acts.Count) { e.Handled = true; if (acts[at] == null) return; Close(); acts[at](); e.Handled = true; }
             if ((e.Key == Key.Down || e.Key == Key.Up) && acts.Count > 0) { at = (at + (e.Key == Key.Down ? 1 : acts.Count - 1)) % acts.Count; Mark(); e.Handled = true; }
         };
-        Loaded += (s, e) => { Native.SetForegroundWindow(new System.Windows.Interop.WindowInteropHelper(this).Handle); box.Focus(); };
+        Loaded += (s, e) => { Native.Front(new System.Windows.Interop.WindowInteropHelper(this).Handle); box.Focus(); };
     }
 
     void Widen(bool on)
