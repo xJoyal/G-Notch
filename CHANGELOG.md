@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.24
+
+#### Added
+
+- **A new living wallpaper: Coral reef.** Shafts of light fall through the water onto corals and sand, schools of fish part before your cursor, jellyfish pulse, and now and then a sea turtle glides by. Germu sits there with a diver's helmet, bubbles rising from it. At night it turns deep blue and the jellyfish glow. Type *living reef*.
+
 ### v4.23
 
 #### Fixed

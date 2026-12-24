@@ -86,6 +86,7 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 | `living room` | Lofi room | Your hour and weather, tonight's moon | The lamp, or the record player |
 | `living fuji` | Fuji in blossom | Your hour, tonight's moon | Petals |
 | `living balloons` | Hot-air balloons over a misty valley, Germu in the basket | Your hour, tonight's moon | Petals |
+| `living reef` | A coral reef; the fish part before your cursor | Your hour | Lights |
 | `living sound` | Sea of sound | Your music | A rocket |
 | `living photo` | Your own wallpaper, alive | Your picture | Rings |
 
