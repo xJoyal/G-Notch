@@ -22,7 +22,7 @@ vec2 her(float l){ return vec2(.07*l,.655+.008*sin(T*1.6)); }
 uniform vec4 PET;   // the last time you petted her: where she sits, how big she is, how many seconds ago
 float joy(){ return S(5.,.3,PET.w); }
 float germu(vec2 q,float l){ if(abs(q.x)>.9||q.y>1.2||q.y<-.2) return 1.; float br=1.+.012*sin(T*1.6); float d=(length(vec2(q.x,q.y-.27)/vec2(.235*br,.30))-1.)*.235; d=sm(d,(length(vec2(q.x-.02*l,q.y-.45)/vec2(.182,.25))-1.)*.182,.12); vec2 h=q-her(l); d=sm(d,(length(h/vec2(.205,.168))-1.)*.168,.07); d=sm(d,(length((h-vec2(.185*l,-.055))/vec2(.115+.02*abs(l),.072))-1.)*.072,.07);
- for(float s=-1.;s<2.;s+=2.){ float tw=.05*S(.985,1.,sin(T*.9+s*1.7))*sin(T*30.); d=sm(d,tri(h,vec2(s*.040+.02*l,.105),vec2(s*.185+.02*l,.045),vec2(s*(.158+tw)+.030*l,.232))-.020,.035); d=min(d,(length((q-vec2(s*.13,.03))/vec2(.10,.045))-1.)*.045); }
+ for(float s=-1.;s<2.;s+=2.){ float tw=.05*S(.985,1.,sin(T*.9+s*1.7))*sin(T*30.); d=sm(d,seg(h,vec2(s*.150+.02*l,.095),vec2(s*(.232+tw)+.025*l,-.070))-.052,.022); d=min(d,(length((q-vec2(s*.13,.03))/vec2(.10,.045))-1.)*.045); }
  float wag=.16*sin(T*7.)*S(.35,.8,sin(T*.41))+.04*sin(T*1.3)+.30*joy()*sin(T*17.); vec2 ce=vec2(.285+.05*wag,.285); float a0=-2.2; vec2 a=vec2(.13,.07); for(int i=1;i<=7;i++){ float u=float(i)/7., an=a0+u*(3.9+wag); vec2 e=ce+vec2(cos(an),sin(an))*(.150-.045*u); d=sm(d,seg(q,a,e)-(.050+.040*sin(u*2.9)),.05); a=e; } return d; }
 // her eyes when she looks at you: open, and shut for a moment now and then
 float eyes(vec2 q,float l){ vec2 h=q-her(l)-vec2(.055*l,.012); float shut=S(.0,.10,abs(fract(T/4.3)-.5)-.0)*1.; float e=1e9; for(float s=-1.;s<2.;s+=2.) e=min(e,length((h-vec2(s*.070,0))/vec2(1.,max(.12,shut)))); return S(.027,.019,e); }

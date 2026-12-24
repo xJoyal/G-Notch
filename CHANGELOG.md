@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.15
+
+#### Changed
+
+- **Germu is a dog, everywhere.** Her line drawing looked like a cat. Now she has hanging ears, a long snout with a big nose, a tongue and a red collar with a tag: in the notch, with music, on the break screen, at the keyboard, on your phone and in the living wallpapers. When she runs she has the same ears.
+- **And she lives.** She dances to music with her ears flying behind, tosses a bone and catches it, jumps when a message comes, tilts her head from side to side, licks her nose, twitches an ear, yawns and breathes in her sleep. After a few seconds she sits still, so it costs nothing.
+- **Snow takes less.** Only what changed is handed to Windows, not the snow and lights that look as they did a moment ago.
+
 ### v4.14
 
 #### Fixed

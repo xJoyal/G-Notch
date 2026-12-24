@@ -36,7 +36,7 @@ class Outside : Window
         var e = ask ?? (room && dice.Next(3) > 0 ? Edge.Window : (Edge)(1 + dice.Next(3))); if (e == Edge.Window && !room) e = Edge.Bottom; var spot = Place(e, w, Scr.Px, Scr.K, dice.NextDouble()); if (e == Edge.Window) spot.Over = fg; her = new Outside(spot); her.Closed += (s, x) => { her = null; Later(Mascot.Night(DateTime.Now) ? 50 + dice.Next(70) : 25 + dice.Next(50)); }; her.Show();
     }
 
-    readonly Pup pup = new Pup { Width = Wide, Height = Head, Solid = true }; readonly TranslateTransform rise = new TranslateTransform(0, Head + 12); readonly SpringRun run; readonly DispatcherTimer eyes = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) }; readonly Spot at; D.Rectangle seen; double y = Head + 12, vy, to; DateTime till, glad = DateTime.MinValue, wink; Mood mood; bool going;
+    readonly Pup pup = new Pup { Width = Wide, Height = Head }; readonly TranslateTransform rise = new TranslateTransform(0, Head + 12); readonly SpringRun run; readonly DispatcherTimer eyes = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) }; readonly Spot at; D.Rectangle seen; double y = Head + 12, vy, to; DateTime till, glad = DateTime.MinValue, wink; Mood mood; bool going;
     Outside(Spot at)
     {
         this.at = at; UI.Overlay(this, true); Title = "Germu"; Width = Height = Wide + 24; if (at.Over != IntPtr.Zero) seen = Shield.Seen(at.Over);

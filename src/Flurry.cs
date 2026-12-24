@@ -13,17 +13,17 @@ class Flurry : Form
     [StructLayout(LayoutKind.Sequential)] struct BLUR { public int Flags; public bool On; public IntPtr Rgn; public bool Max; } [DllImport("dwmapi.dll")] static extern int DwmEnableBlurBehindWindow(IntPtr h, ref BLUR b); [DllImport("gdi32.dll")] static extern uint GdiSetBatchLimit(uint n); [DllImport("gdi32.dll")] static extern IntPtr CreateRectRgn(int l, int t, int r, int b); [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, uint key, byte alpha, uint flags); [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h); [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr d); [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr d, int x, int y, int w, int h, IntPtr s, int sx, int sy, uint op);
     [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr d); [DllImport("gdi32.dll")] static extern IntPtr CreateDIBSection(IntPtr d, ref BMI b, int use, out IntPtr bits, IntPtr s, int o); [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr d, IntPtr o); [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr o); [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr d);
     internal class Sprite { public int W, H; public int[] Px; }   // colours already multiplied with how solid they are
-    readonly int w, h, left, top; readonly int[] page; IntPtr dc, bmp, bits; readonly List<int[]> were = new List<int[]>(); readonly List<int[]> old = new List<int[]>(); double shown = -1; public double Seen; internal int[] Page { get { return page; } } internal int Wide { get { return w; } } internal int High { get { return h; } }
+    readonly int w, h, left, top; readonly int[] page; GCHandle pinned; IntPtr dc, bmp, bits; readonly List<int[]> were = new List<int[]>(); readonly List<int[]> old = new List<int[]>(); double shown = -1; public double Seen; internal int[] Page { get { return page; } } internal int Wide { get { return w; } } internal int High { get { return h; } }
     public Flurry(System.Drawing.Rectangle r)
     {
-        left = r.X; top = r.Y; w = r.Width; h = r.Height; page = new int[w * h]; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Bounds = r;
+        left = r.X; top = r.Y; w = r.Width; h = r.Height; page = new int[w * h]; pinned = GCHandle.Alloc(page, GCHandleType.Pinned); FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Bounds = r;
         dc = CreateCompatibleDC(IntPtr.Zero); var b = new BMI { Size = 40, W = w, H = -h, Planes = 1, Bits = 32 }; SetStyle(ControlStyles.Opaque | ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint, true); bmp = CreateDIBSection(dc, ref b, 0, out bits, IntPtr.Zero, 0); if (bmp == IntPtr.Zero) throw new InvalidOperationException("no memory for the season"); SelectObject(dc, bmp);
     }
     // see-through where the picture is, as a window whose blur lies nowhere: so patches can be copied into it, which a window made for UpdateLayeredWindow does not take
     protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); var none = CreateRectRgn(0, 0, -1, -1); var b = new BLUR { Flags = 3, On = true, Rgn = none }; DwmEnableBlurBehindWindow(Handle, ref b); DeleteObject(none); SetLayeredWindowAttributes(Handle, 0, 0, 2); }
     protected override void OnPaint(PaintEventArgs e) { var d = e.Graphics.GetHdc(); BitBlt(d, 0, 0, w, h, dc, 0, 0, 0xCC0020); e.Graphics.ReleaseHdc(d); }
     protected override bool ShowWithoutActivation { get { return true; } } protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x80000 | 0x20 | 0x80 | 0x8 | 0x08000000; return p; } }   // layered, clicks go through, no Alt+Tab, on top, never active
-    protected override void Dispose(bool all) { if (dc != IntPtr.Zero) { DeleteDC(dc); DeleteObject(bmp); dc = bmp = IntPtr.Zero; } base.Dispose(all); }
+    protected override void Dispose(bool all) { if (dc != IntPtr.Zero) { DeleteDC(dc); DeleteObject(bmp); dc = bmp = IntPtr.Zero; pinned.Free(); } base.Dispose(all); }
 
     public void Touch(int[] r) { if (r != null) were.Add(r); }   // drawn into the page from outside
     public void Begin() { old.Clear(); foreach (var r in were) { for (int y = r[1]; y < r[3]; y++) Array.Clear(page, y * w + r[0], r[2] - r[0]); old.Add(r); } were.Clear(); }
@@ -69,10 +69,16 @@ class Flurry : Form
         }
         were.Add(new[] { x0, y0, x1, y1 });
     }
+    // Lying snow and most lights look as they did a moment ago: only the lines that differ are copied. t to d: which; false: none at all
+    [DllImport("msvcrt.dll", CallingConvention = CallingConvention.Cdecl)] static extern int memcmp(IntPtr a, IntPtr b, UIntPtr n); [DllImport("msvcrt.dll", CallingConvention = CallingConvention.Cdecl)] static extern IntPtr memcpy(IntPtr to, IntPtr from, UIntPtr n);
+    internal static bool Fresh(IntPtr from, IntPtr to, int w, int l, int top, int n, int foot, out int t, out int d)
+    {
+        var len = new UIntPtr((uint)n * 4); Func<int, bool> same = y => { int o = (y * w + l) * 4; return memcmp(from + o, to + o, len) == 0; }; t = top; d = foot; while (t < d && same(t)) t++; if (t >= d) return false; while (d - 1 > t && same(d - 1)) d--; for (int y = t; y < d; y++) { int o = (y * w + l) * 4; memcpy(to + o, from + o, len); } return true;
+    }
     public void End()
     {
         old.AddRange(were); double now = Math.Max(0, Math.Min(1, Seen)); if (shown != now) { shown = now; SetLayeredWindowAttributes(Handle, 0, (byte)(255 * now), 2); }
-        uint few = GdiSetBatchLimit(1000); var to = GetDC(Handle); foreach (var r in Patches(old, 160)) { for (int y = r[1]; y < r[3]; y++) Marshal.Copy(page, y * w + r[0], bits + (y * w + r[0]) * 4, r[2] - r[0]); BitBlt(to, r[0], r[1], r[2] - r[0], r[3] - r[1], dc, r[0], r[1], 0xCC0020); } ReleaseDC(Handle, to); GdiSetBatchLimit(few);
+        uint few = GdiSetBatchLimit(1000); var to = GetDC(Handle); foreach (var r in Patches(old, 160)) for (int l = r[0]; l < r[2]; l += 160) { int n = Math.Min(160, r[2] - l), t, d; if (Fresh(pinned.AddrOfPinnedObject(), bits, w, l, r[1], n, r[3], out t, out d)) BitBlt(to, l, t, n, d - t, dc, l, t, 0xCC0020); } ReleaseDC(Handle, to); GdiSetBatchLimit(few);
     }
     internal static Sprite Make(double hw, double hh, double k, Action<DrawingContext> draw) { int n = Math.Max(2, (int)Math.Ceiling(hw * 2 * k)), m = Math.Max(2, (int)Math.Ceiling(hh * 2 * k)); var v = new DrawingVisual(); using (var g = v.RenderOpen()) { g.PushTransform(new MatrixTransform(k, 0, 0, k, n / 2.0, m / 2.0)); draw(g); g.Pop(); } var b = new RenderTargetBitmap(n, m, 96, 96, PixelFormats.Pbgra32); b.Render(v); var s = new Sprite { W = n, H = m, Px = new int[n * m] }; b.CopyPixels(s.Px, n * 4, 0); return s; }
     // a small drawing as a sprite: half is how far it reaches from its middle, k how many pixels a point has
