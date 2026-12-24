@@ -55,6 +55,9 @@ static class Scene
     // the glow round the screen, with any template and lyrics. "" goes by the template: soft edges with Edge glow, none with the others
     public static readonly string[] Glows = { "", "off", "soft", "line", "full" }, GlowNames = { "By the template", "Off", "Soft edges", "Thin line", "Whole screen" };
     public static string Glow { get { string g = Settings.Get("music.glow", ""); return Array.IndexOf(Glows, g) > 0 ? g : ""; } }
+    // colour, letters and light of the templates and lyrics, each "" as the template has it
+    public static readonly string[] Tints = { "", "song", "warm", "ice", "pink", "lime", "violet" }, TintNames = { "Yours", "The song's", "Warm", "Ice", "Pink", "Lime", "Violet" }, Fonts = { "", "book", "tall", "hand", "mono", "poster" }, FontNames = { "Its own", "Book", "Narrow", "Handwritten", "Typed", "Poster" }, Halos = { "", "none", "soft", "strong" }, HaloNames = { "Its own", "None", "Soft", "Strong" };
+    internal static string One(string key, string[] of) { string v = Settings.Get(key, ""); return Array.IndexOf(of, v) > 0 ? v : ""; }
     public static string Paint { get { string p = Settings.Get("music.paint", ""); return p == "colour" || p == "accent" ? p : ""; } }
     public static bool OwnWords { get { string t = Settings.Get("music.tpl", "off"); return t == "half" || t == "cascade" || t == "stage" || t == "desk"; } }
     public static readonly string[] Clocks = { "glass", "flip", "analog", "stack", "words", "ring", "neon", "month" };
@@ -156,7 +159,7 @@ static class Scene
                 { "video", video }, { "world", world }, { "sky", world == "sky" || world == "room" || Stage.Room ? Weather.Code : 0 }, { "here", world.Length > 0 && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
                 { "accent", string.Format("#{0:X2}{1:X2}{2:X2}", a.R, a.G, a.B) },
                 { "ink", Theme.DeskInk() },
-                { "glow", Glow }, { "glowPower", Math.Max(.2, Math.Min(1, Settings.Num("music.glow.power", 1))) }, { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
+                { "glow", Glow }, { "tint", One("music.tint", Tints) }, { "font", One("words.font", Fonts) }, { "halo", One("words.halo", Halos) }, { "glowPower", Math.Max(.2, Math.Min(1, Settings.Num("music.glow.power", 1))) }, { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
             };
             string js = "window.GERMU_SCENE = " + new JavaScriptSerializer().Serialize(scene) + ";";
             if (js == lastScene) return;

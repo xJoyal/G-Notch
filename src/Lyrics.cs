@@ -188,9 +188,11 @@ static class Lyrics
     static string Bare(string t) { string b = Regex.Replace(t, @"\s*[\(\[][^\)\]]*[\)\]]", "").Trim(); return b.Length > 0 ? b : t; }
 
     // What the title may mean, the likeliest first: (song, artist)
+    // half an emoji, as some players cut them, can stand in no address
+    internal static string Whole(string s) { return Regex.Replace(s ?? "", @"[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]", ""); }
     internal static List<Tuple<string, string>> Tries(string title, string artist)
     {
-        string t = Quiet(title), a = Regex.Replace(artist ?? "", @"\s*-\s*Topic$|\s*VEVO$|\s+Official(\s+Channel)?$", "", I).Trim(); a = guest.Replace(a, ""); var l = new List<Tuple<string, string>>(); Action<string, string> add = (x, y) => l.Add(Tuple.Create(x.Trim(' ', '"', '\u201C', '\u201D'), y.Trim()));
+        title = Whole(title); artist = Whole(artist); string t = Quiet(title), a = Regex.Replace(artist ?? "", @"\s*-\s*Topic$|\s*VEVO$|\s+Official(\s+Channel)?$", "", I).Trim(); a = guest.Replace(a, ""); var l = new List<Tuple<string, string>>(); Action<string, string> add = (x, y) => l.Add(Tuple.Create(x.Trim(' ', '"', '\u201C', '\u201D'), y.Trim()));
         int dash = t.IndexOf(" - "); var q = Regex.Match(t, @"^(.+?)\s+[""\u201C]([^""\u201C\u201D]+)[""\u201D]$"); string left = dash > 0 ? t.Substring(0, dash) : q.Success ? q.Groups[1].Value : null, right = dash > 0 ? t.Substring(dash + 3) : q.Success ? q.Groups[2].Value : null;
         if (left == null) add(t, a);
         else if (a.Length > 0 && Artist(right, a) && !Artist(left, a)) { add(left, a); add(t, a); }          // "Song - Artist"

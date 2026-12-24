@@ -4,6 +4,10 @@
 
 ![Music and lyrics settings](images/settings-music.webp)
 
+## Colour and letters
+
+**Settings > Music and lyrics > Colour and letters** changes every template and lyric style at once: your colour, the song's, warm, ice, pink, lime or violet; six kinds of lettering; and the light behind the words. The clock keeps your colour.
+
 ## Glow round the screen
 
 **Settings > Music and lyrics > Glow round the screen**: soft edges, a thin line or the whole screen, faint, medium or full. It goes with every template and lyric style. **By the template** gives soft edges to Edge glow and none to the others.

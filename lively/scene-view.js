@@ -61,7 +61,14 @@ function setInk(ink, accent) {
   const c = hex((ink || '#FFFFFF').slice(1));
   window.GERMU_INK = c.join();
   setVars({ '--accent': 'rgb(' + window.GERMU_INK + ')', '--on': (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) > 140 ? '#111' : '#fff' });
-  if (!inkDue) { inkDue = true; requestAnimationFrame(() => { inkDue = false; draw(); }); }
+  setTune(); if (!inkDue) { inkDue = true; requestAnimationFrame(() => { inkDue = false; draw(); }); }
+}
+// The colour of the templates and lyrics alone: yours, the song's, or one you chose for them. Their letters and the light behind them too
+const TUNE = { warm: '255,184,108', ice: '140,214,255', pink: '255,116,196', lime: '182,255,104', violet: '184,150,255' };
+function setTune() {
+  const t = scene.tint || ''; let c = window.GERMU_INK.split(',').map(Number); if (TUNE[t]) c = TUNE[t].split(',').map(Number); else if (t === 'song' && music.color) { c = hex(music.color.slice(1)); const k = 215 / Math.max(60, ...c); c = c.map(v => Math.round(Math.min(255, v * k + 18))); }
+  window.GERMU_TUNE = c.join(); const on = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) > 140 ? '#111' : '#fff'; for (const e of [box, lyr]) if (t) { e.style.setProperty('--accent', 'rgb(' + window.GERMU_TUNE + ')'); e.style.setProperty('--on', on); } else { e.style.removeProperty('--accent'); e.style.removeProperty('--on'); }
+  document.body.dataset.tint = t; document.body.dataset.font = scene.font || ''; document.body.dataset.halo = scene.halo || '';
 }
 window.germuInk = (ink, accent) => { if (scene) setInk(ink, accent); };
 
@@ -181,7 +188,7 @@ function applyMusic() {
   const newSong = m.title !== music.title || m.art !== music.art;
   const first = x => x.lines && x.lines.length ? x.lines[0][0] : 0, moved = first(m) !== first(music) && (m.lines || []).length === (music.lines || []).length;
   music = m; if (m.on) go();
-  if (newSong) { lineAt = -2; own.line = -2; fillMeta(); detect = detector(); }   // a new song, a new tempo
+  if (newSong && scene) setTune(); if (newSong) { lineAt = -2; own.line = -2; fillMeta(); detect = detector(); }   // a new song, a new tempo
   else if (moved) {   // you shifted the lyrics: the same line keeps its words and gets new times
     if (lineAt >= 0) times = timing(lineAt).ts;
     if (own.line >= 0 && own.line < (m.lines || []).length) own.ts = timing(own.line).ts;
@@ -251,7 +258,7 @@ function fillMeta() {
     const pic = new Image(), src = music.art, whole = box.querySelector('.sart'); whole.classList.remove('in'); wide.classList.remove('in');
     pic.onload = () => { if (music.art !== src) return; const c = wide.getContext('2d'), k = Math.max(420 / pic.width, 252 / pic.height); c.filter = 'blur(6px) saturate(1.25)'; c.drawImage(pic, 192 - pic.width * k / 2, 108 - pic.height * k / 2, pic.width * k, pic.height * k); wide.classList.add('in'); fitCover(whole, pic); };
     if (src) pic.src = src;
-    box.querySelector('.stage').style.setProperty('--a', music.color || 'var(--accent)');
+    box.querySelector('.stage').style.setProperty('--a', scene && scene.tint ? 'rgb(' + window.GERMU_TUNE + ')' : music.color || 'var(--accent)');
   }
   const bg = box.querySelector('.cbg'), art = new Image();
   if (bg) { art.onload = () => { const c = bg.getContext('2d'), k = Math.max(76 / art.width, 48 / art.height); c.filter = 'blur(3px) brightness(.5) saturate(1.35)'; c.drawImage(art, 32 - art.width * k / 2, 18 - art.height * k / 2, art.width * k, art.height * k); }; if (music.art) art.src = music.art; else bg.getContext('2d').clearRect(0, 0, 64, 36); }   // a tiny picture stretched over the screen is already soft: no live blur
@@ -385,7 +392,7 @@ function silkInit() {
 // how bright the line is at u (0..1, clockwise from the top left)
 const lamp = (u, at) => .05 + Math.pow(.5 + .5 * Math.cos(6.2832 * (u - at)), 2.4) + .5 * Math.pow(.5 + .5 * Math.cos(6.2832 * (2 * u + at * 1.7)), 5);
 function silkFrame(t, b, threads) {
-  const ink = window.GERMU_INK, key = ink + threads; if (!music.playing && silk.still === key) return;   // paused: a calm glow, drawn once
+  const ink = window.GERMU_TUNE, key = ink + threads; if (!music.playing && silk.still === key) return;   // paused: a calm glow, drawn once
   silk.still = music.playing ? '' : key; if (!silk.f) silkInit();
   const dt = Math.min(.1, (t - silk.t) / 1000); silk.t = t; silk.to += dt * .035; silk.at += (silk.to - silk.at) * Math.min(1, dt * 3.2); silk.sea += dt * (.2 + .8 * b);
   [silk.x, silk.y] = silk.near[threads ? 1 : 0]; const F = silk.f, s = silk.sea, d = silk.img.data, [R, G, B] = String(ink).split(',').map(Number), power = music.playing ? .5 + .8 * b : .34, round = 2 * (SW + SH), side = (n, u0, dir) => Float32Array.from({ length: n }, (_, i) => power * lamp((u0 + dir * i) / round, silk.at));
@@ -408,9 +415,9 @@ function silkFrame(t, b, threads) {
 // middle around the screen. Drawn small and stretched, so it costs about 0.3 MB instead of four blurred strips.
 let spot = null, spotInk = '', edgeStill = '', runs = [];
 function softFrame(t, b) {
-  if (!music.playing && edgeStill === window.GERMU_INK) return;   // paused: a calm glow, drawn once
-  edgeStill = music.playing ? '' : window.GERMU_INK;
-  const W = edge.width, H = edge.height, ink = window.GERMU_INK, c = ectx;
+  if (!music.playing && edgeStill === window.GERMU_TUNE) return;   // paused: a calm glow, drawn once
+  edgeStill = music.playing ? '' : window.GERMU_TUNE;
+  const W = edge.width, H = edge.height, ink = window.GERMU_TUNE, c = ectx;
   if (spotInk !== ink) {   // one soft round light, reused for everything
     spotInk = ink; spot = document.createElement('canvas'); spot.width = spot.height = 64;
     const s = spot.getContext('2d'), g = s.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -465,7 +472,7 @@ function musicFrame(t) {
   if (bar) bar.style.width = (music.dur > 0 ? Math.min(100, p / music.dur * 100) : 0) + '%';
   if (tpl === 'orbit') {
     const cv = box.querySelector('.rays'), c = cv.getContext('2d'), u = cv.width / 17.4;   // u: pixels per vw
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = 'rgb(' + window.GERMU_INK + ')';
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = 'rgb(' + window.GERMU_TUNE + ')';
     for (let i = 0; i < 40; i++) {   // a ring of bars around the turning cover
       const real = band(t, i < 20 ? i : 39 - i);   // mirrored, so the bass meets the bass and the high notes the high notes
       const h = !music.playing ? 0.3 : real !== null ? 0.1 + 0.9 * Math.pow(real, 1.7) : 0.2 + 0.8 * Math.abs(Math.sin(t / (230 + (i % 7) * 19) + i * 1.3)) * (0.5 + 0.5 * b);
@@ -532,7 +539,7 @@ function paintDeck(u) {
 // two colours of the cover: its main one and the strong one furthest from it; without a cover, your accent
 function dye(m) {
   const lift = c => { const top = Math.max(...c, 1), k = Math.max(1, 165 / top); return c.map(v => Math.min(255, v * k)); };
-  const ink = window.GERMU_INK.split(',').map(Number); let a = m.color ? hex(m.color.slice(1)) : ink, z = a, best = 0;
+  const ink = window.GERMU_TUNE.split(',').map(Number); let a = m.color ? hex(m.color.slice(1)) : ink, z = a, best = 0;
   for (let i = 0; i + 6 <= (m.dots || '').length; i += 6) { const c = hex(m.dots.substr(i, 6)), s = (Math.max(...c) - Math.min(...c)) * Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]); if (s > best) { best = s; z = c; } }
   return [lift(a), lift(z)];
 }
@@ -611,7 +618,7 @@ const OUT = -19, CHANGE = 2.35;
 function deckFrame(t, b, p) {
   if (!deck) deck = { u: 0, key: '', s: 0, sv: 0, n: 0, nv: 0, light: 0, last: t, now: null, old: null, at: -1e9, lid: 0 };
   const d = deck, dt = Math.min(.08, (t - d.last) / 1000), ms = layout && layout.music ? layout.music.s : 1; d.last = t; d.odd = !d.odd;   // the fine turns and the light move at half the pace of the hubs, which saves a little
-  const u = layout && layout.editing && d.u ? d.u : Math.round(Math.max(16, Math.min(56, innerWidth * (devicePixelRatio || 1) / 100 * ms))), key = u + (music.color ? '' : window.GERMU_INK);
+  const u = layout && layout.editing && d.u ? d.u : Math.round(Math.max(16, Math.min(56, innerWidth * (devicePixelRatio || 1) / 100 * ms))), key = u + (music.color ? '' : window.GERMU_TUNE);
   if (key !== d.key) { if (u !== d.u) { d.u = u; paintDeck(u); } d.key = key; if (d.now) paintTape(d.now, u); }
   // another song, another tape
   let T = (t - d.at) / 1000; const shown = d.now && d.now.song, other = music.title && (!shown || shown.title !== music.title || shown.artist !== music.artist);
@@ -686,7 +693,7 @@ function ownWords(tpl, p) {
 const motes = Array.from({ length: 46 }, () => [Math.random(), Math.random(), .3 + Math.random()]);
 function dustFrame(t) {
   const cv = box.querySelector('.dust'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
-  c.clearRect(0, 0, W, H); c.strokeStyle = 'rgb(' + window.GERMU_INK + ')';
+  c.clearRect(0, 0, W, H); c.strokeStyle = 'rgb(' + window.GERMU_TUNE + ')';
   for (const m of motes) {
     const x = (m[0] + t / 26000 * m[2]) % 1 * W, y = (m[1] + 1 - t / 34000 * m[2] % 1) % 1 * H;
     c.globalAlpha = .12 + .3 * m[2] * Math.abs(Math.sin(t / 900 + m[0] * 20)); c.lineWidth = m[2];
@@ -699,7 +706,7 @@ let film = null, clockText = '', playIcon = '';
 function endFilm() {
   if (film && film.pc) film.pc.close();
   film = null; const st = box.querySelector('.stage'), v = box.querySelector('.sv');
-  if (st) { st.classList.remove('film'); st.style.setProperty('--a', music.color || 'var(--accent)'); }
+  if (st) { st.classList.remove('film'); st.style.setProperty('--a', scene && scene.tint ? 'rgb(' + window.GERMU_TUNE + ')' : music.color || 'var(--accent)'); }
   if (v) { v.pause(); v.srcObject = null; v.removeAttribute('src'); v.load(); }
 }
 // The video of the song's own browser tab: { sdp } a direct connection to that tab, { url } a short clip. The cover shows until pictures arrive and whenever they stop.

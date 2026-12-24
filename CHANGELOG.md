@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.60
+
+#### Added
+
+- **Your own colour and letters for the music.** Every template and every lyric style can take the song's colour or one of five others, six kinds of lettering, and no, soft or strong light behind the words: **Settings > Music and lyrics > Colour and letters**.
+
+#### Fixed
+
+- Lyrics are found for songs whose title ends in half an emoji.
+
 ### v3.59
 
 #### Added

@@ -353,6 +353,8 @@ class ConfigWindow : Window
         {
             Settings.Set("music.style", Scene.Styles[n]); if (n > 0) Settings.Set("music.lyrics", true);
         });
+        p.Children.Add(Set.Head("Colour and letters")); var own = Set.Card(p); Action<string, string, string, string[], string[]> pick = (t, says, key, of, names) => Set.Row(own, t, says, Set.Choice(names, Math.Max(0, Array.IndexOf(of, Scene.One(key, of))), n => Settings.Set(key, of[n])));
+        pick("Colour", "Of every template and lyric style, also of the glow. The clock keeps yours.", "music.tint", Scene.Tints, Scene.TintNames); pick("Letters", "The lettering of the sung words and the song's name.", "words.font", Scene.Fonts, Scene.FontNames); pick("Light behind the words", null, "words.halo", Scene.Halos, Scene.HaloNames);
         LayoutRow(Set.Card(p));
         p.Children.Add(Set.Head("Player")); var pl = Set.Card(p); var ids = new List<string> { "" }; ids.AddRange(Media.Players()); string chosen = Media.Follow;
         Action<string> line = id => Set.Row(pl, id == "" ? "Whichever plays" : Sources.Name(id), id == "" ? "Windows picks the one you used last." : "The notch stays with it while it is open." , id == chosen ? (UIElement)Set.T("Followed", 12.5, true, Skin.Pick) : Set.Button("Follow", () => { Media.Choose(id); Again(); }));
