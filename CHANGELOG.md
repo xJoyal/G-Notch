@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.54
+
+#### Changed
+
+- **The notch's timer is a ruler.** Drag it to the minutes you want, 1 to 180, flick it and it glides on, click a line or scroll, then **Start**. The fixed 5, 10, 30 and 60 minute buttons made room for it.
+
 ### v3.53
 
 #### Added

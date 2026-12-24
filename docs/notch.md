@@ -37,7 +37,7 @@ Scroll over the open notch, or click an icon, to change page.
 | Page | Shows |
 |---|---|
 | Music | The song in the colours of its cover, a line that waves while it plays, liked mark, lyrics drawer |
-| Timer | Focus, quick timers and stopwatch |
+| Timer | Focus, stopwatch, and a ruler you drag to any minute up to 180 |
 | Quick | Volume, brightness, Wi-Fi, Bluetooth, phone sharing |
 | Notifications | The latest ones, click to open |
 | Call | Time on the microphone, and one mute button for every app |

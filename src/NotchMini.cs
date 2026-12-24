@@ -143,7 +143,7 @@ partial class Notch
         switch (tab)
         {
             case Tab.Music: w = 420; h = 150 + (drawer ? Drawer : 0); break;
-            case Tab.Timer: w = 420; h = 128; break;
+            case Tab.Timer: w = 420; h = FocusTimer.Active ? 122 : 168; break;
             case Tab.Quick: w = 430; h = 164; break;
             case Tab.Notes: w = 420; h = history.Count == 0 ? 96 : 40 + Math.Min(4, history.Count) * 42 + 30; break;
             case Tab.Call: w = 340; h = 118; break;
@@ -321,24 +321,24 @@ partial class Notch
     readonly TextBlock tBig = UI.Text("", 34, UI.White, FontWeights.Light), tSay = UI.Text("", 12.5, UI.Grey, FontWeights.Normal);
     readonly StackPanel tRun = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center }; readonly WrapPanel tStart = new WrapPanel { Width = 246, VerticalAlignment = VerticalAlignment.Center };
     TextBlock tPause;
+    readonly MinuteRuler tRuler = new MinuteRuler { Margin = new Thickness(18, 4, 18, 0) };
     FrameworkElement TimerPage()
     {
-        var d = new DockPanel { Margin = new Thickness(26, 4, 18, 0), Height = 80 };
+        var d = new DockPanel { Margin = new Thickness(26, 2, 18, 0), Height = 76 };
         var pause = UI.IconButton("\uE769", 16, () => { if (FocusTimer.Running) FocusTimer.Pause(); else FocusTimer.Resume(); }, "Pause / resume"); tPause = (TextBlock)((Grid)pause.Child).Children[0];
         tRun.Children.Add(pause); tRun.Children.Add(UI.IconButton("\uE893", 16, FocusTimer.Skip, "Skip to the next part")); tRun.Children.Add(UI.IconButton("\uE71A", 16, FocusTimer.Reset, "Stop"));
         tStart.Children.Add(Kit.Pill("Focus", FocusTimer.StartPomodoro));
-        foreach (int m in new[] { 5, 10, 30, 60 }) { int min = m; tStart.Children.Add(Kit.Pill(min + " min", () => FocusTimer.StartTimer(min))); }
-        tStart.Children.Add(Kit.Pill("Stopwatch", FocusTimer.StartStopwatch));
+        tStart.Children.Add(Kit.Pill("Stopwatch", FocusTimer.StartStopwatch)); tStart.Children.Add(Kit.Pill("Start", () => FocusTimer.StartTimer(tRuler.Minutes)));
         var right = new Grid(); right.Children.Add(tRun); right.Children.Add(tStart); DockPanel.SetDock(right, Dock.Right); d.Children.Add(right);
         var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; left.Children.Add(tBig); left.Children.Add(tSay); d.Children.Add(left);
-        FocusTimer.Changed += () => { if (expanded && Mini && tab == Tab.Timer) PaintTimer(); };
-        return d;
+        FocusTimer.Changed += () => { if (expanded && Mini && tab == Tab.Timer) { PaintTimer(); Layout(); } }; tRuler.Turned += PaintTimer;
+        return new StackPanel { Children = { tRuler, d } };
     }
     void PaintTimer()
     {
         bool on = FocusTimer.Active;
-        tBig.Text = on ? FocusTimer.Label() : "0:00"; tSay.Text = on ? FocusTimer.Phase + (FocusTimer.Running ? "" : ", paused") : "Pick one"; tPause.Text = FocusTimer.Running ? "\uE769" : "\uE768";
-        Show(tRun, on); Show(tStart, !on);
+        tBig.Text = on ? FocusTimer.Label() : tRuler.Minutes + ":00"; tSay.Text = on ? FocusTimer.Phase + (FocusTimer.Running ? "" : ", paused") : "Drag the ruler"; tPause.Text = FocusTimer.Running ? "\uE769" : "\uE768";
+        Show(tRun, on); Show(tStart, !on); Show(tRuler, !on);
     }
 
     // ---- quick controls ----

@@ -44,6 +44,7 @@ partial class Notch
         pcFree.Busy(); try { double mb = await Task.Run(() => Optimize.Run()); pcFree.Done(Optimize.Say(mb)); } catch (Exception e) { App.Log("optimize: " + e.Message); pcFree.Done("Could not free any"); } PcFeed();
     }
     void PretendPc() { for (int i = 0; i < 24; i++) { double t = i / 23.0; pcMeter[0].Now(.2 + .14 * Math.Sin(i * .9), "24%"); pcMeter[1].Now(.12 + .08 * Math.Sin(i * .5), "9%"); pcMeter[2].Now(.55 + .06 * t, "61%"); } PaintBlue(Blue.Merge(new List<string> { "Aurora Buds", "MX Mouse" }, new List<string> { "Aurora Buds", "MX Mouse", "Desk speaker" }, new List<Earbuds.Device> { new Earbuds.Device { Name = "Aurora Buds", Battery = 80 }, new Earbuds.Device { Name = "MX Mouse", Battery = 15 } })); }
+    internal void Turn(string name) { if (Mini) Choose((Tab)Enum.Parse(typeof(Tab), name)); }   // for tests
     // from the command bar: the open notch on this page
     internal void ShowPc() { Open(); if (Mini) Choose(Tab.Pc); }
 }
