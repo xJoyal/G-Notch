@@ -12,7 +12,7 @@ using System.Windows.Threading;
 // Cards: a notch whose front page is a row of cards. Drag one to another place; right-click for what it shows, for more cards and to hide it.
 partial class Notch
 {
-    public static readonly string[] CardIds = { "song", "weather", "month", "week", "pc", "tasks" }, CardNames = { "Song", "Weather", "Month in dots", "Your week", "PC", "Tasks" }, CardGlyphs = { "\uE8D6", "\uE706", "\uE787", "\uE8BF", "\uE950", "\uE73E" }; static readonly double[] cardWide = { 1.75, 1.05, .95, 1.25, 1.2, 1.15 }; const int MostCards = 5;
+    public static readonly string[] CardIds = { "song", "weather", "month", "week", "pc", "tasks" }, CardNames = { "Song", "Weather", "Month in dots", "Your week", "PC", "Tasks" }, CardGlyphs = { "\uE8D6", "\uE706", "\uE787", "\uE8BF", "\uE950", "\uE9D5" }; static readonly double[] cardWide = { 1.75, 1.05, .95, 1.25, 1.2, 1.15 }; const int MostCards = 5;
     internal static List<string> CardsOf(string saved) { var l = (saved ?? "").Split(',').Where(c => CardIds.Contains(c)).Distinct().Take(MostCards).ToList(); return l.Count > 0 ? l : new List<string> { "song", "weather", "month", "week" }; }
     internal static List<string> Swap(List<string> l, string a, string b) { var r = l.ToList(); int i = r.IndexOf(a), j = r.IndexOf(b); if (i < 0 || j < 0) return r; r[i] = b; r[j] = a; return r; }
     static List<string> Shown_ { get { return CardsOf(Settings.Get("cards.order", "")); } }

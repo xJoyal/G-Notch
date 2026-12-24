@@ -4,6 +4,24 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.56
+
+#### Fixed
+
+- In the menu of Cards, **Tasks** no longer looks ticked while it is off.
+- Building from source works in a deep folder again: the list of files had become too long for one Windows command.
+
+#### New since the last download, v1.11
+
+- **Notch:** Cards, a seventh style you arrange yourself. Your own picture behind the open notch. A page with processor, graphics, memory and Bluetooth devices, with a button that frees memory. A timer you drag like a ruler. Live scores.
+- **Music:** Record room, a desk with a turntable where every piece moves and changes. Lyrics as constellations and more, a choice of glow round the screen, the playing video drawn in letters, radio and podcasts, your month in music.
+- **Living wallpapers:** fifteen scenes drawn live, with the weather, the moon and the hour as they really are, moving to your music and answering your clicks. Also behind Standby, and one for each virtual desktop.
+- **Seasons:** snow that lies on your windows and your dock and that you can shape, a tree to decorate, a plough, fireworks, festival greetings, and Santa on his way round the globe.
+- **Windows:** hold a key and the touchpad's edges turn volume and brightness. Throw windows, minimize them like a genie, park them in the notch, move them with Alt, change keys.
+- **Tools:** calendar, habits, alarms, spending, reading list, exam planner, quiz cards, translate, read aloud, voice notes, screen recording with trimming, drawing on the screen, emoji, a text expander, games and many more. Type `help` in the command bar to see them all.
+- **Germu:** a new face, moods and treats. She walks on your windows, types along and reminds you to take breaks.
+- **Lighter and steadier:** much less memory on the desktop, and more than 500 self-tests before every version. Each version's own changes are listed in CHANGELOG.md.
+
 ### v3.55
 
 #### Added
@@ -13,7 +31,6 @@ All changes to G-Notch, newest first, grouped by date.
 #### Fixed
 
 - **Snow lies on the dock.** It floated a finger above it, and with Horizon's dock the tree, the snowmen and the plough stood behind it at the edge of the screen. Now the dock's top is the ground.
-- Building from source works in a deep folder again: the list of files had become too long for one Windows command.
 
 ### v3.54
 
