@@ -14,10 +14,36 @@ class IceEdge : FrameworkElement
     public IceEdge() { IsHitTestVisible = false; HorizontalAlignment = HorizontalAlignment.Center; VerticalAlignment = VerticalAlignment.Top; still.Tick += (s, e) => { still.Stop(); Freeze(); }; run = new SpringRun(dt => { seen = Math.Min(1, seen + dt / 1.1); InvalidateVisual(); return seen < 1; }); }
     public void Fit(double width, double height, bool floating, bool snow)
     {
-        if (snow == on && Math.Abs(width - w) < .5 && Math.Abs(height - h) < .5 && floats == floating) return; w = width; h = height; floats = floating; on = snow; Width = w + 2 * M; Height = h + M; seen = 0; pic = null; InvalidateVisual(); still.Stop(); if (on && w > 60 && h > 12) still.Start();
+        if (snow == on && Math.Abs(width - w) < .5 && Math.Abs(height - h) < .5 && floats == floating) return; w = width; h = height; floats = floating; on = snow; Width = w + 2 * M; Height = h + M; seen = 0; pic = null; mask = null; warm.Clear(); drops.Clear(); InvalidateVisual(); still.Stop(); if (on && w > 60 && h > 12) still.Start();
     }
     void Freeze() { try { pic = Draw(w, h, floats, Scr.K); } catch (Exception e) { App.Log("frost: " + e.Message); on = false; return; } if (Motions.Any) run.Go(); else { seen = 1; InvalidateVisual(); } }
-    protected override void OnRender(DrawingContext g) { if (pic == null || seen <= 0) return; g.PushOpacity(seen * seen * (3 - 2 * seen)); g.DrawImage(pic, new Rect(0, 0, w + 2 * M, h + M)); g.Pop(); }
+    protected override void OnRender(DrawingContext g)
+    {
+        if (pic != null && seen > 0) { var all = new Rect(0, 0, w + 2 * M, h + M); g.PushOpacity(seen * seen * (3 - 2 * seen)); if (mask != null) g.PushOpacityMask(mask); g.DrawImage(pic, all); if (mask != null) g.Pop(); g.Pop(); }
+        foreach (var d in drops) { double o = Math.Min(1, (M - (d.Y - h)) / 16), s = d.S, tall = s * (1.2 + Math.Min(1.2, d.V / 160)); if (o <= 0) continue; g.PushOpacity(o); g.DrawEllipse(UI.B(0x7FBFE4FF), null, new Point(d.X + M, d.Y), s, tall); g.DrawEllipse(UI.B(0xE6FFFFFF), null, new Point(d.X + M - s * .3, d.Y - tall * .3), s * .35, s * .45); g.Pop(); }
+    }
+
+    // ---- the warm hand: where the cursor rubs, the frost melts away and runs off in drops; after a while it freezes over again ----
+    internal class Warm { public double X, Y, Age; } class Wet { public double X, Y, V, S, Hang; }
+    readonly List<Warm> warm = new List<Warm>(); readonly List<Wet> drops = new List<Wet>(); Brush mask; WriteableBitmap thaw; SpringRun melt; double sinceMask; readonly Random dice = new Random(); const double Cell = 4, Reach = 20, Stays = 2.2, Back = 3.8;
+    // how much frost is left at a place, 0 to 1
+    internal static double Left(List<Warm> warm, double x, double y) { return warm.Aggregate(1.0, (left, q) => left * One(q, x, y)); }
+    static double One(Warm q, double x, double y) { double dx = q.X - x, dy = q.Y - y, d = dx * dx + dy * dy; if (d > Reach * Reach) return 1; double near = 1 - Math.Sqrt(d) / Reach, held = Math.Min(1, q.Age / .12) * Math.Max(0, Math.Min(1, 1 - (q.Age - Stays) / Back)); return 1 - Math.Min(1, near * 1.7) * held; }
+    public void Rub(Point p)
+    {
+        if (pic == null || seen < .6 || !Motions.Full || Math.Min(Math.Min(p.X, w - p.X), Math.Min(p.Y, h - p.Y)) > 18) return; if (warm.Count > 0) { var l = warm[warm.Count - 1]; if (Math.Abs(l.X - p.X) + Math.Abs(l.Y - p.Y) < 8) { if (l.Age > .2 && l.Age < Stays) l.Age = .2; return; } }
+        if (warm.Count >= 40) warm.RemoveAt(0); warm.Add(new Warm { X = p.X, Y = p.Y }); if (drops.Count < 14 && dice.Next(3) != 0) drops.Add(new Wet { X = Math.Max(8, Math.Min(w - 8, p.X + (dice.NextDouble() - .5) * 14)), Y = p.Y > h - 20 ? h - 1 : p.Y, S = 1.3 + 1.2 * dice.NextDouble(), Hang = .15 + .5 * dice.NextDouble() }); if (melt == null) { melt = new SpringRun(Melt); Unloaded += (s, e) => melt.Stop(); } melt.Go();
+    }
+    bool Melt(double dt)
+    {
+        dt = Math.Min(.05, dt); foreach (var q in warm) q.Age += dt; warm.RemoveAll(q => q.Age > Stays + Back); for (int i = drops.Count - 1; i >= 0; i--) { var d = drops[i]; d.Hang -= dt; if (d.Hang > 0) continue; d.V += (d.Y < h ? 90 : 620) * dt; d.Y += d.V * dt; if (d.Y > h + M) drops.RemoveAt(i); }
+        sinceMask += dt; if (sinceMask > .045) { sinceMask = 0; Thaw(); } InvalidateVisual(); if (warm.Count + drops.Count > 0) return true; mask = null; return false;
+    }
+    void Thaw()
+    {
+        if (warm.Count == 0 || w < 1) { mask = null; return; } int cw = (int)Math.Ceiling((w + 2 * M) / Cell), ch = (int)Math.Ceiling((h + M) / Cell); if (thaw == null || thaw.PixelWidth != cw || thaw.PixelHeight != ch) thaw = new WriteableBitmap(cw, ch, 96, 96, PixelFormats.Pbgra32, null); var left = new double[cw * ch]; for (int i = 0; i < left.Length; i++) left[i] = 1; foreach (var q in warm) { int x0 = (int)((q.X + M - Reach) / Cell), x1 = (int)((q.X + M + Reach) / Cell), y0 = (int)((q.Y - Reach) / Cell), y1 = (int)((q.Y + Reach) / Cell); for (int y = Math.Max(0, y0); y <= y1 && y < ch; y++) for (int x = Math.Max(0, x0); x <= x1 && x < cw; x++) left[y * cw + x] *= One(q, (x + .5) * Cell - M, (y + .5) * Cell); } var px = left.Select(q => (int)(255 * q) * 0x01010101).ToArray();
+        thaw.WritePixels(new Int32Rect(0, 0, cw, ch), px, cw * 4, 0); if (mask == null) mask = new ImageBrush(thaw) { Stretch = Stretch.Fill };
+    }
 
     // how near a place on the outline is to a corner: 1 in the bend, 0 a little way off
     internal static double Corner(double x, double y, double w, double h, double r) { double dx = Math.Min(x, w - x), dy = h - y, reach = r * 1.7; return Math.Max(0, Math.Min(1, 1.25 - Math.Sqrt(dx * dx + dy * dy) / reach)); }

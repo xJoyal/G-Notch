@@ -4,6 +4,28 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.75
+
+#### Added
+
+- **Melt the frost.** Rub the ice round the notch with the cursor: it clears where you were, runs off in drops, and freezes over again a few seconds later.
+
+### v3.74
+
+#### Added
+
+- **Keep a message as a bubble.** Flick a card in the notch to the left or right and it leaves as a drop that hangs beside the notch as a small glass bubble. Click it to have the card back, with its buttons; right-click bursts it. Three fit on each side. Long messages at the bottom right have a pin that does the same.
+
+#### Fixed
+
+- The song title animation no longer stops half-way when the screen changes meanwhile.
+
+### v3.73
+
+#### Added
+
+- **Busy apps.** When an app in the background keeps the processor busy for two minutes, the notch says which one, with a small dial that swings into the red. **Calm it** lets the app work on with what others leave over, and gives everything back the moment you open it. A second card says when memory is nearly full, and frees some. Each at most once in three hours, and never over a game or a film. **Settings > Alerts > Busy apps**.
+
 ### v3.72
 
 #### Changed

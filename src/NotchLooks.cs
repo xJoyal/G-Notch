@@ -47,7 +47,7 @@ partial class Notch
     {
         var behind = new Grid { LayoutTransform = zoom, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
         behind.Children.Add(sat); behind.Children.Add(shape); root.Children.Insert(0, behind); root.Children.Add(new Grid { LayoutTransform = zoom, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, Children = { ice } });
-        pill.SizeChanged += (s, e) => { shape.Fit(pill.ActualWidth, pill.ActualHeight); Ice(); PlaceSat(); };
+        pill.SizeChanged += (s, e) => { shape.Fit(pill.ActualWidth, pill.ActualHeight); Ice(); PlaceSat(); }; pill.MouseMove += (s, e) => ice.Rub(e.GetPosition(pill));
         sat.Child = new Grid { Children = { satTrack, satLine, satGlyph } };
         sat.MouseLeftButtonUp += (s, e) => { e.Handled = true; if (!FocusTimer.Active) Media.PlayPause(); else if (FocusTimer.Running) FocusTimer.Pause(); else FocusTimer.Resume(); PaintSat(); };
     }

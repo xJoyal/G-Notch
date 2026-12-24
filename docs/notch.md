@@ -100,6 +100,10 @@ Tap them on or off in **Notch > Extras**.
 
 **Private**, **Shake** and **Floating** are off at first.
 
+## Keep a message
+
+Flick a card in the notch to the side and it waits beside the notch as a bubble. Click it to have the card back, right-click it to burst it.
+
 ## Alerts
 
 Tap them on or off in **Notch > Alerts**. Point at one to see what it does.

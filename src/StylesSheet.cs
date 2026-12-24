@@ -17,7 +17,7 @@ partial class Notch
         { "desktops", n => { n.ShowDesks(DeskCards.Try(0, 1, 4)); n.desks.Settle(); } }, { "sound output", n => { var s = Outputs.Sample(); n.ShowOutput(s[2], s[0]); n.balls.Settle(); } },
         { "keys", n => { n.ShowKeys(new List<string> { "Ctrl", "Alt", "K" }, "Spotify"); for (int i = 0; i < 200; i++) n.osdCaps.Step(.01); } }, { "language", n => { var a = new LanguageKey("ENG", "MAL", "Malayalam (India)"); n.ShowAct(a, 60000); for (int i = 0; i < 200; i++) a.Step(.01); } },
         { "script done", n => { var a = new TubeDone(.6, "Backup", "70 files saved"); n.ShowAct(a, 60000); for (int i = 0; i < 280; i++) a.Step(.01); } }, { "reading", n => { var a = new ReadView(n.fg); n.ShowAct(a, 60000); for (int i = 0; i < 200; i++) a.Step(.01); } },
-        { "headphones", n => Notify.Show(() => new BudsCell(80), "germu.buds", "Aurora Buds connected", "Battery 80%") }, { "battery cell", n => Notify.Show(() => new LowCell(9), "germu.gear", "MX Master 3 battery low", "9% left") }, { "break", n => n.Break("eyes") }, { "bond", n => n.Celebrate(5) }
+        { "headphones", n => Notify.Show(() => new BudsCell(80), "germu.buds", "Aurora Buds connected", "Battery 80%") }, { "busy app", n => BusyApp.Tell("x", "Aurora Studio", .34, false) }, { "memory full", n => BusyApp.Tell("x", "Aurora Studio holds the most, 4.2 GB", .94, true) }, { "battery cell", n => Notify.Show(() => new LowCell(9), "germu.gear", "MX Master 3 battery low", "9% left") }, { "break", n => n.Break("eyes") }, { "bond", n => n.Celebrate(5) }
     };
     static void World(string state)   // what is there before the notch opens its eyes
     {

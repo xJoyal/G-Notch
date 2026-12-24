@@ -28,6 +28,7 @@ class NoteCard : System.Windows.Window
         System.Windows.Controls.DockPanel.SetDock(ic, System.Windows.Controls.Dock.Left); head.Children.Add(ic);
         var x = UI.IconButton("\uE711", 10, () => Close(), "Dismiss");
         System.Windows.Controls.DockPanel.SetDock(x, System.Windows.Controls.Dock.Right); head.Children.Add(x);
+        var keep = UI.IconButton("\uE840", 10, () => { Close(); Bubble.Keep(it, icon, "\uEA8F", 1); }, "Keep it beside the notch"); System.Windows.Controls.DockPanel.SetDock(keep, System.Windows.Controls.Dock.Right); head.Children.Add(keep);
         var app = UI.Text(string.IsNullOrEmpty(it.App) ? "Notification" : it.App, 12, UI.Grey, System.Windows.FontWeights.Normal);
         app.Margin = new System.Windows.Thickness(8, 0, 0, 0); app.VerticalAlignment = System.Windows.VerticalAlignment.Center; head.Children.Add(app);
         var body = new System.Windows.Controls.StackPanel();
@@ -36,7 +37,7 @@ class NoteCard : System.Windows.Window
         if (it.Body.Length > 0) { var b = UI.Text(it.Body, 13, UI.Grey, System.Windows.FontWeights.Normal); b.TextWrapping = System.Windows.TextWrapping.Wrap; b.Margin = new System.Windows.Thickness(0, 3, 0, 0); body.Children.Add(b); }
         if (it.Acts.Length > 0) { var row = new System.Windows.Controls.WrapPanel { Margin = new System.Windows.Thickness(0, 10, 0, -6) }; foreach (var a in it.Acts) { var act = a.Item2; row.Children.Add(Kit.Pill(a.Item1, () => { Close(); act(); })); } body.Children.Add(row); acts = row; }
         card = new System.Windows.Controls.Border { Background = UI.Black, CornerRadius = new System.Windows.CornerRadius(12), Padding = new System.Windows.Thickness(16, 12, 10, 16), Child = body, Cursor = System.Windows.Input.Cursors.Hand };
-        card.MouseLeftButtonUp += (s, e) => { if (e.OriginalSource is System.Windows.DependencyObject && (IsInside(x, (System.Windows.DependencyObject)e.OriginalSource) || acts != null && IsInside(acts, (System.Windows.DependencyObject)e.OriginalSource))) return; Close(); Notify.Open(it); };
+        card.MouseLeftButtonUp += (s, e) => { if (e.OriginalSource is System.Windows.DependencyObject && (IsInside(x, (System.Windows.DependencyObject)e.OriginalSource) || IsInside(keep, (System.Windows.DependencyObject)e.OriginalSource) || acts != null && IsInside(acts, (System.Windows.DependencyObject)e.OriginalSource))) return; Close(); Notify.Open(it); };
         if (it.Art != null) { var art = it.Art(); art.Margin = new System.Windows.Thickness(0, 0, 14, 0); art.VerticalAlignment = System.Windows.VerticalAlignment.Top; System.Windows.Controls.DockPanel.SetDock(art, System.Windows.Controls.Dock.Left); card.Child = null; card.ClipToBounds = true; card.Child = new System.Windows.Controls.DockPanel { Children = { art, body } }; }
         Content = card;
         var until = DateTime.Now.AddSeconds(Math.Min(15, 5 + (it.Title.Length + it.Body.Length) / 60));
@@ -91,7 +92,7 @@ static class Notify
     public static void Own(string id, string title, string body, params Tuple<string, Action>[] acts) { if (Arrived != null) Arrived(new Item { App = "G-Notch", AppId = id, Title = title, Body = body ?? "", Acts = acts }); }
 
     // the same with a small living picture instead of a sign
-    public static void Show(Func<System.Windows.FrameworkElement> art, string id, string title, string body) { if (Arrived != null) Arrived(new Item { App = "G-Notch", AppId = id, Title = title, Body = body ?? "", Art = art }); }
+    public static void Show(Func<System.Windows.FrameworkElement> art, string id, string title, string body, params Tuple<string, Action>[] acts) { if (Arrived != null) Arrived(new Item { App = "G-Notch", AppId = id, Title = title, Body = body ?? "", Art = art, Acts = acts }); }
 
     // The one-time code in a message ("482913 is your code"), or null. Only near a word that says so, and never prices, times, dates or phone numbers.
     static readonly System.Text.RegularExpressions.Regex Word = new System.Text.RegularExpressions.Regex(@"\b(code|otp|passcode|verification|verify|pin|password|kode|código|codigo|codice)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase),
@@ -251,6 +252,7 @@ static class Notify
         if (it.AppId != null && it.AppId.StartsWith("germu."))
         {
             if (it.AppId == "germu.phone" && System.IO.Directory.Exists(Phone.Folder)) System.Diagnostics.Process.Start("explorer.exe", "\"" + Phone.Folder + "\"");
+            if (it.AppId == "germu.busy") App.Open(new BgApps());
             if (it.AppId == "germu.download") FileCell.Open(it.Title);
             return;
         }

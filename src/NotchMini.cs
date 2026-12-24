@@ -402,7 +402,7 @@ partial class Notch
     internal static string Ago(TimeSpan t) { return t.TotalMinutes < 1 ? "now" : t.TotalHours < 1 ? (int)t.TotalMinutes + "m" : t.TotalDays < 1 ? (int)t.TotalHours + "h" : (int)t.TotalDays + "d"; }
     static string OwnGlyph(string id)
     {
-        return id == WaterNudge ? "\uEB42" : id == "germu.meet" ? "\uE787" : id == "germu.download" ? "\uE896" : id == "germu.gear" ? "\uEBA1" : id == "germu.buds" ? "\uE7F6" : id == "germu.phone" || id == "germu.phone.on" ? "\uE8EA" : id == "germu.day" ? "\uE787" : id == "germu.air" ? "\uE706" : id == "germu.site" ? "\uE7B3" : id == "germu.class" ? "\uE7BE" : id == "germu.event" ? "\uE787" : id == "germu.habit" ? "\uE73E" : id == "germu.morning" ? "\uE706" : id == "germu.battery" ? "\uE83F" : id == "germu.rename" ? "\uE8AC" : id == "germu.cards" ? "\uE7BE" : "\uEA8F";
+        return id == WaterNudge ? "\uEB42" : id == "germu.meet" ? "\uE787" : id == "germu.download" ? "\uE896" : id == "germu.busy" ? "\uE9F5" : id == "germu.gear" ? "\uEBA1" : id == "germu.buds" ? "\uE7F6" : id == "germu.phone" || id == "germu.phone.on" ? "\uE8EA" : id == "germu.day" ? "\uE787" : id == "germu.air" ? "\uE706" : id == "germu.site" ? "\uE7B3" : id == "germu.class" ? "\uE7BE" : id == "germu.event" ? "\uE787" : id == "germu.habit" ? "\uE73E" : id == "germu.morning" ? "\uE706" : id == "germu.battery" ? "\uE83F" : id == "germu.rename" ? "\uE8AC" : id == "germu.cards" ? "\uE7BE" : "\uEA8F";
     }
     void PaintNotes()
     {

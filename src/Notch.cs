@@ -119,7 +119,7 @@ partial class Notch : Window
         pill.MouseEnter += (s, e) => { collapseTimer.Stop(); if (expanded) return; openTimer.Interval = TimeSpan.FromSeconds(Settings.RevealDelay); openTimer.Start(); };
         pill.MouseLeave += (s, e) => { openTimer.Stop(); if (expanded) collapseTimer.Start(); };
         pill.MouseLeftButtonUp += (s, e) => { openTimer.Stop(); if (NoteShowing) { var it = noteShown; NextNote(true); Notify.Open(it); return; } if (!expanded) Expand(true); };
-        shrink.Tick += (s, e) => { shrink.Stop(); if (!expanded && !Caring) Height = SmallH; };
+        BuildFlick(); shrink.Tick += (s, e) => { shrink.Stop(); if (!expanded && !Caring) Height = SmallH; };
         pill.MouseRightButtonUp += (s, e) =>
         {
             e.Handled = true; openTimer.Stop(); var at = pill.PointToScreen(new Point(pill.ActualWidth / 2, pill.ActualHeight)); double k = Scr.K; bool off = Settings.Bool("notch.hide", false);
@@ -143,7 +143,7 @@ partial class Notch : Window
 
         Media.Changed += () => { Lyrics.Track(); Refresh(); };
         FocusTimer.Changed += Layout; HearSleep();
-        Downloads.Finished += name => { if (Settings.Bool("downloads.on", true)) FileCell.Arrived(System.IO.Path.Combine(Native.Downloads, name)); };
+        Downloads.Finished += name => { if (Settings.Bool("downloads.on", true) && name.IndexOfAny(System.IO.Path.GetInvalidPathChars()) < 0) FileCell.Arrived(System.IO.Path.Combine(Native.Downloads, name)); };
         Osd.Shown += ShowOsd;
         Settings.Changed += () => { batDirty = true; ApplyStyle(); Lyrics.Track(); };
         ApplyStyle(); Refresh(); Tick();
