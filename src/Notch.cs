@@ -253,12 +253,13 @@ partial class Notch : Window
         foreach (var c in LogicalTreeHelper.GetChildren(d)) { var o = c as DependencyObject; if (o != null) Recolor(o, nf, nf2, na, nt); }
     }
 
+    string styled = "";   // what the glass was made for: another setting, saved while the notch is open, leaves it as it is
     void ApplyStyle()
     {
-        ApplySurface(); Steps(); batDirty = true;   // battery text and charging colour follow the surface
+        string now = Style + "|" + Surface() + "|" + Settings.Get("notch.bright", "") + "|" + Settings.NotchFloating + "|" + Settings.Get("accent.custom", ""); bool same = expanded && now == styled; styled = now; if (!same) ApplySurface(); Steps(); batDirty = true;   // battery text and charging colour follow the surface
         Top = Scr.T + (Floats ? 8 : 0);
         zoom.ScaleX = zoom.ScaleY = Math.Max(0.7, Math.Min(1.4, Settings.NotchSize));
-        Dress(); if (expanded && (Papered || Paper != "")) { Frost(); Layout(); }
+        Dress(same); if (expanded && (Papered || Paper != "")) { Frost(); Layout(); }
         if (!Settings.Enabled) { Visibility = Visibility.Hidden; return; }   // Germu switched off in settings
         if (!hidden) Visibility = Visibility.Visible;
         mascotKey = ""; Layout();

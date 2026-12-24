@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.62
+
+#### Added
+
+- **Cards on Horizon.** Horizon's front page can show the cards instead of its dashboard, on its own glass: **Settings > Notch > Cards on the front page**.
+- **Two more cards:** a glass of water that fills with every click, and a photo of your own.
+
+#### Fixed
+
+- Horizon's open glass stays frosted when a setting is saved meanwhile.
+
 ### v3.61
 
 #### Added

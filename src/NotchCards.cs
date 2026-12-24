@@ -12,7 +12,7 @@ using System.Windows.Threading;
 // Cards: a notch whose front page is a row of cards. Drag one to another place; right-click for what it shows, for more cards and to hide it.
 partial class Notch
 {
-    public static readonly string[] CardIds = { "song", "weather", "month", "week", "pc", "tasks", "timer", "clocks", "devices", "count" }, CardNames = { "Song", "Weather", "Month in dots", "Your week", "PC", "Tasks", "Timer", "World clocks", "Devices", "Countdown" }, CardGlyphs = { "\uE8D6", "\uE706", "\uE787", "\uE8BF", "\uE950", "\uE9D5", "\uE916", "\uE774", "\uE702", "\uE787" }; static readonly double[] cardWide = { 1.75, 1.05, .95, 1.25, 1.2, 1.15, 1.35, 1.1, 1.15, .9 }; const int MostCards = 5;
+    public static readonly string[] CardIds = { "song", "weather", "month", "week", "pc", "tasks", "timer", "clocks", "devices", "count", "water", "photo" }, CardNames = { "Song", "Weather", "Month in dots", "Your week", "PC", "Tasks", "Timer", "World clocks", "Devices", "Countdown", "Water", "Your photo" }, CardGlyphs = { "\uE8D6", "\uE706", "\uE787", "\uE8BF", "\uE950", "\uE9D5", "\uE916", "\uE774", "\uE702", "\uE787", "\uEB42", "\uE8B9" }; static readonly double[] cardWide = { 1.75, 1.05, .95, 1.25, 1.2, 1.15, 1.35, 1.1, 1.15, .9, .95, 1.1 }; const int MostCards = 5;
     internal static List<string> CardsOf(string saved) { var l = (saved ?? "").Split(',').Where(c => CardIds.Contains(c)).Distinct().Take(MostCards).ToList(); return l.Count > 0 ? l : new List<string> { "song", "weather", "month", "week" }; }
     internal static List<string> Swap(List<string> l, string a, string b) { var r = l.ToList(); int i = r.IndexOf(a), j = r.IndexOf(b); if (i < 0 || j < 0) return r; r[i] = b; r[j] = a; return r; }
     static List<string> Shown_ { get { return CardsOf(Settings.Get("cards.order", "")); } }
@@ -38,7 +38,7 @@ partial class Notch
         for (int i = 0; i < 7; i++) kDays.ColumnDefinitions.Add(new ColumnDefinition()); var week = new DockPanel(); DockPanel.SetDock(kYear, Dock.Top); week.Children.Add(kYear); kDays.Margin = new Thickness(-4, 9, -4, 11); DockPanel.SetDock(kDays, Dock.Top); week.Children.Add(kDays); var next = new StackPanel(); next.Children.Add(kWhat); next.Children.Add(kWhen); var bar = new Border { BorderBrush = coral, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top, Child = next }; week.Children.Add(bar); Card_("week", week, new Thickness(14, 11, 14, 8), () => App.Open(new Widgets()));
         var pc = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; foreach (var m in kPc) pc.Children.Add(m); Card_("pc", pc, new Thickness(14, 4, 14, 4), () => Choose(Tab.Pc));
         var todo = new DockPanel(); var head = Say_("Tasks", 13.5, true); head.Margin = new Thickness(0, 0, 0, 6); DockPanel.SetDock(head, Dock.Top); todo.Children.Add(head); todo.Children.Add(kTasks); Card_("tasks", todo, new Thickness(14, 11, 12, 8), () => App.Open(new TodayPanel()));
-        BuildCards2(); cardTick.Tick += (s, e) => { if (!expanded || tab != Tab.Home || !Is("cards")) { cardTick.Stop(); kSkyArt.Rest(); return; } CardSecond(); }; Media.Changed += () => { if (cardTick.IsEnabled) CardSong(); };
+        BuildCards2(); BuildCards3(); cardTick.Tick += (s, e) => { if (!expanded || tab != Tab.Home || !Decked) { cardTick.Stop(); kSkyArt.Rest(); return; } CardSecond(); }; Media.Changed += () => { if (cardTick.IsEnabled) CardSong(); };
     }
 
     // ---- one card: a click opens its page, dragging it onto another swaps the two ----
@@ -73,7 +73,7 @@ partial class Notch
     // the front page opens: every card drops into its place, one after the other
     void PaintCards()
     {
-        LayCards(); var now = DateTime.Now; PaintCards2(now); int days = DateTime.DaysInMonth(now.Year, now.Month); kDots.Set(now); kMonth.Text = now.ToString(Shown_.Count > 4 ? "MMM" : "MMMM"); int left = days - now.Day; kLeft.Text = left == 0 ? "last day" : left == 1 ? "1 day left" : left + " days left"; kYear.Text = now.ToString("MMM yyyy");
+        LayCards(); var now = DateTime.Now; PaintCards2(now); PaintCards3(); int days = DateTime.DaysInMonth(now.Year, now.Month); kDots.Set(now); kMonth.Text = now.ToString(Shown_.Count > 4 ? "MMM" : "MMMM"); int left = days - now.Day; kLeft.Text = left == 0 ? "last day" : left == 1 ? "1 day left" : left + " days left"; kYear.Text = now.ToString("MMM yyyy");
         kDays.Children.Clear(); var first = now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
         for (int i = 0; i < 7; i++) { var d = first.AddDays(i); bool today = d == now.Date; var s = new StackPanel(); var a = Say_(d.ToString("ddd").Substring(0, 1), 9.5, false); a.HorizontalAlignment = HorizontalAlignment.Center; var b = Say_(d.Day.ToString(), 12, true); b.HorizontalAlignment = HorizontalAlignment.Center; b.Margin = new Thickness(0, 3, 0, 3); s.Children.Add(a); s.Children.Add(b); s.Children.Add(new Border { Height = 3, Width = 17, CornerRadius = new CornerRadius(1.5), Background = today ? coral : Agenda.All.Any(e => e.On(d)) ? UI.B(0x66FFFFFF) : Brushes.Transparent }); Grid.SetColumn(s, i); kDays.Children.Add(s); }
         string what, when; Coming(now, out what, out when); kWhat.Text = what; kWhen.Text = when;

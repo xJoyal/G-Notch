@@ -87,18 +87,18 @@ partial class Notch
     void Thaw() { frostNo++; if (Is("horizon")) { shape.Pale(SurfaceLight[Surface()]); ApplySurface(); } }
 
     // what differs between the styles and stays put: called when the settings change
-    void Dress()
+    void Dress(bool same = false)
     {
-        string s = Style; bool hz = s == "horizon", nk = s == "nook", cd = s == "cards";
-        double width = Math.Max(640, ((cd ? 800 : nk ? 660 : hz ? 580 : 500) + 60) * zoom.ScaleX);
+        string s = Style; bool hz = s == "horizon", nk = s == "nook", cd = s == "cards", deck = Decked;
+        double width = Math.Max(640, ((deck ? 800 : nk ? 660 : hz ? 580 : 500) + 60) * zoom.ScaleX);
         if (Math.Abs(width - WinW) > .5 || Math.Abs(Width - WinW) > .5) { WinW = width; Width = WinW; Left = Scr.Mid - WinW / 2; }
-        frostNo++; shape.Frosted(null, 0, 0, 0, SurfaceLight[Surface()]); shape.Look(s, UI.B(Solid(Fill(Surface()), hz ? 0xA6u : 0xFFu)), SurfaceLight[Surface()], Settings.NotchFloating);
+        if (!same) { frostNo++; shape.Frosted(null, 0, 0, 0, SurfaceLight[Surface()]); shape.Look(s, UI.B(Solid(Fill(Surface()), hz ? 0xA6u : 0xFFu)), SurfaceLight[Surface()], Settings.NotchFloating); }
         if (hz) pill.Background = Brushes.Transparent; else if (s == "droplet") pill.Background = UI.B(Solid(Fill(Surface()), 0xFF));
         if (hz || s == "pulse" || s == "droplet") rim = null;
         sat.Background = pill.Background; satLine.Stroke = fgA;
-        if (s == dressed) return; dressed = s;
+        Show(cardDeck, deck); Show(homeBoard, !deck); if (s == dressed) return; dressed = s;
         open.Margin = new Thickness(0, hz ? 17 : 0, 0, 0);
-        tabBar.HorizontalAlignment = nk || cd ? HorizontalAlignment.Left : HorizontalAlignment.Center; tabBar.Margin = new Thickness(nk || cd ? 14 : 0, nk ? 7 : 5, 0, 0); Show(cardFind, cd); Show(cardDeck, cd); Show(homeBoard, !cd);
+        tabBar.HorizontalAlignment = nk || cd ? HorizontalAlignment.Left : HorizontalAlignment.Center; tabBar.Margin = new Thickness(nk || cd ? 14 : 0, nk ? 7 : 5, 0, 0); Show(cardFind, cd);
         Show(tabButton[(int)Tab.Home], hz || cd); Show(tabButton[(int)Tab.More], !hz && !cd); Show(more, hz || cd); Show(tabDot, hz); Show(wideVol, hz);
         Show(tray, nk); pages.HorizontalAlignment = nk ? HorizontalAlignment.Left : HorizontalAlignment.Center;
         if (!hz && !cd && tab == Tab.Home) tab = Tab.Quick;
@@ -109,8 +109,8 @@ partial class Notch
     // native page size -> size of the whole notch in this style; the pages keep their own width
     void StyleSize(ref double w, ref double h)
     {
-        pages.Width = tab == Tab.Home ? Is("cards") ? 800 : 540 : w;
-        if (Is("horizon")) { if (tab == Tab.Music) h += 34; w = tab == Tab.Home ? 560 : Math.Max(w, 540); h += 17; }
+        pages.Width = tab == Tab.Home ? Decked ? 800 : 540 : w;
+        if (Is("horizon")) { if (tab == Tab.Music) h += 34; bool dk = Decked; w = tab == Tab.Home ? dk ? 820 : 560 : Math.Max(w, 540); if (dk && tab == Tab.Home) h = 214; h += 17; }
         else if (Is("cards")) { w = 800; if (tab == Tab.Home) h = 216; }
         else if (Is("droplet")) { w += 14; h += 8; }
         else if (Is("nook")) { w += 204; h = Math.Max(h, 164); PaintTray(); }
@@ -257,7 +257,7 @@ partial class Notch
     }
     void PaintHome()
     {
-        if (Is("cards")) { PaintCards(); return; }
+        if (Decked) { PaintCards(); return; }
         var now = DateTime.Now; hDay.Text = now.ToString("dddd").ToUpper(); hDate.Text = now.ToString("d MMMM").ToUpper(); hTime.Text = now.ToString("h:mm"); hBellCount.Text = history.Count > 0 ? history.Count.ToString() : "";
         bool known = !double.IsNaN(Weather.Temp); hTemp.Text = known ? Math.Round(Weather.Temp) + "\u00B0" : "\u2013"; hSky.Text = known ? Weather.Describe(Weather.Code) + (Weather.City.Length > 0 ? ", " + Weather.City : "") : "No weather yet"; hSkyGlyph.Text = Weather.Icon(Weather.Code);
         hTasks.Children.Clear(); string big = BigDays.Line; var left = Planner.Now.Where(t => !t.Done).Take(big.Length > 0 ? 2 : 3).ToList();
