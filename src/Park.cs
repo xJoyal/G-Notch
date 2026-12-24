@@ -88,7 +88,7 @@ static class Park
         return Now.Count >= Most ? "The notch is full" : null;
     }
     public static bool Can(IntPtr h) { return On && Why(h) == null; }
-    public static void Offer(PopMenu m, IntPtr h) { m.Item("\uE8A7", "Mini window", () => Tiny.Of(h));  if (Can(h)) m.Item("\uE73F", "Park in the notch", () => In(h)); }
+    public static void Offer(PopMenu m, IntPtr h) { m.Item(PinTop.On(h) ? "\uE77A" : "\uE840", PinTop.On(h) ? "No longer on top" : "Keep on top", () => PinTop.Turn(h)); m.Item("\uE8A7", "Mini window", () => Tiny.Of(h));  if (Can(h)) m.Item("\uE73F", "Park in the notch", () => In(h)); }
 
     // ---- in ----
     // place: where it belongs, if it was dragged away from there to get here

@@ -201,7 +201,7 @@ static class ClockDrag
             int msg = (int)w; if (msg == WM_LBUTTONDOWN) Expander.Forget(); if (Pulse.On) Pulse.Mouse(msg, l); if (msg == WM_MOUSEMOVE && !down && !Corners.On && !Shake.On && !AltDrag.On) return CallNextHookEx(IntPtr.Zero, n, w, l);   // hundreds a second: nobody wants them now
             var m = (MSLL)Marshal.PtrToStructure(l, typeof(MSLL));
             var p = m.pt; if (Scr.Mixed) { var o = Scr.Ours(p.X, p.Y); p.X = o.X; p.Y = o.Y; }   // the hook speaks in real pixels; everything of ours but AltDrag in the ones Windows shows us
-            var b = Scr.Px; Corners.Mouse(msg, p.X, p.Y, b); RecordShow.Mouse(msg, p.X, p.Y); Shake.Mouse(msg, p.X, p.Y, m.time); if (!down && !LayoutEditor.IsOpen && Season.Mouse(msg, p.X, p.Y, () => DesktopUnder(p))) return (IntPtr)1; if (AltDrag.On && AltDrag.Mouse(msg, m.pt.X, m.pt.Y)) return (IntPtr)1;
+            var b = Scr.Px; Corners.Mouse(msg, p.X, p.Y, b); RecordShow.Mouse(msg, p.X, p.Y); Shake.Mouse(msg, p.X, p.Y, m.time); if (!down && !LayoutEditor.IsOpen && Season.Mouse(msg, p.X, p.Y, () => DesktopUnder(p), msg == WM_MOUSEWHEEL ? (short)(m.data >> 16) : 0)) return (IntPtr)1; if (AltDrag.On && AltDrag.Mouse(msg, m.pt.X, m.pt.Y)) return (IntPtr)1;
             if (msg == WM_RBUTTONDOWN && !down && m.extra != (IntPtr)(long)StageMenu.Ours.ToUInt64() && Stage.Pieces && !LayoutEditor.IsOpen && DesktopUnder(p)) { rightHeld = true; return (IntPtr)1; }
             if (msg == WM_RBUTTONUP && rightHeld) { rightHeld = false; int rx = p.X, ry = p.Y; App.UI.BeginInvoke(new Action(() => StageMenu.Clicked(rx, ry))); return (IntPtr)1; }
             if (msg == WM_LBUTTONDOWN && !LayoutEditor.IsOpen)

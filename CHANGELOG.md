@@ -4,6 +4,20 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.82
+
+#### Added
+
+- **Throw the Christmas tree.** Grab it and it dangles from your hand; let go and it flies, bounces off the edges of the screen, topples over and lies there, until it hops back onto its foot. A hard knock sends the star and the balls flying. They roll about, and fly home once it stands.
+- **Your tree, your way.** Scroll on it to make it bigger or smaller, from 40 to 180 percent. Right-click it for size, five colours (green, snow white, blossom, midnight, gold) and five kinds of lights. Also in **Desktop > Christmas tree**, and in the search bar: *tree bigger*, *tree 150%*, *tree pink*, *throw tree*.
+
+### v3.81
+
+#### Added
+
+- **Keep a window on top.** Right-click a window's dock icon and choose **Keep on top**, type *keep on top* in the search bar, or give it a shortcut of your own. A thin line of light runs round the window and a pin sits on its corner; click the pin to let it go.
+- **The music pauses when your headphones go.** Pulled out, switched off or empty: it stops rather than playing on for the whole room, and goes on when they are back within ten minutes. **Notch > Alerts > Pause without headphones**.
+
 ### v3.80
 
 #### Added

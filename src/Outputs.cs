@@ -83,7 +83,16 @@ static class Outputs
     {
         var from = In(Current); bool moved = known && id != Current; Now = all; Current = id; known = true; var to = In(id);
         if (moved) { Moving = true; try { Audio.WatchDefault(); } catch (Exception e) { App.Log("volume listener: " + e.Message); } finally { Moving = false; } }
+        if (moved) Ears(from, to);
         if (moved && to != null && Moved != null) Moved(from, to); if (Changed != null) Changed();
+    }
+    // headphones out or switched off: the music stops rather than playing on for the whole room, and goes on when they are back
+    static string paused = ""; static DateTime pausedAt; static bool Ear(Device d) { return d != null && (d.Glyph == "\uE95B" || d.Glyph == "\uE7F6"); }
+    internal static bool Lost(Device from, Device to, List<Device> now) { return Ear(from) && !Ear(to) && !now.Any(d => d.Id == from.Id); }
+    static void Ears(Device from, Device to)
+    {
+        if (!Settings.Enabled || !Settings.Bool("ear.pause", true)) return; if (Lost(from, to, Now)) { if (!Media.HasSession || !Media.Playing) return; paused = from.Id; pausedAt = DateTime.UtcNow; Media.Pause(); App.Log("headphones gone: music paused"); return; }
+        if (to != null && to.Id == paused && DateTime.UtcNow - pausedAt < TimeSpan.FromMinutes(10) && Media.HasSession && !Media.Playing) Media.PlayPause(); paused = "";
     }
     internal static List<Device> Read(out string current)
     {

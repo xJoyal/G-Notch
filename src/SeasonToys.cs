@@ -7,12 +7,12 @@ using System.Windows.Media;
 // What you can take hold of in the snow: roll a ball along it and it grows, put three on each other and it is a snowman, throw him and he bursts. And the string of lights along the top, a real rope that swings.
 partial class Season
 {
-    internal class Grab { public Rect R; public bool Bare; }   // Bare: only where the desktop itself is under the cursor
+    internal class Grab { public Rect R; public bool Bare, Tree; }   // Bare: only where the desktop itself is under the cursor
     static volatile Grab[] grabs = new Grab[0]; static bool eaten;
     // on the mouse hook's thread. True: the app under the cursor doesn't get this one
-    public static bool Mouse(int msg, int x, int y, Func<bool> desktop)
+    public static bool Mouse(int msg, int x, int y, Func<bool> desktop, int wheel)
     {
-        if (msg == 0x202 && eaten) { eaten = false; App.UI.BeginInvoke(new Action(() => { if (open != null) open.world.Let(); })); return true; } if (msg != 0x201) return false; eaten = false; var all = grabs; if (all.Length == 0) return false; double px = x / Scr.K - Scr.L, py = y / Scr.K - Scr.T;
+        if (msg == 0x202 && eaten) { eaten = false; App.UI.BeginInvoke(new Action(() => { if (open != null) open.world.Let(); })); return true; } double px = x / Scr.K - Scr.L, py = y / Scr.K - Scr.T; if (msg != 0x201) return TreeMouse(msg, px, py, wheel, desktop); eaten = false; var all = grabs; if (all.Length == 0) return false;
         foreach (var g in all) if (g.R.Contains(px, py) && (!g.Bare || desktop())) { eaten = true; App.UI.BeginInvoke(new Action(() => { if (open != null) open.world.Take(new Point(px, py)); })); return true; } return false;
     }
 
@@ -22,7 +22,7 @@ partial class Season
         internal class Toy { public double X, Y, U, V, A, W, Pop = 1, Vp, Age, Lie; public List<double> R = new List<double>(); public bool Held, Air, Done, Thrown; public IntPtr On; public double Dx, Goal = double.NaN, Grow, Jump = double.NaN; public double Half { get { return Done ? 30 * Size : R.Sum() * .86; } } public double Size { get { return Math.Max(.75, Math.Min(3.2, R.Sum() / 33)); } } public double Wide { get { return Done ? 14 * Size : R.Max(); } } }
         class Piece { public double X, Y, U, V, A, W, Age; public int K; public double S; } class Ring { public double X, Y, Age, Far; }
         internal readonly List<Toy> toys = new List<Toy>(); readonly List<Piece> pieces = new List<Piece>(); readonly List<Ring> rings = new List<Ring>(); double shake; Point hand0; double hu, hv; Toy mine; internal double plan = 14; int step; IntPtr site; double spot;
-        public bool Lively { get { return mine != null || held || sky.Any(s => Math.Abs(s.U) + Math.Abs(s.V) > 170) || Light(kind) && all.Any(b => b.V < 0 || b.V > 160) || pieces.Any(p => p.K < 6) || rings.Count > 0 || toys.Any(q => q.Air || !double.IsNaN(q.Goal) || Math.Abs(q.Vp) > .02); } }
+        public bool Lively { get { return mine != null || held || TreeMoves || sky.Any(s => Math.Abs(s.U) + Math.Abs(s.V) > 170) || Light(kind) && all.Any(b => b.V < 0 || b.V > 160) || pieces.Any(p => p.K < 6) || rings.Count > 0 || toys.Any(q => q.Air || !double.IsNaN(q.Goal) || Math.Abs(q.Vp) > .02); } }
         double Top(Shelf_ s, double x) { return s.T.Y - s.Heap[Math.Max(0, Math.Min(s.Heap.Length - 1, (int)((x - s.T.L) / Cell)))] * .7; }
         Shelf_ Under(double x, double y0, double y1, double reach) { Shelf_ best = null; foreach (var s in shelves.Values) if (x > s.T.L && x < s.T.R && Seen(s.T, x)) { double top = Top(s, x); if (y0 <= top + reach && y1 >= top && (best == null || top < Top(best, x))) best = s; } return best; }
 
