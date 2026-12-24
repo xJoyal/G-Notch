@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.25
+
+#### Changed
+
+- **Automatic** living wallpaper shows another scene every day too, not always the same meadow: sky, balloons, reef, train and Fuji take turns. The new scenes are also there at night.
+
 ### v4.24
 
 #### Added

@@ -92,7 +92,7 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 
 - All of them move with the beat of your music. Click Germu in a scene to pet her.
 - `living next` takes the one after, also with a shortcut of your own. `living off` ends it.
-- `living auto` chooses by itself: the anime sky by day, another scene every night, the rainy city or the snowy village when it rains or snows then, and the sea of sound while your music plays.
+- `living auto` chooses by itself: another scene every day and every night, the rainy city or the snowy village when it rains or snows then, and the sea of sound while your music plays.
 - **One for each desktop** in the settings gives every virtual desktop its own scene.
 - The record player in the lofi room pauses and plays your music, or puts on your last radio station.
 - **With its sound** lets you hear them: rain, waves, a fire, and your clicks.
