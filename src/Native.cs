@@ -34,6 +34,11 @@ static class Native
         // Windows only lets an app hand over the front if it had the last key press, or while Alt is down. The key without a meaning keeps that Alt from opening a menu.
         keybd_event(0x12, 0, 0, UIntPtr.Zero); keybd_event(0xE8, 0, 0, UIntPtr.Zero); keybd_event(0xE8, 0, 2, UIntPtr.Zero); SetForegroundWindow(p); keybd_event(0x12, 0, 2, UIntPtr.Zero);
     }
+    // Windows may refuse to hand over the front. Then the window is at least lifted above the others, where it can be seen: up among those that stay on top and down again
+    [DllImport("user32.dll", EntryPoint = "SetWindowPos")] static extern bool Place_(IntPtr h, IntPtr after, int x, int y, int w, int ht, uint flags); [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(System.Drawing.Point p); [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint how);
+    public static void Lift(IntPtr h) { if (GetForegroundWindow() == h || (GetWindowLong(h, -20) & 8) != 0) return; Place_(h, new IntPtr(-1), 0, 0, 0, 0, 0x13); Place_(h, new IntPtr(-2), 0, 0, 0, 0, 0x13); }
+    // is it in sight: does it lie on top at three places of its own?
+    public static bool InSight(IntPtr h) { RECT r; if (IsIconic(h) || !GetWindowRect(h, out r)) return false; int n = 0; foreach (double k in new[] { .3, .5, .7 }) { var q = GetAncestor(WindowFromPoint(new System.Drawing.Point((int)(r.Left + (r.Right - r.Left) * k), (int)(r.Top + (r.Bottom - r.Top) * k))), 2); if (q == h) n++; } return n >= 2; }
     // Apps running as administrator (Task Manager) ignore ShowWindow from a normal app, but not the message their own title bar buttons send.
     static void Show(IntPtr h, int cmd, int sys, Func<bool> done) { if (done()) return; ShowWindow(h, cmd); if (!done()) PostMessage(h, 0x112, (IntPtr)sys, IntPtr.Zero); }
     public static void Minimize(IntPtr h) { Show(h, SW_MINIMIZE, 0xF020, () => IsIconic(h)); }

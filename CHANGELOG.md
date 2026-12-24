@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.26
+
+#### Fixed
+
+- **A window reopened from the dock can no longer pour out of its icon and then vanish.** When Windows refused to put it in front, the picture faded and the window itself lay behind the others. It is now lifted into sight in any case, and the picture stays until the window is really there.
+
 ### v4.25
 
 #### Changed

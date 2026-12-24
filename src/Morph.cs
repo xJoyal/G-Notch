@@ -94,9 +94,10 @@ static class Morph
     internal static bool Return(IntPtr window, Zoom.RECT icon, Action bring, Action done)
     {
         var was = kept[window]; kept.Remove(window); int style = Style; var s = Page_(style, was.Item2, icon); Flurry f; try { f = new Flurry(s) { Seen = 1 }; f.Show(); } catch (Exception e) { App.Log("morph: " + e.Message); return false; } var pic = was.Item1; var r = was.Item2; int side = Settings.DockSide, ix = (side == 1 ? icon.Right : side == 2 ? icon.Left : (icon.Left + icon.Right) / 2) - s.Left, iy = (side == 0 ? icon.Top : (icon.Top + icon.Bottom) / 2) - s.Top, iw = Math.Max(12, side == 0 ? icon.Right - icon.Left : icon.Bottom - icon.Top);
-        double lasts = Long(style) * .85; var clock = System.Diagnostics.Stopwatch.StartNew(); bool there = false; EventHandler tick = null; tick = (o, e) =>
+        double lasts = Long(style) * .85; var clock = System.Diagnostics.Stopwatch.StartNew(); bool there = false, sure = false; EventHandler tick = null; tick = (o, e) =>
         {
             double t = clock.Elapsed.TotalSeconds; try { if (!there) { double p = 1 - t / lasts; f.Begin(); f.Touch(Draw(style, pic, r.Width, r.Height, r.Left - s.Left, r.Top - s.Top, f.Page, s.Width, s.Height, ix, iy, iw, Math.Max(0, Math.Min(.985, p)), side)); f.End(); if (p <= 0) { there = true; bring(); } return; } } catch (Exception x) { App.Log("morph: " + x.Message); if (!there) bring(); there = true; }
+            if (!sure) { if (t - lasts < 1.2 && !Native.InSight(window)) return; sure = true; lasts = t - Math.Min(.12, t - lasts); }   // the picture goes only when the window itself is there
             double after = t - lasts; if (after < .30) return; f.Seen = Math.Max(0, 1 - (after - .30) / .14); f.End(); if (after < .46) return; CompositionTarget.Rendering -= tick; f.Dispose(); done();
         }; CompositionTarget.Rendering += tick; return true;
     }

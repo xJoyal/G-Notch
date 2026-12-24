@@ -568,9 +568,9 @@ partial class DockBar : Window
     // Brings a window forward, the way Alt+Tab does if the plain way didn't work. Never starts the app again: that made a second window.
     public static void Bring(IntPtr w)
     {
-        if (Native.IsIconic(w)) Native.Restore(w); Native.Front(w);
+        if (Native.IsIconic(w)) Native.Restore(w); Native.Front(w); Native.Lift(w);
         var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
-        t.Tick += (s, e) => { t.Stop(); if (Native.IsIconic(w)) Native.SwitchToThisWindow(w, true); };
+        t.Tick += (s, e) => { t.Stop(); if (Native.IsIconic(w)) Native.SwitchToThisWindow(w, true); else if (Native.GetForegroundWindow() != w && !Native.InSight(w)) { Native.Front(w); Native.Lift(w); } };
         t.Start();
     }
 
