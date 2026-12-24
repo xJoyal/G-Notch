@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.41
+
+#### Added
+- **Lofi room,** a living wallpaper: a desk by the window with your real hour, weather and moon outside, fairy lights and a record player that follow your music, a cup that steams, and Germu on the sill. Click the lamp to switch it. `living room`.
+
 ### v3.40
 
 #### Added
