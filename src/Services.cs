@@ -134,13 +134,15 @@ static class ClipHistory
     public static bool Ignore { set { if (!value) own = GetClipboardSequenceNumber(); } }
     static uint own; [System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();   // own: what this app put there itself; the news of it comes a moment later
 
+    // a copied link without what only follows you around; null: nothing to take away
+    internal static string Shorter(string t) { if (t == null || t.Length > 8000) return null; string c = PasteAs.Clean(t); return c == null || c == t.Trim() ? null : c; }
     public static void Capture()
     {
         if (MyKeys.Quiet || GetClipboardSequenceNumber() == own) return;
         try
         {
             Entry e = null; if (Secret(Clipboard.GetDataObject())) return;
-            if (Clipboard.ContainsText()) { string t = Clipboard.GetText(); if (t.Trim().Length > 0) e = new Entry { Text = t }; }
+            if (Clipboard.ContainsText()) { string t = Clipboard.GetText(), bare = Settings.Bool("copy.clean", false) ? Shorter(t) : null; if (bare != null) { Ignore = true; try { Clipboard.SetText(bare); } finally { Ignore = false; } t = bare; Osd.Show("\uE71B", "Link without tracking", -1); } if (t.Trim().Length > 0) e = new Entry { Text = t }; }
             else if (Clipboard.ContainsImage()) { var img = Clipboard.GetImage(); if (img != null) { img.Freeze(); e = new Entry { Image = img }; e.Shrink(); Shots.Came(img, Clipboard.GetDataObject()); } }
             if (e == null) return;
             e.At = DateTime.Now;

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.92
+
+#### Added
+
+- **Clean links.** A link you copy loses the parts that only follow you around, such as *utm_source* and *fbclid*, ready to paste. Off at first: **Notch > Extras > Clean links**.
+
 ### v3.91
 
 #### Added

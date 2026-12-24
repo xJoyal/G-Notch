@@ -495,6 +495,7 @@ class ConfigWindow : Window
             Set.Tap("\uE706", "Air", "Air quality and UV in the forecast, and a card in the morning when either is bad.", "air.on", Settings.Bool("air.on", true)),
             Set.Tap("\uE924", "Screenshots", "A small picture in the lower left corner after each one: pin it on the screen, read its text, keep it or drag it into an app.", "shot.on", Settings.Bool("shot.on", true)),
             Set.Tap("\uE8B9", "Shot line", "Screenshots you did nothing with hang on a cord at the right edge until you take them off: the last five.", "shot.line", ShotLine.On),
+            Set.Tap("\uE71B", "Clean links", "A link you copy loses the parts that only follow you around, such as utm_source and fbclid. The rest stays as it was.", "copy.clean", Settings.Bool("copy.clean", false)),
             Set.Tap("\uE8C8", "Copies", "What you just copied, in the notch for a moment. Passwords from a password manager are left out.", "copy.echo", Settings.Bool("copy.echo", false)),
             Set.Tap("\uE896", "Downloads", "How much has arrived, and a card when it is done.", "downloads.on", Settings.Bool("downloads.on", true)),
             Set.Tap("\uE769", "Pause without headphones", "When your headphones come off the PC, the music pauses, and goes on when they are back within ten minutes.", "ear.pause", Settings.Bool("ear.pause", true)),
