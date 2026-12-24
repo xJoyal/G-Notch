@@ -34,6 +34,14 @@ static class BusyApp
             foreach (var c in cores.Where(c => c.Value >= most && c.Key != front && !Optimize.Leave(c.Key, false, false) && (plays.Length == 0 || !plays.Contains(c.Key)))) { int n; runs.TryGetValue(c.Key, out n); runs[c.Key] = n + 1; }
             var hot = runs.Where(r => r.Value >= times).OrderByDescending(r => cores[r.Key]).Select(r => r.Key).FirstOrDefault(); return hot != null && Fresh(hot, now) ? hot : null;
         }
+        // an app you are not looking at that has swollen to a quarter of all memory, 4 GB at least, for two minutes. Browsers may: that is their tabs
+        readonly Dictionary<string, int> swollen = new Dictionary<string, int>(); static readonly string[] browsers = { "chrome", "msedge", "firefox", "brave", "opera", "vivaldi" };
+        public string Heavy(Dictionary<string, double> gb, double total, string front, string plays, DateTime now)
+        {
+            foreach (var k in swollen.Keys.Where(k => !gb.ContainsKey(k) || gb[k] < Math.Max(4, total * .25) || k == front).ToList()) swollen.Remove(k);
+            foreach (var g in gb.Where(g => g.Value >= Math.Max(4, total * .25) && g.Key != front && !browsers.Contains(g.Key) && !Optimize.Leave(g.Key, false, false) && (plays.Length == 0 || !plays.Contains(g.Key)))) { int n; swollen.TryGetValue(g.Key, out n); swollen[g.Key] = n + 1; }
+            var big = swollen.Where(s => s.Value >= 4).OrderByDescending(s => gb[s.Key]).Select(s => s.Key).FirstOrDefault(); return big != null && Fresh("*" + big, now) ? big : null;
+        }
         public bool Full(double part, DateTime now) { full = part >= .93 ? full + 1 : 0; return full >= 3 && Fresh("*memory", now); }
     }
     static string Front() { uint id; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out id); try { using (var p = Process.GetProcessById((int)id)) return p.ProcessName.ToLowerInvariant(); } catch (Exception) { return ""; } }
@@ -42,14 +50,19 @@ static class BusyApp
         if (!On || busy) return; if (Native.ForegroundIsFullscreen()) { before.Clear(); return; } busy = true; string front = Front(), plays = (Media.HasSession && Media.Playing ? Media.App : "").ToLowerInvariant(); var was = before; var since = at;
         Task.Run(() =>
         {
-            var now = new Dictionary<int, TimeSpan>(); var use = new Dictionary<string, double>(); var t = DateTime.UtcNow; double passed = (t - since).TotalSeconds; int me; using (var self = Process.GetCurrentProcess()) me = self.SessionId;
-            foreach (var p in Process.GetProcesses()) using (p) try { if (p.SessionId != me) continue; var c = p.TotalProcessorTime; now[p.Id] = c; TimeSpan w; if (!was.TryGetValue(p.Id, out w) || c < w || passed < 5 || passed > 90) continue; string n = p.ProcessName.ToLowerInvariant(); double v; use.TryGetValue(n, out v); use[n] = v + (c - w).TotalSeconds / passed; } catch (Exception) { }   // ended, or not ours to ask
-            var m = new Microsoft.VisualBasic.Devices.ComputerInfo(); double part = 1 - (double)m.AvailablePhysicalMemory / m.TotalPhysicalMemory; before = now; at = t; string hot = ear.Hear(use, front, plays, t); if (hot != null) return Tuple.Create(hot, Name(hot), use[hot] / Environment.ProcessorCount, false); if (!ear.Full(part, t)) return null; var big = Biggest(me); return Tuple.Create(big.Item1, big.Item2, part, true);
-        }).ContinueWith(r => App.UI.BeginInvoke(new Action(() => { busy = false; if (r.Exception != null) { App.Log("busy app: " + r.Exception.GetBaseException().Message); return; } if (r.Result != null) Tell(r.Result.Item1, r.Result.Item2, r.Result.Item3, r.Result.Item4); })));
+            var now = new Dictionary<int, TimeSpan>(); var use = new Dictionary<string, double>(); var gb = new Dictionary<string, double>(); var t = DateTime.UtcNow; double passed = (t - since).TotalSeconds; int me; using (var self = Process.GetCurrentProcess()) me = self.SessionId;
+            foreach (var p in Process.GetProcesses()) using (p) try { if (p.SessionId != me) continue; { double had; string nm = p.ProcessName.ToLowerInvariant(); gb.TryGetValue(nm, out had); gb[nm] = had + p.PrivateMemorySize64 / 1073741824.0; } var c = p.TotalProcessorTime; now[p.Id] = c; TimeSpan w; if (!was.TryGetValue(p.Id, out w) || c < w || passed < 5 || passed > 90) continue; string n = p.ProcessName.ToLowerInvariant(); double v; use.TryGetValue(n, out v); use[n] = v + (c - w).TotalSeconds / passed; } catch (Exception) { }   // ended, or not ours to ask
+            var m = new Microsoft.VisualBasic.Devices.ComputerInfo(); double part = 1 - (double)m.AvailablePhysicalMemory / m.TotalPhysicalMemory; before = now; at = t; string hot = ear.Hear(use, front, plays, t); if (hot != null) return Tuple.Create(hot, Name(hot), use[hot] / Environment.ProcessorCount, false); string fat = ear.Heavy(gb, m.TotalPhysicalMemory / 1073741824.0, front, plays, t); if (fat != null) return Tuple.Create(fat, Name(fat), -gb[fat], false); if (!ear.Full(part, t)) return null; var big = Biggest(me); return Tuple.Create(big.Item1, big.Item2, part, true);
+        }).ContinueWith(r => App.UI.BeginInvoke(new Action(() => { busy = false; if (r.Exception != null) { App.Log("busy app: " + r.Exception.GetBaseException().Message); return; } if (r.Result != null && r.Result.Item3 < 0) TellHeavy(r.Result.Item1, r.Result.Item2, -r.Result.Item3); else if (r.Result != null) Tell(r.Result.Item1, r.Result.Item2, r.Result.Item3, r.Result.Item4); })));
     }
     // a name people know: "Google Chrome" rather than chrome
     static string Name(string exe) { foreach (var p in Process.GetProcessesByName(exe)) using (p) try { string d = p.MainModule.FileVersionInfo.FileDescription; if (!string.IsNullOrWhiteSpace(d) && d.Length < 34) return d.Trim(); } catch (Exception) { } return char.ToUpper(exe[0]) + exe.Substring(1); }
     static Tuple<string, string> Biggest(int session) { var l = new Dictionary<string, long>(); foreach (var p in Process.GetProcesses()) using (p) try { if (p.SessionId != session) continue; long v; l.TryGetValue(p.ProcessName, out v); l[p.ProcessName] = v + p.PrivateMemorySize64; } catch (Exception) { } var top = l.OrderByDescending(x => x.Value).First(); return Tuple.Create(top.Key, Name(top.Key) + " holds the most, " + FileCell.Words(top.Value)); }
+    internal static void TellHeavy(string exe, string name, double gb)
+    {
+        double all = new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory / 1073741824.0; App.Log("busy: " + exe + " holds " + gb.ToString("0.0") + " GB"); var see = Tuple.Create<string, Action>("Look", () => App.Open(new BgApps()));
+        Notify.Show(() => new HeatCell(Math.Min(1, gb / all * 1.6)), "germu.busy", name + " takes " + gb.ToString("0.0") + " GB of memory", "More than a quarter of what this PC has", Again(exe) ? new[] { Tuple.Create<string, Action>("Restart it", () => Restart(exe, name)), see } : new[] { see });
+    }
     internal static void Tell(string exe, string name, double part, bool memory)
     {
         var see = Tuple.Create<string, Action>("Look", () => App.Open(new BgApps())); string pc = Math.Round(part * 100) + "%"; App.Log("busy: " + (memory ? "memory " : exe + " ") + pc);
