@@ -10,5 +10,7 @@ $icon = "$PSScriptRoot\germu.ico"
 $args = @('/nologo', '/codepage:65001', '/target:winexe', '/optimize+', "/out:$Out") + ($refs | % { "/r:$_" })
 if (Test-Path $icon) { $args += "/win32icon:$icon" }
 $args += "/win32manifest:$PSScriptRoot\app.manifest"   # system DPI aware: real pixel coordinates at 125% scaling
-& "$fw\csc.exe" @args @Sources
-exit $LASTEXITCODE
+# the source files go in through a file: as one command they grow too long for Windows in a deep folder
+$list = [IO.Path]::GetTempFileName(); [IO.File]::WriteAllLines($list, [string[]]($Sources | % { "`"$_`"" }), [Text.Encoding]::UTF8)
+$LASTEXITCODE = 1; & "$fw\csc.exe" @args "@$list"; $code = $LASTEXITCODE
+Remove-Item $list; exit $code

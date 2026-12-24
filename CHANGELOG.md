@@ -13,6 +13,7 @@ All changes to G-Notch, newest first, grouped by date.
 #### Fixed
 
 - **Snow lies on the dock.** It floated a finger above it, and with Horizon's dock the tree, the snowmen and the plough stood behind it at the edge of the screen. Now the dock's top is the ground.
+- Building from source works in a deep folder again: the list of files had become too long for one Windows command.
 
 ### v3.54
 
