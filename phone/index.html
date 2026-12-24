@@ -28,6 +28,10 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 30px; }
 #pad { flex: 1; min-height: 120px; display: grid; place-items: center; color: #ffffff55; touch-action: none; font-size: 14px; }
 .keys { display: flex; gap: 8px; } .keys input { flex: 1; min-width: 0; font: 16px inherit; font-family: inherit; color: inherit; background: #ffffff14; border: 0; border-radius: 16px; padding: 13px 15px; outline: none; } .keys button { background: #ffffff14; padding: 12px 15px; }
 #toast { position: fixed; left: 50%; bottom: 100px; transform: translate(-50%, 20px); background: #000c; padding: 11px 18px; border-radius: 99px; font-size: 14px; opacity: 0; transition: .3s var(--ease); pointer-events: none; z-index: 20; white-space: nowrap; } #toast.on { opacity: 1; transform: translate(-50%, 0); }
+#from { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 14; background: #17181f; border: 1px solid #ffffff22; border-radius: 28px; padding: 16px; box-shadow: 0 20px 60px #000c; transform: translateY(130%); transition: transform .55s cubic-bezier(.3,1.35,.5,1); } #from.on { transform: none; }
+#from h2 { font-size: 17px; margin: 0 4px 12px; display: flex; justify-content: space-between; align-items: center; } #from h2 button { background: #ffffff1c; padding: 6px 14px; font-size: 14px; } #from .l { max-height: 46vh; overflow-y: auto; display: grid; gap: 8px; }
+#from a { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; background: #ffffff12; border-radius: 18px; padding: 9px; animation: drop .5s cubic-bezier(.3,1.5,.5,1) backwards; } @keyframes drop { from { opacity: 0; transform: translateY(-40px) scale(.9); } } #from a:active { transform: scale(.98); }
+#from .t { width: 54px; height: 54px; border-radius: 12px; flex: none; background: #ffffff1a center/cover; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #ffffffaa; } #from .m { min-width: 0; flex: 1; } #from b, #from span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #from span { color: #a1a1aa; font-size: 13px; margin-top: 2px; } #from i { font-style: normal; font-weight: 600; font-size: 14px; background: var(--ink); color: var(--on); border-radius: 99px; padding: 9px 15px; } #from a.got i { background: #ffffff1c; color: inherit; }
 #gift { position: fixed; inset: 0; z-index: 15; display: grid; grid-template: 1fr auto / 1fr 1fr; gap: 12px; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); background: #000d; opacity: 0; pointer-events: none; transition: opacity .25s; } #gift.on { opacity: 1; pointer-events: auto; }
 #gift img { grid-column: 1 / 3; min-height: 0; max-width: 100%; max-height: 74vh; margin: auto; border: 6px solid #fff; border-radius: 4px; transform: translateY(-110%) rotate(-4deg); transition: transform .6s cubic-bezier(.3,1.4,.5,1); } #gift.on img { transform: none; } #gift a, #gift button { text-align: center; text-decoration: none; background: var(--ink); color: var(--on); padding: 15px 20px; font-size: 16px; font-weight: 600; border-radius: 99px; }
 </style></head><body>
@@ -51,7 +55,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 30px; }
     </div>
   </section>
 </main>
-<div id="gift"><img alt="Song card from your PC"><a class="big" download="song-card.png">Save</a><button class="big" id="giftX">Close</button></div><canvas id="glow"></canvas><div id="toast"></div>
+<div id="gift"><img alt="Song card from your PC"><a class="big" download="song-card.png">Save</a><button class="big" id="giftX">Close</button></div><div id="from"><h2><span id="fromN" style="color:inherit;font-size:17px;margin:0"></span><button id="fromX">Later</button></h2><div class="l" id="fromL"></div></div><canvas id="glow"></canvas><div id="toast"></div>
 <script>
 const $ = s => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 let st = { zone: 60, fx: 'Rainbow' }, tab = 'send', items = [];
@@ -74,11 +78,26 @@ async function poll() {
     $('#tt').textContent = st.on ? st.title : 'Nothing playing'; $('#ar').textContent = st.on ? st.artist : '';
     $('#pp').setAttribute('d', st.playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
     if (st.card && st.card !== sessionStorage.card) { sessionStorage.card = st.card; const i = $('#gift img'); i.onload = () => $('#gift').classList.add('on'); i.src = $('#gift a').href = 'card?' + st.card; }
+    files(st.files || []);
     if (st.art !== artNow) { artNow = st.art; if (st.art) $('#art').src = 'art?' + st.art; else $('#art').removeAttribute('src'); }
     if (document.activeElement !== $('#vol')) $('#vol').value = st.vol;
   } catch (e) { say('Not connected to your PC'); }
   poll.t = setTimeout(poll, document.hidden ? 8000 : tab === 'rem' ? 1000 : 4000);
 }
+/* files your PC holds out to you */
+let had = '', later = '';
+function files(l) {
+  const key = l.map(f => f.id).join(); if (key !== had) {
+    had = key; if (l.length) $('#fromN').textContent = l.length === 1 ? 'From your PC' : l.length + ' files from your PC';
+    if (l.length) $('#fromL').replaceChildren(...l.map((f, i) => {
+      const a = document.createElement('a'), t = document.createElement('div'), m = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'), g = document.createElement('i');
+      a.href = 'file?id=' + f.id; a.download = f.name; a.style.animationDelay = .12 + i * .07 + 's'; t.className = 't'; if (f.pic) t.style.backgroundImage = 'url(pic?id=' + f.id + ')'; else t.textContent = (f.name.split('.').pop() || '').slice(0, 5).toUpperCase();
+      m.className = 'm'; b.textContent = f.name; s.textContent = f.size; g.textContent = 'Save'; m.append(b, s); a.append(t, m, g); a.onclick = () => { a.classList.add('got'); g.textContent = 'Saving'; setTimeout(() => g.textContent = 'Again', 2500); }; return a;
+    })); if (l.length && navigator.vibrate) navigator.vibrate([12, 60, 18]);
+  }
+  $('#from').classList.toggle('on', l.length > 0 && later !== key);
+}
+$('#fromX').onclick = () => { later = had; $('#from').classList.remove('on'); };
 $('#giftX').onclick = () => $('#gift').classList.remove('on');
 document.onvisibilitychange = () => { if (!document.hidden) poll(); };
 

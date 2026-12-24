@@ -15,6 +15,10 @@
 
 Choose photos, videos or files on the phone, then drag one to the left edge and let go, or press **Send all**. Files land in **Downloads > From phone** and on the notch's shelf. A [song card](music-and-lyrics.md#song-card) goes the other way: it shows on the phone's open page for up to ten minutes, with a Save button.
 
+## To the phone
+
+Drag files over the notch and drop them in the **Phone** pocket. They appear on the phone's page, ready to save. Only phones that scanned the code can fetch them, on the same Wi-Fi, for ten minutes.
+
 ## Effects
 
 | Group | Effect | What happens |

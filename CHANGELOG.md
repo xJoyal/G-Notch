@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.85
+
+#### Added
+
+- **Files to your phone.** Drag files over the notch and drop them in the **Phone** pocket: they slide up on the phone's G-Notch page, with a picture, their size and a **Save** button. If no phone is connected, the code to scan comes up. It needs phone sharing to be on. The files go over your own Wi-Fi straight to phones that scanned the code, only those you dropped, and only for ten minutes.
+
+#### Fixed
+
+- The tree's size is shown right while you scroll.
+
 ### v3.84
 
 #### Added

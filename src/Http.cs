@@ -26,6 +26,7 @@ class Http
     public class Res
     {
         public int Code = 200; public string Type = "text/plain; charset=utf-8"; public byte[] Body = new byte[0]; public string Extra = "";
+        public Stream Source; public long Size; public Func<bool> Go; public Action Done;   // Source: sent piece by piece instead of Body, as long as Go says so
         public static Res Of(string text, string type) { return new Res { Body = Encoding.UTF8.GetBytes(text), Type = type }; }
         public static Res No(int code) { return new Res { Code = code }; }
     }
@@ -66,9 +67,9 @@ class Http
             try { r = answer(q, from); }
             catch (Exception e) { App.Log(name + ": " + e.Message); r = Res.No(500); }
             bool close = q.Length > 0;   // a body nobody read: the connection can't be reused
-            var h = Encoding.ASCII.GetBytes("HTTP/1.1 " + r.Code + (r.Code == 200 ? " OK" : " No") + "\r\nContent-Type: " + r.Type + "\r\nContent-Length: " + r.Body.Length
+            var h = Encoding.ASCII.GetBytes("HTTP/1.1 " + r.Code + (r.Code == 200 ? " OK" : " No") + "\r\nContent-Type: " + r.Type + "\r\nContent-Length: " + (r.Source != null ? r.Size : r.Body.Length)
                 + "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n" + r.Extra + (close ? "Connection: close\r\n" : "") + "\r\n");
-            var net = c.GetStream(); net.Write(h, 0, h.Length); net.Write(r.Body, 0, r.Body.Length);
+            var net = c.GetStream(); try { net.Write(h, 0, h.Length); if (r.Source == null) net.Write(r.Body, 0, r.Body.Length); else { var buf = new byte[81920]; long left = r.Size; while (left > 0) { int n = r.Source.Read(buf, 0, (int)Math.Min(buf.Length, left)); if (n <= 0 || r.Go != null && !r.Go()) return; net.Write(buf, 0, n); left -= n; } if (r.Done != null) r.Done(); } } finally { if (r.Source != null) r.Source.Dispose(); }
             if (close) return;
         }
     }

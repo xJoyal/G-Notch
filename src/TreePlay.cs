@@ -13,7 +13,7 @@ partial class Season
     internal static readonly string[] TreeLooks = { "Green", "Snow white", "Blossom", "Midnight", "Gold" }, TreeLights = { "Colourful", "Warm", "Ice", "Red and gold", "Off" };
     internal static int TreeLook { get { return Math.Max(0, Array.IndexOf(TreeLooks, Settings.Get("tree.look", "Green"))); } } internal static int TreeLight { get { return Math.Max(0, Array.IndexOf(TreeLights, Settings.Get("tree.lights", "Colourful"))); } }
     internal const double Smallest = .4, Largest = 1.8; internal static double TreeSize { get { return Settings.Num("tree.size", 1, Smallest, Largest); } }
-    internal static void TreeTo(double size) { size = Math.Round(Math.Max(Smallest, Math.Min(Largest, size)), 2); if (size != TreeSize) Settings.Set("tree.size", size); Osd.Show("\uE9CA", "Tree " + Math.Round(size * 100) + "%", (int)Math.Round((size - Smallest) / (Largest - Smallest) * 100)); }
+    internal static void TreeTo(double size) { size = Math.Round(Math.Max(Smallest, Math.Min(Largest, size)), 2); if (size != TreeSize) Settings.Set("tree.size", size); Osd.Show("\uE9CA", "Tree " + Math.Round(size * 100) + "%", (size - Smallest) / (Largest - Smallest)); }
     // on the hook's thread: the wheel over the tree sizes it, a right click opens its menu
     static bool eatenRight; internal static volatile bool TreeHeld;
     static bool TreeMouse(int msg, double px, double py, int wheel, Func<bool> desktop)
@@ -41,8 +41,8 @@ partial class Season
     internal static void TossTree() { if (open != null) open.world.Toss(); }
     static IEnumerable<Orders.Order> SayTree(string q)
     {
-        var m = Regex.Match(q, @"^(?:christmas |xmas )?tree (bigger|larger|smaller|throw|toss|\d{2,3} ?%?|green|white|snow white|pink|blossom|midnight|blue|gold)$|^(?:throw|toss) (?:the )?(?:christmas )?tree$", RegexOptions.IgnoreCase); if (!m.Success || !World.TreeOn) yield break; string w = m.Groups[1].Value.ToLowerInvariant(); double n;
-        Func<string, Action, Orders.Order> o = (text, act) => new Orders.Order { Emoji = 0x1F384, Text = text, Kind = "Christmas tree", Act = act };
+        var m = Regex.Match(q, @"^(?:christmas |xmas )?tree (bigger|larger|smaller|throw|toss|\d{2,3} ?%?|green|white|snow white|pink|blossom|midnight|blue|gold)$|^(?:throw|toss) (?:the )?(?:christmas )?tree$", RegexOptions.IgnoreCase); if (!m.Success) yield break; string w = m.Groups[1].Value.ToLowerInvariant(); double n;
+        Func<string, Action, Orders.Order> o = (text, act) => new Orders.Order { Emoji = 0x1F384, Text = text, Kind = "Christmas tree", Act = act }; if (!World.TreeOn) { yield return o("Put up the Christmas tree first", Tree); yield break; }
         if (w.Length == 0 || w == "throw" || w == "toss") yield return o("Throw the tree", () => { if (open != null) open.world.Toss(); }); else if (w == "bigger" || w == "larger") yield return o("A bigger tree", () => TreeTo(TreeSize * 1.25)); else if (w == "smaller") yield return o("A smaller tree", () => TreeTo(TreeSize / 1.25));
         else if (double.TryParse(w.TrimEnd('%', ' '), NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) yield return o("Tree at " + Math.Max(40, Math.Min(180, n)) + "%", () => TreeTo(n / 100)); else { string look = w.Contains("white") ? "Snow white" : w == "pink" || w == "blossom" ? "Blossom" : w == "midnight" || w == "blue" ? "Midnight" : w == "gold" ? "Gold" : "Green"; yield return o(look + " tree", () => Settings.Set("tree.look", look)); }
     }

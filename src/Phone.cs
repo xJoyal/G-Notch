@@ -32,7 +32,7 @@ static class Phone
     public static Device[] Devices { get { if (!On) return new Device[0]; lock (devices) return devices.Where(d => DateTime.UtcNow - d.Seen < TimeSpan.FromMinutes(10)).OrderByDescending(d => d.Here).ToArray(); } }
     public static bool Connected { get { return Devices.Any(d => d.Here); } }
     // The phone's pass ends at once, and the code changes: the page it still has open can't get back in without scanning the new one.
-    public static void Disconnect(Device d) { lock (devices) devices.Remove(d); Settings.Set("phone.token", Http.Secret()); if (Changed != null) Changed(); }
+    public static void Disconnect(Device d) { PhoneOut.Clear(); lock (devices) devices.Remove(d); Settings.Set("phone.token", Http.Secret()); if (Changed != null) Changed(); }
     internal static string Kind(string agent) { agent = agent ?? ""; return agent.Contains("iPhone") ? "iPhone" : agent.Contains("iPad") ? "iPad" : agent.Contains("Android") ? "Android phone" : agent.Contains("Windows") || agent.Contains("Macintosh") ? "Computer" : "Device"; }
     static Device Known(Http.Req q)
     {
@@ -81,7 +81,7 @@ static class Phone
         }
         if (Changed != null) Changed();
     }
-    public static void NewCode() { lock (devices) devices.Clear(); Settings.Set("phone.token", Http.Secret()); }
+    public static void NewCode() { PhoneOut.Clear(); lock (devices) devices.Clear(); Settings.Set("phone.token", Http.Secret()); }
 
     // the address of the network this PC reaches the internet through (skips virtual adapters: they have no way out)
     static void Address(out IPAddress at, out IPAddress mask)
@@ -118,6 +118,8 @@ static class Phone
             case "GET state": return Http.Res.Of(State(), "application/json");
             case "GET art": var art = Media.ArtBytes; return art == null ? Http.Res.No(404) : new Http.Res { Body = art, Type = "image/jpeg" };
             case "GET card": var pic = card; return pic == null ? Http.Res.No(404) : new Http.Res { Body = pic, Type = "image/png" };
+            case "GET pic": return PhoneOut.Look(q.Q("id"));
+            case "GET file": return PhoneOut.File_(q.Q("id"), () => { who.Seen = DateTime.UtcNow; lock (devices) return devices.Contains(who); }, who.Name);
             case "POST begin": App.UI.BeginInvoke(new Action(() => PhoneFx.Play(null))); return new Http.Res();
             case "POST up": return Take(q, who);
             case "POST do": return RemoteOn ? Do(q.Text()) : Http.Res.No(403);
@@ -134,7 +136,7 @@ static class Phone
         var art = Media.ArtBytes;
         return new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
             { "on", Media.HasSession }, { "title", Media.Title }, { "artist", Media.Artist }, { "playing", Media.Playing }, { "art", art == null ? 0 : art.Length }, { "vol", vol }, { "card", card == null ? "" : cardAt.ToString() },
-            { "remote", RemoteOn }, { "fx", PhoneFx.Chosen }, { "zone", Settings.Num("phone.zone", 60) }, { "color", Hex(Theme.Accent) } });
+            { "files", PhoneOut.Say() }, { "remote", RemoteOn }, { "fx", PhoneFx.Chosen }, { "zone", Settings.Num("phone.zone", 60) }, { "color", Hex(Theme.Accent) } });
     }
     static string Hex(System.Windows.Media.Color c) { return string.Format("#{0:X2}{1:X2}{2:X2}", c.R, c.G, c.B); }
 

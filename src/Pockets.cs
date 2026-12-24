@@ -22,6 +22,7 @@ class Pockets : FrameworkElement
         if (pics.Length > 0) l.Add(new Pocket { Glyph = "\uEA90", Name = "PDF", Says = pics.Length == 1 ? "This picture as a PDF" : pics.Length + " pictures in one PDF", Do = q => ShelfWork.Do("Making a PDF", () => FileTools.Pdf(pics)) });
         if (films.Length == 1 && f.Length == 1) l.Add(new Pocket { Glyph = "\uE8C6", Name = "Trim", Says = "Keep the best part of it", Do = q => App.Open(new TrimPanel(films[0])) });
         l.Add(new Pocket { Glyph = "\uE8B7", Name = "Zip", Says = f.Length == 1 ? "Packed into a zip" : f.Length + " files in one zip", Do = q => ShelfWork.Do("Zipping", () => ShelfWork.Zip(q)) });
+        if (PhoneOut.Can(f)) l.Add(new Pocket { Glyph = "\uE8EA", Name = "Phone", Says = "To your phone, over your own Wi-Fi", Do = PhoneOut.Give });
         l.Add(new Pocket { Glyph = "\uE8C8", Name = "Copy", Says = "Then paste it anywhere", Do = q => { var c = new System.Collections.Specialized.StringCollection(); c.AddRange(q); try { Clipboard.SetFileDropList(c); Osd.Show("\uE8C8", q.Length == 1 ? "Copied" : q.Length + " files copied", -1); } catch (Exception) { Osd.Show("\uE783", "The clipboard is busy", -1); } } }); return l;
     }
     // one after the other; the last one is what Do puts on the shelf and speaks of
