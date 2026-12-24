@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.08
+
+#### Added
+
+- **A wheel that decides.** Type *pick pizza, burger, noodles* and a wheel with your words spins, up to 24 of them. The result is drawn with real chance before it turns. **Take it out, then again** gives an order: who goes first, second, third.
+
 ### v4.07
 
 #### Added
