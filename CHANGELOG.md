@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.36
+
+#### Changed
+- **Standby hears your music:** when a song plays, the sea of sound stands behind the clock, and the other scenes move with the beat there too.
+
 ### v3.35
 
 #### Added

@@ -363,7 +363,7 @@ class Standby : Window
     readonly bool santa;
     public Standby(bool byItself, bool focus = false, bool santa = false)   // came by itself: moving the mouse is enough to leave
     {
-        this.focus = focus; this.santa = santa; string stays = santa ? "earth" : !focus ? null : Backdrop.Turns(Scene.Chosen, Scene.ByItself(Weather.Code, DateTime.Now), DateTime.Now.Hour)[0], hum = focus ? Scene.Sound(stays, DateTime.Now.Hour) : null; if (hum != null && Sounds.Now == null && !Media.Playing && !Soak.On) { Sounds.Begin(hum); hum = Sounds.Now; Closed += (s, e) => { if (Sounds.Now == hum) Sounds.Stop(); }; }
+        this.focus = focus; this.santa = santa; string stays = santa ? "earth" : !focus ? Media.Playing && (Scene.Chosen.Length == 0 || Scene.Chosen == "auto") ? "sound" : null : Backdrop.Turns(Scene.Chosen, Scene.ByItself(Weather.Code, DateTime.Now), DateTime.Now.Hour)[0], hum = focus ? Scene.Sound(stays, DateTime.Now.Hour) : null; if (hum != null && Sounds.Now == null && !Media.Playing && !Soak.On) { Sounds.Begin(hum); hum = Sounds.Now; Closed += (s, e) => { if (Sounds.Now == hum) Sounds.Stop(); }; }
         Point? first = null; if (byItself) MouseMove += (s, e) => { var m = e.GetPosition(this); if (first == null) first = m; else if ((m - first.Value).Length > 12) Close(); };
         WindowStyle = WindowStyle.None; Left = Scr.L + 40; Top = Scr.T + 40; WindowState = WindowState.Maximized; Topmost = true; ShowInTaskbar = false; Background = UI.B(0xFF050507); Cursor = Cursors.None; bool scene = !Soak.On && Backdrop.Wanted; AllowsTransparency = scene;
         var p = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
@@ -382,7 +382,7 @@ class Standby : Window
         Loaded += (s, e) => back = Backdrop.Open(new System.Windows.Interop.WindowInteropHelper(this).Handle, stays, () =>
         {
             UI.Animate(p, OpacityProperty, 0, 350); var bg = new SolidColorBrush(Color.FromRgb(5, 5, 7)); Background = bg; bg.BeginAnimation(SolidColorBrush.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(Color.FromArgb(1, 5, 5, 7), TimeSpan.FromSeconds(1.8)));   // 1, not 0: the window still feels the mouse
-            System.Threading.Tasks.Task.Delay(400).ContinueWith(x => Dispatcher.BeginInvoke(new Action(() => { if (pup != null) pup.Visibility = Visibility.Collapsed; p.VerticalAlignment = VerticalAlignment.Top; p.Margin = new Thickness(0, ActualHeight * .07, 0, 0); date.Foreground = info.Foreground = UI.White; date.FontWeight = info.FontWeight = FontWeights.SemiBold; time.FontWeight = FontWeights.Light; p.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 26, ShadowDepth = 0, Opacity = .75, Color = Colors.Black }; UI.Animate(p, OpacityProperty, 1, 900); })));
+            System.Threading.Tasks.Task.Delay(400).ContinueWith(x => Dispatcher.BeginInvoke(new Action(() => { if (pup != null) pup.Visibility = Visibility.Collapsed; p.VerticalAlignment = VerticalAlignment.Top; bool aside = stays == "sound"; if (aside) p.HorizontalAlignment = HorizontalAlignment.Right; p.Margin = new Thickness(0, ActualHeight * (aside ? .05 : .07), aside ? ActualWidth * .05 : 0, 0); date.Foreground = info.Foreground = UI.White; date.FontWeight = info.FontWeight = FontWeights.SemiBold; time.FontWeight = FontWeights.Light; p.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 26, ShadowDepth = 0, Opacity = .75, Color = Colors.Black }; UI.Animate(p, OpacityProperty, 1, 900); })));
         }, santa);
     }
 

@@ -87,7 +87,7 @@ static class Beat
     public static void Watch(int by) { if (Interlocked.Add(ref watchers, by) > 0) wake.Set(); }
     public static bool Hear(int[] to) { var l = latest; if (l == null || Environment.TickCount - latestAt > 500) return false; Array.Copy(l, to, Math.Min(l.Length, to.Length)); return true; }
     static bool Wanted() { return Media.Playing && (notch || watchers > 0 || Page()); }
-    static bool Page() { lock (pages) if (pages.Count == 0) return false; return Settings.Get("music.tpl", "off") != "off" || Scene.World.Length > 0; }
+    static bool Page() { lock (pages) if (pages.Count == 0) return false; return Settings.Get("music.tpl", "off") != "off" || Scene.World.Length > 0 || Backdrop.Showing; }
 
     // ---- the notch's bars: bass on the left, high notes on the right ----
     static volatile bool notch;
