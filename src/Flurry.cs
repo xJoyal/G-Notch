@@ -75,6 +75,12 @@ class Flurry : Form
     {
         var len = new UIntPtr((uint)n * 4); Func<int, bool> same = y => { int o = (y * w + l) * 4; return memcmp(from + o, to + o, len) == 0; }; t = top; d = foot; while (t < d && same(t)) t++; if (t >= d) return false; while (d - 1 > t && same(d - 1)) d--; for (int y = t; y < d; y++) { int o = (y * w + l) * 4; memcpy(to + o, from + o, len); } return true;
     }
+    // what hangs at the top and changes slowly: painted when fresh, otherwise the last picture of it is copied. Before anything else is drawn
+    int[] strip; int foot_; internal void Strip(bool fresh, Action draw)
+    {
+        if (fresh || strip == null) { int from = were.Count, foot = 0; draw(); for (int i = from; i < were.Count; i++) foot = Math.Max(foot, were[i][3]); were.RemoveRange(from, were.Count - from); foot_ = Math.Min(h, foot); if (strip == null || strip.Length < foot_ * w) strip = new int[foot_ * w]; Buffer.BlockCopy(page, 0, strip, 0, foot_ * w * 4); } else Buffer.BlockCopy(strip, 0, page, 0, foot_ * w * 4);
+        if (foot_ > 0) were.Add(new[] { 0, 0, w, foot_ });
+    }
     public void End()
     {
         old.AddRange(were); double now = Math.Max(0, Math.Min(1, Seen)); if (shown != now) { shown = now; SetLayeredWindowAttributes(Handle, 0, (byte)(255 * now), 2); }

@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.17
+
+#### Changed
+
+- Germu is the drawn dog in the last three scenes too: with a glass helmet on her small moon in *Space* and above *The Earth now*, and in *Neon drive* she looks back at you from the convertible, ears in the wind.
+- The fairy lights over the snow are painted a third as often while nothing moves them; with music, and under your cursor, they are as smooth as before.
+
+#### Fixed
+
+- **Wallpaper from G-Notch**: switched on again, it could take its own accent colour for yours. And your own wallpaper is back at once, not after the slow parts.
+
 ### v4.16
 
 #### Changed

@@ -138,7 +138,7 @@ static class Native
     public static void BroadcastSettingChange(string area)
     {
         UIntPtr r;
-        SendMessageTimeout((IntPtr)0xffff, 0x1A, UIntPtr.Zero, area, 2, 3000, out r);   // WM_SETTINGCHANGE, SMTO_ABORTIFHUNG
+        SendMessageTimeout((IntPtr)0xffff, 0x1A, UIntPtr.Zero, area, 2, 250, out r);   // WM_SETTINGCHANGE, SMTO_ABORTIFHUNG; a slow window gets it all the same, only nobody waits for it
     }
 
     [StructLayout(LayoutKind.Sequential)] struct LASTINPUTINFO { public uint cbSize, dwTime; }

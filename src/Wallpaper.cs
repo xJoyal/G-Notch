@@ -32,22 +32,22 @@ static class Wallpaper
     public static bool On { get { return Settings.Bool("wallpaper.on", true); } }
     public static void Switch(bool on)
     {
-        if (gave == null) gave = !On; if (App.Tracing) App.Log("switch: " + on + " " + Environment.TickCount); Settings.Set("wallpaper.on", on); Desk.Turn(on && Current() != null);   // what you see changes at once; Windows' own parts take seconds and follow
-        Task.Run(() => { lock (turning) { if (On != on) return; try { if (on) Take(); else Give(); if (App.Tracing) App.Log("switch: rest done " + Environment.TickCount); } catch (Exception e) { App.Log("wallpaper switch: " + e.Message); } } });
+        if (gave == null) gave = !On; if (App.Tracing) App.Log("switch: " + on + " " + Environment.TickCount); bool fresh = on && gave == true; if (fresh) { gave = false; Settings.Set("wallpaper.on", true, "accent.before", ""); Theme.Remember(); /* now, before anything of ours is in Windows again */ } else Settings.Set("wallpaper.on", on); Desk.Turn(on && Current() != null);   // what you see changes at once; Windows' own parts take seconds and follow
+        Task.Run(() => { lock (turning) { if (On != on) return; try { if (on) Take(fresh); else Give(); if (App.Tracing) App.Log("switch: rest done " + Environment.TickCount); } catch (Exception e) { App.Log("wallpaper switch: " + e.Message); } } });
     }
     static readonly object turning = new object(); static bool? gave;   // gave: Windows has your own wallpaper and colours now, so they may be remembered as yours
-    static void Give() { gave = true; PutBack((what, f) => { try { f(); } catch (Exception e) { App.Log("give back: " + what + ": " + e.Message); } }); Theme.Reapply(); }
-    static void Take()
+    static void Give() { PutBack((what, f) => { int t = Environment.TickCount; try { f(); } catch (Exception e) { App.Log("give back: " + what + ": " + e.Message); } if (App.Tracing) App.Log("switch: " + what + " " + (Environment.TickCount - t) + " ms"); }); if (!On) gave = true; Theme.Reapply(); }
+    static void Take(bool fresh)
     {
-        if (gave == true) { App.UI.Invoke(new Action(() => { Settings.Set("accent.before", ""); Theme.Remember(); })); Remember(true); } gave = false;
-        string had = Current(); if (had != null) Apply(had); else App.NextWallpaper();   // the photo you had, not another one
+        int t = Environment.TickCount; Action<string> took = s => { if (App.Tracing) App.Log("switch: " + s + " " + (Environment.TickCount - t) + " ms"); t = Environment.TickCount; }; if (fresh) { Remember(true); took("remember yours"); }
+        string had = Current(); if (had != null) Apply(had); else App.NextWallpaper(); took("photo and colour");   // the photo you had, not another one
     }
     // Windows' own lock screen, and the colours and wallpaper from before G-Notch
     internal static void PutBack(Action<string, Action> step)
     {
         if (Current() == null) return;   // never had a photo of ours: there is nothing to undo
         string at = Shown, was = Settings.Get("wallpaper.before", ""); if (at != "" && !(at != null && Yours(at, Root) && File.Exists(at)))   // you chose another one meanwhile: it stays
-            step("wallpaper", () => Native.SystemParametersInfo(0x0014, 0, was == None ? "" : File.Exists(was) ? was : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"Web\Wallpaper\Windows\img0.jpg"), 3));
+            step("wallpaper", () => Native.SystemParametersInfo(0x0014, 0, was == None ? "" : File.Exists(was) ? was : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"Web\Wallpaper\Windows\img0.jpg"), 1));
         step("lock screen", () => { using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", true)) if (k != null) k.SetValue("RotatingLockScreenEnabled", Settings.Get("spotlight.before", "1") == "0" ? 0 : 1, Microsoft.Win32.RegistryValueKind.DWord); });
         step("colour", () => { if (!Theme.PutBack()) Theme.SetWindowsAccent(System.Drawing.Color.FromArgb(0, 120, 212)); });
         if (Settings.Get("spotlight.before", "1") == "0" && File.Exists(LockBefore)) step("lock screen picture", () => Task.Run(() => LockScreen_(LockBefore)).Wait(5000));   // waits: removing ends the program
@@ -96,7 +96,7 @@ static class Wallpaper
     public static void Apply(string path)
     {
         Remember(false);
-        Native.SystemParametersInfo(0x0014, 0, path, 3);   // SPI_SETDESKWALLPAPER: shown whenever the desktop page is closed
+        Native.SystemParametersInfo(0x0014, 0, path, 1);   // SPI_SETDESKWALLPAPER, without a word to every open window, which can take many seconds: shown whenever the desktop page is closed
         File.WriteAllText(Path.Combine(Live, "version.js"), "window.GERMU_WP = \"" + Path.GetFileName(path) + "\";");
         Desk.PhotoChanged();
         SetLockScreen(path);

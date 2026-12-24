@@ -121,9 +121,9 @@ partial class Season : Window
         // what falls, as ready-made pictures: each is drawn once and then only copied
         readonly Dictionary<int, Flurry.Sprite> made = new Dictionary<int, Flurry.Sprite>(); Flurry.Sprite Of(int key, double half, double k, Action<DrawingContext> draw) { Flurry.Sprite s; if (!made.TryGetValue(key, out s)) { if (kept > 7000000) { made.Clear(); kept = 0; } made[key] = s = Flurry.Make(half, k, draw); kept += s.W * s.H; } return s; } long kept;   // pixels
         bool Lights { get { return festive && kind == 0 && shelves.Count > 0 && !Native.IsZoomed(Native.GetForegroundWindow()); } }
-        public void Fall(Flurry f, double k)
+        int lightBeat; public void Fall(Flurry f, double k)
         {
-            var sw = App.Tracing ? System.Diagnostics.Stopwatch.StartNew() : null; if (kind == 0) Ground(f, k); Lap(sw, 0); if (Lights && rx != null) Lights_(f, k); Lap(sw, 1); if (kind == 6) for (int i = 0; i < 11; i++) { int part = (int)(((t * 2.1 + i * .37) % 1) * 24); f.Put(Of(-9000 - part, 60, k, g => Lamp(g, part / 24.0 * 6.2832)), w * (i + .5) / 11 * k, (h - 7) * k, 1); }
+            var sw = App.Tracing ? System.Diagnostics.Stopwatch.StartNew() : null; if (Lights && rx != null) f.Strip(Lively || Media.Playing || t < lit0 + 8 || lightBeat++ % 3 == 0, () => Lights_(f, k)); Lap(sw, 1); if (kind == 0) Ground(f, k); Lap(sw, 0); if (kind == 6) for (int i = 0; i < 11; i++) { int part = (int)(((t * 2.1 + i * .37) % 1) * 24); f.Put(Of(-9000 - part, 60, k, g => Lamp(g, part / 24.0 * 6.2832)), w * (i + .5) / 11 * k, (h - 7) * k, 1); }
             foreach (var b in all)
             {
                 double x = b.X * k, y = b.Y * k; if (kind == 0 && b.S > 6 && !b.Loose) { int z = (int)b.S; f.Put(Of(-700 - z, z * 1.5 + 2, k, g => g.DrawEllipse(new RadialGradientBrush(Color.FromArgb(0x78, 255, 255, 255), Color.FromArgb(0, 235, 245, 255)), null, new Point(), z * 1.5, z * 1.5)), x, y, 1); }   // close to the eye: large and soft
