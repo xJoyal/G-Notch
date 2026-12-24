@@ -39,7 +39,13 @@ static class Scene
     internal static string After(string w) { var l = Worlds.Skip(2).ToArray(); return l[(Array.IndexOf(l, w) + 1) % l.Length]; }
     public static void Next() { string w = After(World); Pick(w); Osd.Show("\uE91B", WorldNames[Array.IndexOf(Worlds, w)], -1); }
     // the page says what was hit, so it is heard: "tap scene 0.52" or "tap pet 0.40"
-    internal static bool Heard(string m) { var p = (m ?? "").Split(' '); double x; if (p.Length != 3 || p[0] != "tap" || !double.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) return false; App.UI.BeginInvoke(new Action(() => TapSound.Play(p[1] == "pet" ? "pet" : World, Math.Max(0, Math.Min(1, x))))); return true; }
+    internal static bool Heard(string m) { var p = (m ?? "").Split(' '); double x; if (p.Length != 3 || p[0] != "tap" || !double.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) return false; App.UI.BeginInvoke(new Action(() => { TapSound.Play(p[1] == "pet" ? "pet" : World, Math.Max(0, Math.Min(1, x))); if (p[1] == "player") Turntable(); })); return true; }
+    // the record player in the lofi room: stops or goes on with what plays, or puts on your last radio station
+    internal static string Needle(bool radio, bool session, bool last) { return radio ? "stop" : session ? "music" : last ? "radio" : "choose"; }
+    static void Turntable()
+    {
+        var last = NetRadio.Last; string what = Needle(NetRadio.On, Media.HasSession, last != null); if (what == "stop") { NetRadio.Stop(); Osd.Show("\uE769", "The record stops", -1); } else if (what == "music") Media.PlayPause(); else if (what == "radio") { NetRadio.Play(last); Osd.Show("\uE768", last.Name, -1); } else App.Open(new RadioPanel(null, "Lofi"));
+    }
     // a click on the open desktop: a rocket, a shooting star, fireflies, petals, food for the koi
     public static void Tap(double x, double y) { if (!Settings.Enabled || World.Length == 0) return; Desk.Page(string.Format(System.Globalization.CultureInfo.InvariantCulture, "window.germuTap&&germuTap({0:0.0000},{1:0.0000})", x, y)); }
     // the sky by day, which shows your weather; at night rain at the window when it rains, the village when it snows and on the evenings around Christmas, and at night the sea, the train, space or the forest, another one each day

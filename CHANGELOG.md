@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.42
+
+#### Added
+- **The record player in the lofi room plays:** click it to pause your music or go on, or, when nothing is there, to put on your last radio station.
+
 ### v3.41
 
 #### Added
