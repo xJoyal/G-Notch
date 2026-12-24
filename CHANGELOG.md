@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.10
+
+#### Added
+
+- **A candle for someone.** Type *candle for Grandma* and a candle with that name burns on your screen for an hour, the wax going down as it does. The flame bends with your mouse; swipe through it quickly and it goes out in a curl of smoke, click to light it again. Drag it anywhere, right-click to put it away.
+
 ### v4.09
 
 #### Added

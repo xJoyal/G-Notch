@@ -58,7 +58,7 @@ class LuckWheel : DropPanel
             g.PushTransform(new TranslateTransform(c.X, c.Y)); g.PushTransform(new RotateTransform(angle)); g.DrawDrawing(face); g.Pop();
             for (int i = 0; i < 24; i++) { double q = i * Math.PI / 12; bool lit = Turning ? (i + (int)(t * 9)) % 3 == 0 : i % 2 == 0; var p = new Point((R + 7) * Math.Sin(q), -(R + 7) * Math.Cos(q)); if (lit) g.DrawEllipse(UI.B(0x40FFE7A0), null, p, 5.5, 5.5); g.DrawEllipse(lit ? UI.B(0xFFFFF1C4) : UI.B(0x55FFE7A0), null, p, 2.5, 2.5); }
             g.DrawEllipse(new RadialGradientBrush(Color.FromArgb(70, 255, 255, 255), Color.FromArgb(0, 255, 255, 255)) { Center = new Point(.36, .22), GradientOrigin = new Point(.36, .22), RadiusX = .5, RadiusY = .4 }, null, new Point(), R, R); g.DrawEllipse(new LinearGradientBrush(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0xA9, 0xB4, 0xC8), 60), new Pen(UI.B(0x33000000), 1), new Point(), 17, 17);
-            g.PushTransform(new TranslateTransform(0, -R - 14)); g.PushTransform(new RotateTransform(flick)); var hand = Geometry.Parse("M-10,-7 A10,10 0 0 1 10,-7 L0,25 Z"); g.DrawGeometry(Brushes.White, new Pen(UI.B(0x66000000), 1), hand); g.DrawEllipse(UI.Accent, null, new Point(0, -6), 3.6, 3.6); g.Pop(); g.Pop(); g.Pop();
+            g.PushTransform(new TranslateTransform(0, -R - 14)); g.PushTransform(new RotateTransform(flick)); var hand = Geometry.Parse("M-10,-7 A10,10 0 0 1 10,-7 L0,25 Z"); g.DrawGeometry(Brushes.White, new Pen(UI.B(0x66000000), 1), hand); g.DrawEllipse(UI.B(0xFF2A3346), null, new Point(0, -6), 3.6, 3.6); g.Pop(); g.Pop(); g.Pop();
         }
     }
 }
