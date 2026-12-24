@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.12
+
+#### Added
+
+- **Open a closed folder again.** Closed a File Explorer window or tab by accident? Type *reopen* for the last eight. They are kept in memory only.
+
 ### v4.11
 
 #### Added
