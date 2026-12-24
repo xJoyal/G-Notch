@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.13
+
+#### Added
+
+- **Read the Bible.** Type *bible plan*: the four Gospels in 30 days, the New Testament in 90, or the whole Bible in a year. An open book shows the chapters that are next, and its page turns when you have read them. Miss a day and it simply waits. **Open it online** shows the chapters on Bible Gateway.
+
 ### v4.12
 
 #### Added
