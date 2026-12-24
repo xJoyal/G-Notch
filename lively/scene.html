@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>G-Notch scene</title>
+<style>html,body{margin:0;height:100%;background:#050507;overflow:hidden;cursor:none}#world{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.6s ease}</style>
+<canvas id="world"></canvas><script src="worlds.js"></script>
+<script>
+// Standby's picture: the scenes named after the #, five minutes each
+const names = location.hash.slice(1).split(',').filter(n => WORLDS[n]), cv = document.getElementById('world'); let i = 0;
+function show() { worldStart(names[i++ % names.length]); setTimeout(() => cv.style.opacity = 1, 250); }
+show(); if (names.length > 1) setInterval(() => { cv.style.opacity = 0; setTimeout(show, 1700); }, 300000);
+</script>

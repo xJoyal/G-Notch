@@ -358,7 +358,7 @@ class Standby : Window
     public Standby(bool byItself)   // came by itself: moving the mouse is enough to leave
     {
         Point? first = null; if (byItself) MouseMove += (s, e) => { var m = e.GetPosition(this); if (first == null) first = m; else if ((m - first.Value).Length > 12) Close(); };
-        WindowStyle = WindowStyle.None; Left = Scr.L + 40; Top = Scr.T + 40; WindowState = WindowState.Maximized; Topmost = true; ShowInTaskbar = false; Background = UI.B(0xFF050507); Cursor = Cursors.None;
+        WindowStyle = WindowStyle.None; Left = Scr.L + 40; Top = Scr.T + 40; WindowState = WindowState.Maximized; Topmost = true; ShowInTaskbar = false; Background = UI.B(0xFF050507); Cursor = Cursors.None; bool scene = !Soak.On && Backdrop.Wanted; AllowsTransparency = scene;
         var p = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         foreach (var x in new[] { time, date, info }) { x.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(x); }
         info.Margin = new Thickness(0, 30, 0, 0); info.Foreground = UI.Accent; if (Settings.MascotOn) { pup = new Pup { Width = 270, Height = 223, Margin = new Thickness(0, 0, 0, -6) }; p.Children.Insert(0, pup); }
@@ -367,6 +367,13 @@ class Standby : Window
         MouseLeftButtonUp += (s, e) => Close();
         KeyDown += (s, e) => Close();
         Closed += (s, e) => t.Stop();
+        if (!scene) return; Backdrop back = null; Closed += (s, e) => { if (back != null) back.End(); };
+        // the scene is there: the black fades away, and the clock moves up to the sky. Germu sits in the scene already
+        Loaded += (s, e) => back = Backdrop.Open(new System.Windows.Interop.WindowInteropHelper(this).Handle, () =>
+        {
+            UI.Animate(p, OpacityProperty, 0, 350); var bg = new SolidColorBrush(Color.FromRgb(5, 5, 7)); Background = bg; bg.BeginAnimation(SolidColorBrush.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(Color.FromArgb(1, 5, 5, 7), TimeSpan.FromSeconds(1.8)));   // 1, not 0: the window still feels the mouse
+            System.Threading.Tasks.Task.Delay(400).ContinueWith(x => Dispatcher.BeginInvoke(new Action(() => { if (pup != null) pup.Visibility = Visibility.Collapsed; p.VerticalAlignment = VerticalAlignment.Top; p.Margin = new Thickness(0, ActualHeight * .07, 0, 0); date.Foreground = info.Foreground = UI.White; p.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 26, ShadowDepth = 0, Opacity = .75, Color = Colors.Black }; UI.Animate(p, OpacityProperty, 1, 900); })));
+        });
     }
 
     // Germu keeps you company; it all wanders a little, so nothing burns into the screen

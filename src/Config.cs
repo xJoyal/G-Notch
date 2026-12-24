@@ -238,7 +238,7 @@ class ConfigWindow : Window
         Set.Row(c, App.FullName, "Notch, dock and shortcuts. Off, Windows' own taskbar and volume pop-up are back and the app waits in the tray.", Set.Switch(Settings.Enabled, App.SetEnabled));
         Set.Row(c, "Start when I sign in", null, Set.Switch(StartsWithWindows, SetStartup));
         Set.Row(c, "Keep everything running on battery", "Wallpaper, music and lyrics on the desktop go on when the charger is out. Uses a little more battery.", Set.Switch(Wallpaper.KeepsRunning(), Wallpaper.KeepRunning));
-        Set.Row(c, "Standby by itself", "The full-screen clock, once nobody has touched the PC for this long. Not over a video, a call or a full-screen app.", Set.Choice(new[] { "Off", "3 min", "5", "10", "20" }, Math.Max(0, Array.IndexOf(AutoStandby.Minutes, Settings.Num("standby.after", 0))), n => Settings.Set("standby.after", AutoStandby.Minutes[n])));
+        Set.Row(c, "Standby by itself", "The full-screen clock, once nobody has touched the PC for this long. Not over a video, a call or a full-screen app.", Set.Choice(new[] { "Off", "3 min", "5", "10", "20" }, Math.Max(0, Array.IndexOf(AutoStandby.Minutes, Settings.Num("standby.after", 0))), n => Settings.Set("standby.after", AutoStandby.Minutes[n]))); Set.SwitchRow(c, "Living scenes in standby", "One of the living wallpapers behind the clock, another every five minutes. Black on battery.", "standby.scene", Settings.Bool("standby.scene", true));
         ScreenMap.Card(p);
         p.Children.Add(Set.Head("Help and data")); c = Set.Card(p);
         Set.Row(c, "Guide", "Every feature, explained.", Set.Button("Open", () => Open(Path.Combine(Wallpaper.Root, "README.md"))));

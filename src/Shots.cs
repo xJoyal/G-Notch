@@ -71,7 +71,7 @@ class PinnedShot : Window
 // Your settings, notes, tasks and lists in one zip, and back again. Recorded voice notes and web caches are left out.
 static class Backup
 {
-    static readonly string[] Not = { "webview", "webview-effects", "voice", "startup.profile", "phone-in" };
+    static readonly string[] Not = { "webview", "webview-effects", "webview-scene", "voice", "startup.profile", "phone-in" };
     internal static bool Goes(string rel) { return !Not.Contains(rel.Split('\\', '/')[0], StringComparer.OrdinalIgnoreCase); }
     public static void Save(string to) { string tmp = to + ".part"; File.Delete(tmp); try { using (var z = System.IO.Compression.ZipFile.Open(tmp, System.IO.Compression.ZipArchiveMode.Create)) foreach (var f in Directory.GetFiles(Settings.DataDir, "*", SearchOption.AllDirectories)) { string rel = f.Substring(Settings.DataDir.Length + 1); if (!Goes(rel) || rel.EndsWith(".new")) continue; using (var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var o = z.CreateEntry(rel.Replace('\\', '/')).Open()) s.CopyTo(o); } File.Delete(to); File.Move(tmp, to); } catch (Exception) { File.Delete(tmp); throw; } }
     // why a file can't be used, or null

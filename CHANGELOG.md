@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.19
+
+#### Added
+- **Living scenes in standby:** the full-screen clock now stands in the sky of a living wallpaper, and another scene comes every five minutes. Type `standby` or `screensaver`, or let it come by itself: Settings > General > Standby by itself. Black as before on battery, or with the switch off.
+
 ### v3.18
 
 #### Added
