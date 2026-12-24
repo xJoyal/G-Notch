@@ -15,8 +15,6 @@ static class Outputs
 {
     public class Device { public string Id, Name, More, Glyph, Words; }
 
-    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Enumerator { }
-    [ComImport, Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9")] class PolicyClient { }
     [StructLayout(LayoutKind.Sequential)] struct Key { public Guid Id; public uint Pid; }
     [StructLayout(LayoutKind.Explicit)] struct Value { [FieldOffset(0)] public ushort Kind; [FieldOffset(8)] public IntPtr Text; [FieldOffset(8)] public uint Number; [FieldOffset(16)] public IntPtr More; }
     [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

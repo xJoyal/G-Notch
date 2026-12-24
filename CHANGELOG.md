@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.83
+
+#### Changed
+
+- The Christmas tree takes a fraction of the processor while it only stands there.
+
+#### Fixed
+
+- Volume, microphone and sound outputs could get in each other's way when they were asked at the same moment.
+
 ### v3.82
 
 #### Added

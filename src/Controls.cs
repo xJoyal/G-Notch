@@ -9,7 +9,8 @@ using Windows.Devices.Radios;
 // System switches behind the Control Center: volume (Core Audio), brightness (WMI), Wi-Fi/Bluetooth radios, dark mode.
 static class Audio
 {
-    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator { }
+    // not a class of its own: .NET keeps one a CLSID, and whoever comes second could not cast to theirs
+    static IMMDeviceEnumerator Devices() { return (IMMDeviceEnumerator)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"))); }
     [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IMMDeviceEnumerator { int EnumAudioEndpoints(); [PreserveSig] int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice dev); }
     [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -62,14 +63,14 @@ static class Audio
     internal static object Point(int flow, Guid iid)   // 0: what is played, 1: the microphone
     {
         IMMDevice dev; object o;
-        return ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(flow, 1, out dev) == 0 && dev.Activate(ref iid, 23, IntPtr.Zero, out o) == 0 ? o : null;
+        return Devices().GetDefaultAudioEndpoint(flow, 1, out dev) == 0 && dev.Activate(ref iid, 23, IntPtr.Zero, out o) == 0 ? o : null;
     }
 
     static IAudioEndpointVolume Open(int flow, int role) { string id; return Open(flow, role, out id); }
     static IAudioEndpointVolume Open(int flow, int role, out string id)
     {
         id = null;
-        var en = (IMMDeviceEnumerator)new MMDeviceEnumerator();
+        var en = Devices();
         IMMDevice dev;
         if (en.GetDefaultAudioEndpoint(flow, role, out dev) != 0) return null;
         dev.GetId(out id);
