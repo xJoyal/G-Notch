@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.20
+
+#### Added
+- **Your song in standby:** while music plays, its cover, name and the line that is sung now stand at the foot of the scene.
+
 ### v3.19
 
 #### Added

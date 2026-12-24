@@ -362,8 +362,11 @@ class Standby : Window
         var p = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         foreach (var x in new[] { time, date, info }) { x.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(x); }
         info.Margin = new Thickness(0, 30, 0, 0); info.Foreground = UI.Accent; if (Settings.MascotOn) { pup = new Pup { Width = 270, Height = 223, Margin = new Thickness(0, 0, 0, -6) }; p.Children.Insert(0, pup); }
-        Card.For(this); p.RenderTransform = drift; Content = p; if (Motions.Any) { p.Opacity = 0; UI.Animate(p, OpacityProperty, 1, 700); }
-        t.Tick += (s, e) => Paint(); t.Start(); Paint();
+        Card.For(this); p.RenderTransform = drift; var all = new Grid(); all.Children.Add(p); all.Children.Add(song); Content = all; if (Motions.Any) { p.Opacity = 0; UI.Animate(p, OpacityProperty, 1, 700); }
+        sung.TextWrapping = TextWrapping.Wrap; sung.MaxWidth = Scr.W * .72; sung.MinHeight = 60; sung.RenderTransform = lift; sung.HorizontalAlignment = HorizontalAlignment.Left;
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; words.Children.Add(title); words.Children.Add(artist); var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(Scr.W * .05, 22, 0, Scr.H * .07) }; row.Children.Add(cover); row.Children.Add(words);
+        song.Children.Add(sung); song.Children.Add(row); sung.Margin = new Thickness(Scr.W * .05, Scr.H * .10, 0, 0); sung.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 18, ShadowDepth = 0, Opacity = .9, Color = Colors.Black }; song.Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(150, 0, 0, 0), 90);   // a soft shade: white words stay readable on a bright scene
+        t.Tick += (s, e) => Paint(); t.Start(); Paint(); line.Tick += (s, e) => Sing(); line.Start(); Closed += (s, e) => line.Stop();
         MouseLeftButtonUp += (s, e) => Close();
         KeyDown += (s, e) => Close();
         Closed += (s, e) => t.Stop();
@@ -372,21 +375,31 @@ class Standby : Window
         Loaded += (s, e) => back = Backdrop.Open(new System.Windows.Interop.WindowInteropHelper(this).Handle, () =>
         {
             UI.Animate(p, OpacityProperty, 0, 350); var bg = new SolidColorBrush(Color.FromRgb(5, 5, 7)); Background = bg; bg.BeginAnimation(SolidColorBrush.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(Color.FromArgb(1, 5, 5, 7), TimeSpan.FromSeconds(1.8)));   // 1, not 0: the window still feels the mouse
-            System.Threading.Tasks.Task.Delay(400).ContinueWith(x => Dispatcher.BeginInvoke(new Action(() => { if (pup != null) pup.Visibility = Visibility.Collapsed; p.VerticalAlignment = VerticalAlignment.Top; p.Margin = new Thickness(0, ActualHeight * .07, 0, 0); date.Foreground = info.Foreground = UI.White; p.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 26, ShadowDepth = 0, Opacity = .75, Color = Colors.Black }; UI.Animate(p, OpacityProperty, 1, 900); })));
+            System.Threading.Tasks.Task.Delay(400).ContinueWith(x => Dispatcher.BeginInvoke(new Action(() => { if (pup != null) pup.Visibility = Visibility.Collapsed; p.VerticalAlignment = VerticalAlignment.Top; p.Margin = new Thickness(0, ActualHeight * .07, 0, 0); date.Foreground = info.Foreground = UI.White; date.FontWeight = info.FontWeight = FontWeights.SemiBold; time.FontWeight = FontWeights.Light; p.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 26, ShadowDepth = 0, Opacity = .75, Color = Colors.Black }; UI.Animate(p, OpacityProperty, 1, 900); })));
         });
     }
 
+    // the song that plays: its cover, and the line that is sung now
+    readonly StackPanel song = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Visibility = Visibility.Collapsed }; readonly TextBlock sung = UI.Text("", 42, UI.White, FontWeights.SemiBold), title = UI.Text("", 20, UI.White, FontWeights.SemiBold), artist = UI.Text("", 16, UI.White, FontWeights.Normal);
+    readonly Border cover = new Border { Width = 64, Height = 64, CornerRadius = new CornerRadius(14), Margin = new Thickness(0, 0, 18, 0) }; readonly TranslateTransform lift = new TranslateTransform(); readonly DispatcherTimer line = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; string now_ = "";
+    internal static bool Demo;   // a made-up song, for tests
+    void Sing()
+    {
+        string l = Demo ? new[] { "The harbour lights are calling", "and every wave knows your name", "" }[DateTime.Now.Second / 3 % 3] : Settings.Lyrics && Media.Playing ? Lyrics.Line(Media.LivePosition()) ?? "" : "";
+        if (l == now_) return; now_ = l; if (!Motions.Any) { sung.Text = l; return; }
+        UI.Animate(sung, OpacityProperty, 0, 160); System.Threading.Tasks.Task.Delay(170).ContinueWith(x => Dispatcher.BeginInvoke(new Action(() => { if (l != now_) return; sung.Text = l; UI.Animate(sung, OpacityProperty, 1, 420); lift.BeginAnimation(TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(18, 0, TimeSpan.FromMilliseconds(520)) { EasingFunction = new System.Windows.Media.Animation.BackEase { Amplitude = .5 } }); })));
+    }
+
     // Germu keeps you company; it all wanders a little, so nothing burns into the screen
-    Pup pup; int beat; readonly TranslateTransform drift = new TranslateTransform();
+    Pup pup; int beat; ImageSource art; readonly TranslateTransform drift = new TranslateTransform();
     internal static Mood Does(DateTime now, bool music, int turn) { if (now.Hour >= 23 || now.Hour < 6) return Mood.Sleep; var l = music ? new[] { Mood.Happy, Mood.Love, Mood.Idle, Mood.Happy } : Mascot.Night(now) ? Mascot.NightActs : Mascot.DayActs; return l[turn % l.Length]; }
     void Paint()
     {
         var now = DateTime.Now; double way = now.TimeOfDay.TotalMinutes; drift.X = 22 * Math.Sin(way * .7); drift.Y = 14 * Math.Sin(way * .43);
         if (pup != null) { var m = Does(now, Media.Playing, beat / 11); if (m == Mood.Idle && beat % 4 == 3) { pup.Show(Mood.Blink, 0, Mascot.On.Black); System.Threading.Tasks.Task.Delay(170).ContinueWith(x => Dispatcher.BeginInvoke(new Action(() => pup.Show(Mood.Idle, 0, Mascot.On.Black)))); } else pup.Show(m, 0, Mascot.On.Black); beat++; }
         time.Text = now.ToString("h:mm"); date.Text = now.ToString("dddd, d MMMM");
-        string music = Media.HasSession ? (Media.Playing ? "\u266B  " : "") + Media.Title + (Media.Artist.Length > 0 ? " · " + Media.Artist : "") : "";
-        string w = Weather.Summary();
-        info.Text = music.Length > 0 && w.Length > 0 ? music + "      " + w : music + w;
+        bool plays = Demo || Media.Playing && Media.Title.Length > 0; song.Visibility = plays ? Visibility.Visible : Visibility.Collapsed; info.Text = Weather.Summary(); if (!plays) return;
+        title.Text = Demo ? "Harbour Lights" : Media.Title; artist.Text = Demo ? "The Tides" : Media.Artist; cover.Visibility = Media.Art != null ? Visibility.Visible : Visibility.Collapsed; if (Media.Art != null && art != Media.Art) { art = Media.Art; cover.Background = new ImageBrush(art) { Stretch = Stretch.UniformToFill }; }
     }
 }
 
