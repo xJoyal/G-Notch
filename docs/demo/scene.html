@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>A living wallpaper</title>
+<style>html, body { margin: 0; height: 100%; overflow: hidden; } #world { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }</style>
+<canvas id="world"></canvas><script src="worlds.js"></script>
+<script>
+/* worlds.js and earth.jpg are the app's own files. The page around this one says which scene, where the cursor is, and how loud the song is */
+let loud = .25; const beat = () => loud, soon = () => setTimeout(() => window.GERMU_RESTING = true, 900);
+onmessage = e => { if (e.source !== parent) return; const m = e.data; if ('scene' in m) { window.GERMU_RESTING = false; m.scene ? worldStart(m.scene) : worldStop(); if (m.calm) soon(); } if (m.hand) germuHand(...m.hand); if (m.tap && !m.calm) germuTap(...m.tap); if ('beat' in m) loud = m.beat; };
+</script></html>

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Try G-Notch</title>
-<meta name="description" content="Try the G-Notch notch, dock, music scenes and phone effects in your browser.">
+<meta name="description" content="Try the G-Notch notch, dock, living wallpapers, music scenes and phone effects in your browser.">
 <link rel="icon" href="../images/logo.png">
 <style>
   :root { --a: #ffd60a; --ink: #f4f4f6; --soft: #a5a5ae; }
@@ -12,7 +12,7 @@
   a.go { background: var(--a); color: #111; font-weight: 600; text-decoration: none; padding: 9px 18px; border-radius: 11px; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } :focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
   #pc { position: relative; aspect-ratio: 16/9; border-radius: 18px; overflow: hidden; background: linear-gradient(160deg, #20235c, #8d4c8c 55%, #f0a27c); user-select: none; container-type: size; box-shadow: 0 24px 70px #0009, 0 0 0 1px #fff2; }
-  #pc canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } #fx { z-index: 6; }
+  #pc iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; } #pc canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } #fx { z-index: 6; }
 
   /* the notch: hover, tap or focus opens it */
   #notch { position: absolute; z-index: 5; left: 50%; top: 0; translate: -50% 0; width: 25cqw; min-width: 180px; height: 34px; background: #000; border-radius: 0 0 17px 17px; transition: width .5s cubic-bezier(.2,1.35,.4,1), height .5s cubic-bezier(.2,1.35,.4,1), border-radius .3s; overflow: hidden; cursor: default; }
@@ -35,7 +35,7 @@
 <main>
   <header><img src="../images/logo.png" alt=""><div><h1>Try G-Notch</h1><p>A small copy for your browser. The real one lives on Windows 11.</p></div><a class="go" href="https://github.com/xJoyal/G-Notch/releases/latest">Download</a></header>
   <div id="pc">
-    <canvas id="edge"></canvas>
+    <iframe id="wall" src="scene.html" title="Living wallpaper" tabindex="-1" aria-hidden="true"></iframe><canvas id="edge"></canvas>
     <div id="clock" class="move" tabindex="0" aria-label="Clock, drag to move"></div><div id="music" class="move" tabindex="0" aria-label="Music scene, drag to move"><canvas width="600" height="400"></canvas></div><div id="words" class="move" tabindex="0" aria-label="Lyrics, drag to move"></div>
     <div id="notch" tabindex="0" aria-label="The notch">
       <div class="pill"><i class="germu"></i><span class="clk"></span></div><div class="say"><i class="germu"></i><span id="note"></span></div>
@@ -48,6 +48,7 @@
     <div id="dock"></div><canvas id="fx"></canvas>
   </div>
   <div class="tray">
+    <section style="grid-column: 1 / -1"><h2>Living wallpapers</h2><p>Drawn live by your graphics chip. Move over the screen, and click it.</p><div class="row" id="worlds"></div></section>
     <section><h2>Music on the desktop</h2><p>Drag the scene, the clock and the words. Scroll over one to resize it.</p><div class="row" id="scenes"></div></section>
     <section><h2>From your phone</h2><p>What you see when a photo arrives.</p><div class="row" id="shows"></div></section>
     <section><h2>Germu</h2><p>She lives in the notch. How does she feel?</p><div class="row" id="moods"></div></section>
@@ -93,11 +94,14 @@ let accent = '#ffd60a', scene = 'Orbit', show = null; const pick = (row, names, 
 pick($('#dots'), ['#ffd60a', '#ff375f', '#0a84ff', '#34c759', '#bf5af2', '#ff9f0a', '#64d2ff', '#ffffff'], accent, c => { accent = c; document.documentElement.style.setProperty('--a', c); }, true);
 pick($('#scenes'), ['Orbit', 'Vinyl', 'Dots', 'Edge glow'], scene, s => scene = s); pick($('#shows'), ['Rainbow', 'Aurora', 'Meteor', 'Wave', 'Fireworks'], '', s => play(s)); $('#throw').onclick = () => { open(false); play('Fireworks'); };
 pick($('#moods'), Object.keys(MOOD), 'Idle', m => feel(m));
+const WORLD = { Lanterns: 'lanterns', 'Koi pond': 'pond', 'Neon drive': 'drive', 'Northern lights': 'aurora', Earth: 'earth', 'Snowy village': 'village', 'Rainy city': 'city', 'Night train': 'train', Forest: 'forest', 'Night sea': 'sea', Space: 'space', 'Anime sky': 'sky', Off: '' }, wall = $('#wall'), pc = $('#pc'), tell = m => wall.contentWindow.postMessage({ ...m, calm }, '*'), spot = e => { const r = pc.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+let world = 'Lanterns'; pick($('#worlds'), Object.keys(WORLD), world, w => { world = w; tell({ scene: WORLD[w] }); }); wall.onload = () => tell({ scene: WORLD[world] }); if (wall.contentDocument && wall.contentDocument.readyState === 'complete' && wall.contentWindow.worldStart) wall.onload();
+pc.addEventListener('pointermove', e => tell({ hand: spot(e) })); pc.addEventListener('click', e => { if (e.target === pc || e.target.id === 'fx') tell({ hand: spot(e), tap: spot(e) }); });
 const LINE = 'the road is gold and we are home'.split(' '); $('#words').innerHTML = LINE.map(w => '<span>' + w + ' </span>').join('');
 const m = $('#music canvas'), c = m.getContext('2d'), eg = $('#edge'), ec = eg.getContext('2d'), beat = t => playing ? .55 + .45 * Math.abs(Math.sin(t / 260)) * Math.abs(Math.sin(t / 910)) : .25, round = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 let turn = 0;
 function draw(t, dt) {
-  c.clearRect(0, 0, 600, 400); const b = beat(t); if (playing) { turn += dt / 1700; pos = (pos + dt / 24000) % 1; } $('#prog').style.width = pos * 100 + '%';
+  c.clearRect(0, 0, 600, 400); const b = beat(t); tell({ beat: playing ? (b - .55) / .45 * .8 : 0 }); if (playing) { turn += dt / 1700; pos = (pos + dt / 24000) % 1; } $('#prog').style.width = pos * 100 + '%';
   const at = Math.floor(pos * 5 * LINE.length) % (LINE.length + 2); [...$('#words').children].forEach((e, i) => e.className = i === at ? 'now' : i < at ? 'on' : '');
   if (scene === 'Orbit') { for (let i = 0; i < 90; i++) { const a = i / 90 * Math.PI * 2, h = 10 + 46 * b * Math.abs(Math.sin(i * 1.7 + t / 300)); c.strokeStyle = accent; c.globalAlpha = .75; c.lineWidth = 3; c.beginPath(); c.moveTo(200 + Math.cos(a) * 122, 200 + Math.sin(a) * 122); c.lineTo(200 + Math.cos(a) * (122 + h), 200 + Math.sin(a) * (122 + h)); c.stroke(); } disc(200, 108); }
   if (scene === 'Vinyl') { c.globalAlpha = 1; c.fillStyle = '#101014'; c.beginPath(); c.arc(200, 200, 180, 0, 7); c.fill(); c.strokeStyle = '#fff1'; c.lineWidth = 2; for (let r = 90; r < 176; r += 11) { c.beginPath(); c.arc(200, 200, r, 0, 7); c.stroke(); } disc(200, 72); c.save(); c.translate(430, 60); c.rotate(playing ? .42 : .1); c.strokeStyle = '#dfe3ea'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-40, 190); c.stroke(); c.restore(); }

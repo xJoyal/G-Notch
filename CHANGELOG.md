@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.34
+
+#### Added
+- **The living wallpapers in the web demo:** all twelve run in your browser, with your cursor, your clicks and the beat of the song.
+
 ### v3.33
 
 #### Changed
