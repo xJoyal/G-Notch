@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.89
+
+#### Changed
+
+- **Busy apps** also finds what works quietly but never stops: a background app that keeps a whole processor core busy for ten minutes without a break. That slows a laptop and empties its battery, and is easily missed.
+
 ### v3.88
 
 #### Added

@@ -21,14 +21,18 @@ static class BusyApp
     // hears every half minute how many processor cores each app kept busy, and how full memory is
     internal class Ear
     {
-        readonly double most; readonly Dictionary<string, int> runs = new Dictionary<string, int>(); readonly Dictionary<string, DateTime> told = new Dictionary<string, DateTime>(); int full; public Ear(int cores) { most = Math.Max(1.5, cores * .15); }
+        readonly double most; readonly Dictionary<string, int> runs = new Dictionary<string, int>(), slow = new Dictionary<string, int>(); const int Long = 20; /* slow: a whole core, for ten minutes without a break */ readonly Dictionary<string, DateTime> told = new Dictionary<string, DateTime>(); int full; public Ear(int cores) { most = Math.Max(1.5, cores * .15); }
         bool Fresh(string key, DateTime now) { DateTime t; if (told.TryGetValue(key, out t) && now - t < TimeSpan.FromHours(3)) return false; told[key] = now; return true; }
         // the app that was over the limit four times in a row, or null
         public string Hear(Dictionary<string, double> cores, string front, string plays, DateTime now)
         {
+            string hot = Hear(runs, most, 4, cores, front, plays, now), warm = Hear(slow, 1, Long, cores, "", plays, now); return hot ?? warm;
+        }
+        string Hear(Dictionary<string, int> runs, double most, int times, Dictionary<string, double> cores, string front, string plays, DateTime now)
+        {
             foreach (var k in runs.Keys.Where(k => !cores.ContainsKey(k) || cores[k] < most || k == front).ToList()) runs.Remove(k);
             foreach (var c in cores.Where(c => c.Value >= most && c.Key != front && !Optimize.Leave(c.Key, false, false) && (plays.Length == 0 || !plays.Contains(c.Key)))) { int n; runs.TryGetValue(c.Key, out n); runs[c.Key] = n + 1; }
-            var hot = runs.Where(r => r.Value >= 4).OrderByDescending(r => cores[r.Key]).Select(r => r.Key).FirstOrDefault(); return hot != null && Fresh(hot, now) ? hot : null;
+            var hot = runs.Where(r => r.Value >= times).OrderByDescending(r => cores[r.Key]).Select(r => r.Key).FirstOrDefault(); return hot != null && Fresh(hot, now) ? hot : null;
         }
         public bool Full(double part, DateTime now) { full = part >= .93 ? full + 1 : 0; return full >= 3 && Fresh("*memory", now); }
     }
