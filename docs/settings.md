@@ -15,7 +15,7 @@
 | **Notch** | Seven styles, size, hidden or thin, what shows where, Germu, extras, alerts, online calendar |
 | **World clock** | Your country's time, clocks of any city or country, their order, desktop widget |
 | **Dock** | On or off, position, sound and unread numbers on icons, liquid glass, Start menu, search button, icon size, zoom, Recycle Bin, folders, your own apps, recent apps |
-| **Widgets** | Desktop cards, web pages and HTML files, weather city, prayer times |
+| **Widgets** | Desktop cards, web pages and HTML files, weather city, prayer times (Muslim, Christian hours, Catholic, Syriac) with a card at each time if you like |
 | **Wallpaper and clock** | Wallpaper from G-Notch on or off, photo, video or text art, clock look, layout |
 | **Focus and health** | Reminders, daily tasks, focus timer, focus shield, screen time, water |
 | **Shortcuts** | Keys and mouse actions, your own shortcuts, Alt+drag, hot corners |

@@ -23,6 +23,7 @@
 | Podcasts | itunes.apple.com for what you search, then the show itself for its episodes and pictures | Only while you use Podcasts |
 | Radio | radio-browser.info for the list: what you search for, or your country under **Near you**. Then the station itself | Only while you use Radio |
 | Trivia | opentdb.com | When you start a round |
+| Bible chapters | biblegateway.com, in your browser | Only when you press **Open it online** in the reading plan |
 | News | The feeds you choose (bbci.co.uk at first), api.wikimedia.org | Only while News is open |
 | The space station | api.wheretheiss.at: no place of yours is sent | Only while you see the living Earth, once every eight minutes, or when you ask where it is |
 | Live scores | site.web.api.espn.com: which sport or league | Only while the list is open, or while you follow a match |
@@ -41,7 +42,7 @@ Lyrics that were found are kept in `data\lyrics` on your PC: one small file for 
 
 **Germu types along** only hears that a key went down on the left or the right side. It never learns which key, and keeps nothing.
 
-Colours from the camera are read on your PC. The camera is on only while that tab, **What colour is it?** or the **Letters mirror** is open, and no picture is saved unless you press **Keep this picture**.
+Colours from the camera are read on your PC. The camera is on only while that tab, **What colour is it?** or the **Letters mirror** is open, and no picture is saved unless you press **Keep this picture**. The guitar tuner listens with the microphone only while it is open; the sound is worked out on your PC and never kept.
 
 The weather services get your place rounded to two decimals, about a kilometre. Every service sees your IP address, as with any web page. Read aloud, reading text from the screen and prayer times work on your PC.
 
@@ -78,6 +79,7 @@ Everything is in G-Notch's own folder, unless the table says otherwise. The text
 | Lyrics of the last 300 songs | `data\lyrics` |
 | Clipboard entries you pin, encrypted by Windows for your account | `data` |
 | Your last five songs, with **Stage** on | `lively\recent.js` |
+| Your place in the Bible plan and the rosary, and the name on a candle while it burns | `data` |
 | Downloaded wallpapers | `wallpapers` |
 | The wallpaper and lock screen picture you had before, to give them back | `data` |
 | Messages about errors; can contain names of songs and files | `germu.log` |

@@ -9,6 +9,7 @@ All changes to G-Notch, newest first, grouped by date.
 #### Added
 
 - **Busy apps also hears an app that quietly swells.** When one you are not looking at holds more than a quarter of the memory, 4 GB at least, for two minutes, a card says so. OneDrive can be restarted right from it. Browsers are left out, that is their tabs.
+- The documentation lists the new commands.
 
 ### v4.27
 

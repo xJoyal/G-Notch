@@ -69,6 +69,14 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 | `scores`, `cricket`, `football` | Today's matches. Follow one and its score stays on top |
 | `disk space`, `battery` | See what fills the disk, or how the battery is |
 | `typing test`, `metronome` | See how fast you type, or keep the beat |
+| `pick pizza, burger, noodles` | A wheel with your words decides, up to 24 of them |
+| `tuner` | Tune a guitar or any instrument; the microphone is on only while it is open |
+| `startup` | What starts together with Windows, with a switch for each |
+| `reopen` | The last eight folders you closed in File Explorer, tabs too |
+| `verse`, `church`, `easter 2027` | A Bible verse for the day, the next feasts, the date of Easter |
+| `rosary`, `bible plan` | Pray bead by bead, or read the Bible in 30, 90 or 365 days |
+| `candle for Grandma` | A candle burns on your screen for an hour |
+| `germu runs`, `zoomies` | A little game, or Germu gallops along your dock |
 | `dictate` | Type by voice, with Windows' own voice typing |
 | `game`, `2048`, `trivia`, `five letters`, `sudoku`, `piano` | A short break |
 | `spent 250 on lunch`, `money` | Note what you spent, or see the month |
