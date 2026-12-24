@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.29
+
+#### Added
+- **Where is Santa?** On Christmas Eve he flies round the globe with midnight. `where is santa` says which country he is over and when he reaches you, and shows him on the real Earth over the whole screen. He also crosses `living earth` that night.
+
 ### v3.28
 
 #### Added

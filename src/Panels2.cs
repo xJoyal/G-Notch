@@ -358,9 +358,12 @@ class Standby : Window
     readonly bool focus; readonly DateTime born = DateTime.Now; readonly Border part = new Border { Height = 4, CornerRadius = new CornerRadius(2), Background = UI.White, HorizontalAlignment = HorizontalAlignment.Left }, bar = new Border { Width = 360, Height = 4, CornerRadius = new CornerRadius(2), Background = Mat.S(Color.FromArgb(70, 255, 255, 255)), Margin = new Thickness(0, 22, 0, 0), Visibility = Visibility.Collapsed };
     // your focus timer instead of the clock, one scene that stays, and its sound
     public static void Focus() { if (!FocusTimer.Active) FocusTimer.StartPomodoro(); new Standby(false, true).Show(); }
-    public Standby(bool byItself, bool focus = false)   // came by itself: moving the mouse is enough to leave
+    // Santa on the globe, with the clock and how far he is
+    public static void Santa() { new Standby(false, false, true).Show(); }
+    readonly bool santa;
+    public Standby(bool byItself, bool focus = false, bool santa = false)   // came by itself: moving the mouse is enough to leave
     {
-        this.focus = focus; string stays = !focus ? null : Backdrop.Turns(Scene.Chosen, Scene.ByItself(Weather.Code, DateTime.Now), DateTime.Now.Hour)[0], hum = focus ? Scene.Sound(stays, DateTime.Now.Hour) : null; if (hum != null && Sounds.Now == null && !Media.Playing && !Soak.On) { Sounds.Begin(hum); hum = Sounds.Now; Closed += (s, e) => { if (Sounds.Now == hum) Sounds.Stop(); }; }
+        this.focus = focus; this.santa = santa; string stays = santa ? "earth" : !focus ? null : Backdrop.Turns(Scene.Chosen, Scene.ByItself(Weather.Code, DateTime.Now), DateTime.Now.Hour)[0], hum = focus ? Scene.Sound(stays, DateTime.Now.Hour) : null; if (hum != null && Sounds.Now == null && !Media.Playing && !Soak.On) { Sounds.Begin(hum); hum = Sounds.Now; Closed += (s, e) => { if (Sounds.Now == hum) Sounds.Stop(); }; }
         Point? first = null; if (byItself) MouseMove += (s, e) => { var m = e.GetPosition(this); if (first == null) first = m; else if ((m - first.Value).Length > 12) Close(); };
         WindowStyle = WindowStyle.None; Left = Scr.L + 40; Top = Scr.T + 40; WindowState = WindowState.Maximized; Topmost = true; ShowInTaskbar = false; Background = UI.B(0xFF050507); Cursor = Cursors.None; bool scene = !Soak.On && Backdrop.Wanted; AllowsTransparency = scene;
         var p = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
@@ -380,7 +383,7 @@ class Standby : Window
         {
             UI.Animate(p, OpacityProperty, 0, 350); var bg = new SolidColorBrush(Color.FromRgb(5, 5, 7)); Background = bg; bg.BeginAnimation(SolidColorBrush.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(Color.FromArgb(1, 5, 5, 7), TimeSpan.FromSeconds(1.8)));   // 1, not 0: the window still feels the mouse
             System.Threading.Tasks.Task.Delay(400).ContinueWith(x => Dispatcher.BeginInvoke(new Action(() => { if (pup != null) pup.Visibility = Visibility.Collapsed; p.VerticalAlignment = VerticalAlignment.Top; p.Margin = new Thickness(0, ActualHeight * .07, 0, 0); date.Foreground = info.Foreground = UI.White; date.FontWeight = info.FontWeight = FontWeights.SemiBold; time.FontWeight = FontWeights.Light; p.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 26, ShadowDepth = 0, Opacity = .75, Color = Colors.Black }; UI.Animate(p, OpacityProperty, 1, 900); })));
-        });
+        }, santa);
     }
 
     // the song that plays: its cover, and the line that is sung now
@@ -402,7 +405,7 @@ class Standby : Window
         var now = DateTime.Now; double way = now.TimeOfDay.TotalMinutes; drift.X = 22 * Math.Sin(way * .7); drift.Y = 14 * Math.Sin(way * .43);
         if (pup != null) { var m = Does(now, Media.Playing, beat / 11); if (m == Mood.Idle && beat % 4 == 3) { pup.Show(Mood.Blink, 0, Mascot.On.Black); System.Threading.Tasks.Task.Delay(170).ContinueWith(x => Dispatcher.BeginInvoke(new Action(() => pup.Show(Mood.Idle, 0, Mascot.On.Black)))); } else pup.Show(m, 0, Mascot.On.Black); beat++; }
         bool round = focus && FocusTimer.Active; time.Text = round ? FocusTimer.Label() : now.ToString("h:mm"); date.Text = round ? FocusTimer.Phase + (FocusTimer.Running ? "" : ", paused") + "   \u00B7   " + now.ToString("t") : now.ToString("dddd, d MMMM"); bar.Visibility = round ? Visibility.Visible : Visibility.Collapsed; if (round) part.Width = bar.Width * (1 - FocusTimer.Fraction);
-        bool plays = Demo || Media.Playing && Media.Title.Length > 0; song.Visibility = plays ? Visibility.Visible : Visibility.Collapsed; info.Text = focus ? (now - born).TotalSeconds < 14 ? "Space pauses, a click leaves" : "" : Weather.Summary(); if (!plays) return;
+        bool plays = Demo || Media.Playing && Media.Title.Length > 0; song.Visibility = plays ? Visibility.Visible : Visibility.Collapsed; info.Text = focus ? (now - born).TotalSeconds < 14 ? "Space pauses, a click leaves" : "" : santa ? global::Santa.Where(DateTime.UtcNow, DateTime.Now) : Weather.Summary(); if (!plays) return;
         title.Text = Demo ? "Harbour Lights" : Media.Title; artist.Text = Demo ? "The Tides" : Media.Artist; cover.Visibility = Media.Art != null ? Visibility.Visible : Visibility.Collapsed; if (Media.Art != null && art != Media.Art) { art = Media.Art; cover.Background = new ImageBrush(art) { Stretch = Stretch.UniformToFill }; }
     }
 }

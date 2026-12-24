@@ -3,7 +3,8 @@
 <canvas id="world"></canvas><script src="worlds.js"></script>
 <script>
 // Standby's picture: the scenes named after the #, five minutes each
-const names = location.hash.slice(1).split(',').filter(n => WORLDS[n]), cv = document.getElementById('world'); let i = 0;
+const [list, here, santa] = location.hash.slice(1).split('@'); window.GERMU_HERE = here ? here.split(',').map(Number) : null; window.GERMU_SANTA = !!santa;   // #sea,earth@latitude,longitude@santa
+const names = list.split(',').filter(n => WORLDS[n]), cv = document.getElementById('world'); let i = 0;
 function show() { worldStart(names[i++ % names.length]); setTimeout(() => cv.style.opacity = 1, 250); }
 show(); if (names.length > 1) setInterval(() => { cv.style.opacity = 0; setTimeout(show, 1700); }, 300000);
 </script>
