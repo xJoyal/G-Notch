@@ -4,6 +4,11 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.30
+
+#### Added
+- **The new year round the world:** on New Year's Eve fireworks go up along the line of midnight on `living earth`, and `new year around the world` says which country it has just reached and when it comes to you.
+
 ### v3.29
 
 #### Added
