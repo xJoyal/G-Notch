@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.99
+
+#### Added
+
+- **The phone says when time is up.** While its page is open, whichever part of it you look at, the timer shakes there and the phone buzzes, where the phone allows it.
+
+#### Fixed
+
+- **Less memory while music plays** hardly ever began: each word from the player about its position started the wait again.
+
 ### v3.98
 
 #### Added
