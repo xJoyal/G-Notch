@@ -338,7 +338,7 @@ class ConfigWindow : Window
     void MusicPage(StackPanel p)
     {
         if (!Wallpaper.On) p.Children.Add(Set.Note("Music and lyrics on the desktop need Wallpaper from G-Notch, on the page Wallpaper and clock."));
-        p.Children.Add(Set.Head("On the desktop"));
+        global::Looks.Card(p, Again); p.Children.Add(Set.Head("On the desktop"));
         Set.Gallery(p, 3, TplNames, i => i == 0 ? Set.Off("Off") : Set.Thumb("music-" + Scene.Templates[i]), Math.Max(0, Array.IndexOf(Scene.Templates, Settings.Get("music.tpl", "off"))), n =>
         {
             Settings.Set("music.tpl", Scene.Templates[n]); if (Scene.OwnWords) Settings.Set("music.lyrics", true);

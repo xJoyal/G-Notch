@@ -6,7 +6,7 @@
 <p align="center">G-Notch puts a small island at the top of your Windows 11 screen, with your music, timers, messages and quick tools.<br>If you like, it adds a dock in place of the taskbar and a desktop that moves with your music. Free and open source.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.64-FFD60A" alt="Version 3.64">
+  <img src="https://img.shields.io/badge/version-3.65-FFD60A" alt="Version 3.65">
   <img src="https://img.shields.io/badge/Windows-11-0A84FF" alt="Windows 11">
   <img src="https://img.shields.io/badge/channel-beta-FF9F0A" alt="Beta">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-34C759" alt="Licence: GPL-3.0"></a>
@@ -48,6 +48,7 @@
 **Music**
 - Nine scenes on the desktop that move with the sound. In **Record room** a needle follows your song over a turning record, and you arrange the desk yourself: every lamp, plant and picture moves, resizes and changes. **Stage** can show the video you play in Chrome.
 - Lyrics word by word in nine styles, which you can shift when they are early or late.
+- **Looks** keep your whole desktop arrangement under a name and bring it back with one click. Six are ready to start from.
 - A glow round the screen with any scene or lyrics: soft edges, a thin line or the whole screen.
 - Your month in music, a sleep timer, and the like button of the song that plays.
 

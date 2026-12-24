@@ -23,6 +23,7 @@ static class Settings
             }
     }
 
+    public static KeyValuePair<string, string>[] All { get { return values.ToArray(); } }
     public static string Get(string key, string def) { string v; return values.TryGetValue(key, out v) ? v : def; }
     public static bool Bool(string key, bool def) { return Get(key, def ? "1" : "0") == "1"; }
     public static double Num(string key, double def)

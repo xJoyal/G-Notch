@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.65
+
+#### Added
+
+- **Looks.** Keep the desktop as you arranged it, with its scene, lyrics, glow, colours and every piece in its place, under a name, and put it back on with one click. Six are ready: Lamplight, Night radio, Sunny morning, Neon, Quiet evening and Cinema. Whatever you try, **Go back** brings your own desktop back. **Settings > Music and lyrics > Looks**, or type `look` in the command bar.
+
 ### v3.64
 
 #### Added

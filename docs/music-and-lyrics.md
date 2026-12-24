@@ -4,6 +4,10 @@
 
 ![Music and lyrics settings](images/settings-music.webp)
 
+## Looks
+
+**Settings > Music and lyrics > Looks** keeps the scene, the lyrics, the glow, the colours and the place of every piece under a name, up to twelve. Six are ready to start from. Before a look is put on, the desktop as it was is kept, and **Go back** brings it back. In the command bar: `look`, `look neon`, `look back`.
+
 ## Colour and letters
 
 **Settings > Music and lyrics > Colour and letters** changes every template and lyric style at once: your colour, the song's, warm, ice, pink, lime or violet; six kinds of lettering; and the light behind the words. The clock keeps your colour.
