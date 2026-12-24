@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.22
+
+#### Added
+
+- **Germu dances to your music in the living wallpapers.** She rocks from side to side on the real beat, hops on the strong ones, and notes float up around her. If she sleeps, the music wakes her.
+
 ### v4.21
 
 #### Added
