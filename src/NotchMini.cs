@@ -57,8 +57,8 @@ partial class Notch
             tabGlyph[i].RenderTransformOrigin = new Point(.5, .5); tabGlyph[i].RenderTransform = new ScaleTransform(1, 1);
             tabButton[i] = b; if ((Tab)i == Tab.Home) bar.Children.Insert(0, b); else if ((Tab)i == Tab.Pc) bar.Children.Insert(bar.Children.Count - 1, b); else bar.Children.Add(b);
         }
-        bar.Children.Add(more); Grid.SetRowSpan(tray, 2); open.Children.Add(tray); open.Children.Add(bar); open.Children.Add(tabDot); Grid.SetRow(pages, 1); open.Children.Add(pages);
-        page[0] = MusicPage(); page[1] = TimerPage(); page[2] = QuickPage(); page[3] = NotesPage(); page[4] = CallPage(); page[5] = PhonePage(); page[6] = MorePage(); page[7] = HomePage(); page[8] = PcPage();
+        bar.Children.Add(more); Grid.SetRowSpan(tray, 2); open.Children.Add(tray); open.Children.Add(bar); open.Children.Add(tabDot); Grid.SetRowSpan(cardFind, 2); open.Children.Add(cardFind); Grid.SetRow(pages, 1); open.Children.Add(pages);
+        page[0] = MusicPage(); page[1] = TimerPage(); page[2] = QuickPage(); page[3] = NotesPage(); page[4] = CallPage(); page[5] = PhonePage(); page[6] = MorePage(); BuildCards(); homeBoard = HomePage(); page[7] = new Grid { Children = { homeBoard, cardDeck } }; page[8] = PcPage();
         foreach (var p in page) { p.VerticalAlignment = VerticalAlignment.Top; p.Opacity = 0; p.Visibility = Visibility.Collapsed; p.RenderTransformOrigin = new Point(.5, .5); p.RenderTransform = new TransformGroup { Children = { new ScaleTransform(1, 1), new TranslateTransform() } }; pages.Children.Add(p); }
 
         pages.Children.Add(bigLine);
@@ -92,7 +92,7 @@ partial class Notch
     void Choose(Tab t) { way = Math.Sign(tabBar.Children.IndexOf(tabButton[(int)t]) - tabBar.Children.IndexOf(tabButton[(int)tab])); tab = t; tabChosen = true; drawer = false; ShowTab(); Layout(); }
     void MiniOpened()
     {
-        if (!tabChosen) tab = InCall ? Tab.Call : Is("horizon") && !Media.HasSession ? Tab.Home : Media.HasSession ? Tab.Music : tab == Tab.Music || tab == Tab.Call ? Tab.Quick : tab;
+        if (!tabChosen) tab = InCall ? Tab.Call : Is("cards") ? Tab.Home : Is("horizon") && !Media.HasSession ? Tab.Home : Media.HasSession ? Tab.Music : tab == Tab.Music || tab == Tab.Call ? Tab.Quick : tab;
         ShowTab(); Weather.RefreshIfOld();
     }
     void MiniClosed() { Thaw(); tabChosen = false; drawer = false; waveTimer.Stop(); }
@@ -190,7 +190,7 @@ partial class Notch
     {
         c = Motions.Brake(k, c); for (double left = dt; left > 0; left -= .004) { double d = Math.Min(.004, left); v += (k * (goal - x) - c * v) * d; x += v * d; }
     }
-    void Round(double h) { double r = Math.Min(h / 2, Is("droplet") ? 44 : Is("pulse") ? 20 : Is("horizon") ? 26 : 34); pill.CornerRadius = tint.CornerRadius = paper.CornerRadius = paperShade.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); }
+    void Round(double h) { double r = Math.Min(h / 2, Is("droplet") ? 44 : Is("pulse") ? 20 : Is("horizon") ? 26 : Is("cards") ? 30 : 34); pill.CornerRadius = tint.CornerRadius = paper.CornerRadius = paperShade.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); }
     void Still() { if (!expanded && !Caring && Height > SmallH) Height = SmallH; }
 
     // ---- music ----

@@ -1,6 +1,6 @@
 # The notch
 
-> One island at the top of the screen, in six styles, each with its own dock.
+> One island at the top of the screen, in seven styles, each with its own dock.
 
 ![Notch settings](images/settings-notch.webp)
 
@@ -14,6 +14,7 @@
 | **Droplet** | A black drop that wobbles as it stretches, and splits off a second drop for the song or timer |
 | **Nook** | A wide panel that rolls down, with a tray for files beside every page |
 | **Pulse** | A thin notch whose edge glows and beats with the music |
+| **Cards** | A front page of cards: your song, a living sky, the month in dots, your week. Drag a card onto another to swap them, right-click for more cards (PC, tasks) or to hide one |
 
 Choose in **Settings > Notch > Style**. They hang from the edge or float (Droplet always floats), in four sizes (**Settings > Notch**) and 11 surfaces (**Settings > Appearance**).
 

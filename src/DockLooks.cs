@@ -38,7 +38,7 @@ partial class DockBar
             if (look == "droplet") { double n = Bell(d / (Slot * 1.5)); goal = 1 + .24 * n; rise = -13 * n; }
             else if (look == "nook") { double n = Bell(d / Reach); goal = 1 + (MaxScale - 1) * n; }
             else if (look == "mini") { double n = Bell(d / (Slot * 1.6)); goal = 1 + .2 * n; rise = -4 * n; }
-            else if (d < Slot / 2) { goal = look == "horizon" ? 1.16 : 1.1; rise = look == "pulse" ? -5 : 0; }
+            else if (d < Slot / 2) { goal = look == "horizon" ? 1.16 : 1.1; rise = look == "pulse" ? -5 : look == "cards" ? -7 : 0; }
             double s = it.Zoom.ScaleX, y = it.Lift.Y;
             if (look == "droplet" || look == "mini")
             {
@@ -82,10 +82,10 @@ partial class DockBar
         bool pale = global::Notch.SurfaceLight[global::Notch.Surface()]; Fg.Color = pale ? Color.FromRgb(0x1E, 0x1A, 0x22) : Colors.White; Fg2.Color = pale ? Color.FromRgb(0x5A, 0x55, 0x60) : Color.FromRgb(0xA1, 0xA1, 0xAA); this.pale = pale; divider.Fill = pale ? UI.B(0x40000000) : UI.B(0x55FFFFFF); Brush ink = look == "pulse" ? FgA : look == "nook" ? (pale ? UI.B(0xFF1E1A22) : UI.White) : UI.B(0xFF1A1A1A);
         foreach (var t in new[] { startTile, searchTile }) if (t != null)
         {
-            t.CornerRadius = new CornerRadius(look == "droplet" ? 19 : look == "pulse" ? 4 : 10); t.Background = look == "nook" ? Brushes.Transparent : look == "pulse" ? UI.B(0x14FFFFFF) : UI.B(0xE6FFFFFF);
+            t.CornerRadius = new CornerRadius(look == "droplet" ? 19 : look == "pulse" ? 4 : 10); t.Background = look == "nook" || look == "cards" ? Brushes.Transparent : look == "pulse" ? UI.B(0x14FFFFFF) : UI.B(0xE6FFFFFF);
             t.BorderBrush = FgA; t.BorderThickness = new Thickness(look == "pulse" ? 1 : 0);
         }
-        if (startTile != null) foreach (Shape q in ((Panel)startTile.Child).Children) q.Fill = look == "pulse" || look == "nook" ? FgA : Skin.Light(Theme.Accent) > 190 ? UI.AccentInk : UI.Accent;   // the others have a white tile
+        if (startTile != null) foreach (Shape q in ((Panel)startTile.Child).Children) q.Fill = look == "pulse" || look == "nook" || look == "cards" ? FgA : Skin.Light(Theme.Accent) > 190 ? UI.AccentInk : UI.Accent;   // the others have a white tile
         bSky.Foreground = bCount.Foreground = FgA; foreach (var it in items) it.Dot.Fill = DotInk; if (searchTile != null) ((TextBlock)searchTile.Child).Foreground = ink; divider.Opacity = look == "droplet" ? 0 : 1;
     }
     double DividerShift(double[] x, double[] at) { double d = divider.TranslatePoint(new Point(0, 0), row).X - divider.RenderTransform.Value.OffsetX; for (int i = 0; i < at.Length; i++) if (at[i] > d) return i == 0 ? x[0] : (x[i - 1] + x[i]) / 2; return x[x.Length - 1]; }
@@ -121,7 +121,7 @@ partial class DockBar
     void Rest()
     {
         row.RenderTransformOrigin = new Point(.5, 1); row.RenderTransform = rowSize; if (look != "mini") { open = 1; wantOpen = true; } nearAt = DateTime.Now; ShowOpen(); lens = double.NaN; glass.Grow(0, 0);
-        double foot = look == "horizon" || look == "droplet" || look == "nook" || look == "pulse" ? (Base - 38) / 2 : 9; rowShift = 0;
+        double foot = look == "horizon" || look == "droplet" || look == "nook" || look == "pulse" || look == "cards" ? (Base - 38) / 2 : 9; rowShift = 0;
         if (startTile != null) { startTile.RenderTransform = Transform.Identity; startTile.Margin = new Thickness(6, 0, 6, foot); } if (searchTile != null) { searchTile.LayoutTransform = new RotateTransform(-Angle(side)); searchTile.RenderTransform = Transform.Identity; searchTile.Margin = new Thickness(0, 0, 6, foot); } DressTiles(); divider.RenderTransform = new TranslateTransform(); divider.Margin = new Thickness(4, 0, 4, look == "horizon" ? (Base - 32) / 2 : 12);
         bool hz = look == "horizon"; barLeft.Visibility = barRight.Visibility = hz ? Visibility.Visible : Visibility.Collapsed; if (hz && cells.Count > 0) DressBar();   // first call: the parts are not there yet
     }
@@ -270,6 +270,13 @@ partial class DockGlass
             var deep = new LinearGradientBrush(Alpha(Colors.Black, pale ? .16 : .42), Alpha(pale ? Colors.Black : Colors.White, pale ? .04 : .07), 90); var lip = new Pen(new LinearGradientBrush(Alpha(Colors.Black, pale ? .12 : .35), Alpha(Colors.White, pale ? .8 : .22), 90), 1);
             for (int i = 0; i < SpotX.Length; i++) { double b = Icon * SpotS[i] + 12; c.DrawRoundedRectangle(deep, lip, new Rect(SpotX[i] - b / 2, sit - b, b, b), 11, 11); }
             c.Pop(); return;
+        }
+        if (Look == "cards")
+        {
+            // a dark tray, and under every icon a card that lifts and lights up under the cursor
+            var tray = new Rect(-4, Head, w + 8, h - Head); c.DrawRoundedRectangle(Solid_(), new Pen(new SolidColorBrush(Alpha(white, .14)), 1), tray, 20, 20); double b = Icon + 14, mid = Head + (h - Head) / 2;
+            foreach (double p in SpotX) { double n = Math.Max(0, 1 - Math.Abs(p - x) / (b * .8)) * a, up_ = 7 * n; var r = new Rect(p - b / 2, mid - b / 2 - up_, b, b); if (n > .02) for (int i = 3; i > 0; i--) c.DrawRoundedRectangle(null, new Pen(new SolidColorBrush(Alpha(light, .09 * n)), i * 4), r, 13, 13); c.DrawRoundedRectangle(new LinearGradientBrush(Alpha(white, .13 + .14 * n), Alpha(white, .06 + .08 * n), 90), new Pen(new LinearGradientBrush(Alpha(white, .22 + .3 * n), Alpha(white, .05), 90), 1), r, 13, 13); }
+            return;
         }
         if (Look == "droplet")
         {

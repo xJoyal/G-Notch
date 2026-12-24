@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.55
+
+#### Added
+
+- **Cards, a new notch style.** Its front page is a row of cards: the song with its cover filling the card, a small living sky with the weather as it is, the month in dots, and your week with what comes next. PC and tasks can join them, up to five. Drag a card onto another to swap them, right-click for more cards or to hide one. In its dock every icon lies on a card of its own.
+
+#### Fixed
+
+- **Snow lies on the dock.** It floated a finger above it, and with Horizon's dock the tree, the snowmen and the plough stood behind it at the edge of the screen. Now the dock's top is the ground.
+
 ### v3.54
 
 #### Changed

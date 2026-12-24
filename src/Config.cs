@@ -529,7 +529,7 @@ class ConfigWindow : Window
     // the notch styles, each open over its own dock, drawn small
     internal static UIElement NotchPicture(int n)
     {
-        Brush black = UI.B(0xFF0B0B0F), glass = UI.B(0x90101420); bool hz = n == 2; double w = new double[] { 128, 122, 158, 126, 168, 122 }[n], h = new double[] { 24, 50, 54, 48, 52, 44 }[n], r = new double[] { 12, 17, 14, 24, 17, 10 }[n];
+        Brush black = UI.B(0xFF0B0B0F), glass = UI.B(0x90101420); bool hz = n == 2; double w = new double[] { 128, 122, 158, 126, 168, 122, 176 }[n], h = new double[] { 24, 50, 54, 48, 52, 44, 56 }[n], r = new double[] { 12, 17, 14, 24, 17, 10, 14 }[n];
         var inside = new Grid();
         if (n == 0)
         {
@@ -540,8 +540,16 @@ class ConfigWindow : Window
             var tabs = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = n == 4 ? HorizontalAlignment.Left : HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(n == 4 ? 9 : 0, hz ? 9 : 6, 0, 0) };
             foreach (var g in hz ? new[] { "\uE80F", "\uE8D6", "\uE916", "\uE713", "\uEA8F", "\uE717", "\uE8EA", "\uE77F", "\uE790" } : new[] { "\uE8D6", "\uE916", "\uE713", "\uEA8F", "\uE8EA" }) { var x = UI.Glyph(g, 7, UI.White); x.Margin = new Thickness(3.5, 0, 3.5, 0); x.Opacity = tabs.Children.Count == 0 ? 1 : .5; tabs.Children.Add(x); }
             inside.Children.Add(tabs);
+            if (n == 6)
+            {
+                tabs.HorizontalAlignment = HorizontalAlignment.Left; tabs.Margin = new Thickness(8, 6, 0, 0); var four = new Grid { Margin = new Thickness(7, 19, 7, 7) }; double[] wide = { 1.75, 1.05, .95, 1.25 }; Brush[] face = { new LinearGradientBrush(Color.FromRgb(255, 170, 120), Color.FromRgb(120, 40, 120), 90), new LinearGradientBrush(Color.FromRgb(40, 60, 96), Color.FromRgb(214, 110, 70), 90), UI.B(0xFF20222B), UI.B(0xFF20222B) };
+                for (int i = 0; i < 4; i++) { four.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(wide[i], GridUnitType.Star) }); var k = new Border { Background = face[i], CornerRadius = new CornerRadius(5), Margin = new Thickness(1.5, 0, 1.5, 0) }; if (i == 2) { var d = new WrapPanel { Margin = new Thickness(4, 4, 0, 0) }; for (int q = 0; q < 15; q++) d.Children.Add(new Ellipse { Width = 2.6, Height = 2.6, Margin = new Thickness(0, 0, 2.2, 2.6), Fill = q == 9 ? UI.B(0xFFFF6A50) : UI.B(q < 9 ? 0xFFFFFFFF : 0x50FFFFFF) }); k.Child = d; } if (i == 3) k.Child = new Border { Width = 2, Background = UI.B(0xFFFF6A50), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(5, 14, 0, 6) }; Grid.SetColumn(k, i); four.Children.Add(k); } inside.Children.Add(four);
+            }
+            else
+            {
             var art = new Border { Width = 20, Height = 20, CornerRadius = new CornerRadius(5), Background = new LinearGradientBrush(Color.FromRgb(255, 190, 120), Color.FromRgb(210, 60, 130), 60), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(n == 3 ? 18 : 12, 0, 0, n == 3 ? 9 : 8) }; inside.Children.Add(art);
             var wave = new Polyline { Stroke = UI.Accent, StrokeThickness = 1.6, StrokeLineJoin = PenLineJoin.Round, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(n == 3 ? 46 : 40, 0, 0, 12) }; for (int i = 0; i <= 40; i++) wave.Points.Add(new Point(i * (n == 4 ? 1.1 : hz ? 2.4 : 1.6), 5 + Math.Sin(i * .8) * 4 * Math.Sin(i / 40.0 * Math.PI))); inside.Children.Add(wave);
+            }
             if (n == 4) inside.Children.Add(new Rectangle { Width = 58, Stroke = UI.B(0x66FFFFFF), StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 2 }, RadiusX = 9, RadiusY = 9, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 7, 8, 7) });
         }
         var notch = new Border { Width = w, Height = h, Background = hz ? glass : black, CornerRadius = n == 3 ? new CornerRadius(r) : new CornerRadius(0, 0, r, r), Margin = new Thickness(0, n == 3 ? 5 : 0, 0, 0), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center, Child = inside, BorderBrush = hz ? UI.B(0x66FFFFFF) : n == 5 ? UI.Accent : null, BorderThickness = new Thickness(hz || n == 5 ? 1 : 0, 0, hz || n == 5 ? 1 : 0, hz ? 1 : n == 5 ? 2 : 0) };

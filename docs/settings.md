@@ -12,7 +12,7 @@
 | **Appearance** | Your colour, the notch's surface and its brightness, dark mode by time, calm movement |
 | **Music and lyrics** | Desktop scene, lyric style, the player to follow, lyrics in the notch, your own music server, Chrome helper |
 | **Phone sharing** | On or off, firewall, code, send zone, effect, remote |
-| **Notch** | Six styles, size, hidden or thin, what shows where, Germu, extras, alerts, online calendar |
+| **Notch** | Seven styles, size, hidden or thin, what shows where, Germu, extras, alerts, online calendar |
 | **World clock** | Your country's time, clocks of any city or country, their order, desktop widget |
 | **Dock** | On or off, position, sound and unread numbers on icons, liquid glass, Start menu, search button, icon size, zoom, Recycle Bin, folders, your own apps, recent apps |
 | **Widgets** | Desktop cards, web pages and HTML files, weather city, prayer times |

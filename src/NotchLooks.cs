@@ -18,14 +18,15 @@ using System.Windows.Threading;
 //   Pulse    a thin notch whose edge glows, beats with the music, and lights up when it opens
 partial class Notch
 {
-    public static readonly string[] Styles = { "classic", "mini", "horizon", "droplet", "nook", "pulse" }, StyleNames = { "Classic", "Minimal", "Horizon", "Droplet", "Nook", "Pulse" };
+    public static readonly string[] Styles = { "classic", "mini", "horizon", "droplet", "nook", "pulse", "cards" }, StyleNames = { "Classic", "Minimal", "Horizon", "Droplet", "Nook", "Pulse", "Cards" };
     public static readonly string[] StyleSays = {
         "Classic: Germu, your song, timer and battery, and everything in one panel when you rest the cursor on it.",
         "Minimal: one shape that springs from size to size, with pages for music, timer, quick settings, notifications, calls and your phone. Its dock is a small bar that springs open when the cursor comes near.",
         "Horizon: frosted glass hanging from the top edge, bright over a bright window and dark over a dark one, with a dashboard and a long row of thin icons. Its dock is one glass bar along the whole edge, with your song, headphones, weather and clock in it.",
         "Droplet: a black drop that stretches and wobbles, and splits off a second drop for the song or timer. Its dock is a string of wet drops, one per icon: they swell under the cursor and the icons bounce.",
         "Nook: a wide panel that rolls down, with a tray for files beside every page. Drop files on it at any time. Its dock is a shelf on the screen's edge with a niche for every icon, and magnifies like a lens.",
-        "Pulse: a thin notch whose edge glows and beats with the music. Its dock is a neon sign with cut corners, and light sweeps along its foot." };
+        "Pulse: a thin notch whose edge glows and beats with the music. Its dock is a neon sign with cut corners, and light sweeps along its foot.",
+        "Cards: a front page of cards you arrange yourself, with the song's cover, a living sky, the month in dots and your week. Drag a card to move it, right-click for more. In its dock every icon lies on a card of its own." };
     internal static string Force;   // only for the pictures --render makes
     public static string Style { get { string s = Force ?? Settings.Get("notch.style", "classic"); return Array.IndexOf(Styles, s) < 0 ? "classic" : s; } }
     static bool Is(string s) { return Style == s; }
@@ -88,8 +89,8 @@ partial class Notch
     // what differs between the styles and stays put: called when the settings change
     void Dress()
     {
-        string s = Style; bool hz = s == "horizon", nk = s == "nook";
-        double width = Math.Max(640, ((nk ? 660 : hz ? 580 : 500) + 60) * zoom.ScaleX);
+        string s = Style; bool hz = s == "horizon", nk = s == "nook", cd = s == "cards";
+        double width = Math.Max(640, ((cd ? 800 : nk ? 660 : hz ? 580 : 500) + 60) * zoom.ScaleX);
         if (Math.Abs(width - WinW) > .5 || Math.Abs(Width - WinW) > .5) { WinW = width; Width = WinW; Left = Scr.Mid - WinW / 2; }
         frostNo++; shape.Frosted(null, 0, 0, 0, SurfaceLight[Surface()]); shape.Look(s, UI.B(Solid(Fill(Surface()), hz ? 0xA6u : 0xFFu)), SurfaceLight[Surface()], Settings.NotchFloating);
         if (hz) pill.Background = Brushes.Transparent; else if (s == "droplet") pill.Background = UI.B(Solid(Fill(Surface()), 0xFF));
@@ -97,10 +98,10 @@ partial class Notch
         sat.Background = pill.Background; satLine.Stroke = fgA;
         if (s == dressed) return; dressed = s;
         open.Margin = new Thickness(0, hz ? 17 : 0, 0, 0);
-        tabBar.HorizontalAlignment = nk ? HorizontalAlignment.Left : HorizontalAlignment.Center; tabBar.Margin = new Thickness(nk ? 14 : 0, nk ? 7 : 5, 0, 0);
-        Show(tabButton[(int)Tab.Home], hz); Show(tabButton[(int)Tab.More], !hz); Show(more, hz); Show(tabDot, hz); Show(wideVol, hz);
+        tabBar.HorizontalAlignment = nk || cd ? HorizontalAlignment.Left : HorizontalAlignment.Center; tabBar.Margin = new Thickness(nk || cd ? 14 : 0, nk ? 7 : 5, 0, 0); Show(cardFind, cd); Show(cardDeck, cd); Show(homeBoard, !cd);
+        Show(tabButton[(int)Tab.Home], hz || cd); Show(tabButton[(int)Tab.More], !hz && !cd); Show(more, hz || cd); Show(tabDot, hz); Show(wideVol, hz);
         Show(tray, nk); pages.HorizontalAlignment = nk ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        if (!hz && tab == Tab.Home) tab = Tab.Quick;
+        if (!hz && !cd && tab == Tab.Home) tab = Tab.Quick;
         foreach (var p in page) { p.Effect = null; ((TransformGroup)p.RenderTransform).Children[0] = new ScaleTransform(1, 1); ((TransformGroup)p.RenderTransform).Children[1] = new TranslateTransform(); }
     }
     internal static uint Solid(uint argb, uint alpha) { uint a = argb >> 24; return (argb & 0xFFFFFF) | (alpha == 0xFF ? 0xFFu : Math.Min(a, alpha)) << 24; }
@@ -108,8 +109,9 @@ partial class Notch
     // native page size -> size of the whole notch in this style; the pages keep their own width
     void StyleSize(ref double w, ref double h)
     {
-        pages.Width = tab == Tab.Home ? 540 : w;
+        pages.Width = tab == Tab.Home ? Is("cards") ? 800 : 540 : w;
         if (Is("horizon")) { if (tab == Tab.Music) h += 34; w = tab == Tab.Home ? 560 : Math.Max(w, 540); h += 17; }
+        else if (Is("cards")) { w = 800; if (tab == Tab.Home) h = 216; }
         else if (Is("droplet")) { w += 14; h += 8; }
         else if (Is("nook")) { w += 204; h = Math.Max(h, 164); PaintTray(); }
     }
@@ -121,6 +123,7 @@ partial class Notch
         {
             case "horizon": return new double[] { 190, 27, 190, 27 };    // glides, no overshoot
             case "droplet": return new double[] { 250, 13.5, 310, 15 };  // wobbles
+            case "cards": return new double[] { 300, 24, 240, 20 };      // quick to its width, then drops open
             case "nook": return new double[] { 340, 36, 130, 21 };       // wide first, then rolls down
             case "pulse": return new double[] { 460, 40, 460, 40 };      // snaps
             default: return new double[] { 210, 21, 210, 21 };
@@ -254,6 +257,7 @@ partial class Notch
     }
     void PaintHome()
     {
+        if (Is("cards")) { PaintCards(); return; }
         var now = DateTime.Now; hDay.Text = now.ToString("dddd").ToUpper(); hDate.Text = now.ToString("d MMMM").ToUpper(); hTime.Text = now.ToString("h:mm"); hBellCount.Text = history.Count > 0 ? history.Count.ToString() : "";
         bool known = !double.IsNaN(Weather.Temp); hTemp.Text = known ? Math.Round(Weather.Temp) + "\u00B0" : "\u2013"; hSky.Text = known ? Weather.Describe(Weather.Code) + (Weather.City.Length > 0 ? ", " + Weather.City : "") : "No weather yet"; hSkyGlyph.Text = Weather.Icon(Weather.Code);
         hTasks.Children.Clear(); string big = BigDays.Line; var left = Planner.Now.Where(t => !t.Done).Take(big.Length > 0 ? 2 : 3).ToList();
@@ -308,14 +312,14 @@ partial class Notch
             Force = s;
             for (int i = -1; i < TabGlyphs.Length; i++)
             {
-                if (i >= 0 && (s == "horizon" ? i == (int)Tab.More : i == (int)Tab.Home)) continue;
+                if (i >= 0 && (s == "horizon" || s == "cards" ? i == (int)Tab.More : i == (int)Tab.Home)) continue;
                 var n = new Notch(); n.weatherText.Text = "24\u00B0"; n.pill.BeginAnimation(OpacityProperty, null);
                 if (i >= 0) { n.expanded = true; n.tab = (Tab)i; n.tabChosen = true; n.ShowTab(); n.home.Stop(); n.pcTick.Stop(); if (n.tab == Tab.Pc) n.PretendPc(); }
                 n.Layout(); n.UpdateMascot(DateTime.Now); if (n.springing) { CompositionTarget.Rendering -= n.Spring; n.springing = false; }
                 n.pill.BeginAnimation(WidthProperty, null); n.pill.BeginAnimation(HeightProperty, null); n.pill.Width = n.goalW; n.pill.Height = n.goalH; n.Round(n.goalH); n.shape.Fit(n.goalW, n.goalH); n.satMoving = false; CompositionTarget.Rendering -= n.SatStep; n.satGap = n.satOn ? 9 : -36; n.sat.Visibility = n.satOn ? Visibility.Visible : Visibility.Collapsed; ((Grid)n.Content).UpdateLayout(); n.PlaceSat();
                 foreach (var e in new UIElement[] { n.collapsed, n.open, n.strip, n.osd, n.note, n.expandedMedia, n.expandedIdle }) { e.BeginAnimation(OpacityProperty, null); e.Opacity = e == (i >= 0 ? (UIElement)n.open : n.collapsed) ? 1 : 0; }
                 for (int k = 0; k < n.page.Length; k++) { n.page[k].BeginAnimation(OpacityProperty, null); n.page[k].Opacity = k == i ? 1 : 0; n.page[k].Effect = null; }
-                ((Grid)n.Content).Height = i < 0 ? 70 : n.goalH + 40; snap(n, 720, System.IO.Path.Combine(dir, "style-" + s + (i < 0 ? "" : "-" + (Tab)i) + ".png")); n.clock.Stop(); n.Close();
+                ((Grid)n.Content).Height = i < 0 ? 70 : n.goalH + 40; snap(n, s == "cards" ? 900 : 720, System.IO.Path.Combine(dir, "style-" + s + (i < 0 ? "" : "-" + (Tab)i) + ".png")); n.clock.Stop(); n.Close();
             }
         }
         Force = null;
