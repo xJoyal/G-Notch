@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.67
+
+#### Added
+
+- **Christmas night.** The first time you are at the desktop on 25 December, Santa flies over and leaves six presents under your tree. They wait, also after a restart, until you open them with a click. Every one holds something else, and one is a Santa hat for Germu.
+
 ### v3.66
 
 #### Added

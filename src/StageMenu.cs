@@ -37,7 +37,8 @@ static class StageMenu
 
     public static string Look(Piece p) { string l = Settings.Get(p.Id + ".look", p.Looks[0]); return p.Looks.Contains(l) ? l : p.Looks[0]; }
     public static bool Hidden(string id) { return Settings.Bool(id + ".hide", false); }
-    public static string Js() { return "{ " + string.Join(", ", All.Select(p => p.Id.Substring(3) + ": \"" + (Hidden(p.Id) ? "off" : Look(p)) + "\"")) + (Settings.Bool("rm.dark", false) ? ", dark: 1" : "") + (System.IO.File.Exists(Own) ? ", own: \"" + System.IO.File.GetLastWriteTimeUtc(Own).Ticks + "\"" : "") + " }"; }
+    public static string Js() { return "{ " + string.Join(", ", All.Select(p => p.Id.Substring(3) + ": \"" + (Hidden(p.Id) ? "off" : Look(p)) + "\"")) + (Settings.Bool("rm.dark", false) ? ", dark: 1" : "") + (Settings.Bool("xmas.hat", false) && Hat(DateTime.Now) ? ", hat: 1" : "") + (System.IO.File.Exists(Own) ? ", own: \"" + System.IO.File.GetLastWriteTimeUtc(Own).Ticks + "\"" : "") + " }"; }
+    internal static bool Hat(DateTime d) { return d.Month == 12 && d.Day > 19 || d.Month == 1 && d.Day < 7; }   // Germu's present, worn in the season
     // your own picture for the frame in Record room: a copy, on this PC only
     static string Own { get { return System.IO.Path.Combine(Wallpaper.Live, "room-own.jpg"); } }
     static void PickOwn()

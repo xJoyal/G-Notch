@@ -21,23 +21,40 @@ partial class Season
 
     internal partial class World
     {
-        class Gift { public double X, Y, U, V, A, W, Age, Open; public bool Air = true; public IntPtr On; public double Dx; public int C; } readonly List<Gift> gifts = new List<Gift>(); double sleigh = double.NaN, dropAt; bool dropped; double santaAt = 40;
+        class Gift { public double X, Y, U, V, A, W, Age, Open; public bool Air = true; public IntPtr On; public double Dx; public int C, N; } readonly List<Gift> gifts = new List<Gift>(); double sleigh = double.NaN, dropAt; bool dropped; double santaAt = 40;
         internal static bool TreeOn { get { return Settings.Bool("season.tree", DateTime.Now.Month == 12 && DateTime.Now.Day >= 24 && DateTime.Now.Day <= 26); } } bool pulling, pulled; Point pressed; double treeX = double.NaN; string hung; readonly List<double[]> balls = new List<double[]>();
         internal int Presents { get { return gifts.Count; } } internal Point Where { get { return At(sleigh); } } internal bool Coming { get { return !double.IsNaN(sleigh); } }
         internal void Fetch() { if (!double.IsNaN(sleigh)) return; sleigh = 0; been.Clear(); dropped = false; dropAt = w * (.2 + .6 * r.NextDouble()); var s = shelves.Values.Where(z => !z.T.Low && z.T.Y > 190).SelectMany(z => z.T.Seen.Where(p => p[1] - p[0] > 120)).OrderBy(z => r.Next()).FirstOrDefault(); if (s != null) dropAt = s[0] + 60 + (s[1] - s[0] - 120) * r.NextDouble(); }
+        // ---- Christmas night: the first time the desktop is there on the 25th, Santa comes and leaves six presents under the tree. They wait until you open them ----
+        internal static DateTime? Pretend; static DateTime Clock { get { return Pretend ?? DateTime.Now; } } bool night, laid; internal const int Six = 6;
+        internal static bool Xmas(DateTime d) { return d.Month == 12 && (d.Day == 25 || d.Day == 26); }
+        bool NightDue { get { if (laid || !TreeOn || !Xmas(Clock) || (int)Settings.Num("xmas.came", 0) == Clock.Year) return false; Balls(); return true; } }
+        internal static int[] Opened(string saved, int year) { var p = (saved ?? "").Split(':'); int y; if (p.Length != 2 || !int.TryParse(p[0], out y) || y != year) return new int[0]; return p[1].Split(',').Select(q => { int n; return int.TryParse(q, out n) ? n : 0; }).Where(n => n > 0 && n <= Six).Distinct().ToArray(); }
+        static void Note(string key, string v) { if (Pretend == null) Settings.Set(key, v); else Settings.Hold(key, v); }   // a made-up night leaves no trace
+        void Lay(bool falling)
+        {
+            Balls(); var gone = Opened(Settings.Get("xmas.opened", ""), Clock.Year); double[] at = { -96, -62, -30, 30, 64, 98 };
+            for (int i = 0; i < Six; i++) { if (gone.Contains(i + 1)) continue; double x = Math.Max(118, Math.Min(w - 120, treeX)) + at[i]; gifts.Add(falling ? new Gift { X = treeX, Y = At(sleigh).Y + 36, U = (x - treeX) * 1.25, V = -90 - 40 * r.NextDouble(), W = (r.NextDouble() - .5) * 300, C = i % 5, N = i + 1 } : new Gift { X = x, Y = h - 60, V = 10, C = i % 5, N = i + 1 }); }
+        }
+        void Surprise(int n)
+        {
+            var gone = Opened(Settings.Get("xmas.opened", ""), Clock.Year).Concat(new[] { n }).ToArray(); Note("xmas.opened", Clock.Year + ":" + string.Join(",", gone)); if (App.Shooting || App.UI == null) return;
+            if (n == 1) { TitleCard.Show("Merry Christmas", "from Germu, with love", false); EmojiRain.Start(0x1F384); } else if (n == 2) { Note("xmas.hat", "1"); Osd.Show("\uE7BE", "A Santa hat for Germu. She wears it in Record room", -1); DeskLayout.Write(); EmojiRain.Start(0x1F385); } else if (n == 3) { Osd.Show("\uE753", "Fireworks, only for you", -1); Fireworks.Start(16); }
+            else if (n == 4) { Osd.Show("\uED56", "Cookies, fresh from the oven", -1); EmojiRain.Start(0x1F36A); } else if (n == 5) { Osd.Show("\uE76E", "A joyful new year ahead", -1); Confetti.Throw(180); } else { Osd.Show("\uE734", "A wish. Make it quickly", -1); EmojiRain.Start(0x1F31F); } if (gone.Distinct().Count() == Six) Fireworks.Start(12);
+        }
         static bool Eve(DateTime d) { return d.Month == 12 && d.Day >= 24 && d.Day <= 26; }
 
         // everything at once, for a picture
         internal void Pose() { foreach (var q in icicles) if (q.Len > 20 && q.State != 3) { q.State = 3; q.FX = iceX + q.X / iceK; q.Y = 150; q.A = .1; break; } for (int i = 0; i < 9; i++) Splinter(900, 560, 200, 3); foreach (var s in shards) { s.X += s.U * .1; s.Y += s.V * .1; } sleigh = .52; for (int i = 40; i > 0; i--) been.Add(new[] { At(.52 - i * .004).X, At(.52 - i * .004).Y, i * .042, i * .7, .8 }); swirl = 2.6; treeX = 210; hung = Settings.Get("tree.balls", ""); balls.Clear(); balls.AddRange(new[] { new[] { -20.0, -50, 0 }, new[] { 14.0, -72, 1 }, new[] { 0.0, -104, 2 }, new[] { -9.0, -134, 3 }, new[] { 26.0, -40, 4 } }); gifts.Add(new Gift { X = 780, Y = 420, A = 24, C = 0 }); gifts.Add(new Gift { X = 860, Y = 420, C = 2, Open = .22 }); }
         void Feast(double dt)
         {
-            if (double.IsNaN(sleigh)) { if (festive && t > santaAt && Eve(DateTime.Now)) Fetch(); }
-            else { sleigh += dt / Flight; double at = At(sleigh).X; if (!dropped && at > dropAt) { dropped = true; gifts.Add(new Gift { X = dropAt, Y = At(sleigh).Y + 36, U = 90, V = -60, W = 130, C = r.Next(4) }); } if (sleigh >= 1) { sleigh = double.NaN; been.Clear(); santaAt = t + 1500 + r.Next(900); } }
+            if (double.IsNaN(sleigh)) { if (festive && t > 5 && NightDue) { night = laid = true; Fetch(); dropAt = treeX; } else if (festive && !laid && TreeOn && Xmas(Clock) && !NightDue) { laid = true; Lay(false); } else if (festive && t > santaAt && Eve(DateTime.Now)) Fetch(); }
+            else { sleigh += dt / Flight; double at = At(sleigh).X; if (!dropped && at > dropAt && night) { dropped = true; night = false; Note("xmas.came", Clock.Year.ToString()); Lay(true); } else if (!dropped && at > dropAt) { dropped = true; gifts.Add(new Gift { X = dropAt, Y = At(sleigh).Y + 36, U = 90, V = -60, W = 130, C = r.Next(4) }); } if (sleigh >= 1) { sleigh = double.NaN; been.Clear(); santaAt = t + 1500 + r.Next(900); } }
             Magic(dt);
             foreach (var g in gifts.ToList())
             {
-                g.Age += dt; if (g.Open > 0) { g.Open += dt; if (g.Open > 1.1) gifts.Remove(g); continue; } if (!g.Air) { Shelf_ on; if (!shelves.TryGetValue(g.On, out on) || !Seen(on.T, g.X)) { g.Air = true; g.V = -60; g.W = 60; } else { g.X = on.T.L + g.Dx; g.Y = Top(on, g.X) - 11; g.A += (0 - g.A) * Math.Min(1, dt * 9); if (g.Age > 900) gifts.Remove(g); continue; } }
-                double y0 = g.Y + 11; g.V = Math.Min(330, g.V + 620 * dt); g.U *= Math.Pow(.4, dt); g.X += g.U * dt; g.Y += g.V * dt; g.A += g.W * dt; var s = g.V > 0 ? Under(g.X, y0 - 4, g.Y + 11, 5) : null; if (s != null) { g.Air = false; if (App.Tracing) App.Log("present at " + (int)(g.X * Scr.K) + " " + (int)(g.Y * Scr.K)); g.On = s.T.H; g.Dx = g.X - s.T.L; g.A = ((g.A % 360) + 540) % 360 - 180; Puff(g.X, g.Y + 11, 8, 80); } else if (g.Y > h + 60) gifts.Remove(g);
+                g.Age += dt; if (g.Open > 0) { g.Open += dt; if (g.Open > 1.1) gifts.Remove(g); continue; } if (!g.Air) { Shelf_ on; if (!shelves.TryGetValue(g.On, out on) || !Seen(on.T, g.X)) { g.Air = true; g.V = -60; g.W = 60; } else { g.X = on.T.L + g.Dx; g.Y = Top(on, g.X) - 11; g.A += (0 - g.A) * Math.Min(1, dt * 9); if (g.Age > 900 && g.N == 0) gifts.Remove(g); continue; } }
+                double y0 = g.Y + 11; g.V = Math.Min(330, g.V + 620 * dt); g.U *= Math.Pow(.4, dt); g.X += g.U * dt; g.Y += g.V * dt; g.A += g.W * dt; var s = g.V > 0 ? Under(g.X, y0 - 4, g.Y + 11, 5) : null; if (g.N > 0 && s != null && s.T.H != IntPtr.Zero) s = null; if (s != null) { g.Air = false; if (App.Tracing) App.Log("present at " + (int)(g.X * Scr.K) + " " + (int)(g.Y * Scr.K)); g.On = s.T.H; g.Dx = g.X - s.T.L; g.A = ((g.A % 360) + 540) % 360 - 180; Puff(g.X, g.Y + 11, 8, 80); } else if (g.Y > h + 60) gifts.Remove(g);
             }
             if (pulling) { if ((hand - pressed).Length > 7) pulled = true; if (pulled) { treeX = Math.Max(70, Math.Min(w - 70, treeX + (hand.X - pressed.X))); pressed = hand; } }
         }
@@ -50,7 +67,7 @@ partial class Season
         void Unwrap(Gift g)
         {
             g.Open = .001; rings.Add(new Ring { X = g.X, Y = g.Y, Far = 90 }); for (int i = 0; i < 34; i++) pieces.Add(new Piece { K = 6 + r.Next(4), S = 1, X = g.X, Y = g.Y - 8, U = (r.NextDouble() - .5) * 520, V = -240 - 380 * r.NextDouble(), W = (r.NextDouble() - .5) * 900 });
-            if (App.Shooting || App.UI == null) return; switch (r.Next(5)) { case 0: Osd.Show("\uE8C8", "Confetti for you", -1); Confetti.Throw(90); break; case 1: Osd.Show("\uE734", "A few stars, just for you", -1); EmojiRain.Start(0x2B50); break; case 2: Osd.Show("\uE753", "Fireworks!", -1); Fireworks.Start(9); break; case 3: Osd.Show("\uE9CA", "A plough, and the drive is clear", -1); Send(); break; default: Osd.Show("\uE76E", "A snowman. He wanted to meet you", -1); var q = new Toy { X = g.X, Y = g.Y - 60, Done = true, Air = true, V = -300 }; q.R.AddRange(new[] { 17, 12.4, 9.2 }); toys.Add(q); break; }
+            if (g.N > 0) { Surprise(g.N); return; } if (App.Shooting || App.UI == null) return; switch (r.Next(5)) { case 0: Osd.Show("\uE8C8", "Confetti for you", -1); Confetti.Throw(90); break; case 1: Osd.Show("\uE734", "A few stars, just for you", -1); EmojiRain.Start(0x2B50); break; case 2: Osd.Show("\uE753", "Fireworks!", -1); Fireworks.Start(9); break; case 3: Osd.Show("\uE9CA", "A plough, and the drive is clear", -1); Send(); break; default: Osd.Show("\uE76E", "A snowman. He wanted to meet you", -1); var q = new Toy { X = g.X, Y = g.Y - 60, Done = true, Air = true, V = -300 }; q.R.AddRange(new[] { 17, 12.4, 9.2 }); toys.Add(q); break; }
         }
         bool LetTree() { if (!pulling) return false; pulling = false; if (pulled) { Settings.Set("tree.x", Math.Round(treeX)); return true; } balls.Add(new[] { pressed.X - treeX, pressed.Y - h, r.Next(5) }); if (balls.Count > 40) balls.RemoveAt(0); Settings.Set("tree.balls", string.Join(";", balls.Select(b => string.Format(CultureInfo.InvariantCulture, "{0:0},{1:0},{2:0}", b[0], b[1], b[2])))); hung = Settings.Get("tree.balls", ""); rings.Add(new Ring { X = pressed.X, Y = pressed.Y, Far = 30 }); gust = 1; swirl = Math.Max(swirl, 0); return true; }
         // half as wide as the tree is there, this far above the ground; under 0 where there is none
