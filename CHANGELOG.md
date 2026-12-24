@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v3.98
+
+#### Added
+
+- **Timers from the phone.** The Deck starts a timer of 5, 10 or 25 minutes in the notch and counts along. Tap the time to pause it or go on.
+
 ### v3.97
 
 #### Added
