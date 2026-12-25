@@ -84,6 +84,7 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 | `attendance` | How many classes you can still miss |
 | `ring` | Your favourites in a circle around the cursor |
 | `translate good morning to hindi` | Translate it (sent to mymemory.translated.net) |
+| `will it rain` | The next three hours; a card in the notch says it by itself before it starts |
 | `weather in paris` | The weather there |
 | `wifi` | A QR code for guests to join your network |
 | `mood`, `today was good` | Your mood diary |

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.49
+
+#### Added
+
+- **Rain is coming.** Up to an hour before it rains where you are, a card with a little umbrella says when, how much and until when, once for each rain. Ask any time with `will it rain`. It comes with the weather G-Notch fetches anyway. **Settings > Notch** switches it off.
+
 ### v4.48
 
 #### Changed

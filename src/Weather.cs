@@ -70,7 +70,7 @@ static class Weather
                 lat = Convert.ToDouble(ip["latitude"]); lon = Convert.ToDouble(ip["longitude"]);
             }
             string url = string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                "https://api.open-meteo.com/v1/forecast?latitude={0:F2}&longitude={1:F2}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=5", lat, lon);
+                "https://api.open-meteo.com/v1/forecast?latitude={0:F2}&longitude={1:F2}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max&minutely_15=precipitation&forecast_minutely_15=13&timezone=auto&forecast_days=5", lat, lon);
             var w = js.Deserialize<Dictionary<string, object>>(await http.GetStringAsync(url));
             var cur = (Dictionary<string, object>)w["current"];
             var daily = (Dictionary<string, object>)w["daily"];
@@ -83,7 +83,7 @@ static class Weather
                 City = city; chosen = mine; named = city.Length > 0 ? here : "";
                 Lat = lat; Lon = lon; Utc = Convert.ToDouble(w["utc_offset_seconds"]) / 3600; string at = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:F2} {1:F2} {2}", lat, lon, Utc); if (at != Settings.Get("weather.at", "")) Settings.Set("weather.at", at);
                 Air.UvMax = Air.Most(daily); Days = days; if (days.Count > 0) { Max = days[0].Item3; Min = days[0].Item4; }
-                fetched = DateTime.Now;
+                fetched = DateTime.Now; RainSoon.Read(w);
                 if (Changed != null) Changed();
             }));
             await Air.Fetch(http, lat, lon, () => { if (Changed != null) Changed(); });
