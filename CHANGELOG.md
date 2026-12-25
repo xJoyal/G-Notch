@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.34
+
+#### Fixed
+
+- **The New Year fireworks obey their switch.** Two timers waited for midnight, and the switch in the settings stopped only one of them; both also greeted you at once. There is one now, with the countdown.
+- The fireworks, the countdown and the typewriter have switches for their sound, in **Settings > Shortcuts**.
+
 ### v4.33
 
 #### Changed

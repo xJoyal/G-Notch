@@ -9,7 +9,7 @@ using System.Windows.Threading;
 // Snow and fireworks over the whole screen for some seconds. Clicks go through; it draws nothing and holds nothing once it is over.
 class Party : Window
 {
-    static Party open; static DispatcherTimer eve;
+    static Party open;
     readonly Sky sky; readonly SpringRun run; double drawn;
     Party(bool snow, string says)
     {
@@ -18,14 +18,6 @@ class Party : Window
     }
     // asked for again while it runs: it ends
     public static void Show_(bool snow, string says) { if (!snow) { Fireworks.Start(says == null ? 20 : 60); if (says != null) Osd.Show("\uE753", says, -1); return; } if (open != null) { open.sky.End(); return; } if (!Motions.Any) { Osd.Show(snow ? "\uE9CA" : "\uE735", says ?? (snow ? "Let it snow" : "Fireworks"), -1); return; } open = new Party(snow, says); open.Closed += (s, e) => open = null; open.Show(); }
-    // how long until the next look: the exact midnight when it is near, an hour at most, so sleep and a changed clock do no harm
-    internal static TimeSpan Wait(DateTime now) { var left = new DateTime(now.Year + 1, 1, 1) - now; return left < TimeSpan.FromHours(1) ? left + TimeSpan.FromMilliseconds(150) : TimeSpan.FromHours(1); }
-    internal static bool Midnight(DateTime now) { return now.DayOfYear == 1 && now.TimeOfDay < TimeSpan.FromMinutes(2); }
-    public static void Start()
-    {
-        eve = new DispatcherTimer { Interval = Wait(DateTime.Now) }; eve.Tick += (s, e) => { var now = DateTime.Now; eve.Interval = Wait(now); if (Midnight(now) && Settings.Enabled && Settings.Bool("party.newyear", true) && !Native.ForegroundIsFullscreen()) Show_(false, "Happy " + now.Year); }; eve.Start();
-    }
-
     internal class Sky : FrameworkElement
     {
         class Bit { public double X, Y, U, V, Age, Life, Size, Phase; public int Hue; public bool Rocket; }

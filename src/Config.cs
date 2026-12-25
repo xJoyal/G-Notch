@@ -802,7 +802,10 @@ class ConfigWindow : Window
         Set.SwitchRow(c, "Glance at files with Space", "In Explorer and on the desktop: pictures, films, text, folders, zips. The arrows go on to the next.", "glance.on", Settings.Bool("glance.on", true));
         Set.SwitchRow(c, "Darken what is behind", "The window you work in stays bright, the rest steps back.", "haze.on", Haze.On);
         Set.SlideRow(c, "How dark", "For the windows behind.", "haze.deep", Haze.Deep, .1, .8, .05, x => Math.Round(x * 100) + "%", null);
-        Set.SwitchRow(c, "New Year fireworks", "At midnight on 31 December, over the screen. Never over a full-screen app.", "party.newyear", Settings.Bool("party.newyear", true));
+        Set.SwitchRow(c, "New Year fireworks", "Counted in at midnight on 31 December, over the screen. Never over a full-screen app.", "party.newyear", Settings.Bool("party.newyear", true));
+        Set.SwitchRow(c, "Fireworks with sound", "Every rocket bangs softly, from the side it bursts on.", "fireworks.sound", Settings.Bool("fireworks.sound", true));
+        Set.SwitchRow(c, "Countdown with sound", "A beep for each second of a countdown on the screen.", "count.beep", Settings.Bool("count.beep", true));
+        Set.SwitchRow(c, "Typewriter with sound", "The keys and the bell of the typewriter.", "typewriter.sound", Settings.Bool("typewriter.sound", true));
         Set.SwitchRow(c, "Find the cursor", "Tap Ctrl twice: the light goes down and rings run to where it is.", "cursor.find", Settings.Bool("cursor.find", true));
         Set.Row(c, "Ring", "Your favourite apps and tools in a ring around the cursor. Give it a shortcut below, or a corner of the screen.", Set.Button("Choose what is in it", () => App.Open(new RingEdit())));
         Set.SwitchRow(c, "Throw windows", "Let go of a window while your hand still moves, and it glides on and bounces softly off the edges. A click stops it.", "toss.on", Settings.Bool("toss.on", false));

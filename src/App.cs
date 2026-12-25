@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v4.33";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v4.34";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -235,7 +235,7 @@ static class App
         then(() => { if (!File.Exists(DockOff) && Settings.Enabled) SetDock(true); });
         then(FadeBack.Start); then(() => { Media.Start(UI); });
         then(Today.Start);
-        then(Routines.Start); then(Alarms.Start); then(Agenda.Start); then(NetWatch.Start); then(BatteryCare.Start); then(Attendance.Start); then(Party.Start); then(Bills.Start); then(TypeSound.Start); then(Haze.Start); then(Pulse.Start); then(Expander.Start); then(Remap.Start); then(Timers.Start); then(Sites.Start); then(Evening.Start);
+        then(Routines.Start); then(Alarms.Start); then(Agenda.Start); then(NetWatch.Start); then(BatteryCare.Start); then(Attendance.Start); then(Bills.Start); then(TypeSound.Start); then(Haze.Start); then(Pulse.Start); then(Expander.Start); then(Remap.Start); then(Timers.Start); then(Sites.Start); then(Evening.Start);
         then(Services.Start);
         then(ClockDrag.Start);
         then(Notify.Start);

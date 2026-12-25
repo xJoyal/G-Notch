@@ -438,7 +438,7 @@ static class Tests
 
     static void Party_(Action<string, bool> check)
     {
-        check("party: midnight is met to the second", Party.Wait(new DateTime(2026, 12, 31, 23, 59, 50)).TotalSeconds < 11 && Party.Wait(new DateTime(2026, 12, 23)) == TimeSpan.FromHours(1) && Party.Midnight(new DateTime(2027, 1, 1, 0, 0, 1)) && !Party.Midnight(new DateTime(2027, 1, 1, 0, 3, 0)) && !Party.Midnight(new DateTime(2026, 12, 31, 23, 59, 59)));
+        { string had34 = Settings.Get("party.newyear", "1"); Settings.Hold("party.newyear", "0"); bool off34 = !Fireworks.Wanted; Settings.Hold("party.newyear", "1"); check("new year: its switch in the settings is the one that counts", off34 && Fireworks.Wanted == Settings.Enabled); Settings.Hold("party.newyear", had34); }
         bool ends = true; foreach (bool snow in new[] { true, false }) { var k = new Party.Sky(1536, 864, snow, "Happy 2027"); int most = 0, i = 0; for (; i < 6000 && !k.Over; i++) { k.Step(.016, new System.Windows.Point(700, 400)); most = Math.Max(most, k.Count); } ends = ends && k.Over && most > 60 && most <= 900; } check("party: snow and fireworks end by themselves and stay few", ends);
     }
 
