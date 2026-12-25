@@ -108,7 +108,9 @@ partial class Season
 static class Fireworks
 {
     class Rocket { public double X, Y, U, V, Up; public int Kind; public Color A, B; } class Star { public double X, Y, U, V, Age, Life, Size, Drag; public Color C; } class Flash { public double X, Y, Age; public Color C; } static bool on; static double left; static DispatcherTimer night; static int counted;
-    public static void Start() { night = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; night.Tick += (s, e) => { var n = DateTime.Now; if (!Due(n)) { night.Interval = TimeSpan.FromSeconds(n.Month == 12 && n.Day == 31 && n.Hour == 23 && n.Minute >= 58 ? .5 : 45); return; } if (counted == n.Year) return; counted = n.Year; if (!Wanted || Native.ForegroundIsFullscreen()) return; CountIn.Start(Math.Max(1, 60 - n.Second), () => { Start(60); Osd.Show("\uE753", "Happy New Year " + DateTime.Now.Year, -1); }); }; night.Start(); }
+    public static void Start() { night = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; night.Tick += (s, e) => { var n = DateTime.Now; if (!Due(n)) { night.Interval = TimeSpan.FromSeconds(n.Month == 12 && n.Day == 31 && n.Hour == 23 && n.Minute >= 58 ? .5 : 45); return; } Eve(n); }; night.Start(); }
+    // the last seconds of the year, counted in
+    internal static void Eve(DateTime n) { if (counted == n.Year) return; counted = n.Year; if (!Wanted || Native.ForegroundIsFullscreen()) return; CountIn.Start(Math.Max(1, 60 - n.Second), () => { Start(60); Osd.Show("\uE735", "Happy New Year " + (n.Year + 1), -1); }, (n.Year + 1).ToString()); }
     internal static bool Wanted { get { return Settings.Enabled && Settings.Bool("party.newyear", true); } }
     internal static bool Due(DateTime n) { return n.Month == 12 && n.Day == 31 && n.Hour == 23 && n.Minute == 59 && n.Second >= 50; }
     // where star i of n of a burst flies to: 0 sphere, 1 ring, 2 heart, 3 star, 4 willow

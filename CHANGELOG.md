@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.53
+
+#### Fixed
+
+- The New Year countdown ends with the new year in large numbers, not with "Go", and the greeting has a star beside it instead of a cloud.
+
 ### v4.52
 
 #### Added

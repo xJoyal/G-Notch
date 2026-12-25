@@ -40,7 +40,7 @@ class LedBoard : Big
 class CountIn : Window
 {
     static CountIn open; readonly SpringRun run; double t; readonly int from; int said = -1; readonly Face face = new Face(); readonly Action then;
-    public static void Start(int from, Action then) { if (open != null) { open.Close(); return; } open = new CountIn(from, then); open.Closed += (s, e) => open = null; open.Show(); }
+    public static void Start(int from, Action then, string last = "Go") { if (open != null) { open.Close(); return; } open = new CountIn(from, then); open.face.Last = last; open.Closed += (s, e) => open = null; open.Show(); }
     CountIn(int from, Action then)
     {
         this.from = from; this.then = then; UI.Overlay(this, true); Title = "Count in"; Width = Height = 460; Left = Scr.Mid - 230; Top = Scr.T + (Scr.H - 460) / 2; IsHitTestVisible = false; Content = face; SourceInitialized += (s, e) => Native.MakeClickThrough(new System.Windows.Interop.WindowInteropHelper(this).Handle);
@@ -50,11 +50,11 @@ class CountIn : Window
     static float[] Beep(bool last) { int n = last ? 17640 : 6600; var b = new float[n]; double hz = last ? 1046.5 : 698.5; for (int i = 0; i < n; i++) { double x = i / 44100.0; b[i] = (float)((Math.Sin(6.2832 * hz * x) + .3 * Math.Sin(12.566 * hz * x)) * .7 * Math.Exp(-x * (last ? 7 : 16)) * Math.Min(1, x * 400) * Math.Min(1, (n - i) / 500.0)); } return b; }
     class Face : FrameworkElement
     {
-        public int N; public double Part; protected override void OnRender(DrawingContext g)
+        public int N; public double Part; public string Last = "Go"; protected override void OnRender(DrawingContext g)
         {
             double inn = Math.Min(1, Part / .42), k = Motions.Full ? 1 + .9 * Math.Pow(1 - inn, 3) - .16 * Math.Sin(inn * 3.14) * (1 - inn) : 1, gone = N == 0 ? Math.Max(0, 1 - Math.Max(0, Part - .35) / .5) : Part > .86 ? 1 - (Part - .86) / .14 : 1, o = Math.Min(1, Part / .12) * gone; var c = new Point(230, 230); var a = Theme.Accent; g.PushOpacity(Math.Max(0, o)); g.DrawEllipse(new RadialGradientBrush(Color.FromArgb(0xD8, 10, 12, 18), Color.FromArgb(0x90, 10, 12, 18)), new Pen(Mat.S(Color.FromArgb(0x50, 255, 255, 255)), 1.5), c, 176, 176); g.Pop();
             if (N > 0) { double turn = (1 - Part) * 359.9 * Math.PI / 180; var s = new StreamGeometry(); using (var q = s.Open()) { q.BeginFigure(new Point(230, 54), false, false); q.ArcTo(new Point(230 + 176 * Math.Sin(turn), 230 - 176 * Math.Cos(turn)), new Size(176, 176), 0, turn > Math.PI, SweepDirection.Clockwise, true, true); } g.DrawGeometry(null, new Pen(Mat.S(Color.FromArgb(70, a.R, a.G, a.B)), 20) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, s); g.DrawGeometry(null, new Pen(Mat.S(a), 9) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, s); }
-            var t = new FormattedText(N > 0 ? N.ToString() : "Go", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), N > 0 ? 210 : 150, Brushes.White, 1); g.PushOpacity(Math.Max(0, o)); g.PushTransform(new ScaleTransform(k, k, 230, 230)); g.DrawText(t, new Point(230 - t.Width / 2, 226 - t.Height / 2)); g.Pop(); g.Pop();
+            var t = new FormattedText(N > 0 ? N.ToString() : Last, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), N > 0 ? 210 : Last.Length > 2 ? 130 : 150, Brushes.White, 1); g.PushOpacity(Math.Max(0, o)); g.PushTransform(new ScaleTransform(k, k, 230, 230)); g.DrawText(t, new Point(230 - t.Width / 2, 226 - t.Height / 2)); g.Pop(); g.Pop();
         }
     }
     public static IEnumerable<Orders.Order> Say(string q) { var m = Regex.Match(q, "^(?:count ?in|count ?down|3 ?2 ?1)(?: (?:from )?(\\d{1,2}))?$", RegexOptions.IgnoreCase); if (!m.Success) yield break; int n = m.Groups[1].Success ? Math.Max(1, Math.Min(60, int.Parse(m.Groups[1].Value))) : 3; yield return new Orders.Order { Glyph = "\uE916", Text = "Count in from " + n, Kind = "Large numbers over the screen", Act = () => Start(n, null) }; }
