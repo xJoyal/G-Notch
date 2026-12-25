@@ -14,9 +14,9 @@ using WF = System.Windows.Forms;
 
 static class App
 {
-    static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
+    internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v4.95";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v4.96";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -381,12 +381,12 @@ static class App
             t.Tick += (a, b) =>
             {
                 t.Stop(); if (File.Exists(Path.Combine(dir, "only-live"))) { Shoot(app, dir, new Queue<string>(File.ReadAllLines(Path.Combine(dir, "only-live")).Where(l => l.Contains("|")))); return; } if (File.Exists(Path.Combine(dir, "only-windows"))) { Notch.Windows_(dir, (w, d, f) => Snap(w, d, f)); app.Shutdown(); return; } if (File.Exists(Path.Combine(dir, "only-sheet"))) { Notch.Sheets(dir, (w, d, f) => Snap(w, d, f)); app.Shutdown(); return; } if (File.Exists(Path.Combine(dir, "only-card")) || File.Exists(Path.Combine(dir, "only-lyrics")) || File.Exists(Path.Combine(dir, "only-draw")) || File.Exists(Path.Combine(dir, "only-month")) || File.Exists(Path.Combine(dir, "only-shield")) || File.Exists(Path.Combine(dir, "only-aloud")) || File.Exists(Path.Combine(dir, "only-study")) || File.Exists(Path.Combine(dir, "only-new")) || File.Exists(Path.Combine(dir, "only-newsound")) || File.Exists(Path.Combine(dir, "only-care")) || File.Exists(Path.Combine(dir, "only-rec")) || File.Exists(Path.Combine(dir, "only-polish")) || File.Exists(Path.Combine(dir, "only-notes")) || File.Exists(Path.Combine(dir, "only-welcome"))) { NewOnes(dir); app.Shutdown(); return; } if (File.Exists(Path.Combine(dir, "only-styles"))) { Notch.Pictures(dir, (w, d, f) => Snap(w, d, f)); DockBar.Pictures(dir, (w, d, f) => Snap(w, d, f)); app.Shutdown(); return; }
-                ConfigWindow.Pictures(dir, (w, d, f) => Snap(w, d, f)); if (File.Exists(Path.Combine(dir, "only-settings"))) { app.Shutdown(); return; }
+                if (!File.Exists(Path.Combine(dir, "only-slow"))) ConfigWindow.Pictures(dir, (w, d, f) => Snap(w, d, f)); if (File.Exists(Path.Combine(dir, "only-settings"))) { app.Shutdown(); return; }
                 Snap(new ControlCenter(), 376, Path.Combine(dir, "control-center.png")); Snap(ControlCenter.InEditMode(), 376, Path.Combine(dir, "control-center-edit.png"));
                 Snap(new Widgets(), 760, Path.Combine(dir, "widgets.png"));
                 if (File.Exists(Path.Combine(dir, "only-rain"))) { Snap(new System.Windows.Window { Content = new RainCell.Film() }, 420, Path.Combine(dir, "rain.png")); app.Shutdown(); return; }
                 if (File.Exists(Path.Combine(dir, "only-paws"))) { Paws.Pictures(dir, (w, d, f) => Snap(w, d, f)); app.Shutdown(); return; }
-                if (File.Exists(Path.Combine(dir, "only-slow"))) { Snap(new SlowPanel(SlowPanel.Sample()), 470, Path.Combine(dir, "slow.png")); Snap(new SlowPanel(SlowPanel.Look()), 470, Path.Combine(dir, "slow-now.png")); app.Shutdown(); return; }
+                if (File.Exists(Path.Combine(dir, "only-slow"))) { Snap(new SlowPanel(SlowPanel.Sample()), 470, Path.Combine(dir, "slow.png")); Snap(new Happened(Happened.Sample()), 470, Path.Combine(dir, "happened.png")); Snap(new SlowPanel(SlowPanel.Look()), 470, Path.Combine(dir, "slow-now.png")); app.Shutdown(); return; }
                 if (File.Exists(Path.Combine(dir, "only-tray"))) { Snap(new TrayPop(BgApps.Read(), 300, 300), 400, Path.Combine(dir, "tray.png")); app.Shutdown(); return; }
                 Snap(new Notch(), 540, Path.Combine(dir, "notch.png")); Notch.Pictures(dir, (w, d, f) => Snap(w, d, f));
                 Snap(new TodayPanel(), 420, Path.Combine(dir, "today.png"));
@@ -489,7 +489,7 @@ static class App
         {
             try
             {
-                if (File.Exists(LogFile) && new FileInfo(LogFile).Length > 512 * 1024) File.Delete(LogFile);
+                if (File.Exists(LogFile) && new FileInfo(LogFile).Length > 512 * 1024) { string all = File.ReadAllText(LogFile); File.WriteAllText(LogFile, all.Substring(all.IndexOf('\n', all.Length - 128 * 1024) + 1)); }   // the last days stay, for "what happened"
                 File.AppendAllText(LogFile, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ") + s + Environment.NewLine);
             }
             catch (Exception) { }
@@ -778,7 +778,7 @@ static class SelfTest
         { var s9 = new System.Drawing.Rectangle(0, 0, 1536, 864); check("hot corners: only the very corner, and a little beyond", Corners.Which(0, 0, s9) == 0 && Corners.Which(1540, -3, s9) == 1 && Corners.Which(1, 863, s9) == 2 && Corners.Which(1535, 862, s9) == 3 && Corners.Which(0, 400, s9) == -1 && Corners.Which(12, 0, s9) == -1); }
         { Func<double, double, double, string> part9 = (h, rise, set) => AutoDark.Part(new DateTime(2026, 6, 21).AddHours(h), rise, set, true); check("dark by time: one name for each day and each night", part9(12, 7, 19) == "2026-06-21d" && part9(7, 7, 19) == "2026-06-21d" && part9(19, 7, 19) == "2026-06-21n" && part9(26, 7, 19) == "2026-06-21n" && part9(31, 7, 19) == "2026-06-22d" && part9(12, double.NaN, double.NaN) == "d" && AutoDark.Part(new DateTime(2026, 6, 21), double.NaN, double.NaN, false) == "n"); }
         check("game strip: games are told from ordinary full-screen apps", Game.IsGame(@"D:\SteamLibrary\steamapps\common\X\x.exe") && !Game.IsGame(@"C:\Program Files\Google\Chrome\Application\chrome.exe") && !Game.IsGame(null));
-        Hands.Test(check); SlowPanel.Test(check); RainSoon.Test(check); Kinds.Test(check); Freezes.Test(check); MyMusic.Test(check); SongCard.Test(check, s => report.WriteLine("  " + s)); Welcome.Test(check); HelpersTest.Run(check, s => report.WriteLine("  " + s)); SourcesTest.Run(check); Lyrics.Test(check); Timetable.Test(check); Recorder.Test(check); VideoOut.Test(check); Shield.Test(check); VoiceNote.Test(check, dir); StartupPanel.Test(check, dir); Reopen.Test(check); BiblePanel.Test(check); check("downloads: Windows says where", Path.IsPathRooted(Native.Downloads) && Phone.Folder == Path.Combine(Native.Downloads, "From phone")); SleepTimer.Test(check); FadeBack.Test(check); ReadAloud.Test(check); Sketch.Test(check); Planner.Test(check); Scr.Test(check); Park.Test(check, dir); SoundTest.Run(check); CareTest.Run(check); Polished.Test(check); RecordShow.Test(check); WhoUses.Test(check, dir); Motions.Test(check); Notes.Test(check, dir); Subjects.Test(check); CalmTest.Run(s => report.WriteLine("  " + s));
+        Hands.Test(check); SlowPanel.Test(check); RainSoon.Test(check); Kinds.Test(check); Freezes.Test(check); Happened.Test(check); MyMusic.Test(check); SongCard.Test(check, s => report.WriteLine("  " + s)); Welcome.Test(check); HelpersTest.Run(check, s => report.WriteLine("  " + s)); SourcesTest.Run(check); Lyrics.Test(check); Timetable.Test(check); Recorder.Test(check); VideoOut.Test(check); Shield.Test(check); VoiceNote.Test(check, dir); StartupPanel.Test(check, dir); Reopen.Test(check); BiblePanel.Test(check); check("downloads: Windows says where", Path.IsPathRooted(Native.Downloads) && Phone.Folder == Path.Combine(Native.Downloads, "From phone")); SleepTimer.Test(check); FadeBack.Test(check); ReadAloud.Test(check); Sketch.Test(check); Planner.Test(check); Scr.Test(check); Park.Test(check, dir); SoundTest.Run(check); CareTest.Run(check); Polished.Test(check); RecordShow.Test(check); WhoUses.Test(check, dir); Motions.Test(check); Notes.Test(check, dir); Subjects.Test(check); CalmTest.Run(s => report.WriteLine("  " + s));
         try { Directory.Delete(dir, true); } catch (IOException) { }   // still held by Windows' encoder: the report matters more
         report.WriteLine(fails == 0 ? "ALL PASS" : fails + " FAILED");
         return fails;

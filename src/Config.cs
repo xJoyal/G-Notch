@@ -249,6 +249,7 @@ class ConfigWindow : Window
         // "Latest", plain, when there is nothing newer; "Check" in your colour when there is
         Action state = () => { bool more = !string.IsNullOrEmpty(Update.Newer), latest = Update.Newer == ""; up.Child = Set.Button(latest ? "Latest" : "Check", UpdateWindow.Open, more); ((Border)up.Child).Margin = new Thickness(0); upSays.Text = more ? Update.Newer + " is here. You have " + App.Version + "." : latest ? "You have the newest version, " + App.Version + "." : App.Name + " " + App.Version + ". See what changed, and get the newest version."; };
         state(); if (Skin.Force == null) Update.Know().ContinueWith(x => state(), System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+        Set.Row(c, "What happened?", "Black screens, crashes and freezes of the last seven days, in plain words.", Set.Button("Look", () => App.Open(new Happened())));
         Set.Row(c, "Why is it slow?", "Looks for three seconds and names what holds your PC back.", Set.Button("Look", () => App.Open(new SlowPanel())));
         Set.Row(c, "Discover", "Everything " + App.Name + " can do, to look through and to try.", Set.Button("Open", () => App.Open(new DiscoverPanel())));
         Set.Row(c, "All changes", "Every version, by date.", Set.Button("Open", () => Open(Path.Combine(Wallpaper.Root, "CHANGELOG.md"))));
@@ -510,11 +511,11 @@ class ConfigWindow : Window
             Set.Tap("\uE71B", "Clean links", "A link you copy loses the parts that only follow you around, such as utm_source and fbclid. The rest stays as it was.", "copy.clean", Settings.Bool("copy.clean", false)),
             Set.Tap("\uE8C8", "Copies", "What you just copied, in the notch for a moment. Passwords from a password manager are left out.", "copy.echo", Settings.Bool("copy.echo", false)),
             Set.Tap("\uE896", "Downloads", "How much has arrived, and a card when it is done.", "downloads.on", Settings.Bool("downloads.on", true)),
-            Set.Tap("\uE769", "Pause without headphones", "When your headphones come off the PC, the music pauses, and goes on when they are back within ten minutes.", "ear.pause", Settings.Bool("ear.pause", true)),
+            Set.Tap("\uE769", "Unplugged", "When your headphones come off the PC, the music pauses, and goes on when they are back within ten minutes.", "ear.pause", Settings.Bool("ear.pause", true)),
             Set.Tap("\uE7F6", "Earbuds", "The battery of Bluetooth headphones next to yours, and a card when they connect.", "earbuds.on", Settings.Bool("earbuds.on", true)),
             new Set.Chip { Glyph = "\uE88E", Name = "Devices", Says = "Caps Lock and Num Lock, typing language, energy saver, a low battery in your mouse, keyboard, controller or headphones, and a card with Open and Eject when you plug in a drive.", On = Settings.Bool("keys.on", true) || Settings.Bool("usb.on", true) || Settings.Bool("saver.on", true) || Settings.Bool("lang.on", true) || Settings.Bool("gear.on", true), Set = v => { foreach (var k in new[] { "keys.on", "usb.on", "saver.on", "lang.on", "gear.on" }) Settings.Set(k, v); } },
-            Set.Tap("\uE8C8", "Copying files", "How far Explorer is when it copies, moves or deletes, and how long it still takes.", "copy.show", Settings.Bool("copy.show", true)),
-            Set.Tap("\uE753", "Rain is coming", "A card up to an hour before it rains where you are: when, how much, and until when.", "rain.tell", Settings.Bool("rain.tell", true)),
+            Set.Tap("\uE8C8", "Copying", "How far Explorer is when it copies, moves or deletes, and how long it still takes.", "copy.show", Settings.Bool("copy.show", true)),
+            Set.Tap("\uE753", "Rain soon", "A card up to an hour before it rains where you are: when, how much, and until when.", "rain.tell", Settings.Bool("rain.tell", true)),
             Set.Tap("\uE9F5", "Busy apps", "An app in the background that keeps the processor busy for minutes, and memory that is nearly full. One button calms it.", "busy.on", Settings.Bool("busy.on", true)),
             Set.Tap("\uE701", "Network", "When the internet goes and comes back, and when a VPN connects.", "net.on", Settings.Bool("net.on", true)),
             Set.Tap("\uE7C4", "Desktops", "When you switch to another virtual desktop, they slide past in the notch.", "desktops.on", Settings.Bool("desktops.on", true)),

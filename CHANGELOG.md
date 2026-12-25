@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v4.96
+
+#### New
+
+- **What happened?** Type `what happened` or `why was my screen black`, and a card says in plain words what went wrong in the last seven days: a graphics driver that stopped, a PC that went off, apps that closed by themselves. It reads Windows' own diary on your PC and sends nothing.
+
 ### v4.95
 
 #### Fixed

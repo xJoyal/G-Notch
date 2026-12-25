@@ -58,11 +58,14 @@ class SlowPanel : DropPanel
     void Show(Facts f, bool move_)
     {
         var l = Judge(f, BusyApp.Name); double busy = Math.Min(1, f.Apps.Sum(a => a.Now) / Environment.ProcessorCount); head.Text = l.Count == 0 ? "Nothing holds it back" : l.Count == 1 ? "One thing holds it back" : l.Count + " things hold it back";
-        under.Text = "Processor " + Math.Round(busy * 100) + "%, memory " + Math.Round(f.Memory * 100) + "%, " + Math.Round(f.Free) + " GB free on " + f.Drive; int i = 0;
-        foreach (var x in l)
+        under.Text = "Processor " + Math.Round(busy * 100) + "%, memory " + Math.Round(f.Memory * 100) + "%, " + Math.Round(f.Free) + " GB free on " + f.Drive; Cards(rows, l, move_, this);
+    }
+    internal static void Cards(StackPanel rows, List<Find> l, bool move_, Window from)
+    {
+        int i = 0; foreach (var x in l)
         {
             var one = x; var d = new DockPanel { Margin = new Thickness(14, 12, 10, 12) }; var g = UI.Glyph(x.Glyph, 18, UI.Accent); g.Margin = new Thickness(0, 0, 14, 0); g.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(g, Dock.Left); d.Children.Add(g);
-            if (x.Button != null) { var b = Kit.Pill(x.Button, () => { Close(); one.Do(); }); b.Margin = new Thickness(12, 0, 0, 0); b.VerticalAlignment = VerticalAlignment.Center; if (i == 0) { b.Background = UI.Accent; ((TextBlock)b.Child).Foreground = UI.OnAccent; } DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
+            if (x.Button != null) { var b = Kit.Pill(x.Button, () => { from.Close(); one.Do(); }); b.Margin = new Thickness(12, 0, 0, 0); b.VerticalAlignment = VerticalAlignment.Center; if (i == 0) { b.Background = UI.Accent; ((TextBlock)b.Child).Foreground = UI.OnAccent; } DockPanel.SetDock(b, Dock.Right); d.Children.Add(b); }
             var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; foreach (var s in new[] { UI.Text(x.Title, 14, UI.White, FontWeights.SemiBold), UI.Text(x.Says, 12, UI.Grey, FontWeights.Normal) }) { s.TextWrapping = TextWrapping.Wrap; s.TextTrimming = TextTrimming.None; t.Children.Add(s); } d.Children.Add(t);
             var card = new Border { CornerRadius = new CornerRadius(18), Background = UI.Tile, Margin = new Thickness(0, 0, 0, 8), Child = d }; rows.Children.Add(card); if (!move_) { i++; continue; }
             var move = new TranslateTransform(0, 26); card.RenderTransform = move; card.Opacity = 0; var wait = TimeSpan.FromMilliseconds(70 * i++); card.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(1, TimeSpan.FromMilliseconds(220)) { BeginTime = wait }); move.BeginAnimation(TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(460)) { BeginTime = wait, EasingFunction = Motions.Ease(new System.Windows.Media.Animation.BackEase { Amplitude = .5, EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }) });

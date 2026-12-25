@@ -13,6 +13,7 @@ lively/*
 !lively/season.js
 !lively/letters.js
 !lively/isles.js
+!lively/genres.js
 !lively/planet.js
 !lively/room.js
 !lively/scene.html

@@ -161,6 +161,7 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 | `headphones`, `speakers`, `output` or a device's name | Play the sound there |
 | `;` or `;sig` | Find a saved text; Enter pastes it into the app you were in |
 | `;sig = Kind regards`, `;sig =` | Save a text, or what you copied last, or forget it. Plain text, so not for passwords |
+| `what happened` | Black screens, driver resets, crashes and freezes of the last seven days, in plain words. Also `why was my screen black` |
 | `my day`, `my week`, `my music` | See your day, your week or your month in music |
 | `water`, `next song`, `pause`, `stop timer`, `show desktop`, `task manager` | Do it |
 | A workspace's name | Open it |
