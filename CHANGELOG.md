@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.29
+
+#### Added
+
+- **New Year's Eve in the living city.** From eight in the evening of 31 December until two at night the rain stays away and fireworks burst over the roofs, with their light in the water. **Automatic** shows the city by itself then.
+
 ### v4.28
 
 #### Added

@@ -73,7 +73,7 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 | --- | --- | --- | --- |
 | `living sky` | Anime sky | Your hour and weather, tonight's moon | Petals |
 | `living sea` | Night sea with a lighthouse; now and then a whale leaps | Tonight's moon | A rocket |
-| `living city` | A city in neon rain, with a train that glides by | | A rocket |
+| `living city` | A city in neon rain, with a train that glides by; on New Year's Eve fireworks instead | | A rocket |
 | `living train` | A train across a still sea | Your hour, tonight's moon | A rocket outside |
 | `living space` | Space | | A shooting star |
 | `living forest` | Firefly forest | | Fireflies |
