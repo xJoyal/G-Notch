@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.56
+
+#### Fixed
+
+- **A video drawn in letters runs smoothly.** One picture in four was left out.
+
 ### v4.55
 
 #### Added
