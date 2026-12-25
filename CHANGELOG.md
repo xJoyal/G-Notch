@@ -6,6 +6,18 @@ All changes to G-Notch, newest first, grouped by date.
 
 ### v4.65
 
+#### New since the last download, v3.89
+
+- **Seasons:** petals, rain, fireflies, leaves, hearts and lamps are drawn anew and play on the desktop, behind your icons and every window. They turn in the light, move with your music, follow your cursor and answer a click. **Your weather** lets it rain there only when it rains where you are. Snow still lies on your windows.
+- **Living wallpapers:** Germu is a drawn dog in them now. She wags, naps, catches a ball, dances and opens an umbrella. Two new scenes, a coral reef and a valley of balloons, and most of the others drawn anew. Eight show your real rain and snow, with lightning. They move twice as smoothly.
+- **New Year:** a countdown at midnight, fireworks over the screen and over the living city. One switch turns it all off.
+- **Weather:** a card says up to an hour before that rain is coming. Ask with `will it rain`.
+- **Your PC:** `why slow` names what holds it back, with a button for each. Startup apps with a switch, folders you closed by accident, what G-Notch itself takes, and a light mode for slow PCs.
+- **Dock:** windows go in and out without a white flash and come back the way they left. The list of background apps stays open while you end several, and shows which hold much memory.
+- **Phone:** lyrics that run along, timers, the heart for a song, volume and brightness.
+- **Faith:** Christian prayer times beside the Muslim ones, a card at each time, a verse for the day, the rosary, a plan to read the Bible, and a candle for someone.
+- **Little helpers:** a guitar tuner, a wheel that decides, clean links, YouTube for the ears only.
+
 #### Fixed
 
 - A click on the desktop reaches the seasons: lightning strikes there, hearts burst, one more lantern rises. Until now it only worked with a living scene behind them.
