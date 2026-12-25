@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.39
+
+#### Fixed
+
+- The card about nearly full memory names the app that really holds the most.
+
 ### v4.38
 
 #### Added
