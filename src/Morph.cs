@@ -124,6 +124,6 @@ static partial class Zoom
 partial class Season
 {
     // a window crumbled there (in pixels): some of it really falls, and settles on what is below
-    public static void Crumbs(System.Drawing.Rectangle r) { if (open != null && open.kind == 0) open.world.Crumb(r.X / Scr.K - Scr.L, r.Y / Scr.K - Scr.T, r.Width / Scr.K, r.Height / Scr.K); }
+    public static void Crumbs(System.Drawing.Rectangle r) { if (open != null) open.world.Crumb(r.X / Scr.K - Scr.L, r.Y / Scr.K - Scr.T, r.Width / Scr.K, r.Height / Scr.K); }
     internal partial class World { internal void Crumb(double x, double y, double ww, double hh) { for (int i = 0; i < 90 && all.Count < 700; i++) all.Add(new Bit { X = x + ww * r.NextDouble(), Y = y + hh * (.2 + .8 * r.NextDouble()), S = 2 + 3.5 * r.NextDouble(), U = (r.NextDouble() - .5) * 90, V = -20 + 50 * r.NextDouble(), P = r.NextDouble() * 6, Loose = true, Heavy = true }); } }
 }

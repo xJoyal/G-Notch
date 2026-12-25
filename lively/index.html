@@ -248,7 +248,7 @@ body.moving #lyric .w, body.moving #music * { transition: none !important; }   /
   #music .bar .sk { padding: .5vw 0; } #music .bar .sk > i { height: .28vw; border-radius: 1vw; background: rgba(255,255,255,.25); } #music .bar .sk em { height: 100%; width: 0; background: var(--a); border-radius: 1vw; } #music .bar .find { display: flex; align-items: center; white-space: nowrap; }
 </style>
 <video id="vid" muted playsinline autoplay></video>
-<canvas id="world"></canvas><canvas id="film"></canvas><canvas id="ascii"></canvas><canvas id="fx"></canvas>
+<canvas id="world"></canvas><canvas id="film"></canvas><canvas id="ascii"></canvas><canvas id="season" style="position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none"></canvas><canvas id="fx"></canvas>
 <div id="date"></div>
 <canvas id="glass"></canvas>
 <div id="clock"></div>
@@ -433,5 +433,6 @@ document.fonts.load('700 100px "Segoe UI Variable Display"').finally(() => { che
 </script>
 <div id="held" style="display:none;position:fixed;left:0;top:0;border:2px dashed #fff;border-radius:22px;background:rgba(255,255,255,.13);box-sizing:border-box;pointer-events:none;z-index:9"></div>
 <script src="worlds.js"></script>
+<script src="season.js"></script>
 <script src="room.js"></script>
 <script src="scene-view.js"></script>

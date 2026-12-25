@@ -104,13 +104,16 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 
 **Ice:** icicles grow under the notch, break off, shatter and grow again.
 
-**The other seasons:** press and hold.
+**The other seasons** live on the desktop, behind your icons and windows. They answer your cursor and a click on the open desktop:
 
-| Season | What your hand does |
-| --- | --- |
-| Petals, leaves, hearts | On what lies on a window, or falls over the desktop: they whirl around your cursor, let go to toss them |
-| Fireflies | On one of them over the desktop: they gather in a jar |
-| Rain | Just above a window, over the desktop: an umbrella opens. Let go and it flies away |
-| Lamps | Just above a window, over the desktop: a paper lantern, let go and it rises |
+| Season | What you see | Your cursor | A click |
+| --- | --- | --- | --- |
+| Petals, leaves | They turn in the light, lie down, and a gust lifts them again | Whirls them up | A handful more |
+| Rain | Clouds, drops near and far, now and then lightning | | Lightning strikes there |
+| Fireflies | Over a night meadow they light up as they fly | They circle it, the grass bends | A swarm |
+| Hearts | Of glass, rising | Swirls them | A burst of them |
+| Lamps | Paper lanterns rise over a row of oil lamps | Swirls them | One more lantern |
+
+Type `season leaves` or any other name to see one now, `season automatic` to go back to the calendar.
 
 Choose another one, less or more of it, or none in **Settings > Wallpaper and clock > Season**. Clicks go through it. It rests in full screen, on a low battery and while you are away.

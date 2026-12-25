@@ -44,7 +44,7 @@ static class Toss
 partial class Season
 {
     // a thrown window hit an edge there (in pixels): a puff of snow
-    public static void Bump(double x, double y, double speed) { if (open != null && open.kind == 0) open.world.Knock(x / Scr.K - Scr.L, y / Scr.K - Scr.T, speed); }
+    public static void Bump(double x, double y, double speed) { if (open != null) open.world.Knock(x / Scr.K - Scr.L, y / Scr.K - Scr.T, speed); }
     internal partial class World { internal void Knock(double x, double y, double speed) { Puff(x, y, 14 + (int)(speed / 90), 120 + speed * .08); shake = Math.Min(1, shake + speed / 7000); } }
 }
 

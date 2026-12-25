@@ -36,7 +36,7 @@ partial class Season
     }
     static void Film(string dir, string name, int[] at, bool toss, Point far)
     {
-        var o = new World(0, 1536, 864, 1, false); o.Tops(Edges(new List<Tuple<IntPtr, Rect>>(), 1536, 864)); for (int i = 0; i < 60; i++) o.Step(.016, far); if (toss) o.Throw(1500, -1150, 6); int s = 0; foreach (int stop in at) { for (; s < stop; s++) o.Step(.016, far); using (var f = new Flurry(new System.Drawing.Rectangle(0, 0, 1536, 864))) { o.Fall(f, 1); var b = System.Windows.Media.Imaging.BitmapSource.Create(1536, 864, 96, 96, PixelFormats.Pbgra32, null, f.Page, 1536 * 4); var e = new System.Windows.Media.Imaging.PngBitmapEncoder(); e.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(b)); using (var to = System.IO.File.Create(System.IO.Path.Combine(dir, name + "-" + stop + ".png"))) e.Save(to); } }
+        var o = new World(1536, 864, 1, false); o.Tops(Edges(new List<Tuple<IntPtr, Rect>>(), 1536, 864)); for (int i = 0; i < 60; i++) o.Step(.016, far); if (toss) o.Throw(1500, -1150, 6); int s = 0; foreach (int stop in at) { for (; s < stop; s++) o.Step(.016, far); using (var f = new Flurry(new System.Drawing.Rectangle(0, 0, 1536, 864))) { o.Fall(f, 1); var b = System.Windows.Media.Imaging.BitmapSource.Create(1536, 864, 96, 96, PixelFormats.Pbgra32, null, f.Page, 1536 * 4); var e = new System.Windows.Media.Imaging.PngBitmapEncoder(); e.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(b)); using (var to = System.IO.File.Create(System.IO.Path.Combine(dir, name + "-" + stop + ".png"))) e.Save(to); } }
     }
     internal static void TossTree() { if (open != null) open.world.Toss(); }
     static IEnumerable<Orders.Order> SayTree(string q)

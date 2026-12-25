@@ -10,9 +10,8 @@ using System.Windows.Threading;
 // Christmas in the snow: Santa's sleigh that drops presents on your windows, a tree you decorate yourself, and icicles under the notch.
 partial class Season
 {
-    public static void Santa() { if (open == null || open.kind != 0) { Osd.Show("\uE9CA", "Santa comes when it snows", -1); return; } open.world.Fetch(); }
-    internal static void Storm() { if (open != null && open.kind == 2) open.world.Strike(open.Width * .6); }   // for a test
-    public static void Tree() { bool on = !World.TreeOn; Settings.Set("season.tree", on); if (on && (open == null || open.kind != 0)) Osd.Show("\uE9CA", "The tree stands in the snow season", -1); }
+    public static void Santa() { if (open == null) { Osd.Show("\uE9CA", "Santa comes when it snows", -1); return; } open.world.Fetch(); }
+    public static void Tree() { bool on = !World.TreeOn; Settings.Set("season.tree", on); if (on && open == null) Osd.Show("\uE9CA", "The tree stands in the snow season", -1); }
     static IEnumerable<Orders.Order> SayFestive(string q)
     {
         if (Regex.IsMatch(q, "^(santa|sleigh|ho ho ho|merry christmas|merry xmas)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Emoji = 0x1F385, Text = "Send Santa over", Kind = "He drops a present on one of your windows", Act = Santa };

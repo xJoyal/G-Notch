@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.58
+
+#### Changed
+
+- **The other seasons, drawn anew, and on the desktop.** Petals, rain, fireflies, leaves, hearts and lamps now lie on the wallpaper, behind your icons and every window; only snow still settles on your windows. Petals and leaves turn in the light, lie down and are lifted by gusts; rain falls near and far under clouds with lightning; fireflies light the meadow below them; hearts are glass; paper lanterns rise over oil lamps. They follow your cursor, and a click on the desktop answers. Type `season leaves` to see one.
+
+#### Added
+
+- **Germu has an umbrella.** When it rains in the anime sky, by the night sea or below Fuji, and always in the rainy city, it springs open over her, sways in the wind and folds away when it is dry.
+
 ### v4.57
 
 #### Fixed
