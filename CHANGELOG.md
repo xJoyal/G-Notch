@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.80
+
+#### Faster
+
+- **The song worlds cost the graphics chip less.** They move like a cartoon, so they are drawn as often as they change and no more, on the record and behind the words of Cascade.
+
 ### v4.79
 
 #### New
