@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.1
+
+#### Better
+
+- **The scene listens better.** For songs without a known genre, G-Notch now goes by how much the sound jumps, how clear and fast the beat is, and the balance of bass and highs. Before, a quiet piano and a loud concert sounded the same to it.
+
 ### v5.0
 
 #### Faster

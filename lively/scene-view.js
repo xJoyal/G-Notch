@@ -351,7 +351,7 @@ function detector() {
       lo[i] = lo[i] === undefined ? v : Math.min(v, lo[i] + 0.002); hi[i] = hi[i] === undefined ? v : Math.max(v, hi[i] - 0.002);
       return Math.pow(Math.max(0, Math.min(1, (v - lo[i]) / Math.max(0.15, hi[i] - lo[i]))), 1.6);
     });
-    return { hit, level };
+    return { hit, level, sure, period };
   };
 }
 // self-check (runs once): it finds 95 and 128 beats a minute and lands within 45 ms of them
@@ -370,7 +370,7 @@ function listen(url) {
   feed = new EventSource(url);   // reconnects by itself
   feed.onmessage = e => {
     bandsAt = performance.now();
-    const r = detect(JSON.parse(e.data).map(v => v / 99), bandsAt);
+    const raw = JSON.parse(e.data).map(v => v / 99), r = detect(raw, bandsAt); if (ear) hear(raw, r);
     bands = r.level;
     if (r.hit) hitBeat(r.hit, bandsAt);
   };
@@ -475,13 +475,14 @@ function planetFrame(t, b) { const p = songPos(), n = fresh(p); if (n) { germuPl
 let planetArt = '';
 // Which scene fits the song: the app tells it (its genre), otherwise nine seconds of listening do, otherwise a world is put together by chance
 let ear = null, kindWas = '';
+function hear(raw, r) { const m = (a, z) => { let q = 0; for (let i = a; i < z; i++) q += raw[i]; return q / (z - a); }; if (ear.last) for (let i = 0; i < 20; i++) ear.punch += Math.max(0, raw[i] - ear.last[i]); ear.last = raw; ear.n++; ear.low += m(0, 4); ear.mid += m(5, 12); ear.high += m(14, 20); ear.bpm = r.period ? 60000 / r.period : 0; ear.sure = r.sure; }
 function fitting(p, t, b) {
-  if (fresh(p)) { ear = scene.worlds && scene.kinds && music.on ? { from: t, was: t, secs: 0, low: 0, high: 0, all: 0, hits: [], up: false } : null; germuLetters.grow(ear ? 0 : scene.worlds ? lot() : 0); }
+  if (fresh(p)) { ear = scene.worlds && scene.kinds && music.on ? { from: t, was: t, secs: 0, n: 0, punch: 0, low: 0, mid: 0, high: 0, bpm: 0, sure: 0, last: null } : null; germuLetters.grow(ear ? 0 : scene.worlds ? lot() : 0); }
   const kind = music.kind || '', other = kind !== kindWas; kindWas = kind; if (!ear && other && scene.kinds && music.on && germuGenres[kind]) germuLetters.grow([kind, lot()]);   // another scene was chosen in the settings
   if (!ear) return; const grow = k => { ear = null; germuLetters.grow(k ? [k, lot()] : lot()); }; if (germuGenres[kind]) return grow(kind);
   const dt = Math.min(200, t - ear.was) / 1000; ear.was = t; if (!music.on) { ear = null; return; } if (!music.playing) { ear.from += dt * 1000; return; }
   if (!liveAudio(t)) { if (t - ear.from > 6000) grow(kind === 'pop' ? 'drive' : ''); return; }
-  const mean = (a, z) => { let q = 0; for (let i = a; i < z; i++) q += band(t, i); return q / (z - a); }; ear.secs += dt; ear.low += mean(0, 4) * dt; ear.high += mean(13, 20) * dt; ear.all += mean(0, 20) * dt; if (b > .5 && !ear.up) ear.hits.push(t); ear.up = b > .25 && (ear.up || b > .5);
+  ear.secs += dt;
   if (ear.secs > 9) grow(germuGenres.ear(ear, kind));
 }
 // "new world": another one now, with or without a song. Answers whether there was anything to grow

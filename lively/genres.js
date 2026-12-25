@@ -19,13 +19,15 @@ window.germuGenres = (() => {
     for (const x of [.052, -.052]) for (const z of [.038, -.038]) p('drum', x, .030, z, .034, .014, .034, hex('0d0b12'), { rx: 1.5708 });
     for (const z of [.026, -.026]) { p('ball', .087, .050, z, .016, .014, .016, hex('fff3c4'), { light: 1 }); p('ball', -.086, .054, z, .012, .012, .020, hex('ff2f55'), { light: 1 }); p('cone', .205, .028, z * 1.25, .070, .220, .012, hex('ffd98a'), { rz: -1.5708, light: 1 }); }
   }
-  // what nine seconds of the song sound like. o: secs, low, high and all as sums over that time, hits: when the beats came (ms). kind: 'pop' when only that is known
+  // What nine seconds of the song sound like. o: n looks at the sound, and summed over them: punch (how far the bands jumped up), low, mid, high (0..1 each, in decibels);
+  // then bpm and sure (how clear the beat is, above 1.6 it is). Holds down to about a third of the player's volume; below that it says that it can't tell. kind: 'pop' when only that is known
   function ear(o, kind) {
-    const n = o.secs || 1, low = o.low / n, high = o.high / n, all = o.all / n, gaps = o.hits.slice(1).map((t, i) => t - o.hits[i]).sort((a, b) => a - b), gap = gaps.length > 5 ? gaps[gaps.length >> 1] : 0; let bpm = gap ? 60000 / gap : 0; while (bpm && bpm < 70) bpm *= 2; while (bpm > 180) bpm /= 2;
-    const even = gap ? gaps.filter(g => Math.abs(g - gap) < gap * .15).length / gaps.length : 0;
-    if (all < .10) return bpm && even > .5 ? 'cafe' : 'opera'; if (even > .6 && bpm >= 116 && bpm <= 150 && low > all * 1.15) return 'club'; if (kind === 'pop') return bpm && bpm < 92 ? 'love' : 'drive';
-    if (even > .45 && bpm >= 70 && bpm < 112 && low > all * 1.35) return 'street'; if (all > .42 && high > all * .7) return 'stage'; return '';
+    if (o.n < 60) return kind === 'pop' ? 'drive' : ''; const punch = o.punch / o.n, low = o.low / o.n, mid = o.mid / o.n, high = o.high / o.n, bpm = o.bpm > 150 ? o.bpm / 2 : o.bpm, clear = o.sure > 1.6;
+    if (punch > .6 && o.sure > 1.8 && bpm >= 114 && low > mid - .08) return 'club'; if (punch < .45) return low + mid + high < .48 ? (kind === 'pop' ? 'drive' : '') : kind === 'pop' ? 'love' : clear ? 'cafe' : 'opera'; if (kind === 'pop') return 'drive';
+    if (punch > .6 && clear && bpm >= 65 && bpm < 112 && low > mid - .02) return 'street'; return high > mid + .03 ? 'stage' : '';
   }
+  // self-check: a club, a street, a quiet piano, a concert, and a player that is almost silent
+  { const o = (punch, sure, bpm, low, mid, high) => ({ n: 100, punch: punch * 100, sure, bpm, low: low * 100, mid: mid * 100, high: high * 100 }), got = [o(.75, 2.6, 124, .47, .5, .3), o(.7, 2, 90, .5, .45, .3), o(.3, 1.2, 80, .3, .5, .3), o(.5, 1.5, 140, .4, .5, .56), o(.3, 1.2, 80, .1, .1, .05)].map(x => ear(x)).join(); if (got !== 'club,street,opera,stage,') console.error('germu: genre self-check failed ' + got); }
   const NAMES = {
     // the long way home: a city at night round one spiral road, the car on it, one lit house in the middle
     drive(g) {
