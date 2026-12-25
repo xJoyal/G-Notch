@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.82
+
+#### Faster
+
+- **Cascade with a world costs less.** A wallpaper in letters behind it is drawn half as often while the world stands in front.
+
 ### v4.81
 
 #### New since the last download, v3.89
