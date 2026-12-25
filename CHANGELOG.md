@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.31
+
+#### Added
+
+- **Your weather outside the living train.** When it rains where you are, rain streaks past the windows and drops run along the glass; when it snows, flakes fly by, and clouds turn sky and sea grey.
+
 ### v4.30
 
 #### Fixed
