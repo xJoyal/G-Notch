@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.42
+
+#### Changed
+
+- The city in the rain is drawn up to a fifth faster, the koi pond a tenth, and both look the same.
+
 ### v4.41
 
 #### Fixed
