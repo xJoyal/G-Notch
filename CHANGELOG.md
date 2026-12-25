@@ -8,7 +8,7 @@ All changes to G-Notch, newest first, grouped by date.
 
 #### Changed
 
-- The firefly forest, the heaviest of the living scenes, is drawn over 40% faster and looks the same. It can stay sharper on a small graphics chip.
+- The firefly forest, the heaviest of the living scenes, is drawn over 40% faster and looks the same.
 
 ### v4.32
 
