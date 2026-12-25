@@ -10,7 +10,7 @@ static class TitleCard
 {
     class Letter { public Flurry.Sprite Pic, Halo; public double X, Y, FX, FY, Turn, Wait, U, V; } class Mote { public double X, Y, U, V, Age, Life, S; public int C; } static bool on; static readonly Random r = new Random();
     public static void Start() { Microsoft.Win32.SystemEvents.SessionSwitch += (s, e) => { if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) App.UI.BeginInvoke(new Action(Unlocked)); }; string song = null; Media.Changed += () => { string now = Media.Title; if (now == song) return; bool first = song == null; song = now; if (!first && Settings.Bool("title.song", false) && Media.Playing && !string.IsNullOrEmpty(now)) App.UI.BeginInvoke(new Action(() => Show(now, Media.Artist, true))); }; }
-    static void Unlocked() { string day = DateTime.Today.ToString("yyyy-MM-dd"); if (!Settings.Enabled || !Settings.Bool("title.hello", true) || Settings.Get("title.last", "") == day) return; Settings.Set("title.last", day); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) }; t.Tick += (s, e) => { t.Stop(); Hello(); }; t.Start(); }
+    static void Unlocked() { string day = DateTime.Today.ToString("yyyy-MM-dd"); if (!Settings.Enabled || !Settings.Bool("title.hello", true) || Settings.Get("title.last", "") == day) return; Settings.Set("title.last", day); var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) }; t.Tick += (s, e) => { t.Stop(); Hello(); }; t.Start(); }
     // days that move and can't be worked out here: only the years on which the calendars agree. Holi: 2027 is given as the 22nd or the 23rd, so both
     static readonly DateTime[] holi = { new DateTime(2027, 3, 22), new DateTime(2027, 3, 23), new DateTime(2028, 3, 11), new DateTime(2029, 3, 1), new DateTime(2030, 3, 20) }, onam = { new DateTime(2027, 9, 12), new DateTime(2029, 8, 22) };
     internal static DateTime Easter(int y) { int a = y % 19, b = y / 100, c = y % 100, h = (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30, l = (32 + 2 * (b % 4) + 2 * (c / 4) - h - c % 4) % 7, m = (a + 11 * h + 22 * l) / 451, n = h + l - 7 * m + 114; return new DateTime(y, n / 31, n % 31 + 1); }
@@ -28,7 +28,7 @@ static class TitleCard
     public static void Hello()
     {
         var feast = Now_; Show(feast != null ? feast.Item1 : Greet(DateTime.Now), DateTime.Now.ToString("dddd, d MMMM", new System.Globalization.CultureInfo("en-US")), false);
-        if (feast == null || !on) return; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3.4) }; t.Tick += (s, e) => { t.Stop(); EmojiRain.Start(feast.Item2); }; t.Start();
+        if (feast == null || !on) return; var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.4) }; t.Tick += (s, e) => { t.Stop(); EmojiRain.Start(feast.Item2); }; t.Start();
     }
     // where a letter is at t: 0 far out, 1 in its place. A little too far, then back
     internal static double In(double t) { if (t <= 0) return 0; if (t >= 1) return 1; double u = 1 - t; return 1 - u * u * u * (1 - 2.6 * t * u); }

@@ -81,7 +81,7 @@ class SpeedDial : FrameworkElement
 
 class SpeedPanel : DropPanel
 {
-    SpeedTest test; readonly SpeedDial dial = new SpeedDial(); readonly System.Windows.Threading.DispatcherTimer look = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) }; readonly TextBlock big = UI.Text("0", 34, UI.White, FontWeights.Light), what = UI.Text("", 12.5, UI.Grey, FontWeights.SemiBold), last = UI.Text("", 11.5, UI.Grey, FontWeights.Normal); readonly TextBlock[] cells = new TextBlock[3]; readonly Border again;
+    SpeedTest test; readonly SpeedDial dial = new SpeedDial(); readonly DispatcherTimer look = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) }; readonly TextBlock big = UI.Text("0", 34, UI.White, FontWeights.Light), what = UI.Text("", 12.5, UI.Grey, FontWeights.SemiBold), last = UI.Text("", 11.5, UI.Grey, FontWeights.Normal); readonly TextBlock[] cells = new TextBlock[3]; readonly Border again;
     public SpeedPanel(bool start) : base(340)
     {
         Title = "Speed test"; Body.Children.Add(Kit.Title("Speed test")); dial.HorizontalAlignment = HorizontalAlignment.Center; big.HorizontalAlignment = what.HorizontalAlignment = HorizontalAlignment.Center; big.VerticalAlignment = VerticalAlignment.Bottom; Body.Children.Add(new Grid { Children = { dial, big } }); what.Margin = new Thickness(0, 0, 0, 12); Body.Children.Add(what);
@@ -105,7 +105,7 @@ class SpeedPanel : DropPanel
 // Says when the internet goes and comes back, and when a VPN connects. Waits three seconds first, as a change of network looks like a loss for a moment.
 static class NetWatch
 {
-    static bool? online; static string vpn; static readonly System.Windows.Threading.DispatcherTimer rest = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+    static bool? online; static string vpn; static readonly DispatcherTimer rest = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
     public static void Start() { rest.Tick += (s, e) => { rest.Stop(); Look(); }; NetworkChange.NetworkAddressChanged += (s, e) => App.UI.BeginInvoke(new Action(() => { rest.Stop(); rest.Start(); })); Look(); }
     internal static bool IsVpn(string name, string about, NetworkInterfaceType kind) { return kind == NetworkInterfaceType.Ppp || Regex.IsMatch(name + " " + about, @"\bvpn\b|wireguard|wintun|openvpn|\btap-|proton|nordlynx|mullvad|tailscale|zerotier|anyconnect|fortinet|globalprotect|cloudflare warp", RegexOptions.IgnoreCase); }
     static async void Look()

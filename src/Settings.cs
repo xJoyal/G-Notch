@@ -54,7 +54,7 @@ static class Settings
     // For lists that are kept in memory: got hears the lines, and late is true if that took a while; what was added meanwhile then still has to be saved.
     public static void Load(string file, Action<string[], bool> got, bool late = false)
     {
-        string[] l; try { l = Lines(file); } catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; App.Log("busy: " + e.Message); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) }; t.Tick += (s, x) => { t.Stop(); Load(file, got, true); }; t.Start(); return; }
+        string[] l; try { l = Lines(file); } catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; App.Log("busy: " + e.Message); var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) }; t.Tick += (s, x) => { t.Stop(); Load(file, got, true); }; t.Start(); return; }
         got(l, late);
     }
 

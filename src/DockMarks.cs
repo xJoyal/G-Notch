@@ -106,7 +106,7 @@ partial class DockBar
     static PopMenu EndMenu(double cx, double top, string name, Action end) { return new PopMenu(cx, top).Header("End " + name + "?").Note(name + " is not responding. Ending it closes it at once, and unsaved work in it is lost.").Item("\uE711", "End task", end).Item("\uE73E", "Keep waiting", () => { }); }
 
     // ---- menu and mouse ----
-    readonly System.Windows.Threading.DispatcherTimer rested = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; Item over;
+    readonly DispatcherTimer rested = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; Item over;
     void Ready(Item it) { if (it.Exe != null && !string.Equals(it.Exe, SelfExe, StringComparison.OrdinalIgnoreCase)) JumpList.Prepare(it.Id, it.Lnk, () => WindowsOf(it).FirstOrDefault()); }
     void Mouse_(Item it)
     {

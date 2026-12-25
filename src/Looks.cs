@@ -82,7 +82,7 @@ static class Looks
 
     // ---- one by day, another in the evening ----
     static string part = "";
-    public static void Start() { part = Part(DateTime.Now); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) }; t.Tick += (s, e) => Turn(DateTime.Now); t.Start(); if (Settings.Get("looks.part", "") != part) { part = ""; Turn(DateTime.Now); } }
+    public static void Start() { part = Part(DateTime.Now); var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) }; t.Tick += (s, e) => Turn(DateTime.Now); t.Start(); if (Settings.Get("looks.part", "") != part) { part = ""; Turn(DateTime.Now); } }
     internal static string Part(DateTime n) { return n.Hour >= 7 && n.Hour < 18 ? "day" : "evening"; }
     static Look Called(string name) { return name == "" ? null : Mine.Concat(Ready).FirstOrDefault(l => l.Name == name); }
     // only when the day turns: what you change in between stays until then

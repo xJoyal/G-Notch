@@ -89,7 +89,7 @@ class SpacePanel : DropPanel
     void Tell(SpaceNode n) { says.Text = n.Name + "   " + Space.Says(n.Size); more.Text = n.Folder ? n.Files.ToString("#,0") + (n.Files == 1 ? " file" : " files") + (now != null && n != now && now.Size > 0 ? ", " + Math.Round(100.0 * n.Size / now.Size) + "%" : "") : now != null && now.Size > 0 ? Math.Round(100.0 * n.Size / now.Size) + "%" : ""; }
     internal async void Look(string path)
     {
-        if (stop != null) stop.Cancel(); var mine = stop = new CancellationTokenSource(); ways.Children.Clear(); seen = 0; now = null; says.Text = "Looking\u2026"; more.Text = ""; var tick = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; tick.Tick += (s, e) => { says.Text = Space.Says(Interlocked.Read(ref seen)) + " so far"; more.Text = MyKeys.Short(at); }; tick.Start();
+        if (stop != null) stop.Cancel(); var mine = stop = new CancellationTokenSource(); ways.Children.Clear(); seen = 0; now = null; says.Text = "Looking\u2026"; more.Text = ""; var tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; tick.Tick += (s, e) => { says.Text = Space.Says(Interlocked.Read(ref seen)) + " so far"; more.Text = MyKeys.Short(at); }; tick.Start();
         SpaceNode n = null; try { n = await Task.Run(() => Space.Scan(path, mine.Token, (b, p) => { Interlocked.Exchange(ref seen, b); at = p; })); } catch (Exception e) { App.Log("space: " + e.Message); } tick.Stop(); if (mine.IsCancellationRequested) return; if (n == null || n.Size == 0) { says.Text = "Nothing to see here"; more.Text = ""; return; } now = n; Paint(false);
     }
     void Paint(bool up)

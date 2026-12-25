@@ -16,7 +16,7 @@ static class WhenDone
         public bool Hear(double cores, bool there) { if (!there) return true; most = Math.Max(cores, most * .995); calm = Worked && cores < Math.Max(.1, most * .12) ? calm + 1 : 0; return calm >= 5; }
     }
     class Job { public string Exe, Name; public DateTime From; public readonly Ear Ear = new Ear(); }
-    static readonly List<Job> jobs = new List<Job>(); static readonly DispatcherTimer look = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; static List<BgApps.Proc> was; static DateTime at; static bool busy;
+    static readonly List<Job> jobs = new List<Job>(); static readonly DispatcherTimer look = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; static List<BgApps.Proc> was; static DateTime at; static bool busy; static readonly List<Action> back = new List<Action>();   // told while you were away: once more when you are back
     static WhenDone() { look.Tick += (s, e) => Look(); }
     static int Me { get { using (var self = System.Diagnostics.Process.GetCurrentProcess()) return self.SessionId; } }
     static string Took(DateTime from) { int m = (int)Math.Round((DateTime.UtcNow - from).TotalMinutes); return m < 1 ? "less than a minute" : m == 1 ? "a minute" : m < 120 ? m + " minutes" : m / 60 + " hours"; }
@@ -26,15 +26,15 @@ static class WhenDone
         if (jobs.Any(j => j.Exe == exe)) { Osd.Show("\uE823", "Already waiting for " + name, -1); return; }
         jobs.Add(new Job { Exe = exe, Name = name, From = DateTime.UtcNow }); if (!look.IsEnabled) { was = null; look.Start(); } ScriptShow.Heard(new ScriptShow.Item { Name = name, Text = "At work" }); Osd.Show("\uE823", "I'll tell you when " + name + " is done", -1);
     }
-    static void Stop() { foreach (var j in jobs) ScriptShow.Drop(j.Name); jobs.Clear(); look.Stop(); Osd.Show("\uE711", "Not waiting any more", -1); }
+    static void Stop() { foreach (var j in jobs) ScriptShow.Drop(j.Name); jobs.Clear(); back.Clear(); look.Stop(); Osd.Show("\uE711", "Not waiting any more", -1); }
     static void Look()
     {
+        if (back.Count > 0 && Native.IdleSeconds() < 3) { foreach (var b in back.ToList()) b(); back.Clear(); } if (jobs.Count == 0) { if (back.Count == 0) look.Stop(); return; }
         if (busy) return; if (!Settings.Enabled) { jobs.Clear(); look.Stop(); return; } busy = true; var before = was; var since = at; int me = Me;
         Task.Run(() => { var now = BgApps.Proc.All(); var t = DateTime.UtcNow; var apps = before == null ? null : SlowPanel.Apps(before, now, (t - since).TotalSeconds, me, t); was = now; at = t; return apps; }).ContinueWith(r => App.UI.BeginInvoke(new Action(() =>
         {
             busy = false; if (r.Exception != null) { App.Log("when done: " + r.Exception.GetBaseException().Message); return; } if (r.Result == null) return;
-            foreach (var j in jobs.ToList()) { var a = r.Result.FirstOrDefault(x => x.Exe == j.Exe); if (j.Ear.Hear(a == null ? 0 : a.Now, a != null)) { jobs.Remove(j); ScriptShow.Drop(j.Name); Tell(j.Exe, j.Name, Took(j.From), a == null); } else if (ScriptShow.Now.Any(x => x.Name == j.Name && DateTime.Now - x.Heard > TimeSpan.FromSeconds(55))) ScriptShow.Heard(new ScriptShow.Item { Name = j.Name, Text = "At work for " + Took(j.From) }); }
-            if (jobs.Count == 0) look.Stop();
+            foreach (var j in jobs.ToList()) { var a = r.Result.FirstOrDefault(x => x.Exe == j.Exe); if (j.Ear.Hear(a == null ? 0 : a.Now, a != null)) { jobs.Remove(j); ScriptShow.Drop(j.Name); string exe = j.Exe, name = j.Name, took = Took(j.From); bool closed = a == null; Tell(exe, name, took, closed); if (Native.IdleSeconds() > 20) back.Add(() => Tell(exe, name, took, closed)); } else if (ScriptShow.Now.Any(x => x.Name == j.Name && DateTime.Now - x.Heard > TimeSpan.FromSeconds(55))) ScriptShow.Heard(new ScriptShow.Item { Name = j.Name, Text = "At work for " + Took(j.From) }); }
         })));
     }
     internal static void Tell(string exe, string name, string took, bool closed)

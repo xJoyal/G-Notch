@@ -8,8 +8,8 @@ using System.Threading;
 // "reopen": the folders you closed last, windows and tabs of File Explorer. Kept in memory only, gone when G-Notch ends.
 static class Reopen
 {
-    const int Most = 8; static readonly List<string> closed = new List<string>(); static List<string> before = new List<string>(); static bool looking; static System.Windows.Threading.DispatcherTimer clock;
-    public static void Start() { clock = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(4) }; clock.Tick += (s, e) => Look(); clock.Start(); }
+    const int Most = 8; static readonly List<string> closed = new List<string>(); static List<string> before = new List<string>(); static bool looking; static DispatcherTimer clock;
+    public static void Start() { clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) }; clock.Tick += (s, e) => Look(); clock.Start(); }
     // fewer than before: those that are missing were closed. As many as before: you only went to another folder
     internal static List<string> Gone(List<string> before, List<string> now) { if (now.Count >= before.Count) return new List<string>(); var left = now.ToList(); return before.Where(b => !left.Remove(b)).ToList(); }
     internal static void Add(List<string> to, IEnumerable<string> paths) { foreach (string p in paths) { to.RemoveAll(x => string.Equals(x, p, StringComparison.OrdinalIgnoreCase)); to.Insert(0, p); } if (to.Count > Most) to.RemoveRange(Most, to.Count - Most); }

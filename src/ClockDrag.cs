@@ -257,7 +257,7 @@ static class ClockDrag
     }
 
     // Ctrl + scroll: each notch shows at once; saved 0.6 s after the last one
-    static readonly System.Windows.Threading.DispatcherTimer settle = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
+    static readonly DispatcherTimer settle = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
     static string resized;
     static void Resize(string p, double f)
     {

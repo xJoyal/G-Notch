@@ -31,7 +31,7 @@ static class Theme
 
     // ---- trying a colour: the notch, dock and desktop show it at once, nothing is saved ----
     // null goes back to the colour you had. The drawn icons (dock, tray, Germu herself) follow when the cursor rests.
-    static string trial; static WColor before; static System.Windows.Threading.DispatcherTimer rested;
+    static string trial; static WColor before; static DispatcherTimer rested;
     public static bool Trying { get { return trial != null; } }
     public static void Try(string hex)
     {
@@ -41,7 +41,7 @@ static class Theme
         Accent = hex == null ? before : (WColor)System.Windows.Media.ColorConverter.ConvertFromString(hex);
         UI.Retint();
         Desk.Latest("ink", string.Format("window.germuInk&&germuInk('{0}','#{1:X2}{2:X2}{3:X2}')", DeskInk(), Accent.R, Accent.G, Accent.B));
-        if (rested == null) { rested = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; rested.Tick += (s, e) => { rested.Stop(); if (Changed != null) Changed(); }; }
+        if (rested == null) { rested = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; rested.Tick += (s, e) => { rested.Stop(); if (Changed != null) Changed(); }; }
         rested.Stop(); rested.Start();
     }
     // Keep a colour ("" = automatic): saved, and the Windows accent and shortcuts follow.

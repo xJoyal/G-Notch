@@ -245,14 +245,14 @@ static partial class Zoom
     static void End(IntPtr w, Action bring)
     {
         if (bring != null) bring();   // the real window appears where the picture ended
-        var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(bring != null ? 200 : 0) /* restore: the picture covers the app while it repaints */ };
+        var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(bring != null ? 200 : 0) /* restore: the picture covers the app while it repaints */ };
         t.Tick += (s, e) =>
         {
             t.Stop();
             if (thumb != IntPtr.Zero) DwmUnregisterThumbnail(thumb); thumb = IntPtr.Zero;
             HideOverlay();
             busy = false;
-            var back = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+            var back = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
             back.Tick += (s2, e2) => { back.Stop(); Transitions(w, true); };   // Windows' own animation back for the title-bar buttons
             back.Start();
         };

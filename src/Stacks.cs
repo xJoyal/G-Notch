@@ -42,7 +42,7 @@ abstract class DockPop : DropPanel
             var t = TimeSpan.FromMilliseconds(200); var at = TimeSpan.FromMilliseconds(wait); var ease = new CubicEase { EasingMode = EasingMode.EaseIn };
             foreach (var d in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty }) size.BeginAnimation(d, new DoubleAnimation(.3, t) { BeginTime = at, EasingFunction = ease });
             BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(110)) { BeginTime = at + TimeSpan.FromMilliseconds(90) });
-            var end = new System.Windows.Threading.DispatcherTimer { Interval = at + t }; end.Tick += (a, b) => { end.Stop(); gone = true; Close(); }; end.Start();
+            var end = new DispatcherTimer { Interval = at + t }; end.Tick += (a, b) => { end.Stop(); gone = true; Close(); }; end.Start();
         };
     }
     // the point of the panel nearest to what was clicked in the dock
@@ -103,10 +103,10 @@ abstract class DockPop : DropPanel
         t.MouseEnter += (s, e) => grow(1.16); t.MouseLeave += (s, e) => grow(1); return t;
     }
     // where the next menu goes: at the cursor, inside the screen. The panel stays open behind it and after it, also when a folder comes to the front: from then on it is a click outside that closes it, not the lost keyboard
-    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern short GetAsyncKeyState(int key); System.Windows.Threading.DispatcherTimer away; DateTime quiet;
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern short GetAsyncKeyState(int key); DispatcherTimer away; DateTime quiet;
     protected PopMenu MenuHere()
     {
-        double k = Scr.K; var p = System.Windows.Forms.Control.MousePosition; Hold = true; if (away == null) { away = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) }; away.Tick += (s, e) => { if (Pressed() && (DateTime.UtcNow - quiet).TotalMilliseconds > 250) { var c = System.Windows.Forms.Control.MousePosition; if (!Over(new Point(c.X / Scr.K, c.Y / Scr.K))) Leave(); } }; Closed += (s, e) => away.Stop(); Pressed(); away.Start(); }
+        double k = Scr.K; var p = System.Windows.Forms.Control.MousePosition; Hold = true; if (away == null) { away = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) }; away.Tick += (s, e) => { if (Pressed() && (DateTime.UtcNow - quiet).TotalMilliseconds > 250) { var c = System.Windows.Forms.Control.MousePosition; if (!Over(new Point(c.X / Scr.K, c.Y / Scr.K))) Leave(); } }; Closed += (s, e) => away.Stop(); Pressed(); away.Start(); }
         var m = new PopMenu(p.X / k, p.Y / k + 4) { Owner = this }; m.Closed += (s, e) => quiet = DateTime.UtcNow; return m;   // the tap that chose something in the menu is not a click outside
     }
     static bool Pressed() { bool any = false; foreach (int b in new[] { 1, 2, 4 }) any |= GetAsyncKeyState(b) != 0; return any; }   // now, or since the last look

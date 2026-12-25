@@ -569,7 +569,7 @@ partial class DockBar : Window
     public static void Bring(IntPtr w)
     {
         if (Native.IsIconic(w)) Native.Restore(w); Native.Front(w); Native.Lift(w);
-        var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         t.Tick += (s, e) => { t.Stop(); if (Native.IsIconic(w)) Native.SwitchToThisWindow(w, true); else if (Native.GetForegroundWindow() != w && !Native.InSight(w)) { Native.Front(w); Native.Lift(w); } };
         t.Start();
     }

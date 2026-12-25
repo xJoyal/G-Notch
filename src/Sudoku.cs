@@ -36,7 +36,7 @@ static class Sudoku
 
 class SudokuPanel : DropPanel
 {
-    readonly Board board; readonly WrapPanel ways = new WrapPanel(); readonly TextBlock clock = UI.Text("", 13, UI.Grey, FontWeights.SemiBold), says = UI.Text("", 12.5, UI.Grey, FontWeights.Normal); readonly Border notes; readonly List<Border> pads = new List<Border>(); readonly System.Windows.Threading.DispatcherTimer t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+    readonly Board board; readonly WrapPanel ways = new WrapPanel(); readonly TextBlock clock = UI.Text("", 13, UI.Grey, FontWeights.SemiBold), says = UI.Text("", 12.5, UI.Grey, FontWeights.Normal); readonly Border notes; readonly List<Border> pads = new List<Border>(); readonly DispatcherTimer t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
     Sudoku.Game g; bool pencil, busy; readonly Stack<int[]> back = new Stack<int[]>();   // cell, number and notes before
     public SudokuPanel() : base(450)
     {

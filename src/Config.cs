@@ -163,7 +163,7 @@ class ConfigWindow : Window
         var up = new TranslateTransform(); var face = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 7, 14, 7), RenderTransform = up, Children = { icon, says } };
         var size = new ScaleTransform(0, 1); var fill = new Border { Background = Skin.OnPick, Opacity = .2, RenderTransform = size }; var box = new Grid { ClipToBounds = true, Children = { fill, face } }; box.SizeChanged += (s, e) => box.Clip = new RectangleGeometry(new Rect(0, 0, box.ActualWidth, box.ActualHeight), 10, 10);
         var b = Set.Press(box, 10, () => { if (!Scene.Fetching) Scene.NextVideo(); }, null); b.Background = Skin.Pick; b.Margin = new Thickness(0, 0, 8, 0); b.Width = 180; string was = null;
-        var rest = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        var rest = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
         Action show = () =>
         {
             string st = Scene.Step; if (st == "" && Scene.Fetching) st = "look"; bool busy = st == "look" || st == "load" || st == "check", end = st == "set" || st == "none" || st == "fail"; rest.Stop(); if (end) rest.Start();

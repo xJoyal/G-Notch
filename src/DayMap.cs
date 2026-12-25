@@ -66,7 +66,7 @@ class DayMapView : Grid
 
 class DayMapPanel : DropPanel
 {
-    readonly DayMapView map = new DayMapView(690, true); readonly TextBlock says = UI.Text("", 12.5, UI.Grey, FontWeights.SemiBold); double off, v, to, from, shown = 1e9; bool held; readonly SpringRun run; readonly System.Windows.Threading.DispatcherTimer t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };   // off: hours away from now
+    readonly DayMapView map = new DayMapView(690, true); readonly TextBlock says = UI.Text("", 12.5, UI.Grey, FontWeights.SemiBold); double off, v, to, from, shown = 1e9; bool held; readonly SpringRun run; readonly DispatcherTimer t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };   // off: hours away from now
     public DayMapPanel() : base(738)
     {
         Title = "Day and night"; var head = new DockPanel { Margin = new Thickness(0, 0, 0, 10) }; var clocks = Kit.Pill("Your cities", () => { Close(); ConfigWindow.OpenPage("World clock"); }); DockPanel.SetDock(clocks, Dock.Right); head.Children.Add(clocks); head.Children.Add(Kit.Title(Title)); Body.Children.Add(head); Body.Children.Add(map); says.Margin = new Thickness(4, 11, 0, 0); Body.Children.Add(says); map.Cursor = Cursors.SizeWE;

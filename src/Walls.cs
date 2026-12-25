@@ -75,7 +75,7 @@ static class Walls
         }
         finally { looking = false; }
     }
-    public static void Start() { var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(2) }; t.Tick += async (s, e) => { t.Interval = TimeSpan.FromMinutes(30); await Daily(); }; t.Start(); }
+    public static void Start() { var t = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) }; t.Tick += async (s, e) => { t.Interval = TimeSpan.FromMinutes(30); await Daily(); }; t.Start(); }
 
     // the last six moving ones stay, so going back to one is quick
     static void Tidy(string now) { try { foreach (var f in new DirectoryInfo(Kept).GetFiles("*.mp4").Where(f => !f.FullName.Equals(now, StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.LastWriteTimeUtc).Skip(5)) f.Delete(); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
@@ -94,7 +94,7 @@ static class Walls
 
 class WallsPanel : DropPanel
 {
-    const double Wide = 201, Tall = 113; readonly TextBox find = Kit.Input("Your own words: samurai, cherry blossom, Spirited Away"); readonly WrapPanel kinds = new WrapPanel { Margin = new Thickness(0, 10, 0, 8) }, ways = new WrapPanel(), grid = new WrapPanel(); readonly StackPanel under = new StackPanel { Margin = new Thickness(0, 4, 0, 4) }; readonly ScrollViewer view; readonly TextBlock says = UI.Text("", 12, UI.Grey, FontWeights.SemiBold); readonly Border auto; readonly System.Windows.Threading.DispatcherTimer wait = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) }; bool film, more, busy, loading; int kind, page, turn, shown;
+    const double Wide = 201, Tall = 113; readonly TextBox find = Kit.Input("Your own words: samurai, cherry blossom, Spirited Away"); readonly WrapPanel kinds = new WrapPanel { Margin = new Thickness(0, 10, 0, 8) }, ways = new WrapPanel(), grid = new WrapPanel(); readonly StackPanel under = new StackPanel { Margin = new Thickness(0, 4, 0, 4) }; readonly ScrollViewer view; readonly TextBlock says = UI.Text("", 12, UI.Grey, FontWeights.SemiBold); readonly Border auto; readonly DispatcherTimer wait = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) }; bool film, more, busy, loading; int kind, page, turn, shown;
     public WallsPanel(bool film, string words) : base(900)
     {
         Title = "Wallpapers"; ConfigWindow.ThinBars(this); this.film = film; kind = Math.Max(0, Array.FindIndex(Walls.Kinds, k => k[0] == Settings.Get("walls.kind", "Anime"))); var head = new DockPanel { Margin = new Thickness(0, 0, 0, 10) }; DockPanel.SetDock(ways, Dock.Right); head.Children.Add(ways); ways.Children.Add(Kit.Pill("Full screen", () => { bool f = this.film; string w = Words; Close(); App.Open(new WallShow(f, w)); })); foreach (string s in new[] { "Photos", "Live videos" }) { bool f = s != "Photos"; ways.Children.Add(Kit.Pill(s, () => { if (this.film == f) return; this.film = f; Look(); })); } head.Children.Add(Kit.Title(Title)); Body.Children.Add(head); Body.Children.Add(find);

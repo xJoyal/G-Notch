@@ -101,7 +101,7 @@ static class Soak
     static string Text() { return One("", " ", "a", "Song (feat. Nobody) [Remastered 2011]", new string('W', 700), "\u05E9\u05DC\u05D5\u05DD \u0645\u0631\u062D\u0628\u0627", "\uD83D\uDC36\uD83C\uDFFD\u200D\u2642\uFE0F", "line\nbreak\ttab", "\uD83D", "%s{0}|;,=", "\u202Eright to left"); }
     static string Odd() { return One("", " ", "0", "1", "2", "-1", "7", "0.5", "2,5", "1.3", "60", "NaN", "Infinity", "-Infinity", "1E+308", "-99999", "2147483648", "true", "abc", "#zzzzzz", "#FF8800", "a|b|c", ";;,,||", "3;x;1", "C:\\nope\\gone.exe", "\uD83D\uDC36", new string('9', 400), "0:0", "99:99", "\\\\?\\DISPLAY#X#1"); }
 
-    static void Pump(int ms) { var f = new DispatcherFrame(); if (ms == 0) App.UI.BeginInvoke(DispatcherPriority.Background, new Action(() => f.Continue = false)); else { var t = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(ms) }; t.Tick += (s, e) => { t.Stop(); f.Continue = false; }; t.Start(); } Dispatcher.PushFrame(f); }
+    internal static void Pump(int ms) { var f = new DispatcherFrame(); if (ms == 0) App.UI.BeginInvoke(DispatcherPriority.Background, new Action(() => f.Continue = false)); else { var t = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(ms) }; t.Tick += (s, e) => { t.Stop(); f.Continue = false; }; t.Start(); } Dispatcher.PushFrame(f); }
     static void Step(string name, Action go, int pump)
     {
         steps++; last.Enqueue(name.Length > 60 ? name.Substring(0, 60) : name); if (last.Count > 10) last.Dequeue(); now = name; long t = nowAt = Stopwatch.GetTimestamp(); File.WriteAllText(Report + ".now", string.Join(" > ", last));   // for an end so hard that nothing else is written
@@ -207,7 +207,7 @@ static class Soak
             if (f.IsLiteral || t == typeof(Soak) || f.Name.StartsWith("CS$")) continue; object v; try { v = f.GetValue(null); } catch (Exception) { continue; }
             var d = v as Delegate; if (d != null) { add("handlers " + t.Name + "." + f.Name, d.GetInvocationList().Length); if (d.GetInvocationList().Length > 1) foreach (var h in d.GetInvocationList()) add("   " + t.Name + "." + f.Name + " <- " + h.Method.DeclaringType.Name + "." + h.Method.Name, 1); } var l = v as ICollection; if (l != null) try { if (!t.Name.StartsWith("<")) add("list " + t.Name + "." + f.Name, l.Count); } catch (Exception) { }
         }
-        var timers = (IEnumerable)typeof(Dispatcher).GetField("_timers", Any).GetValue(App.UI); foreach (var t in timers) { var h = (Delegate)typeof(DispatcherTimer).GetField("Tick", Any).GetValue(t); add("timer " + (h == null ? "none" : h.Method.DeclaringType.FullName + "." + h.Method.Name), 1); }
+        var timers = (IEnumerable)typeof(Dispatcher).GetField("_timers", Any).GetValue(App.UI); foreach (var t in timers) { var h = DispatcherTimer.Of(t); add("timer " + (h == null ? "none" : h.Method.DeclaringType.FullName + "." + h.Method.Name), 1); }
         var sys = (IDictionary)typeof(Microsoft.Win32.SystemEvents).GetField("_handlers", Any).GetValue(null); if (sys != null) foreach (ICollection x in sys.Values) add("handlers SystemEvents", x.Count);
         return c;
     }

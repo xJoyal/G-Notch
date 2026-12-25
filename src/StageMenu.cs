@@ -75,7 +75,7 @@ static class StageMenu
             m.Line(); m.Item("\uED1A", "Hide", () => Set(p.Id + ".hide", true)); m.Item("\uE72C", "Reset", () => { Set(p.Id + ".look", p.Looks[0]); DeskLayout.Reset(p.Id); }); m.Item("\uE90D", "Move and resize", LayoutEditor.Toggle); return m;
         }
         m.Header(Stage.Room ? "Record room" : Stage.Letters ? "Cassette" : "Stage"); if (Stage.Room || Stage.Letters) m.Item("\uE8D2", Stage.Letters ? "Draw it simply" : "Draw it in letters", () => Set("music.letters", !Stage.Letters)); foreach (var q in Here.Where(Fixed)) { var pick = q; m.Item(q.Id == "st.film" ? "\uE714" : q.Id == "rm.room" ? "\uE771" : "\uE80A", q.Name + ": " + q.Says[Array.IndexOf(q.Looks, Look(q))], () => For(pick, cx, y).Show()); } foreach (var q in Here.Where(q => Hidden(q.Id))) { var show = q; m.Item("\uE890", "Show " + q.Name.ToLowerInvariant(), () => Set(show.Id + ".hide", false)); }
-        m.Item("\uE710", "Add a widget", () => AddWidget(cx, y).Show()); m.Item("\uE90D", "Move and resize", LayoutEditor.Toggle); m.Item("\uE713", "Settings", App.ShowConfig); m.Line(); m.Item("\uE712", "Windows' menu", () => { var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; t.Tick += (s, e) => { t.Stop(); GiveBack(); }; t.Start(); }); return m;
+        m.Item("\uE710", "Add a widget", () => AddWidget(cx, y).Show()); m.Item("\uE90D", "Move and resize", LayoutEditor.Toggle); m.Item("\uE713", "Settings", App.ShowConfig); m.Line(); m.Item("\uE712", "Windows' menu", () => { var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; t.Tick += (s, e) => { t.Stop(); GiveBack(); }; t.Start(); }); return m;
     }
     internal static PopMenu AddWidget(double cx, double y)
     {

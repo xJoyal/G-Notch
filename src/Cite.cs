@@ -97,7 +97,7 @@ static class Cite
 
 class CitePanel : DropPanel
 {
-    readonly TextBox find = Kit.Input("DOI, ISBN, link or title"); readonly WrapPanel styles = new WrapPanel { Margin = new Thickness(0, 10, 0, 8) }; readonly StackPanel list = new StackPanel(); readonly System.Windows.Threading.DispatcherTimer wait = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) }; int style, turn; List<Cite.Source> hits; string note = "";
+    readonly TextBox find = Kit.Input("DOI, ISBN, link or title"); readonly WrapPanel styles = new WrapPanel { Margin = new Thickness(0, 10, 0, 8) }; readonly StackPanel list = new StackPanel(); readonly DispatcherTimer wait = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) }; int style, turn; List<Cite.Source> hits; string note = "";
     public CitePanel(string look) : base(560)
     {
         Title = "References"; ConfigWindow.ThinBars(this); style = (int)Settings.Num("cite.style", 0, 0, 4); Body.Children.Add(find); foreach (string s in Cite.Styles) { int n = styles.Children.Count; styles.Children.Add(Kit.Pill(s, () => { style = n; Settings.Set("cite.style", n); Fill(); })); } Body.Children.Add(styles); Body.Children.Add(new ScrollViewer { Content = list, MaxHeight = Math.Max(320, Math.Min(520, Scr.H - 300)), VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
