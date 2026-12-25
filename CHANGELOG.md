@@ -4,6 +4,26 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.81
+
+#### New since the last download, v3.89
+
+- **Music on the desktop:** **Planet**, sixty thousand grains of light with another shape for every song. The Record room and the Cassette **in letters**: the whole desktop as a room at night, written in characters, in five colours. And **a world for every song**: an isle with a castle, a mill, a rocket or a whale grows out of the record, and behind the words of Cascade.
+- **Germu types along:** she sits opposite you as a dog from nose to tail, presses the keys you press and moves her mouse with yours. Each key jumps up as a small cap; in password fields, shares and recordings it carries a paw print. Left alone she yawns, stretches, scratches her ear, plays with a ball and falls asleep, and while a song plays she wears headphones.
+- **Seasons:** petals, rain, fireflies, leaves, hearts and lamps are drawn anew and play on the desktop, behind your icons and every window. They turn in the light, move with your music, follow your cursor and answer a click. **Your weather** lets it rain there only when it rains where you are. Snow still lies on your windows.
+- **Living wallpapers:** Germu is a drawn dog in them now. She wags, naps, catches a ball, dances and opens an umbrella. Two new scenes, a coral reef and a valley of balloons, and most of the others drawn anew. Eight show your real rain and snow, with lightning. They move twice as smoothly.
+- **New Year:** fireworks on the desktop all evening, a countdown at midnight, then a minute of them over the whole screen. One switch turns it all off.
+- **Weather:** a card says up to an hour before that rain is coming. Ask with `will it rain`.
+- **Your PC:** `why slow` names what holds it back, with a button for each. Startup apps with a switch, folders you closed by accident, what G-Notch itself takes, and a light mode for slow PCs.
+- **Dock:** windows go in and out without a white flash and come back the way they left. The list of background apps stays open while you end several, and shows which hold much memory.
+- **Phone:** lyrics that run along, timers, the heart for a song, volume and brightness.
+- **Faith:** Christian prayer times beside the Muslim ones, a card at each time, a verse for the day, the rosary, a plan to read the Bible, and a candle for someone.
+- **Little helpers:** a guitar tuner, a wheel that decides, clean links, YouTube for the ears only.
+
+#### New
+
+- **Discover knows the new things:** Planet, another world for a song, the room in letters and Germu's tricks, each to try with a click.
+
 ### v4.80
 
 #### Faster
@@ -87,18 +107,6 @@ All changes to G-Notch, newest first, grouped by date.
 - **The Record room and the Cassette in letters.** The whole desktop becomes a room at night, written in characters: the grooves flow round a steel ball with the sound, tubes, dials and the lamp glow, and words of the song stand among the letters. Settings, Music and lyrics, lets you choose **In letters** or **Simple**, the drawn ones as before; so does a right-click on the desktop. Click the record or the cassette to play or pause. What lies behind it is not drawn meanwhile. Looks you kept stay simple.
 
 ### v4.67
-
-#### New since the last download, v3.89
-
-- **Seasons:** petals, rain, fireflies, leaves, hearts and lamps are drawn anew and play on the desktop, behind your icons and every window. They turn in the light, move with your music, follow your cursor and answer a click. **Your weather** lets it rain there only when it rains where you are. Snow still lies on your windows.
-- **Living wallpapers:** Germu is a drawn dog in them now. She wags, naps, catches a ball, dances and opens an umbrella. Two new scenes, a coral reef and a valley of balloons, and most of the others drawn anew. Eight show your real rain and snow, with lightning. They move twice as smoothly.
-- **New Year:** fireworks on the desktop all evening, a countdown at midnight, then a minute of them over the whole screen. One switch turns it all off.
-- **Weather:** a card says up to an hour before that rain is coming. Ask with `will it rain`.
-- **Your PC:** `why slow` names what holds it back, with a button for each. Startup apps with a switch, folders you closed by accident, what G-Notch itself takes, and a light mode for slow PCs.
-- **Dock:** windows go in and out without a white flash and come back the way they left. The list of background apps stays open while you end several, and shows which hold much memory.
-- **Phone:** lyrics that run along, timers, the heart for a song, volume and brightness.
-- **Faith:** Christian prayer times beside the Muslim ones, a card at each time, a verse for the day, the rosary, a plan to read the Bible, and a candle for someone.
-- **Little helpers:** a guitar tuner, a wheel that decides, clean links, YouTube for the ears only.
 
 #### Added
 
