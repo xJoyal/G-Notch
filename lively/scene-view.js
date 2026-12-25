@@ -147,7 +147,7 @@ void main(){ vec2 px=vec2(gl_FragCoord.x,H-gl_FragCoord.y), c=floor(px/Cell), f=
 function filmStart(sc) {
   const mine = ++filmOn; if (!gl && !filmMake()) return; inkCv.style.display = 'block';
   const next = () => vid.requestVideoFrameCallback ? vid.requestVideoFrameCallback(step) : setTimeout(() => requestAnimationFrame(step), 33);
-  const step = t => { if (mine !== filmOn) return; if (!window.GERMU_RESTING && !window.GERMU_OVER && t - filmAt > (scene && scene.template === 'cascade' && scene.worlds && music.on ? 58 : 24)) {   // every picture of a video with 30 a second, though some come early; every second one of 60
+  const step = t => { if (mine !== filmOn) return; if (!window.GERMU_RESTING && !window.GERMU_OVER && t - filmAt > Math.max(scene && scene.template === 'cascade' && scene.worlds && music.on ? 58 : 24, (window.GERMU_PACE || 26) - 2)) {   // every picture of a video with 30 a second, though some come early; every second one of 60
       filmAt = t; try { filmDraw(sc, t); } catch (e) { console.log(e); filmStop(); return; } } next(); }; next();
 }
 // paint: puts the picture into a small canvas of that size, two dots for each half of a letter. The video behind the desktop, unless told otherwise

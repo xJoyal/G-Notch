@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.0
+
+#### Faster
+
+- **The desktop rests with you.** After two minutes without a touch and without music, the desktop draws half as many pictures, and all of them again with your first move. A video drawn in letters now also steps aside for other programs and saves on battery, as everything else did.
+
 ### v4.99
 
 #### Fixed

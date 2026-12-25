@@ -18,15 +18,18 @@ static class LightMode
     // fewer pictures a second while other programs need the processor, a render or a game that loads: G-Notch steps aside, and comes back when there is room again
     public static bool Aside { get { return crowd && Settings.Bool("light.crowd", true); } }
     internal class Crowd { int over, under; public bool On; public bool Hear(double part) { over = part >= .8 ? over + 1 : 0; under = part < .6 ? under + 1 : 0; if (over >= 3) On = true; else if (under >= 3) On = false; return On; } }   // three looks in a row, five seconds apart
+    // nobody at the PC for two minutes, and no music: half the pictures on the desktop. Back at once when somebody comes
+    static volatile bool gone; internal static bool Left(double idle, bool music) { return idle >= 120 && !music; }
+    static void Gone() { bool now = Left(Native.IdleSeconds(), Media.Playing); if (now == gone) return; gone = now; App.UI.BeginInvoke(new Action(Tell)); }
     [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user); static long idle_, all_; static System.Threading.Timer look_; static readonly Crowd ear = new Crowd();
     static void Hear() { long i, k, u; if (!GetSystemTimes(out i, out k, out u)) return; long all = k + u, d = all - all_, rest = i - idle_; bool first = all_ == 0; all_ = all; idle_ = i; if (first || d <= 0) return; bool now = ear.Hear(1 - (double)rest / d); if (now == crowd) return; crowd = now; App.UI.BeginInvoke(new Action(Tell)); }   // the kernel's time holds the idle time
-    public static void Start() { Cell(); look_ = new System.Threading.Timer(x => Hear(), null, 5000, 5000); Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode != Microsoft.Win32.PowerModes.StatusChange) return; Cell(); App.UI.BeginInvoke(new Action(Tell)); }; Settings.Changed += Tell; Tell(); }
+    public static void Start() { Cell(); look_ = new System.Threading.Timer(x => { Hear(); Gone(); }, null, 5000, 5000); Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode != Microsoft.Win32.PowerModes.StatusChange) return; Cell(); App.UI.BeginInvoke(new Action(Tell)); }; Settings.Changed += Tell; Untouched.Woke += Gone; Tell(); }
     static int told = 26; static void Tell() { if (told == Now) return; told = Now; Scene.Paced(); }
     public static bool Sparing { get { return less && cell; } }   // on battery, and you chose less
     internal static void Pretend(bool? battery) { Read(); if (battery == null) Cell(); else cell = battery.Value; }
     static void Cell() { cell = System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline; }
     // the milliseconds between two pictures on the desktop
-    internal static int Pace(bool light, bool saving) { return light ? 59 : saving ? 42 : 26; } public static int Now { get { return Pace(On, Saving); } }
+    internal static int Pace(bool light, bool saving) { return light ? 59 : saving ? 42 : 26; } public static int Now { get { return Pace(On || gone, Saving); } }
     // drawn: Windows has no driver for a graphics chip, so the processor paints the whole screen
     internal static bool Weak(int cores, double gb, bool drawn) { return cores <= 4 || gb > 0 && gb < 7 || drawn; }
     static bool Drawn() { bool any = false, real = false; for (uint i = 0; i < 16; i++) { var d = new DISPLAY(); d.Size = Marshal.SizeOf(typeof(DISPLAY)); if (!EnumDisplayDevices(null, i, ref d, 0)) break; if ((d.Flags & 1) == 0) continue; any = true; real |= !Basic(d.Says); } return any && !real; }
