@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-25
 
+### v4.85
+
+#### Fixed
+
+- **A crash leaves a reason.** If something ever ends G-Notch from the background, its log says what it was, so a bug report can lead somewhere. Windows starts it again as before.
+
 ### v4.84
 
 #### Fixed

@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v4.84";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v4.85";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -205,7 +205,7 @@ static class App
             RegisterApplicationRestart("--quiet", 4 | 8);   // Windows starts Germu again if it crashes (after it ran for a minute), not after an update or restart: the sign-in task does that
             Stamp("before wpf"); var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             UI = app.Dispatcher;
-            app.DispatcherUnhandledException += (s, e) => { Log("ui error: " + e.Exception); e.Handled = true; };
+            app.DispatcherUnhandledException += (s, e) => { Log("ui error: " + e.Exception); e.Handled = true; }; AppDomain.CurrentDomain.UnhandledException += (s, e) => Log("ended by: " + e.ExceptionObject);   // in the background nothing can be saved, but the log says why; Windows starts G-Notch again
             app.Startup += (s, e) => Start(args.Contains("--startup"), args.Contains("--quiet"));
             app.SessionEnding += (s, e) => { VoiceNote.Stop(); Evening.Quit(); ReadAloud.Quit(); SleepTimer.Quit(); Recorder.Finish(2500); VoiceNote.Finish(1500); };   // signing out: Windows ends a program that takes longer than 5 seconds
             app.Exit += (s, e) => { Evening.Quit(); ReadAloud.Quit(); SleepTimer.Quit(); Recorder.Finish(10000); VoiceNote.Finish(5000); Park.AllBack(true); Fps.Stop(); NetApps.Stop(); Tiler.Stop(); Notify.DndOffNow(); if (dock != null) dock.Close(); if (tray != null) tray.Dispose(); };
