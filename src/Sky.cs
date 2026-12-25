@@ -27,7 +27,7 @@ class Sky : FrameworkElement
     }
     void Look()
     {
-        bool on = Settings.Bool("sky.on", true) && (Try >= 0 || !double.IsNaN(Weather.Temp)) && SystemParameters.ClientAreaAnimation && (Bench || wanted()) && (Try >= 0 || System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Offline) && (Bench || Native.IdleSeconds() < 60);
+        bool on = Settings.Bool("sky.on", true) && (Try >= 0 || !double.IsNaN(Weather.Temp)) && SystemParameters.ClientAreaAnimation && (Bench || wanted()) && (Try >= 0 || !LightMode.Sparing) && (Bench || Native.IdleSeconds() < 60);
         if (on != (Visibility == Visibility.Visible)) { Visibility = on ? Visibility.Visible : Visibility.Collapsed; last = DateTime.UtcNow; }
         int h = DateTime.Now.Hour; var k = Of(Try >= 0 ? Try % 1000 : Weather.Code, Try >= 1000 || Try < 0 && (h < 6 || h >= 19)); if (k != kind) { kind = k; Fill(); } pale = Notch.SurfaceLight[Notch.Surface()];
         t.Interval = TimeSpan.FromMilliseconds(!on ? 1000 : kind == Kind.Rain || kind == Kind.Storm ? 50 : kind == Kind.Snow ? 66 : kind == Kind.Clouds || kind == Kind.Fog ? 200 : 100);   // drops need more pictures a second than clouds, which are soft and move one pixel in 200 ms

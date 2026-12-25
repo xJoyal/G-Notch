@@ -69,7 +69,7 @@ static class BusyApp
     {
         var see = Tuple.Create<string, Action>("Look", () => App.Open(new BgApps())); string pc = Math.Round(part * 100) + "%"; App.Log("busy: " + (memory ? "memory " : exe + " ") + pc);
         if (memory) Notify.Show(() => new HeatCell(part), "germu.busy", "Memory is " + pc + " full", name, Tuple.Create<string, Action>("Free some", Optimize.Order), see);
-        else Notify.Show(() => new HeatCell(part * 2.4), "germu.busy", name + " is working hard", part * Environment.ProcessorCount < 1.5 ? "One processor core without a break, for ten minutes" : pc + " of the processor, for minutes", Tuple.Create<string, Action>("Calm it", () => Calm(exe, name)), Again(exe) ? Tuple.Create<string, Action>("Restart it", () => Restart(exe, name)) : see);
+        else Notify.Show(() => new HeatCell(part * 2.4), "germu.busy", name + " is working hard", part * Environment.ProcessorCount < 1.5 ? "One processor core without a break, for ten minutes" : pc + " of the processor, for minutes", Tuple.Create<string, Action>("Calm it", () => Calm(exe, name)), Again(exe) ? Tuple.Create<string, Action>("Restart it", () => Restart(exe, name)) : Tuple.Create<string, Action>("Say when done", () => WhenDone.Watch(exe.ToLowerInvariant(), name)));
     }
     // OneDrive can hang in a loop for days. It has a switch of its own to end cleanly; after a start it goes on where it was, and no file is touched
     internal static bool Again(string exe) { return string.Equals(exe, "onedrive", StringComparison.OrdinalIgnoreCase); }
@@ -92,9 +92,9 @@ static class BusyApp
 // A small dial: the needle swings up into the red, overshoots, trembles there, and sparks rise from it.
 class HeatCell : FrameworkElement
 {
-    const double D = 42, Long = 3.4; readonly double to; double t = 9, a, v; bool played; readonly SpringRun run;
-    public HeatCell(double part) { to = Math.Max(.1, Math.Min(1, part)); a = to; Width = Height = D; IsHitTestVisible = false; run = new SpringRun(Step); Loaded += (s, e) => { if (!played && Motions.Full) { played = true; Begin(); run.Go(); } }; Unloaded += (s, e) => run.Stop(); }
-    internal void Begin() { t = 0; a = 0; v = 0; } internal bool Step(double dt) { t += dt; if (t > .25) Notch.Step(ref a, ref v, to, dt, 120, 9); if (t >= Long) { t = 9; a = to; } InvalidateVisual(); return t < Long; }
+    const double D = 42, Long = 3.4; readonly double to, from; double t = 9, a, v; bool played; readonly SpringRun run;
+    public HeatCell(double part, double from = 0) { this.from = from; to = Math.Max(.1, Math.Min(1, part)); a = to; Width = Height = D; IsHitTestVisible = false; run = new SpringRun(Step); Loaded += (s, e) => { if (!played && Motions.Full) { played = true; Begin(); run.Go(); } }; Unloaded += (s, e) => run.Stop(); }
+    internal void Begin() { t = 0; a = from; v = 0; } internal bool Step(double dt) { t += dt; if (t > .25) Notch.Step(ref a, ref v, to, dt, 120, 9); if (t >= Long) { t = 9; a = to; } InvalidateVisual(); return t < Long; }
     static Color At(double u) { return u < .5 ? Mat.Mix(Color.FromRgb(0x3D, 0xE0, 0x80), Color.FromRgb(0xFF, 0xC2, 0x3A), u * 2) : Mat.Mix(Color.FromRgb(0xFF, 0xC2, 0x3A), Color.FromRgb(0xFF, 0x4E, 0x3E), u * 2 - 1); }
     protected override void OnRender(DrawingContext g)
     {

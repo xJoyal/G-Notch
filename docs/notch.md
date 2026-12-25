@@ -91,7 +91,7 @@ Tap them on or off in **Notch > Extras**.
 | **Arrange** | Drag a window up to the notch and let go on a layout |
 | **Switcher** | Alt+Tab shows live pictures of your windows under the notch. While an administrator window is in front, Windows' own switcher opens instead |
 | **Park** | Put a window away in the notch. Off, all parked windows come back |
-| **Sky** | The weather outside moves behind the closed notch; it rests on battery and while you are away |
+| **Sky** | The weather outside moves behind the closed notch; it rests while you are away, and on battery with less animation |
 | **Recap** | At 9 PM, a card with your day. Its **Your music** button, or `my music` in the command bar, shows your month in music: hours, top songs and artists |
 | **Dot** | A dot in your colour next to Germu, in Classic |
 | **Floating** | The notch stands free of the edge; Droplet always does |
@@ -142,6 +142,10 @@ Up to three show at a time. One that says nothing for ten minutes goes away.
 
 - While Windows notifications are on, G-Notch turns on Do not disturb so nothing pops up twice. Turning the app off turns it back.
 - Browsers don't share a download's full size, so the notch shows how much has arrived, not a percentage.
+
+## On battery
+
+**Settings > Notch > On battery**: **Full animation** moves everything as with the charger, without any restriction. **Less** has plain fades instead of springs, about half as many pictures on the desktop, and no snow unless you picked it, until you plug in again. `battery animations` in the command bar switches it.
 
 ## Right-click
 

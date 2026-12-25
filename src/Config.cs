@@ -308,7 +308,7 @@ class ConfigWindow : Window
         Set.Row(c, "How things move", Motions.Any ? "Full has springs. Calm has short, plain fades." : "Windows' animation effects are off, so nothing moves.", Set.Side(tile, Set.Choice(new[] { "Full", "Calm" }, Motions.Chosen ? 1 : 0, n => { Settings.Set("motion.calm", n == 1); sample(n == 1); })));
 
         OwnCost.Row(c); Set.Row(c, "Light mode", "For slow PCs: plain fades, the desktop's music moves half as often, no snow or leaves unless you pick them. " + LightMode.Says, Set.Choice(LightMode.Names, LightMode.Choice, n => Settings.Set("light.mode", n)));
-        Set.SwitchRow(c, "Easier on the battery", "Without a charger the desktop's music, scenes and snow draw about a third fewer pictures a second.", "light.battery", Settings.Bool("light.battery", true));
+        Set.SwitchRow(c, "Steps aside when the PC is busy", "While other programs need nearly the whole processor, it draws fewer pictures too, and more again when there is room.", "light.crowd", Settings.Bool("light.crowd", true));
         Set.SwitchRow(c, "Greeting like a film", "Bars slide in and glowing letters fly together, the first time you unlock the PC each day. Festivals and your own big days get their own greeting.", "title.hello", Settings.Bool("title.hello", true));
         Set.SwitchRow(c, "Title card for each new song", "Its name flies in at the bottom, away from the dock.", "title.song", Settings.Bool("title.song", false));
         Set.Row(c, "Cursor trail", "Something follows your cursor. It rests in full screen.", Set.Choice(CursorTrail.Names, CursorTrail.Kind, n => Settings.Set("trail.kind", n)));
@@ -461,6 +461,7 @@ class ConfigWindow : Window
         Set.Row(c, "At rest", "Thin and hidden come back when the cursor rests at the top edge.", Set.Choice(thin ? new[] { "Shown", "Thin line", "Hidden" } : new[] { "Shown", "Hidden" }, thin ? rest : rest / 2, n => { if (!thin) n *= 2; Settings.Set("notch.hide", n == 2); if (thin) Settings.Set("notch.minimal", n == 1); }));
         Set.Row(c, "Over full-screen apps", "The thin line is also there over maximized ones.", Set.Choice(new[] { "Shown", "Thin line", "Hidden" }, over, n => { Settings.Set("notch.thin", n == 1); Settings.Set("notch.fshide", n == 2); }));
         Set.SwitchRow(c, "Pull a timer out", "Press on the notch and pull down: the further, the longer.", "notch.cord", Settings.Bool("notch.cord", true));
+        Set.Row(c, "On battery", "Full: everything moves as with the charger. Less: plain fades instead of springs, half as many pictures on the desktop, and no snow unless you picked it.", Set.Choice(new[] { "Full animation", "Less" }, LightMode.Less ? 1 : 0, n => { if (n == 0) Wallpaper.KeepRunning(true); Settings.Set("battery.less", n == 1); }));
         Set.SlideRow(c, "Opens after", "How long the cursor rests on the notch, or on the edge of a hidden dock.", "reveal.delay", Settings.RevealDelay, 0, 6, .5, x => x == 0 ? "At once" : x + " s", null);
         Set.Row(c, "Light", "Runs around the notch when something happens. For a message a wave of it goes down the screen.", Set.Choice(Halo.Styles, Math.Max(0, Array.IndexOf(Halo.Styles, Halo.Style)), v => { Settings.Set("halo.style", Halo.Styles[v]); if (v > 0) Halo.Flash(true); }));
 
@@ -485,7 +486,7 @@ class ConfigWindow : Window
             Set.Tap("\uE7C4", "Switcher", "Alt+Tab shows live pictures of your windows under the notch, in place of Windows' own.", "switch.on", Settings.Bool("switch.on", true)),
             Set.Tap("\uE73F", "Park", "Put a window away in the notch: right-click it in the dock, or drag it up to the notch. It leaves the dock and Alt+Tab until you click its small picture. Off, they all come back.", "park.on", Settings.Bool("park.on", true)),
             Set.Tap("\uE735", "Confetti", "Paper out of the notch when a task, a focus round, a habit or your water goal is done, and on your big days.", "confetti.on", Confetti.On),
-            Set.Tap("\uE753", "Sky", "Rain, snow, clouds, sun or stars move behind the closed notch, as it is outside. Rests on battery and in games.", "sky.on", Settings.Bool("sky.on", true)),
+            Set.Tap("\uE753", "Sky", "Rain, snow, clouds, sun or stars move behind the closed notch, as it is outside. Rests in games, and on battery if you chose less animation.", "sky.on", Settings.Bool("sky.on", true)),
             Set.Tap("\uE706", "Morning", "Once in the morning: the weather, what is planned and your next big day on one card.", "morning.on", Settings.Bool("morning.on", true)),
             Set.Tap("\uE708", "Recap", "Once in the evening: your day's apps, songs, tasks and water on one card. On Sunday your week.", "recap.on", Settings.Bool("recap.on", true)),
             Set.Tap("\uED1A", "Private", "The notch, dock and their panels are left out of screen shares, screenshots and recordings. You still see them.", "share.hide", Settings.Bool("share.hide", false)),

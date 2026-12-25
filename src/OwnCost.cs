@@ -24,7 +24,7 @@ static class OwnCost
     {
         if (Season.Snowing) yield return "snow and lights"; else if (Season.OnDesk.Length > 0) yield return "the season"; if (Season.Snowing && Season.World.TreeOn) yield return "the tree"; if (Scene.Chosen.Length > 0) yield return "a living wallpaper"; else if (Settings.Bool("live.on", false)) yield return "a video wallpaper"; if (Media.Playing && Settings.Get("music.tpl", "off") != "off") yield return "the desktop's music"; if (Settings.Bool("ascii.on", false)) yield return "the picture in letters"; if (Settings.Bool("pet.paws", false)) yield return "Germu typing along";
     }
-    internal static string Says { get { var l = AtWork().ToList(); return l.Count == 0 ? "Nothing on the desktop moves just now." : "At work now: " + (l.Count == 1 ? l[0] : string.Join(", ", l.Take(l.Count - 1)) + " and " + l[l.Count - 1]) + "."; } }
+    internal static string Says { get { var l = AtWork().ToList(); return l.Count == 0 ? "Nothing on the desktop moves just now." : "At work now: " + (l.Count == 1 ? l[0] : string.Join(", ", l.Take(l.Count - 1)) + " and " + l[l.Count - 1]) + "." + (LightMode.Aside ? " With fewer pictures, because other programs need the processor." : ""); } }
     internal static string Number { get { return Cpu < 0 ? "Measuring\u2026" : (Cpu * 100).ToString("0.0") + "%   " + Math.Round(Mb) + " MB"; } }
     // a row for the settings that follows along while you see it
     public static void Row(StackPanel card)

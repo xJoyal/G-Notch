@@ -2,6 +2,20 @@
 
 All changes to G-Notch, newest first, grouped by date.
 
+## 2026-12-25
+
+### v4.83
+
+#### New
+
+- **On battery, your choice.** Settings > Notch > **On battery**: **Full animation** moves everything as with the charger, without any restriction: the weather behind the notch and the scene in standby go on too. **Less** has plain fades instead of springs, about half as many pictures on the desktop, and no snow unless you picked it. It switches by itself when you plug in or out; `battery animations` in the command bar changes it. This replaces *Easier on the battery*; full animation is the start.
+- **Tell me when it's done.** Type `tell me when it's done` while a render, an export or an installation works, or name the app: `tell me when blender is done`. The notch shows that it is at work and for how long, and a card comes when it has come to rest or closed. Also as a button on the card for a busy app and in `why slow`.
+
+#### Faster
+
+- **G-Notch steps aside.** While other programs need nearly the whole processor, it draws fewer pictures, and more again when there is room. A switch in **Settings > Appearance > Movement**.
+- **The snow rests its feet.** When nobody has touched the PC for a minute it falls with fewer pictures a second; before, a snowman being built ran at full speed for an empty chair.
+
 ## 2026-12-24
 
 ### v4.82
