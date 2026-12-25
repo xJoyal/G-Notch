@@ -18,7 +18,9 @@ partial class Season : Window
     internal static int Of(DateTime d) { if (diwali.Any(x => Math.Abs((d.Date - x).TotalDays) <= 3)) return 6; if (d.Month == 2 && d.Day >= 7 && d.Day <= 14) return 5; int m = d.Month; return m == 12 || m <= 2 ? 0 : m <= 4 ? 1 : m == 5 ? 3 : m <= 8 ? 2 : 4; }
     internal static bool Diwali(DateTime d) { return diwali.Contains(d.Date); }
     internal static bool Festive(DateTime d) { return d.Month == 12 && d.Day >= 10 || d.Month == 1 && d.Day <= 6; }
-    internal static int Pick(string mode, DateTime d) { return mode == "Automatic" ? LightMode.On ? -1 : Of(d) : Array.IndexOf(Names, mode); }
+    // what really falls where you are: snow, rain, or nothing
+    internal static int Falls(int code) { return Scene.Rains(code) ? 2 : code >= 71 && code <= 77 || code == 85 || code == 86 ? 0 : -1; }
+    internal static int Pick(string mode, DateTime d) { return mode == "Weather" ? Falls(Weather.Code) : mode == "Automatic" ? LightMode.On ? -1 : Of(d) : Array.IndexOf(Names, mode); }
 
     static Season open; internal static bool Snowing { get { return open != null && open.IsVisible; } }
     static string shown = ""; internal static string OnDesk { get { return shown; } }   // what the desktop page shows of it, or nothing
@@ -61,7 +63,7 @@ partial class Season : Window
     internal static string After(string mode, DateTime d) { int i = Array.IndexOf(Names, mode); return Names[((i < 0 ? Of(d) : i) + 1) % Names.Length]; }
     public static IEnumerable<Orders.Order> Say(string q)
     {
-        var one = Regex.Match(q, "^seasons? (" + string.Join("|", Names) + "|automatic|off|next)$", RegexOptions.IgnoreCase); if (one.Success) { string n = string.Equals(one.Groups[1].Value, "next", StringComparison.OrdinalIgnoreCase) ? After(Mode, DateTime.Now) : Names.Concat(new[] { "Automatic", "Off" }).First(x => string.Equals(x, one.Groups[1].Value, StringComparison.OrdinalIgnoreCase)); int i = Array.IndexOf(Names, n); yield return new Orders.Order { Emoji = i < 0 ? 0x1F4C5 : Looks[i], Text = n == "Off" ? "Seasonal effects off" : n == "Automatic" ? "The season of the calendar" : "Season: " + n.ToLowerInvariant(), Kind = i > 0 ? "On your desktop, behind the windows" : i == 0 ? "On your windows" : "Seasonal effects", Act = () => Settings.Set("season.mode", n) }; }
+        var one = Regex.Match(q, "^seasons? (" + string.Join("|", Names) + "|automatic|weather|off|next)$", RegexOptions.IgnoreCase); if (one.Success) { string n = string.Equals(one.Groups[1].Value, "next", StringComparison.OrdinalIgnoreCase) ? After(Mode, DateTime.Now) : Names.Concat(new[] { "Automatic", "Weather", "Off" }).First(x => string.Equals(x, one.Groups[1].Value, StringComparison.OrdinalIgnoreCase)); int i = Array.IndexOf(Names, n); yield return new Orders.Order { Emoji = i < 0 ? 0x1F4C5 : Looks[i], Text = n == "Off" ? "Seasonal effects off" : n == "Automatic" ? "The season of the calendar" : n == "Weather" ? "The season of your weather" : "Season: " + n.ToLowerInvariant(), Kind = n == "Weather" ? "Rain or snow when it falls where you are, otherwise nothing" : i > 0 ? "On your desktop, behind the windows" : i == 0 ? "On your windows" : "Seasonal effects", Act = () => Settings.Set("season.mode", n) }; }
         foreach (var o in SayFestive(q)) yield return o; if (Regex.IsMatch(q, "^(snow ?)?(plough|plow)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE9CA", Text = "Send the snow plough", Kind = "It clears the bottom of your screen", Act = Plough }; if (Regex.IsMatch(q, "^(seasons?|seasonal( effects?)?|winter|snow on windows|let it snow for good)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE9CA", Text = Mode == "Off" ? "Seasonal effects on" : "Seasonal effects off", Kind = "Snow, petals, rain, leaves and more, by the calendar", Act = () => Settings.Set("season.mode", Mode == "Off" ? "Automatic" : "Off") };
     }
 

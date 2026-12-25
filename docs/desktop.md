@@ -114,6 +114,6 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 | Hearts | Of glass, rising | Swirls them | A burst of them |
 | Lamps | Paper lanterns rise over a row of oil lamps | Swirls them | One more lantern |
 
-Type `season leaves` or any other name to see one now, `season next` for the one after it, `season automatic` to go back to the calendar. They move with the beat of your music.
+Type `season leaves` or any other name to see one now, `season next` for the one after it, `season automatic` to go back to the calendar. `season weather` shows rain or snow only while it falls where you are. They move with the beat of your music.
 
 Choose another one, less or more of it, or none in **Settings > Wallpaper and clock > Season**. Clicks go through it. It rests in full screen, on a low battery and while you are away.

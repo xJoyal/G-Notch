@@ -51,7 +51,7 @@ static class Scene
     // a click on the open desktop: a rocket, a shooting star, fireflies, petals, food for the koi
     public static void Tap(double x, double y) { if (!Settings.Enabled || World.Length == 0 && Season.OnDesk.Length == 0) return; Desk.Page(string.Format(System.Globalization.CultureInfo.InvariantCulture, "window.germuTap&&germuTap({0:0.0000},{1:0.0000})", x, y)); }
     // the sky by day, which shows your weather; at night rain at the window when it rains, the village when it snows and on the evenings around Christmas, and at night the sea, the train, space or the forest, another one each day
-    static bool Rains(int code) { return code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95; }
+    internal static bool Rains(int code) { return code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95; }
     // the weather code a scene needs; 0 for one that shows none, so a change of weather does not write the file for nothing
     internal static int SkyFor(string world) { return new[] { "sky", "room", "train", "pond", "fuji", "balloons", "sea", "drive" }.Contains(world) || Stage.Room ? Weather.Code : 0; }
     internal static string ByItself(int code, DateTime now) { if (now.Month == 12 && now.Day == 31 && now.Hour >= 20 || now.Month == 1 && now.Day == 1 && now.Hour < 2) return "city"; if (Rains(code)) return now.Hour >= 6 && now.Hour < 18 ? Of(WetDay, now) : Of(WetNight, now.AddHours(-12)); if (code >= 71 && code <= 77 || code == 85 || code == 86 || Season.Festive(now) && (now.Hour < 6 || now.Hour >= 17)) return "village"; if (now.Hour >= 5 && now.Hour < 20) return Of(Day, now); return Of(Night, now.AddHours(-12)); }

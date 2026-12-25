@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.63
+
+#### Added
+
+- **A season that follows your weather.** `season weather`, or **Your weather** in the settings: rain on the desktop while it rains where you are, snow while it snows, otherwise nothing.
+
 ### v4.62
 
 #### Added
