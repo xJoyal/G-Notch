@@ -22,8 +22,8 @@ static class Stage
     // "record room", "cassette green", "record room simple", "cassette off"
     public static IEnumerable<Orders.Order> Say(string q)
     {
-        var m = System.Text.RegularExpressions.Regex.Match(q.Trim(), @"^(record room|cassette)(?: (letters|simple|night|green|amber|ice|mine|off))?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase); if (!m.Success) yield break;
-        string tpl = m.Groups[1].Value.ToLowerInvariant() == "cassette" ? "cassette" : "desk", how = m.Groups[2].Value.ToLowerInvariant(), name = tpl == "desk" ? "Record room" : "Cassette"; int tone = Array.IndexOf(new[] { "night", "green", "amber", "ice", "mine" }, how);
+        var m = System.Text.RegularExpressions.Regex.Match(q.Trim(), @"^(record room|cassette|cascade|planet)(?: (letters|simple|night|green|amber|ice|mine|off))?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase); if (!m.Success) yield break;
+        string tpl = m.Groups[1].Value.ToLowerInvariant(), how = m.Groups[2].Value.ToLowerInvariant(), name = char.ToUpperInvariant(tpl[0]) + tpl.Substring(1); if (tpl == "record room") tpl = "desk"; if ((tpl == "planet" || tpl == "cascade") && how.Length > 0 && how != "off") yield break; int tone = Array.IndexOf(new[] { "night", "green", "amber", "ice", "mine" }, how);
         if (how == "off") { yield return new Orders.Order { Glyph = "\uE8D6", Text = name + " off", Kind = "Takes it off the desktop", Act = () => { if (Settings.Get("music.tpl", "off") == tpl) Settings.Set("music.tpl", "off"); } }; yield break; }
         yield return new Orders.Order { Glyph = "\uE8D6", Text = name + (how.Length == 0 ? "" : how == "simple" ? ", drawn simply" : tone < 0 ? ", in letters" : ", in letters, " + Scene.ToneNames[tone].ToLowerInvariant()), Kind = Wallpaper.On ? "Puts it on your desktop" : "Needs Wallpaper from G-Notch, in the settings", Act = () =>
         {

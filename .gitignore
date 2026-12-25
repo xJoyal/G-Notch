@@ -12,6 +12,8 @@ lively/*
 !lively/worlds.js
 !lively/season.js
 !lively/letters.js
+!lively/isles.js
+!lively/planet.js
 !lively/room.js
 !lively/scene.html
 !lively/earth.jpg

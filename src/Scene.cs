@@ -18,7 +18,7 @@ static class Scene
 {
     static readonly string Dir = Wallpaper.Live;
     public static readonly string[] Videos = { ".mp4", ".webm", ".mov", ".mkv" };
-    public static readonly string[] Templates = { "off", "orbit", "edge", "dots", "vinyl", "cassette", "half", "cascade", "stage", "desk" };
+    public static readonly string[] Templates = { "off", "orbit", "edge", "dots", "vinyl", "cassette", "half", "cascade", "stage", "desk", "planet" };
     // Half record, Cascade and Stage are whole scenes that show the sung words themselves, so the lyric style steps aside
     // scenes the page draws itself (lively\worlds.js)
     public static readonly string[] Worlds = { "", "auto", "sky", "sea", "city", "train", "space", "forest", "village", "pond", "aurora", "lanterns", "drive", "earth", "room", "fuji", "balloons", "reef", "sound", "photo" }, WorldNames = { "Off", "Automatic", "Anime sky", "Night sea", "Rainy city", "Night train", "Space", "Firefly forest", "Snowy village", "Koi pond", "Northern lights", "Lantern festival", "Neon drive", "The Earth now", "Lofi room", "Fuji in blossom", "Balloon valley", "Coral reef", "Sea of sound", "Your wallpaper, alive" }; 
@@ -39,7 +39,7 @@ static class Scene
     // something on the desktop page answers your cursor and your clicks: a scene, or a season
     internal static readonly string[] Tones = { "", "green", "amber", "ice", "accent" }, ToneNames = { "Night", "Green", "Amber", "Ice", "Your colour" };   // the room in letters, all in one colour
     internal static string Tone(string t, System.Windows.Media.Color a) { return t == "green" ? "70,255,130" : t == "amber" ? "255,176,46" : t == "ice" ? "140,214,255" : t == "accent" ? a.R + "," + a.G + "," + a.B : ""; }
-    internal static bool Answers { get { return World.Length > 0 || Stage.Letters && Stage.Pieces || Season.OnDesk.Length > 0; } }
+    internal static bool Answers { get { return World.Length > 0 || Stage.Letters && Stage.Pieces || Settings.Get("music.tpl", "off") == "planet" && Media.HasSession || Season.OnDesk.Length > 0; } }
     // the scene answers your cursor while the desktop is open
     public static void Hand() { var last = new System.Drawing.Point(-1, -1); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) }; t.Tick += (s, e) => { bool live = Settings.Enabled && Answers && Desk.Awake; t.Interval = TimeSpan.FromMilliseconds(live ? 45 : 600); if (!live) return; var p = System.Windows.Forms.Control.MousePosition; if (p == last) return; last = p; var r = Scr.Px; Desk.Page(string.Format(System.Globalization.CultureInfo.InvariantCulture, "window.germuHand&&germuHand({0:0.0000},{1:0.0000})", (p.X - r.X) / (double)r.Width, (p.Y - r.Y) / (double)r.Height)); }; t.Start(); }
     internal static string After(string w) { var l = Worlds.Skip(2).ToArray(); return l[(Array.IndexOf(l, w) + 1) % l.Length]; }
@@ -169,7 +169,7 @@ static class Scene
             var a = Theme.Accent;
             var scene = new Dictionary<string, object>
             {
-                { "video", video }, { "world", world }, { "sky", SkyFor(world) }, { "calm", !Settings.Bool("world.smooth", true) }, { "season", Season.OnDesk }, { "much", Season.Much }, { "here", world.Length > 0 && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "lettered", Stage.Letters }, { "tone", Tone(Settings.Get("music.letters.tone", ""), a) }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
+                { "video", video }, { "world", world }, { "sky", SkyFor(world) }, { "calm", !Settings.Bool("world.smooth", true) }, { "season", Season.OnDesk }, { "much", Season.Much }, { "here", world.Length > 0 && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "lettered", Stage.Letters }, { "worlds", Settings.Bool("music.worlds", true) }, { "tone", Tone(Settings.Get("music.letters.tone", ""), a) }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
                 { "accent", string.Format("#{0:X2}{1:X2}{2:X2}", a.R, a.G, a.B) },
                 { "ink", Theme.DeskInk() },
                 { "glow", Glow }, { "tint", One("music.tint", Tints) }, { "font", One("words.font", Fonts) }, { "halo", One("words.halo", Halos) }, { "glowPower", Math.Max(.2, Math.Min(1, Settings.Num("music.glow.power", 1))) }, { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }

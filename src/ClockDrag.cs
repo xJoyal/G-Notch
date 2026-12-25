@@ -75,7 +75,7 @@ static class DeskLayout
         if (Stage.Letters && (p == "music" || p[0] == 'r' && p != "rm.wall")) return false;   // one whole picture: only the words can be moved
         if (OnStage.ContainsKey(p)) return (p[0] == 'r' ? Stage.Room : Stage.On) && !StageMenu.Hidden(p) && (p != "st.film" || StageMenu.Framed);
         if (p == "clock") return !Stage.Shown;   // Stage brings its own
-        if (p == "music") return Settings.Get("music.tpl", "off") != "off" && !Stage.On && !Stage.Room;   // Stage and Record room fill the screen: nothing to place
+        if (p == "music") return Settings.Get("music.tpl", "off") != "off" && Settings.Get("music.tpl", "off") != "planet" && !Stage.On && !Stage.Room;   // Stage and Record room fill the screen: nothing to place
         string sty = Settings.Get("music.style", "off");
         return sty != "off" && sty != "clock" && !Scene.OwnWords;   // "clock line" lyrics ride under the clock
     }
@@ -199,7 +199,7 @@ static class ClockDrag
     {
         Untouched.Heard(); if (n >= 0 && Settings.Enabled)
         {
-            int msg = (int)w; if (msg == WM_LBUTTONDOWN) Expander.Forget(); if (Pulse.On) Pulse.Mouse(msg, l); if (msg == WM_MOUSEMOVE && !down && !Corners.On && !Shake.On && !AltDrag.On) return CallNextHookEx(IntPtr.Zero, n, w, l);   // hundreds a second: nobody wants them now
+            int msg = (int)w; if (msg == WM_LBUTTONDOWN) Expander.Forget(); if (Pulse.On) Pulse.Mouse(msg, l); if (msg != WM_MOUSEMOVE && Paws.Live) Paws.Mouse(msg, msg == WM_MOUSEWHEEL ? (short)(Marshal.ReadInt32(l, 8) >> 16) : 0); if (msg == WM_MOUSEMOVE && !down && !Corners.On && !Shake.On && !AltDrag.On) return CallNextHookEx(IntPtr.Zero, n, w, l);   // hundreds a second: nobody wants them now
             var m = (MSLL)Marshal.PtrToStructure(l, typeof(MSLL));
             var p = m.pt; if (Scr.Mixed) { var o = Scr.Ours(p.X, p.Y); p.X = o.X; p.Y = o.Y; }   // the hook speaks in real pixels; everything of ours but AltDrag in the ones Windows shows us
             var b = Scr.Px; Corners.Mouse(msg, p.X, p.Y, b); RecordShow.Mouse(msg, p.X, p.Y); Shake.Mouse(msg, p.X, p.Y, m.time); if (!down && !LayoutEditor.IsOpen && Season.Mouse(msg, p.X, p.Y, () => DesktopUnder(p), msg == WM_MOUSEWHEEL ? (short)(m.data >> 16) : 0)) return (IntPtr)1; if (AltDrag.On && AltDrag.Mouse(msg, m.pt.X, m.pt.Y)) return (IntPtr)1;

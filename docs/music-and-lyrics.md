@@ -29,6 +29,9 @@
 | **Cascade** | The cover fills the screen out of focus and each word pushes the last one back |
 | **Stage** | Your song's cover or video over the whole desktop, with a clock, the words, recent songs and a player you can click |
 | **Record room** | A desk by lamplight with a turntable, the covers, a lamp, a picture, a plant and the words on the wall. Every piece moves, resizes and has styles of its own |
+| **Planet** | Sixty thousand grains of light: low sounds push the bottom out, high ones throw sparks off the top. Every song has a shape and colours of its own. The mouse parts the grains, a click sends a wave through them |
+
+![Planet, as four different songs](images/planet.webp)
 
 Half record, Cascade, Stage and Record room show the words themselves, so the lyric style below steps aside.
 
@@ -38,7 +41,11 @@ Half record, Cascade, Stage and Record room show the words themselves, so the ly
 
 Both fill the desktop with a room at night, written in characters. The grooves flow with the sound, tubes and dials follow it, and words of the song stand among the letters. The cassette carries the title and shows itself while a song is there. Click the record or the cassette to play or pause. Move the mouse over the record and the ball rolls after it; letters light up under the pointer. Click the lamp to switch it off. The trail on the record takes the colour of the cover. **Colours of the letters** draws everything in green, amber, ice or your colour, like an old screen.
 
-**Settings, Music and lyrics, Record room and Cassette** offers **In letters** and **Simple**. Simple is the drawn room below, with pieces to move, and the tape deck. A right-click on the desktop changes it too, and so does the command bar: `record room`, `cassette`, each with `letters`, `simple`, `green`, `amber`, `ice`, `night`, `mine` (your colour) or `off` behind it.
+**A world for every song:** when a song starts, a little world grows out of the record: an isle tears itself loose, with a castle, a mill, a rocket or a whale on it, plants, small isles, weather and things that fly. It is put together anew each time, from more than four hundred million possible ones, and moves with the drum. Cascade has them behind its words. A clock on the amplifier shows the time, and its small knobs go to the song before and the next one.
+
+![Six worlds, from a desert with a pagoda to a rainy beach](images/worlds.webp)
+
+**Settings, Music and lyrics, Record room and Cassette** offers **In letters** and **Simple**. Simple is the drawn room below, with pieces to move, and the tape deck. A right-click on the desktop changes it too, and so does the command bar: `planet`, `cascade`, `record room` and `cassette`, the last two with `letters`, `simple`, `green`, `amber`, `ice`, `night`, `mine` (your colour) or `off` behind it.
 
 ## Record room
 

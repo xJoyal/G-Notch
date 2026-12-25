@@ -4,6 +4,22 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.73
+
+#### New
+
+- **Germu types with you, for real.** She has a body now, a keyboard and a mouse: she presses the key you press, and it jumps up as a small cap; her mouse moves, clicks and turns its wheel with yours, and says so. In password fields, and for everyone who sees your screen through a share or a recording, the caps only carry a paw print. Nothing is kept.
+- **Planet, a new music template.** Sixty thousand grains of light, every ring of them a pitch: low sounds push the bottom out, high ones throw sparks off the top. Every song has a shape and colours of its own, and one flies apart into the next. The mouse parts the grains, a click sends a wave through them.
+- **A world for every song.** In the Record room in letters a little world grows out of the record when a song starts, and Cascade has one behind its words: castles, mills, reefs, rockets and whales on isles that float, with weather and things that fly. More than four hundred million are possible, and a song that begins again gets another one.
+- The amplifier in the room has a clock that shows the time, and its small knobs go to the song before and the next one.
+- `planet` and `cascade` in the command bar.
+
+### v4.72
+
+#### Fixed
+
+- **The room in letters lives without music too.** It stood still until a song played: the ball did not follow the mouse and the lamp kept shining after a click. Now it draws while you touch it and slows to eight pictures a second when nobody does.
+
 ### v4.71
 
 #### New
