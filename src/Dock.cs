@@ -649,7 +649,7 @@ static class ShellIcon
 
     // Same icon at the same size is asked for again on every dock resize and Start menu open: keep it.
     // shortcut: never evicted; it holds one small bitmap per app and size, a few MB at most.
-    static readonly Dictionary<string, BitmapSource> cache = new Dictionary<string, BitmapSource>(StringComparer.OrdinalIgnoreCase);
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, BitmapSource> cache = new System.Collections.Concurrent.ConcurrentDictionary<string, BitmapSource>(StringComparer.OrdinalIgnoreCase);   // lists load their icons beside the app
 
     [ComImport, Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IShellItem { void BindToHandler(IntPtr pbc, ref Guid bhid, ref Guid riid, out IntPtr ppv); void GetParent(out IShellItem p); void GetDisplayName(uint sigdn, [MarshalAs(UnmanagedType.LPWStr)] out string name); }
@@ -664,6 +664,7 @@ static class ShellIcon
     }
 
     // px = the size it will be shown at on screen, so the shell does the (good) scaling instead of WPF.
+    public static BitmapSource Ready(string path, int px) { BitmapSource hit; return path != null && cache.TryGetValue(px + "|" + path, out hit) ? hit : null; }   // only if it was loaded before
     public static BitmapSource Get(string path, int px)
     {
         if (path == null) return null;

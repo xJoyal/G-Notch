@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-25
 
+### v4.88
+
+#### Faster
+
+- **The Start menu opens at once.** Whenever its list of apps was older than a minute, G-Notch stood still for half a second to read it again, and the first time the icons of all apps took seconds more. Both happen beside it now: the list is there immediately, and a newly installed app appears by itself.
+
 ### v4.87
 
 #### Fixed

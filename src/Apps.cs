@@ -108,7 +108,7 @@ static class AppId
 static class AppCatalog
 {
     public class Entry { public string Name, Key, Group; }
-    static List<Entry> cache; static DateTime cachedAt;
+    static volatile List<Entry> cache; static DateTime cachedAt; static bool reads; public static event Action Came;   // the list is there, or it is another one than before
 
     public static readonly string[] Groups = { "AI", "Internet", "Work", "Developer", "Media", "Games", "Tools", "Other" };
     static readonly Dictionary<string, string[]> words = new Dictionary<string, string[]>
@@ -134,9 +134,16 @@ static class AppCatalog
     static readonly string[] junk = { "uninstall", "readme", "help", "documentation", "release notes", "license", "website", "manual" };
 
     // Shell.Application lists the same entries as Start's "All apps", Store apps included. Cached for a minute.
+    // Windows takes half a second for it. On the main thread everything would stand still meanwhile: there you get the last list at once, and Came says when a new one has come
     public static List<Entry> All()
     {
-        if (cache != null && DateTime.Now - cachedAt < TimeSpan.FromMinutes(1)) return cache;
+        if (cache != null && DateTime.Now - cachedAt < TimeSpan.FromMinutes(1)) return cache; if (App.UI == null || App.Shooting || !App.UI.CheckAccess()) return Read();
+        if (!reads) { reads = true; JumpList.Sta("app list", () => { var was = cache; bool other = true; try { var now = Read(); other = was == null || !was.Select(e => e.Key + e.Name).SequenceEqual(now.Select(e => e.Key + e.Name)); } finally { App.UI.BeginInvoke(new Action(() => { reads = false; if (other) Came.Each(); })); } }); }
+        return cache ?? new List<Entry>();
+    }
+    internal static void Forget() { cachedAt = DateTime.MinValue; }   // for a test: as if a minute had gone by
+    static List<Entry> Read()
+    {
         var list = new List<Entry>();
         try
         {
@@ -153,6 +160,7 @@ static class AppCatalog
             }
         }
         catch (Exception e) { App.Log("app list: " + e.Message); }
+        if (list.Count == 0 && cache != null) { cachedAt = DateTime.Now; return cache; }   // Explorer is just starting again: better the old list than none
         cache = list.GroupBy(e => e.Name).Select(g => g.First()).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         cachedAt = DateTime.Now;
         return cache;
@@ -210,7 +218,7 @@ class StartPanel : DropPanel
         if (!drawer) Body.Children.Add(tabs); else search.Margin = new Thickness(0, 0, 0, 12);
         Body.Children.Add(new ScrollViewer { Content = content, MaxHeight = drawer ? 470 : 380, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         Body.Children.Add(Footer());
-        Fill();
+        Fill(); Action came = Fill; AppCatalog.Came += came; Closed += (s, e) => { AppCatalog.Came -= came; lock (todo) todo.Clear(); };
     }
 
     List<AppCatalog.Entry> Matches()
@@ -222,7 +230,7 @@ class StartPanel : DropPanel
 
     void Fill()
     {
-        content.Children.Clear();
+        lock (todo) todo.Clear(); content.Children.Clear();
         if (drawer) { var all_ = new WrapPanel(); foreach (var a in search.Text.Trim().Length > 0 ? Matches() : AppCatalog.All()) all_.Children.Add(Big(a)); content.Children.Add(all_); return; }
         for (int i = 0; i < tabs.Children.Count; i++)
         {
@@ -320,8 +328,12 @@ class StartPanel : DropPanel
     // Icons load just after the list appears, a few per frame, so opening the menu never waits on them.
     void LoadIcon(Image img, string key, int px)
     {
-        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => img.Source = ShellIcon.Get(key, px)));
+        var hit = App.Shooting ? ShellIcon.Get(key, px) : ShellIcon.Ready(key, px); if (hit != null) { img.Source = hit; return; }
+        lock (todo) { todo.Enqueue(Tuple.Create(img, key, px)); if (loads) return; loads = true; } JumpList.Sta("icons", Load);
     }
+    // the icons of 150 apps take seconds the first time: one after another beside the app, each shown when it is there
+    readonly Queue<Tuple<Image, string, int>> todo = new Queue<Tuple<Image, string, int>>(); bool loads;
+    void Load() { while (true) { Tuple<Image, string, int> one; lock (todo) { if (todo.Count == 0) { loads = false; return; } one = todo.Dequeue(); } var pic = ShellIcon.Get(one.Item2, one.Item3); Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => one.Item1.Source = pic)); } }
 
     UIElement Footer()
     {
