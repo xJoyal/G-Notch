@@ -16,10 +16,9 @@ class Backdrop : Form
     protected override bool ShowWithoutActivation { get { return true; } }
     protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x08000000 | 0x80; return p; } }   // never active, no Alt+Tab
 
-    static readonly string[] Night = { "lanterns", "aurora", "sea", "city", "train", "space", "forest", "pond", "drive", "earth", "room", "fuji" };
     public static bool Wanted { get { return Settings.Bool("standby.scene", true) && SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline && !Osd.Saver; } }
     // the scene you chose stays; otherwise the one of this hour comes first and others take turns
-    internal static string[] Turns(string chosen, string first, int hour) { if (chosen.Length > 0 && chosen != "auto" && chosen != "photo") return new[] { chosen }; return new[] { first }.Concat(hour >= 6 && hour < 18 ? new[] { "sky", "fuji", "pond", "room" } : Night).Distinct().ToArray(); }
+    internal static string[] Turns(string chosen, string first, int hour) { if (chosen.Length > 0 && chosen != "auto" && chosen != "photo") return new[] { chosen }; return new[] { first }.Concat(hour >= 6 && hour < 18 ? Scene.Day : Scene.Night).Concat(new[] { "pond", "room" }).Distinct().ToArray(); }
 
     // under: the clock's window. ready: called once the scene is there; never when this PC can't show it, and Standby stays black
     public static Backdrop Open(IntPtr under, string stays, Action ready, bool santa = false) { var b = new Backdrop { santa = santa }; Showing = true; b.Load_(under, stays, ready); return b; }   // stays: only this scene; null: they take turns

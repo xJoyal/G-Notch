@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.36
+
+#### Fixed
+
+- `living balloons` and `living reef` work in the search bar; until now those two could only be chosen in the settings.
+- The coral reef and the balloons take their turn behind the focus timer and standby too.
+- A test reads the documentation and tries every command it promises.
+
 ### v4.35
 
 #### Added
