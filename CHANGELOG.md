@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.62
+
+#### Added
+
+- **The seasons hear your music.** Petals and leaves that lie there hop with the beat, fireflies flash with it, hearts beat and lanterns glow. `season next` goes on to the next season.
+
 ### v4.61
 
 #### Added
