@@ -473,11 +473,21 @@ const heard = (t, b) => Array.from({ length: 20 }, (_, i) => { const r = band(t,
 const lot = () => music.on ? 1 + Math.floor(Math.random() * 2147483000) : 0;
 function planetFrame(t, b) { const p = songPos(), n = fresh(p); if (n) { germuPlanet.song(music.title + '|' + music.artist, ''); const e = box.querySelector('.pname'); if (e) { e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } } if (n || music.art !== planetArt) { planetArt = music.art; const m = t; setTimeout(() => { if (scene.template === 'planet') germuPlanet.ink(music.art ? window.GERMU_TUNE : ''); }, 700); } germuPlanet.frame(t, { playing: !!music.playing, beat: music.playing ? b : 0, bands: heard(t, b) }); }
 let planetArt = '';
+// Which scene fits the song: the app tells it (its genre), otherwise nine seconds of listening do, otherwise a world is put together by chance
+let ear = null;
+function fitting(p, t, b) {
+  if (fresh(p)) { ear = scene.worlds && scene.kinds && music.on ? { from: t, was: t, secs: 0, low: 0, high: 0, all: 0, hits: [], up: false } : null; germuLetters.grow(ear ? 0 : scene.worlds ? lot() : 0); }
+  if (!ear) return; const kind = music.kind || '', grow = k => { ear = null; germuLetters.grow(k ? [k, lot()] : lot()); }; if (germuGenres[kind]) return grow(kind);
+  const dt = Math.min(200, t - ear.was) / 1000; ear.was = t; if (!music.on) { ear = null; return; } if (!music.playing) { ear.from += dt * 1000; return; }
+  if (!liveAudio(t)) { if (t - ear.from > 6000) grow(kind === 'pop' ? 'drive' : ''); return; }
+  const mean = (a, z) => { let q = 0; for (let i = a; i < z; i++) q += band(t, i); return q / (z - a); }; ear.secs += dt; ear.low += mean(0, 4) * dt; ear.high += mean(13, 20) * dt; ear.all += mean(0, 20) * dt; if (b > .5 && !ear.up) ear.hits.push(t); ear.up = b > .25 && (ear.up || b > .5);
+  if (ear.secs > 9) grow(germuGenres.ear(ear, kind));
+}
 // "new world": another one now, with or without a song. Answers whether there was anything to grow
-window.germuGrow = () => { const t = scene && scene.template, n = 1 + Math.floor(Math.random() * 2147483000); if (lettered && t === 'desk') germuLetters.grow(n); else if (t === 'cascade' && scene.worlds && music.on) germuIsleSheet.grow(n); else if (t === 'planet' && music.on) germuPlanet.song('world ' + n, music.art ? window.GERMU_TUNE : ''); };
+window.germuGrow = kind => { const t = scene && scene.template, n = 1 + Math.floor(Math.random() * 2147483000); if (lettered && t === 'desk') { ear = null; germuLetters.grow(kind ? [kind, n] : n); } else if (t === 'cascade' && scene.worlds && music.on) germuIsleSheet.grow(n); else if (t === 'planet' && music.on) germuPlanet.song('world ' + n, music.art ? window.GERMU_TUNE : ''); };
 function letterFrame(t, b, tpl) {
-  const p = songPos(), sung = music.on && (music.lines || []).length ? lineIndex(p) : -1; if (fresh(p)) germuLetters.grow(scene.worlds ? lot() : 0); if (music.art + music.title !== labelOf) { labelOf = music.art + music.title; germuLetters.label(music); }
-  germuLetters.say(sung >= 0 ? timing(sung).ws.join(' ') : music.on ? (music.title || '') + ' ' + (music.artist || '') : ''); germuLetters.frame(t, { playing: music.on && music.playing, part: music.dur > 0 ? p / music.dur : 0, beat: music.playing ? b : 0, tone: scene.tone || '', dark: !!(layout && layout.looks && layout.looks.dark), ink: music.on && music.art ? window.GERMU_TUNE : '', bands: heard(t, b) }); if (tpl === 'desk') sayFrame(p);
+  const p = songPos(), sung = music.on && (music.lines || []).length ? lineIndex(p) : -1; fitting(p, t, b); if (music.art + music.title !== labelOf) { labelOf = music.art + music.title; germuLetters.label(music); }
+  germuLetters.say(sung >= 0 ? timing(sung).ws.join(' ') : music.on ? (music.title || '') + ' ' + (music.artist || '') : ''); germuLetters.frame(t, { playing: music.on && music.playing, part: music.dur > 0 ? Math.min(1, p / music.dur) : 0, dur: music.on ? music.dur : 0, beat: music.playing ? b : 0, tone: scene.tone || '', dark: !!(layout && layout.looks && layout.looks.dark), ink: music.on && music.art ? window.GERMU_TUNE : '', bands: heard(t, b) }); if (tpl === 'desk') sayFrame(p);
 }
 function musicFrame(t) {
   const tpl = scene && scene.template || 'off', show = (music.on || tpl === 'desk') && tpl !== 'off';

@@ -169,7 +169,7 @@ static class Scene
             var a = Theme.Accent;
             var scene = new Dictionary<string, object>
             {
-                { "video", video }, { "world", world }, { "sky", SkyFor(world) }, { "calm", !Settings.Bool("world.smooth", true) }, { "season", Season.OnDesk }, { "much", Season.Much }, { "here", world.Length > 0 && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "lettered", Stage.Letters }, { "worlds", Settings.Bool("music.worlds", true) }, { "tone", Tone(Settings.Get("music.letters.tone", ""), a) }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
+                { "video", video }, { "world", world }, { "sky", SkyFor(world) }, { "calm", !Settings.Bool("world.smooth", true) }, { "season", Season.OnDesk }, { "much", Season.Much }, { "here", world.Length > 0 && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "lettered", Stage.Letters }, { "worlds", Settings.Bool("music.worlds", true) }, { "kinds", Settings.Bool("music.kinds", true) }, { "tone", Tone(Settings.Get("music.letters.tone", ""), a) }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
                 { "accent", string.Format("#{0:X2}{1:X2}{2:X2}", a.R, a.G, a.B) },
                 { "ink", Theme.DeskInk() },
                 { "glow", Glow }, { "tint", One("music.tint", Tints) }, { "font", One("words.font", Fonts) }, { "halo", One("words.halo", Halos) }, { "glowPower", Math.Max(.2, Math.Min(1, Settings.Num("music.glow.power", 1))) }, { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Get("clock.style", "glass") }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
@@ -365,7 +365,7 @@ static class Scene
                     try { if (Media.ArtBytes != null) { artDots = Sample(Media.ArtBytes, 24, 15); using (var b = new System.Drawing.Bitmap(new MemoryStream(Media.ArtBytes))) { var c = Theme.Dominant(b); artColor = string.Format("#{0:X2}{1:X2}{2:X2}", c.R, c.G, c.B); } } } catch (Exception) { }   // 24x15 cells = a square cover in 1.6-tall cells
                 }
                 m["playing"] = Media.Playing; m["title"] = Media.Title; m["artist"] = Media.Artist; m["art"] = artFile; m["dots"] = artDots; m["color"] = artColor;
-                m["dur"] = Media.Duration.TotalSeconds;
+                m["dur"] = Media.Duration.TotalSeconds; m["kind"] = Kinds.Now(Media.Title, Media.Artist);
                 m["lines"] = Lyrics.Lines.Select(l => new object[] { Math.Round(l.Item1.TotalSeconds, 2), l.Item2 }).ToArray();
             }
             string key = new JavaScriptSerializer().Serialize(m);

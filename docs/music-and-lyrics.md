@@ -43,6 +43,24 @@ Both fill the desktop with a room at night, written in characters. The grooves f
 
 **A world for every song:** when a song starts, a little world grows out of the record: an isle tears itself loose, with a castle, a mill, a rocket or a whale on it, plants, small isles, weather and things that fly. It is put together anew each time, from more than four hundred million possible ones, and moves with the drum. Cascade has them behind its words. Type `new world` in the command bar for another one, also without a song in the Record room; with Planet it gives the song another shape. A clock on the amplifier shows the time, and its small knobs go to the song before and the next one.
 
+**The scene fits the music:** in the Record room the song decides what grows out of the grooves. Something rides in the groove, from the rim to the middle, for as long as the song lasts, and in the last seconds the lights in the windows go out.
+
+![The nine scenes of the Record room](images/record-scenes.webp)
+
+| Scene | For | In the groove |
+|---|---|---|
+| Night drive | Synthwave, electronic, indie, pop | A car on the way home, through a city that ducks under the needle |
+| Club | Dance, house, disco | A hover bike, past lasers and a crowd that jumps |
+| Rock concert | Rock, metal, punk | The tour van, past fire, lightning and a band |
+| Hip-hop street | Hip-hop, rap | A lowrider, round a boombox as large as a house |
+| Rain cafe | Lo-fi, jazz, soul | An old tram in the rain |
+| Orchestra | Classical, film music, hymns | A coach with a white horse |
+| Love garden | Love songs, singer-songwriters | A swan under blossom |
+| Beach island | Reggae, Latin, summer songs | A small sailing boat |
+| Festival | Indian film and folk music | An autorickshaw, between elephants and lamps |
+
+G-Notch goes by the words of the title and by nine seconds of listening: how fast the song is, how much bass, how loud. With **Look up the genre** on, it also asks Apple's free music search, once for every song. Songs it can't place get a world by chance, as before. `scene night drive`, `scene club` and so on in the command bar grow the one you name.
+
 ![Six worlds, from a desert with a pagoda to a rainy beach](images/worlds.webp)
 
 **Settings, Music and lyrics, Record room and Cassette** offers **In letters** and **Simple**. Simple is the drawn room below, with pieces to move, and the tape deck. A right-click on the desktop changes it too, and so does the command bar: `planet`, `cascade`, `record room` and `cassette`, the last two with `letters`, `simple`, `green`, `amber`, `ice`, `night`, `mine` (your colour) or `off` behind it.

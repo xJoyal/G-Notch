@@ -2,6 +2,14 @@
 
 All changes to G-Notch, newest first, grouped by date.
 
+## 2026-12-26
+
+### v4.92
+
+#### New
+
+- **The scene fits the music.** In the Record room in letters, the song decides what grows out of the record: a city at night with a car in the groove, a club with lasers, a rock concert, a hip-hop street, a cafe in the rain, an orchestra, a garden for love songs, a beach or a festival. Lit windows follow the sound, the skyline ducks under the needle, and in the last seconds the lights go out. G-Notch goes by the title and by listening; with **Look up the genre** in the settings it also asks Apple's free music search, once for every song. `scene night drive` in the command bar grows the one you name.
+
 ## 2026-12-25
 
 ### v4.91
