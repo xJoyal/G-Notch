@@ -34,8 +34,8 @@ vid.addEventListener('ended', () => { vid.currentTime = vStart; vid.play().catch
 function applyScene() {
   const sc = window.GERMU_SCENE || {};
   if (scene && JSON.stringify(sc) === JSON.stringify(scene)) return;
-  const rest = s => JSON.stringify({ ...s, ink: 0, accent: 0 });
-  if (scene && rest(sc) === rest(scene)) { setInk(sc.ink, sc.accent); return; }   // only the colour changed: nothing to rebuild
+  const rest = s => JSON.stringify({ ...s, ink: 0, accent: 0, tone: 0 });
+  if (scene && rest(sc) === rest(scene)) { scene.tone = sc.tone; setInk(sc.ink, sc.accent); return; }   // only the colour changed: nothing to rebuild
   scene = sc; setInk(sc.ink, sc.accent);
   const inLetters = sc.video && !sc.ascii && sc.letters && window.chrome && chrome.webview;
   if (sc.video && !sc.ascii) {
@@ -219,7 +219,7 @@ function buildTemplate() { songInk(false); songPic.bad = '';
       + '<div class="pl sck" data-p="clock"><span></span><b></b></div><div class="pl say" data-p="words"></div><div class="pl" data-p="list"><div class="glas list"></div></div><div class="pl cov" data-p="cover"></div>'
       + '<div class="pl glas bar" data-p="bar">' + icon('prev', 'prev') + icon('play', 'play') + icon('next', 'next') + '<div class="m"><b class="t"></b><small class="a"></small><div class="sk" data-z="seek"><i><em></em></i></div></div><div class="find" data-z="search">' + icon('find') + '<span>Search music</span></div></div>' :
     t === 'desk' ? germuRoom.html() : t === 'edge' ? meta : '';
-  box.innerHTML = (t === 'cascade' ? '<canvas class="cbg" width="64" height="36"></canvas><canvas class="dust" width="960" height="540"></canvas>' : '') + (inner ? '<div class="stage">' + inner + '</div>' : '') + (lettered ? '<canvas class="letters"></canvas><div class="lplay" data-z="play"></div>' + (t === 'desk' ? '<div class="pl onwall say wallsay" data-p="wall"></div>' : '') : '');
+  box.innerHTML = (t === 'cascade' ? '<canvas class="cbg" width="64" height="36"></canvas><canvas class="dust" width="960" height="540"></canvas>' : '') + (inner ? '<div class="stage">' + inner + '</div>' : '') + (lettered ? '<canvas class="letters"></canvas><div class="lplay" data-z="play"></div><div class="llamp" data-z="lamp"></div>' + (t === 'desk' ? '<div class="pl onwall say wallsay" data-p="wall"></div>' : '') : '');
   if (!lettered) germuLetters.end(); else if (!germuLetters.start(box.querySelector('.letters'), t)) { noLetters = true; buildTemplate(); return; } else letterSong = '';
   own = { line: -2, cur: -1, ws: [], ts: [], live: [] };
   const st = box.querySelector('.stage');
@@ -467,7 +467,7 @@ function turn(t) {
 let glowWas = '';
 function letterFrame(t, b, tpl) {
   const p = songPos(), song = music.title + '|' + music.art, sung = music.on && (music.lines || []).length ? lineIndex(p) : -1; if (song !== letterSong) { letterSong = song; germuLetters.label(music); }
-  germuLetters.say(sung >= 0 ? timing(sung).ws.join(' ') : music.on ? (music.title || '') + ' ' + (music.artist || '') : ''); germuLetters.frame(t, { playing: music.on && music.playing, part: music.dur > 0 ? p / music.dur : 0, beat: music.playing ? b : 0, bands: Array.from({ length: 20 }, (_, i) => { const r = band(t, i); return r !== null ? r : music.playing ? .25 + .3 * b : 0; }) }); if (tpl === 'desk') sayFrame(p);
+  germuLetters.say(sung >= 0 ? timing(sung).ws.join(' ') : music.on ? (music.title || '') + ' ' + (music.artist || '') : ''); germuLetters.frame(t, { playing: music.on && music.playing, part: music.dur > 0 ? p / music.dur : 0, beat: music.playing ? b : 0, tone: scene.tone || '', dark: !!(layout && layout.looks && layout.looks.dark), ink: music.on && music.art ? window.GERMU_TUNE : '', bands: Array.from({ length: 20 }, (_, i) => { const r = band(t, i); return r !== null ? r : music.playing ? .25 + .3 * b : 0; }) }); if (tpl === 'desk') sayFrame(p);
 }
 function musicFrame(t) {
   const tpl = scene && scene.template || 'off', show = (music.on || tpl === 'desk') && tpl !== 'off';

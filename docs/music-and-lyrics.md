@@ -36,9 +36,9 @@ Half record, Cascade, Stage and Record room show the words themselves, so the ly
 
 ![A room at night written in letters: a record whose grooves flow round a steel ball, an amplifier with glowing tubes, a lamp, a plant and a shelf of records](images/letters-room.webp)
 
-Both fill the desktop with a room at night, written in characters. The grooves flow with the sound, tubes and dials follow it, and words of the song stand among the letters. The cassette carries the title and shows itself while a song is there. Click the record or the cassette to play or pause.
+Both fill the desktop with a room at night, written in characters. The grooves flow with the sound, tubes and dials follow it, and words of the song stand among the letters. The cassette carries the title and shows itself while a song is there. Click the record or the cassette to play or pause. Move the mouse over the record and the ball rolls after it; letters light up under the pointer. Click the lamp to switch it off. The trail on the record takes the colour of the cover. **Colours of the letters** draws everything in green, amber, ice or your colour, like an old screen.
 
-**Settings, Music and lyrics, Record room and Cassette** offers **In letters** and **Simple**. Simple is the drawn room below, with pieces to move, and the tape deck. A right-click on the desktop changes it too.
+**Settings, Music and lyrics, Record room and Cassette** offers **In letters** and **Simple**. Simple is the drawn room below, with pieces to move, and the tape deck. A right-click on the desktop changes it too, and so does the command bar: `record room`, `cassette`, each with `letters`, `simple`, `green`, `amber`, `ice`, `night`, `mine` (your colour) or `off` behind it.
 
 ## Record room
 

@@ -17,7 +17,7 @@ static class Looks
     public static IEnumerable<Look> Mine { get { return All.Where(l => !Old(l)); } } public static bool Back { get { return All.Any(Old); } }
 
     // which settings belong to a look: the desktop's, nothing else
-    internal static bool Ours(string key) { return Regex.IsMatch(key, @"^(st|rm|words|lyric|half|cascade)\.|^music\.(tpl|letters|style|paint|glow|glow\.power|tint|x|y|s)$|^clock\.(style|x|y|s)$"); }
+    internal static bool Ours(string key) { return Regex.IsMatch(key, @"^(st|rm|words|lyric|half|cascade)\.|^music\.(tpl|letters|letters\.tone|style|paint|glow|glow\.power|tint|x|y|s)$|^clock\.(style|x|y|s)$"); }
     static readonly string[] always = { "music.tpl", "off", "music.style", "off", "clock.style", "glass", "music.letters", "1" };
     internal static string Write(Look l) { return Clean(l.Name, true) + "\t" + string.Join("\t", l.Has.Select(p => p.Key + "=" + p.Value.Replace('\t', ' '))); }
     internal static Look Read(string line)

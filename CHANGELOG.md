@@ -4,6 +4,24 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.71
+
+#### New
+
+- **The rooms from the command bar.** `record room` or `cassette` puts one on the desktop, with `letters`, `simple`, `green`, `amber`, `ice`, `night`, `mine` or `off` behind it if you like.
+
+### v4.70
+
+#### New
+
+- **Colours for the room in letters.** Settings, Music and lyrics, **Colours of the letters**: Night as before, or everything in green, amber, ice or your own colour, like an old screen.
+
+### v4.69
+
+#### New
+
+- **The room in letters answers you.** The steel ball rolls after your mouse over the record, letters light up under the pointer, and a click on the lamp switches it off and on: then only tubes and dials glow. The trail on the record takes the colour of the song's cover.
+
 ### v4.68
 
 #### New

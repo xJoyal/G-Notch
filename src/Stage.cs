@@ -19,6 +19,18 @@ static class Stage
     // Record room: the desk with the turntable (lively\room.js). It is there without music too.
     public static bool Room { get { return Settings.Get("music.tpl", "off") == "desk"; } }
     public static bool Letters { get { string t = Settings.Get("music.tpl", "off"); return (t == "desk" || t == "cassette") && Settings.Bool("music.letters", true); } }   // Record room and Cassette drawn in letters
+    // "record room", "cassette green", "record room simple", "cassette off"
+    public static IEnumerable<Orders.Order> Say(string q)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(q.Trim(), @"^(record room|cassette)(?: (letters|simple|night|green|amber|ice|mine|off))?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase); if (!m.Success) yield break;
+        string tpl = m.Groups[1].Value.ToLowerInvariant() == "cassette" ? "cassette" : "desk", how = m.Groups[2].Value.ToLowerInvariant(), name = tpl == "desk" ? "Record room" : "Cassette"; int tone = Array.IndexOf(new[] { "night", "green", "amber", "ice", "mine" }, how);
+        if (how == "off") { yield return new Orders.Order { Glyph = "\uE8D6", Text = name + " off", Kind = "Takes it off the desktop", Act = () => { if (Settings.Get("music.tpl", "off") == tpl) Settings.Set("music.tpl", "off"); } }; yield break; }
+        yield return new Orders.Order { Glyph = "\uE8D6", Text = name + (how.Length == 0 ? "" : how == "simple" ? ", drawn simply" : tone < 0 ? ", in letters" : ", in letters, " + Scene.ToneNames[tone].ToLowerInvariant()), Kind = Wallpaper.On ? "Puts it on your desktop" : "Needs Wallpaper from G-Notch, in the settings", Act = () =>
+        {
+            if (how.Length > 0) Settings.Set("music.letters", how != "simple"); if (tone >= 0) Settings.Set("music.letters.tone", Scene.Tones[tone]);
+            Settings.Set("music.tpl", tpl); if (Scene.OwnWords) Settings.Set("music.lyrics", true);
+        } };
+    }
     public static bool Pieces { get { return Shown || Settings.Enabled && (Room || Letters && Media.HasSession); } }   // something with pieces and buttons of its own is on the desktop
     static bool Film { get { return Shown || Room && Settings.Enabled && Media.HasSession && !StageMenu.Hidden("rm.tv"); } }   // something here can show the playing video
     public static bool Shown { get { return On && Media.HasSession && Settings.Enabled; } }
