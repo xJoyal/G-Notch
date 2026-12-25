@@ -70,7 +70,7 @@ static class Weather
                 lat = Convert.ToDouble(ip["latitude"]); lon = Convert.ToDouble(ip["longitude"]);
             }
             string url = string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                "https://api.open-meteo.com/v1/forecast?latitude={0:F2}&longitude={1:F2}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max&minutely_15=precipitation&forecast_minutely_15=13&timezone=auto&forecast_days=5", lat, lon);
+                "https://api.open-meteo.com/v1/forecast?latitude={0:F2}&longitude={1:F2}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max&minutely_15=precipitation&forecast_minutely_15=16&timezone=auto&forecast_days=5", lat, lon);
             var w = js.Deserialize<Dictionary<string, object>>(await http.GetStringAsync(url));
             var cur = (Dictionary<string, object>)w["current"];
             var daily = (Dictionary<string, object>)w["daily"];

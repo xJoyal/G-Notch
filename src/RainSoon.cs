@@ -18,7 +18,7 @@ static class RainSoon
     internal static void Read(Dictionary<string, object> w)
     {
         object o; Next = new double[0]; if (!w.TryGetValue("minutely_15", out o)) return; var q = o as Dictionary<string, object>; object t, p; if (q == null || !q.TryGetValue("time", out t) || !q.TryGetValue("precipitation", out p)) return; var times = (ArrayList)t; if (times.Count == 0) return;
-        First = DateTime.Parse((string)times[0], CultureInfo.InvariantCulture); Next = ((ArrayList)p).Cast<object>().Select(x => x == null ? 0 : Convert.ToDouble(x, CultureInfo.InvariantCulture)).ToArray();
+        First = DateTime.Parse((string)times[0], CultureInfo.InvariantCulture); Next = ((ArrayList)p).Cast<object>().Select(x => x == null ? 0 : Convert.ToDouble(x, CultureInfo.InvariantCulture)).ToArray(); if (App.Tracing) App.Log("rain: " + Next.Length + " quarters from " + First.ToString("HH:mm") + ", there it is " + Here.ToString("HH:mm") + ", " + Next.Sum().ToString("0.0") + " mm");
     }
     const double Wet = .2, Dry = .1;
     // minutes until it starts, to five; -1: it rains already, or no rain is in sight. much: the most in an hour

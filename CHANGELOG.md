@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.50
+
+#### Fixed
+
+- `will it rain` looks a full three hours ahead; the forecast begins a little in the past, and it was half an hour short.
+
 ### v4.49
 
 #### Added
