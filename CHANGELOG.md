@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.2
+
+#### Fixed
+
+- **Listening works in light mode too.** There the sound is looked at less often, which made every song seem livelier than it is.
+
 ### v5.1
 
 #### Better

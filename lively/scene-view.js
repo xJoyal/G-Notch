@@ -475,9 +475,9 @@ function planetFrame(t, b) { const p = songPos(), n = fresh(p); if (n) { germuPl
 let planetArt = '';
 // Which scene fits the song: the app tells it (its genre), otherwise nine seconds of listening do, otherwise a world is put together by chance
 let ear = null, kindWas = '';
-function hear(raw, r) { const m = (a, z) => { let q = 0; for (let i = a; i < z; i++) q += raw[i]; return q / (z - a); }; if (ear.last) for (let i = 0; i < 20; i++) ear.punch += Math.max(0, raw[i] - ear.last[i]); ear.last = raw; ear.n++; ear.low += m(0, 4); ear.mid += m(5, 12); ear.high += m(14, 20); ear.bpm = r.period ? 60000 / r.period : 0; ear.sure = r.sure; }
+function hear(raw, r) { const m = (a, z) => { let q = 0; for (let i = a; i < z; i++) q += raw[i]; return q / (z - a); }; if (ear.last) for (let i = 0; i < 20; i++) ear.punch += Math.max(0, raw[i] - ear.last[i]); ear.last = raw; ear.n++; ear.ms += ear.at ? Math.min(200, bandsAt - ear.at) : 31; ear.at = bandsAt; ear.low += m(0, 4); ear.mid += m(5, 12); ear.high += m(14, 20); ear.bpm = r.period ? 60000 / r.period : 0; ear.sure = r.sure; }
 function fitting(p, t, b) {
-  if (fresh(p)) { ear = scene.worlds && scene.kinds && music.on ? { from: t, was: t, secs: 0, n: 0, punch: 0, low: 0, mid: 0, high: 0, bpm: 0, sure: 0, last: null } : null; germuLetters.grow(ear ? 0 : scene.worlds ? lot() : 0); }
+  if (fresh(p)) { ear = scene.worlds && scene.kinds && music.on ? { from: t, was: t, secs: 0, n: 0, punch: 0, low: 0, mid: 0, high: 0, bpm: 0, sure: 0, last: null, ms: 0, at: 0 } : null; germuLetters.grow(ear ? 0 : scene.worlds ? lot() : 0); }
   const kind = music.kind || '', other = kind !== kindWas; kindWas = kind; if (!ear && other && scene.kinds && music.on && germuGenres[kind]) germuLetters.grow([kind, lot()]);   // another scene was chosen in the settings
   if (!ear) return; const grow = k => { ear = null; germuLetters.grow(k ? [k, lot()] : lot()); }; if (germuGenres[kind]) return grow(kind);
   const dt = Math.min(200, t - ear.was) / 1000; ear.was = t; if (!music.on) { ear = null; return; } if (!music.playing) { ear.from += dt * 1000; return; }
