@@ -44,7 +44,7 @@ static class WhenDone
     static void Count()
     {
         left = Next(left, Native.IdleSeconds()); if (left < 0) { End(); Osd.Show("\uE73E", "You are here, so the PC stays on", -1); return; }
-        if (left > 0) { ScriptShow.Heard(new ScriptShow.Item { Name = Off, Text = "in " + left + " s, touch the mouse to stop", Percent = 100 - left * 100 / 60 }); return; } int what = then; End(); App.Log("when done: " + Then_[what]); if (App.Tracing) return; if (what == 1) SessionCmd.Sleep(); else WinTools.ShutDown();
+        if (left > 0) { ScriptShow.Heard(new ScriptShow.Item { Name = Off, Text = left + " s, mouse stops it", Percent = 100 - left * 100 / 60 }); return; } int what = then; End(); App.Log("when done: " + Then_[what]); if (App.Tracing) return; if (what == 1) SessionCmd.Sleep(); else WinTools.ShutDown();
     }
     static void End() { count.Stop(); then = 0; ScriptShow.Drop(Off); }
     internal static void Tell(string exe, string name, string took, bool closed)
