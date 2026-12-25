@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.61
+
+#### Added
+
+- The settings show a picture of every season instead of a small symbol.
+
 ### v4.60
 
 #### Added
