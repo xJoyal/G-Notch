@@ -5,7 +5,7 @@ const SEASON_VS = `#version 300 es
 precision highp float; uniform vec2 R; layout(location=0) in vec4 A; layout(location=1) in vec4 B; layout(location=2) in vec4 C;   // A: x, y, size, turn. B: tilt, roll, softness, how solid. C: kind, seed, a number of its own, how long
 out vec2 q; flat out vec3 N; flat out vec4 K; flat out vec2 F;
 void main(){ vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.; q=c*1.4; vec3 v=vec3(q.x,q.y*C.w,0.), n=vec3(0,0,1); float s=sin(B.x), k=cos(B.x); v=vec3(v.x,v.y*k-v.z*s,v.y*s+v.z*k); n=vec3(n.x,n.y*k-n.z*s,n.y*s+n.z*k); s=sin(B.y); k=cos(B.y); v=vec3(v.x*k+v.z*s,v.y,v.z*k-v.x*s); n=vec3(n.x*k+n.z*s,n.y,n.z*k-n.x*s); s=sin(A.w); k=cos(A.w); v.xy=vec2(v.x*k-v.y*s,v.x*s+v.y*k); n.xy=vec2(n.x*k-n.y*s,n.x*s+n.y*k);
- v.xy*=1.+v.z*.16; vec2 p=A.xy+v.xy*A.z; gl_Position=vec4(p.x/R.x*2.-1.,1.-p.y/R.y*2.,0,1); N=n; K=C; F=B.zw; if(C.x>19.5){ gl_Position=vec4(c.x,mix(C.z,1.,c.y*.5+.5)*2.-1.,0,1); if(C.x>20.5) gl_Position.y=mix(-1.,C.z*2.-1.,c.y*.5+.5); q=c; } }`;
+ v.xy*=1.+v.z*.16; vec2 p=A.xy+v.xy*A.z; gl_Position=vec4(p.x/R.x*2.-1.,1.-p.y/R.y*2.,0,1); N=n; K=C; F=B.zw; if(C.x>19.5){ gl_Position=vec4(c.x,mix(C.z,1.,c.y*.5+.5)*2.-1.,0,1); if(C.x>20.5&&C.x<21.5) gl_Position.y=mix(-1.,C.z*2.-1.,c.y*.5+.5); q=c; } }`;
 const SEASON_FS = `#version 300 es
 precision highp float; uniform vec2 R; uniform float T, FL, BX; uniform vec2 M; uniform vec4 G[8]; in vec2 q; flat in vec3 N; flat in vec4 K; flat in vec2 F; out vec4 o;   // FL: how bright the lightning is, BX: where it strikes. G: lights near the ground, x, y, how strong, colour
 float h1(float n){ return fract(sin(n*127.1+3.7)*43758.5453); } float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -49,6 +49,10 @@ void main(){ int kind=int(K.x+.5); float sd=K.y; o=vec4(0);
   if(a>0.){ vec3 lg=vec3(0); for(int m=0;m<8;m++){ vec2 e=vec2(G[m].x-p.x,R.y-G[m].y-p.y); lg+=vec3(.62,.95,.22)*G[m].z*exp(-dot(e,e)/5200.); } c+=c*lg*4.2+lg*.10*up; }
   a*=F.y; o=vec4(c*a,a); float mist=S(1.,.0,p.y/H)*F.y; o.rgb+=vec3(.010,.040,.038)*mist*(1.-a)*.75; o.a+=mist*(1.-a)*.75; }
 }`;
+// the air behind it all, over the whole screen: rain clouds that drift, painted once, or dusk. A program of its own, for a graphics chip walks through all of a large one at every spot
+const SEASON_AIR = `#version 300 es
+precision mediump float; uniform vec2 R; uniform vec3 AIR; uniform sampler2D SKY; out vec4 o;   // AIR: which, how solid, how far they have drifted
+void main(){ vec2 q=gl_FragCoord.xy/R; float y=1.-q.y; if(AIR.x<.5) o=y<.7?texture(SKY,vec2(q.x*.66+AIR.z,y/.7)):vec4(.102,.137,.208,1.)*mix(.143,.34,(y-.7)/.3); else o=AIR.x<1.5?vec4(.016,.043,.086,1.)*mix(.62,.30,y):vec4(.075,.024,.078,1.)*mix(.58,.26,y); o*=AIR.y; }`;
 const SEASONS = ['Petals', 'Rain', 'Fireflies', 'Leaves', 'Hearts', 'Lamps'];
 const sea = { kind: '', much: 1, all: [], on: 0, at: 0, seen: 0, hand: [-999, -999], to: [-999, -999], fast: [0, 0], wind: 0, gust: 0, next: 5, flash: 0, bolt: 0, storm: 6, fade: 0, extra: [], data: new Float32Array(12 * 900) };
 const seaR = (a = 1, b = 0) => b + Math.random() * (a - b), seaS = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -63,30 +67,25 @@ function seaNew(first) {
   if (k === 'Fireflies') { p.kind = 6; p.size = [15, 24, 42][far] * seaR(1.2, .85); p.y = H * (1 - .62 * Math.pow(Math.random(), 1.5)) - 30; p.solid = [.55, .95, .60][far]; p.trail = []; p.x = seaR(W); }
   return p;
 }
-// the air of the season, a still picture behind it all: rain clouds that drift, or dusk. The page only has to move it
-const AIR = { Rain: '', Fireflies: 'linear-gradient(rgba(4,11,22,.62),rgba(4,11,22,.30))', Lamps: 'linear-gradient(rgba(19,6,20,.58),rgba(19,6,20,.26))' };
+// rain clouds, painted once: as wide as they go round
 function seaClouds() {
   const w = 512, h = 160, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), v = Array.from({ length: 64 * 64 }, () => Math.random()), n = (x, y, m) => { const xi = Math.floor(x), yi = Math.floor(y), f = seaS(0, 1, x - xi), e = seaS(0, 1, y - yi), at = (a, b) => v[(b & 63) * 64 + (((a % m + m) % m) & 63)]; return (at(xi, yi) * (1 - f) + at(xi + 1, yi) * f) * (1 - e) + (at(xi, yi + 1) * (1 - f) + at(xi + 1, yi + 1) * f) * e; };
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, a = .5; for (let o = 0, m = 8; o < 5; o++, m *= 2) { s += a * n(x / w * m, y / h * m * .42 + o * 9, m); a *= .5; } const up = 1 - y / h, k = seaS(.34, .68, s), al = (.34 + k * .52 * seaS(0, .5, up)) * (.42 + .58 * seaS(0, .35, up)), i = (y * w + x) * 4, l = seaS(.42, .75, s) * seaS(0, .4, up); im.data[i] = 26 + 52 * l; im.data[i + 1] = 35 + 58 * l; im.data[i + 2] = 53 + 64 * l; im.data[i + 3] = 255 * al; } g.putImageData(im, 0, 0); return c.toDataURL();
-}
-function seaAir(k) {
-  if (!sea.air) { sea.air = document.createElement('div'); sea.air.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.6s'; sea.cv.before(sea.air); } sea.air.replaceChildren(); sea.air.style.opacity = k in AIR ? 1 : 0; sea.air.style.background = AIR[k] || 'none'; if (k !== 'Rain') return;
-  const low = document.createElement('div'), d = document.createElement('div'); low.style.cssText = 'position:absolute;left:0;right:0;top:70%;bottom:0;background:linear-gradient(rgba(26,35,53,.143),rgba(26,35,53,.34))'; d.style.cssText = `position:absolute;left:0;top:0;width:300%;height:70%;background:url(${sea.pic = sea.pic || seaClouds()}) 0 0/50% 100%;will-change:transform`; sea.air.append(d, low); sea.drift = d;   // moved with the rain itself: an animation of its own would make the page draw as often as the screen can
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, a = .5; for (let o = 0, m = 8; o < 5; o++, m *= 2) { s += a * n(x / w * m, y / h * m * .42 + o * 9, m); a *= .5; } const up = 1 - y / h, k = seaS(.34, .68, s), al = (.34 + k * .52 * seaS(0, .5, up)) * (.42 + .58 * seaS(0, .35, up)), i = (y * w + x) * 4, l = seaS(.42, .75, s) * seaS(0, .4, up); im.data[i] = 26 + 52 * l; im.data[i + 1] = 35 + 58 * l; im.data[i + 2] = 53 + 64 * l; im.data[i + 3] = 255 * al; } g.putImageData(im, 0, 0); return c;
 }
 const seaMany = () => Math.round({ Petals: 120, Rain: 300, Fireflies: 44, Leaves: 66, Hearts: 40, Lamps: 30 }[sea.kind] * [.5, 1, 1.7][sea.much] * Math.min(1.4, innerWidth / 1536));
 const seaFloor = () => innerHeight - (window.GERMU_SCENE && GERMU_SCENE.low ? 70 : 8);
 function seasonMake() {
-  const cv = sea.cv = document.getElementById('season'); if (!cv) return false; const gl = sea.gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); if (!gl) return false; const p = sea.p = gl.createProgram();
-  for (const [k, s] of [[gl.VERTEX_SHADER, SEASON_VS], [gl.FRAGMENT_SHADER, SEASON_FS]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) { console.error('season: ' + gl.getShaderInfoLog(h)); return false; } gl.attachShader(p, h); } gl.linkProgram(p);
+  const cv = sea.cv = document.getElementById('season'); if (!cv) return false; const gl = sea.gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); if (!gl) return false; const make = (vs, fs) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) { console.error('season: ' + gl.getShaderInfoLog(h)); return null; } gl.attachShader(p, h); } gl.linkProgram(p); return p; };
+  const p = sea.p = make(SEASON_VS, SEASON_FS), a = sea.q = make('#version 300 es\nvoid main(){ gl_Position=vec4(gl_VertexID==1?3.:-1., gl_VertexID==2?3.:-1.,0,1); }', SEASON_AIR); if (!p || !a) return false; sea.w = Object.fromEntries(['R', 'AIR'].map(n => [n, gl.getUniformLocation(a, n)]));
   sea.u = Object.fromEntries(['R', 'T', 'FL', 'BX', 'M', 'G'].map(n => [n, gl.getUniformLocation(p, n)])); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(i, 1); } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true;
 }
 // kind: a name from SEASONS, or '' for none. much: 0 little, 1 normal, 2 lots
 function seasonSet(kind, much) {
-  if (!SEASONS.includes(kind)) kind = ''; sea.much = much === undefined ? 1 : much; if (kind === sea.kind) return; sea.want = kind; if (sea.kind) { sea.out = true; if (sea.air) sea.air.style.opacity = 0; return; } seasonBegin();
+  if (!SEASONS.includes(kind)) kind = ''; sea.much = much === undefined ? 1 : much; if (kind === sea.kind) return; sea.want = kind; if (sea.kind) { sea.out = true; return; } seasonBegin();
 }
 function seasonBegin() {
-  sea.kind = sea.want; sea.out = false; if (sea.air) seaAir(sea.kind); sea.fade = 0; sea.all = []; sea.extra = []; const cv = document.getElementById('season'); if (!sea.kind) { sea.on++; if (cv) { cv.style.display = 'none'; cv.width = cv.height = 1; } return; }
-  if (!sea.gl && !seasonMake()) { sea.kind = ''; return; } if (!sea.air) seaAir(sea.kind); sea.cv.style.display = 'block'; for (let i = 0, n = seaMany(); i < n; i++) sea.all.push(seaNew(true)); if (sea.kind === 'Lamps') for (let i = 0; i < 11; i++) sea.extra.push({ diya: true, x: (i + .5) / 11, seed: i * 7.3 }); const mine = ++sea.on, step = t => { if (mine !== sea.on) return; seasonStep(t); const gap = window.GERMU_RESTING ? 400 : window.GERMU_CALM ? 33 : (window.GERMU_PACE || 0) > 26 ? 50 : 27; setTimeout(() => requestAnimationFrame(step), Math.max(0, gap - (performance.now() - t) - 5)); }; sea.at = 0; requestAnimationFrame(step);
+  sea.kind = sea.want; sea.out = false; sea.fade = 0; sea.all = []; sea.extra = []; const cv = document.getElementById('season'); if (!sea.kind) { sea.on++; if (cv) { cv.style.display = 'none'; cv.width = cv.height = 1; } return; }
+  if (!sea.gl && !seasonMake()) { sea.kind = ''; return; } if (sea.kind === 'Rain' && !sea.sky) { const g = sea.gl; sea.sky = g.createTexture(); g.bindTexture(g.TEXTURE_2D, sea.sky); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, seaClouds()); for (const [n, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.REPEAT], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, n, v); } sea.cv.style.display = 'block'; for (let i = 0, n = seaMany(); i < n; i++) sea.all.push(seaNew(true)); if (sea.kind === 'Lamps') for (let i = 0; i < 11; i++) sea.extra.push({ diya: true, x: (i + .5) / 11, seed: i * 7.3 }); const mine = ++sea.on, step = t => { if (mine !== sea.on) return; seasonStep(t); const gap = window.GERMU_RESTING ? 400 : window.GERMU_CALM ? 62 : (window.GERMU_PACE || 0) > 26 ? 50 : 32; setTimeout(() => requestAnimationFrame(step), Math.max(0, gap - (performance.now() - t) - 5)); }; sea.at = 0; requestAnimationFrame(step);
 }
 // a click on the open desktop: a burst of the season there
 function seasonTap(x, y) {
@@ -118,10 +117,10 @@ function seasonStep(now) {
     if (up ? p.y < -90 : p.y > H + 60 || p.x > W * 1.3 || p.x < -W * .4) { if (l.length > want || p.once) l.splice(i, 1); else l[i] = seaNew(false); }
   }
   // thunder: two flashes in short order
-  if (k === 'Rain') { if (sea.drift) sea.drift.style.transform = `translateX(${-(t * .33 % 50)}%)`; sea.flash = Math.max(0, sea.flash - dt * (sea.flash > .55 ? 5 : 2.4)); if (t > sea.storm + 100) { sea.storm = t - 100 + 11 + seaR(22); sea.flash = 1; sea.again = t + .16; sea.bolt = seaR(1.4, -1.4) * W / H * .6; } if (sea.again && t > sea.again) { sea.again = 0; sea.flash = .9; } } else sea.flash = 0;
+  if (k === 'Rain') { sea.flash = Math.max(0, sea.flash - dt * (sea.flash > .55 ? 5 : 2.4)); if (t > sea.storm + 100) { sea.storm = t - 100 + 11 + seaR(22); sea.flash = 1; sea.again = t + .16; sea.bolt = seaR(1.4, -1.4) * W / H * .6; } if (sea.again && t > sea.again) { sea.again = 0; sea.flash = .9; } } else sea.flash = 0;
   for (let i = sea.extra.length - 1; i >= 0; i--) { const e = sea.extra[i]; if (e.diya) continue; e.age += dt; if (e.age > .42) sea.extra.splice(i, 1); }
   // everything into one list for the graphics card, the far ones first
-  const D = sea.data; let n = 0; const put = (x, y, s, a, tx, ty, soft, solid, kind, seed, own, long) => { if (n >= 890 || solid < .004) return; D.set([x, y, s, a, tx, ty, soft, solid * sea.fade, kind, seed, own, long], 12 * n++); }, lights = [];
+  const D = sea.data; let n = 0; const put = (x, y, s, a, tx, ty, soft, solid, kind, seed, own, long) => { if (n >= 890 || solid < .004) return; D.set([x, y, s, a, tx, ty, soft, solid * sea.fade, kind, seed, own, long], 12 * n++); }, lights = [], air = ['Rain', 'Fireflies', 'Lamps'].indexOf(k);
   if (k === 'Rain' && sea.flash > .02) put(0, 0, 1, 0, 0, 0, 0, 1, 20, 0, 0, 0); if (k === 'Fireflies') put(0, 0, 1, 0, 0, 0, 0, 1, 21, 0, .22, 1);
   for (const e of sea.extra) if (e.diya) { const x = e.x * W, y = floor - 14; put(x, y, 20, 0, 0, 0, 0, 1, 9, e.seed, 0, 1); }
   for (let f = 0; f < 3; f++) for (const p of l) if (p.far === f) {
@@ -131,6 +130,6 @@ function seasonStep(now) {
   }
   for (const e of sea.extra) if (!e.diya) put(e.x, e.y, e.size * (.75 + .5 * e.age), 0, 0, 0, 0, e.solid, 8, 0, e.age / .42, .55);
   if (k === 'Rain' && sea.flash > .02) lights.length = 0; while (lights.length < 32) lights.push(0, 0, 0, 0); const r = Math.min(1, 1920 / W), cw = Math.round(W * r), ch = Math.round(H * r); if (sea.cv.width !== cw || sea.cv.height !== ch) { sea.cv.width = cw; sea.cv.height = ch; }
-  gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(sea.p); gl.uniform2f(sea.u.R, W, H); gl.uniform1f(sea.u.T, t); gl.uniform1f(sea.u.FL, sea.flash * sea.fade); gl.uniform1f(sea.u.BX, sea.bolt); gl.uniform2f(sea.u.M, here ? sea.hand[0] : -9999, here ? sea.hand[1] : -9999); gl.uniform4fv(sea.u.G, lights.slice(0, 32)); gl.bufferData(gl.ARRAY_BUFFER, D.subarray(0, 12 * n), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); sea.drawn = n;
+  gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (air >= 0) { gl.useProgram(sea.q); gl.uniform2f(sea.w.R, cw, ch); gl.uniform3f(sea.w.AIR, air, sea.fade, t * .0066 % 1); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); } gl.useProgram(sea.p); gl.uniform2f(sea.u.R, W, H); gl.uniform1f(sea.u.T, t); gl.uniform1f(sea.u.FL, sea.flash * sea.fade); gl.uniform1f(sea.u.BX, sea.bolt); gl.uniform2f(sea.u.M, here ? sea.hand[0] : -9999, here ? sea.hand[1] : -9999); gl.uniform4fv(sea.u.G, lights.slice(0, 32)); gl.bufferData(gl.ARRAY_BUFFER, D.subarray(0, 12 * n), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); sea.drawn = n;
 }
 { const hand = window.germuHand, tap = window.germuTap; window.germuHand = (x, y) => { sea.to = [x * innerWidth, y * innerHeight]; if (performance.now() - sea.seen > 2500) sea.hand = sea.to.slice(); sea.seen = performance.now(); if (hand) hand(x, y); }; window.germuTap = (x, y) => { if (!(typeof world === 'object' && world.name)) seasonTap(x, y); else { seasonTap(x, y); if (tap) tap(x, y); } }; }

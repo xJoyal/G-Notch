@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.59
+
+#### Changed
+
+- The seasons on the desktop ask less of the graphics chip: clouds and dusk are part of the same picture, 30 a second. **Move smoothly** off now halves their pace too.
+
 ### v4.58
 
 #### Changed
