@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-25
 
+### v4.89
+
+#### Faster
+
+- **Nothing plays behind a full screen.** With a video, a player or a game over the whole screen, the music on the desktop, the living wallpaper and the video behind it stop at once, and their memory is free after three seconds instead of a minute. When you come back to the desktop they are there again in about a second.
+
 ### v4.88
 
 #### New since the last download, v4.81

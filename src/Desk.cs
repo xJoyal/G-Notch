@@ -31,7 +31,7 @@ static class Desk
 
     // Measured against --in-process-gpu and --disable-gpu: those save about 60 MB but draw everything on the processor (a whole core).
     internal static string Flags = "--autoplay-policy=no-user-gesture-required --disable-features=HardwareMediaKeyHandling,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,WebRtcHideLocalIpsWithMdns";
-    const int NapAfter = 60;   // seconds covered before the web engine is closed
+    const int NapAfter = 60, NapFull = 3;   // seconds covered before the web engine is closed; behind a full-screen video or game you won't want it back soon
     static IntPtr hwnd;
     static DateTime restAt;
     static Surface form;
@@ -201,10 +201,10 @@ static class Desk
         var size = Scr.Px.Size;   // of the screen G-Notch is on
         if (icons != IntPtr.Zero && FindWindowEx(root, IntPtr.Zero, "WorkerW", null) == IntPtr.Zero) { Layer(root); Attach(hwnd); }   // a new Windows wallpaper rebuilds the layers
         if (form.Size != size || at != Scr.Px || (icons != IntPtr.Zero && Native.GetWindow(icons, 2) != hwnd)) { Attach(hwnd); if (view != null) view.Bounds = new Rectangle(Point.Empty, size); }   // 2 = the window right below
-        bool rest = Covered() || OnBatteryRest();
+        bool full = Full(), rest = full || Covered() || OnBatteryRest();
         if (view == null) { if (!rest) Build(); return; }            // napping
         if (rest != paused) Rest(rest);
-        else if (rest && DateTime.Now - restAt > TimeSpan.FromSeconds(NapAfter)) Nap();
+        else if (rest && DateTime.Now - restAt > TimeSpan.FromSeconds(full ? NapFull : NapAfter)) { Nap(); if (full) App.Log("desk: closed behind a full-screen window"); }
     }
     // The page keeps its last picture on screen but stops all work, and the engine gives back what memory it can.
     static async void Rest(bool rest)
@@ -225,6 +225,14 @@ static class Desk
 
     internal static void Bench(Action<string, int, Action> time) { time("desktop covered", 500, () => Covered()); }
     // True when windows hide the whole desktop: one maximized window, or several side by side.
+    // a browser's video, a player or a game over the whole of our screen, whatever kind of window it uses: some would look see-through to Covered
+    static bool Full()
+    {
+        IntPtr h = Native.GetForegroundWindow(); if (h == IntPtr.Zero) return false; uint pid; Native.GetWindowThreadProcessId(h, out pid); if (pid == Me) return false;
+        var cls = new StringBuilder(64); Native.GetClassName(h, cls, 64); Native.RECT r; return Native.GetWindowRect(h, out r) && Over(cls.ToString(), Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom), Scr.Px);
+    }
+    static readonly uint Me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+    internal static bool Over(string kind, Rectangle window, Rectangle screen) { return kind != "Progman" && kind != "WorkerW" && kind != "Shell_TrayWnd" && kind != "XamlExplorerHostIslandWindow" && kind != "ForegroundStaging" && window.Contains(screen); }
     static bool Covered()
     {
         var rects = new List<Rectangle>(); var cls = new StringBuilder(64);
