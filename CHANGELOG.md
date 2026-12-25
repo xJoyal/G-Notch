@@ -4,6 +4,18 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.77
+
+#### New
+
+- **Germu sits opposite you.** Her mouse points the other way now, as it does for someone facing you, and moves from her side too; "Her mouse" puts it in her right or left paw. The keyboard is a real one: keys with edges, a red Enter and Backspace, the space bar next to her.
+
+### v4.76
+
+#### New
+
+- **Germu does tricks on request.** `germu wave`, `germu ball`, `germu bark` and nine more in the command bar; she comes to her desk for it. Her collar no longer covers her mouth when she bows her head.
+
 ### v4.75
 
 #### New

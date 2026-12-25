@@ -15,7 +15,7 @@ class Paws : Window
     const double W = 276, H = 226; static Paws her; static volatile bool on; static readonly bool[] held = new bool[256];
     public static bool On { get { return Settings.Bool("pet.paws", false); } }
     public static void Start() { Settings.Changed += Set_; Set_(); }
-    static void Set_() { on = On && Settings.Enabled && !App.Shooting; if (on && her == null) { her = new Paws(); her.Closed += (s, e) => her = null; her.Show(); } else if (!on && her != null) her.Go_(); }
+    static void Set_() { on = On && Settings.Enabled && !App.Shooting; if (on && her == null) { her = new Paws(); her.Closed += (s, e) => her = null; her.Show(); } else if (!on && her != null) her.Go_(); if (her != null) her.she.Sit(); }
     public static bool Live { get { return on && her != null; } }
     // from the keyboard hook, for every key: only queues
     public static void Key(int vk, bool press) { if (!on || her == null || vk < 0 || vk > 255 || vk >= 0xAD && vk <= 0xB7 || held[vk] == press) return; held[vk] = press; if (press) Secret.Ask(vk, (v, hide) => her_(p => p.Tap(v, true, hide))); else her_(p => p.Tap(vk, false, true)); }
@@ -29,8 +29,8 @@ class Paws : Window
         UI.Overlay(this, true); Title = "Germu's paws"; Width = W; Height = H; double k = Settings.Num("paws.size", 1, .7, 1.6); Width *= k; Height *= k; Left = Scr.L + Settings.Num("paws.x", .84, 0, .98) * Scr.W; Top = Scr.T + Settings.Num("paws.y", .80, 0, .96) * Scr.H; Left = Math.Min(Left, Scr.R - Width); Top = Math.Min(Top, Scr.B - Height);
         var hold = new Border { Width = W, Height = H, Background = Mat.S(Color.FromArgb(1, 0, 0, 0)), Cursor = Cursors.Hand }; Content = new Viewbox { Child = new Canvas { Width = W, Height = H, Children = { hold, she } } };
         hold.MouseLeftButtonDown += (s, e) => { double x = Left, y = Top; try { DragMove(); } catch (InvalidOperationException) { } if (Math.Abs(Left - x) + Math.Abs(Top - y) > 4) Settings.Set("paws.x", Math.Max(0, (Left - Scr.L) / Scr.W).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture), "paws.y", Math.Max(0, (Top - Scr.T) / Scr.H).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)); else { last = DateTime.Now; glad = DateTime.Now.AddSeconds(2.6); she.Do("pant"); Look(); } };
-        hold.MouseRightButtonUp += (s, e) => { e.Handled = true; var p = System.Windows.Forms.Control.MousePosition; var m = new PopMenu(p.X / Scr.K, p.Y / Scr.K).Header("Germu's paws"); foreach (var z in new[] { Tuple.Create("Small", "0.8"), Tuple.Create("Medium", "1"), Tuple.Create("Large", "1.35") }) { var q = z; m.Item("\uE8A3", q.Item1, () => { Settings.Set("paws.size", q.Item2); double f = double.Parse(q.Item2, System.Globalization.CultureInfo.InvariantCulture); double r = Left + Width, b = Top + Height; Width = W * f; Height = H * f; Left = r - Width; Top = b - Height; }); } m.Line().Item("\uE711", "Put them away", () => Settings.Set("pet.paws", false)).Show(); };
-        life.Tick += (s, e) => Look(); letters = new Letters(this, she); LocationChanged += (s, e) => letters.Follow(); SizeChanged += (s, e) => letters.Follow();
+        hold.MouseRightButtonUp += (s, e) => { e.Handled = true; var p = System.Windows.Forms.Control.MousePosition; var m = new PopMenu(p.X / Scr.K, p.Y / Scr.K).Header("Germu's paws"); foreach (var z in new[] { Tuple.Create("Small", "0.8"), Tuple.Create("Medium", "1"), Tuple.Create("Large", "1.35") }) { var q = z; m.Item("\uE8A3", q.Item1, () => { Settings.Set("paws.size", q.Item2); double f = double.Parse(q.Item2, System.Globalization.CultureInfo.InvariantCulture); double r = Left + Width, b = Top + Height; Width = W * f; Height = H * f; Left = r - Width; Top = b - Height; }); } bool hers = Settings.Get("paws.side", "hers") != "mine"; m.Line().Item(hers ? "\uE73E" : " ", "Mouse in her right paw", () => Settings.Set("paws.side", "hers")).Item(hers ? " " : "\uE73E", "Mouse in her left paw", () => Settings.Set("paws.side", "mine")); m.Line().Item("\uE711", "Put them away", () => Settings.Set("pet.paws", false)).Show(); };
+        life.Tick += (s, e) => Look(); letters = new Letters(this, she); she.Sit(); LocationChanged += (s, e) => letters.Follow(); SizeChanged += (s, e) => letters.Follow();
         at = System.Windows.Forms.Control.MousePosition; eye.Tick += (s, e) => Watch();
         Loaded += (s, e) => { letters.Show(); letters.Follow(); eye.Start(); Look(); life.Start(); if (Motions.Any) { Opacity = 0; UI.Animate(this, OpacityProperty, 1, 200); she.Rise(); } }; Closed += (s, e) => { life.Stop(); eye.Stop(); letters.Close(); };
     }
@@ -53,12 +53,14 @@ class Paws : Window
     internal static void Pictures(string dir, Action<Window, double, string> snap)
     {
         var acts = new Action<Bongo>[] { b => { b.Key('G', true, false); b.Pose(.2); b.Key('G', false, true); b.Key('E', true, false); b.Pose(.14); b.Key('K', true, false); b.Pose(.12); }, b => { b.Click(1); b.Pose(.2); }, b => { b.Point(.9, .3, 9, 1, true); b.Pose(.25); }, b => { b.Key('S', true, true); b.Pose(.15); b.Key(0x0D, true, false); b.Pose(.2); } };
-        acts = acts.Concat(Bongo.Acts.Select(a => new Action<Bongo>(b => b.Play(a, a == "yawn" ? 1.3 : a == "shake" ? .62 : a == "bark" ? .47 : a == "ball" ? 1.9 : a == "butterfly" ? 1.9 : a == "stretch" ? 1.4 : a == "tilt" ? .9 : 1.25)))).Concat(new[] { new Action<Bongo>(b => { b.Rests(60, true); b.Show(Mood.Sleep); b.Pose(1.5); }), new Action<Bongo>(b => b.Pose(.5)) }).ToArray(); var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 6, Background = Mat.S(Color.FromRgb(0x2A, 0x30, 0x44)) }; foreach (var act in acts) { var b = new Bongo { Says = true }; var over = new Letters.Face { Width = 276, Height = 226 }; over.Draw = c => b.Pops(c, true); b.Over = over; b.Show(Mood.Idle); act(b); g.Children.Add(new Grid { Children = { b, over }, Margin = new Thickness(8) }); }
+        acts = acts.Concat(Bongo.Acts.Select(a => new Action<Bongo>(b => b.Play(a, a == "yawn" ? 1.3 : a == "shake" ? .62 : a == "bark" ? .47 : a == "ball" ? 1.9 : a == "butterfly" ? 1.9 : a == "stretch" ? 1.4 : a == "tilt" ? .9 : 1.25)))).Concat(new[] { new Action<Bongo>(b => { b.Rests(60, true); b.Show(Mood.Sleep); b.Pose(1.5); }), new Action<Bongo>(b => b.Pose(.5)) }).ToArray(); var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 6, Background = Mat.S(Color.FromRgb(0x2A, 0x30, 0x44)) }; foreach (var act in acts) { var b = new Bongo { Says = true }; var over = new Letters.Face { Width = 276, Height = 226 }; over.Draw = c => b.Pops(c, true); b.Over = over; Settings.Hold("paws.side", g.Children.Count % 2 == 0 ? "hers" : "mine"); b.Sit(); b.Show(Mood.Idle); act(b); g.Children.Add(new Grid { Children = { b, over }, Margin = new Thickness(8) }); }
         snap(new Window { Content = g, WindowStyle = WindowStyle.None }, 1752, System.IO.Path.Combine(dir, "paws.png"));
     }
     void Go_() { if (going) return; going = true; if (!Motions.Any) { Close(); return; } var a = new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(180)); a.Completed += (s, e) => Close(); BeginAnimation(OpacityProperty, a); }
 
-    public static IEnumerable<Orders.Order> Say(string q) { if (Regex.IsMatch(q, "^(germu(?:'s)? )?(paws|bongo( cat)?|typing pet)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE765", Text = On ? "Put Germu's paws away" : "Let Germu type along", Kind = "She presses the keys you press and moves her mouse with yours", Act = () => Settings.Set("pet.paws", !On) }; }
+    public static IEnumerable<Orders.Order> Say(string q) { if (Regex.IsMatch(q, "^(germu(?:'s)? )?(paws|bongo( cat)?|typing pet)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE765", Text = On ? "Put Germu's paws away" : "Let Germu type along", Kind = "She presses the keys you press and moves her mouse with yours", Act = () => Settings.Set("pet.paws", !On) };
+        var m = Regex.Match(q, "^germu (yawn|stretch|shake|pant|scratch|sniff|tilt|lick|bark|wave|ball|butterfly)$", RegexOptions.IgnoreCase); if (m.Success) { string a = m.Groups[1].Value.ToLowerInvariant(); yield return new Orders.Order { Glyph = "\uE76E", Text = "Germu: " + a, Kind = On ? "She does it at her desk" : "She comes to her desk and does it", Act = () => { if (!On) Settings.Set("pet.paws", true); var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) }; t.Tick += (s, e) => { t.Stop(); if (her != null) { her.last = DateTime.Now; her.she.Do(a); } }; t.Start(); } }; }
+    }
 }
 
 // May this key be shown? Asked away from the keyboard hook, before anything appears: not in a password field, and not when Windows does not say what is in front.
@@ -98,7 +100,7 @@ class Letters : Window
 // Germu from head to paws at a keyboard with a mouse beside it, 276 x 226
 class Bongo : Canvas
 {
-    const double W = 276, H = 226, BX = 22, BY = 164, U = 14.9, RH = 9.2, MX = 238, MY = 187;
+    const double W = 276, H = 226, BX = 22, BY = 164, U = 14.9, RH = 9.2, MX = 239, MY = 191;
     readonly Pup pup = new Pup { Width = 118, Height = 97.3, Solid = true }; readonly Letters.Face back = new Letters.Face { Width = W, Height = H }, front = new Letters.Face { Width = W, Height = H }; readonly TranslateTransform bob = new TranslateTransform(); readonly RotateTransform lean = new RotateTransform(0, 59, 96); readonly ScaleTransform squash = new ScaleTransform(1, 1, 59, 96); readonly SpringRun run;
     public FrameworkElement Over; public bool Says; Color line = Color.FromRgb(0xC9, 0xF0, 0xFA), glow = Color.FromRgb(0x4F, 0xC3, 0xF0);
     // one thing on a spring, in two directions
@@ -110,26 +112,28 @@ class Bongo : Canvas
     static Cell[] Board()
     {
         var l = new List<Cell>(); double x = 0; int row = 0; Action<int, double> k = (vk, w) => { l.Add(new Cell { Vk = vk, X = x, W = w, Row = row }); x += w; }; Action<string> many = s => { foreach (char c in s) k(c, 1); };
-        many("1234567890"); k(0x08, 1.7); x = 0; row = 1; k(0x09, 1.3); many("QWERTYUIOP"); x = 0; row = 2; k(0x14, 1.6); many("ASDFGHJKL"); k(0x0D, 1.1); x = 0; row = 3; k(0xA0, 2.1); many("ZXCVBNM"); k(0xBC, 1); k(0xBE, 1); k(0xA1, .6); x = 0; row = 4; k(0xA2, 1.4); k(0x5B, 1.1); k(0xA4, 1.1); k(0x20, 5); k(0xA5, 1.1); k(0xA3, 2); return l.ToArray();
+        many("1234567890"); k(0x08, 1.7); x = 0; row = 1; k(0x09, 1.7); many("QWERTYUIOP"); x = 0; row = 2; k(0x14, 1.6); many("ASDFGHJKL"); k(0x0D, 1.1); x = 0; row = 3; k(0xA0, 2.1); many("ZXCVBNM"); k(0xBC, 1); k(0xBE, 1); k(0xA1, .6); x = 0; row = 4; k(0xA2, 1.4); k(0x5B, 1.1); k(0xA4, 1.1); k(0x20, 5); k(0xA5, 1.1); k(0xA3, 2); return l.ToArray();
     }
     // where a key lies; one that is not drawn goes where the hand would reach for it
     internal static int CellOf(int vk) { int i = Array.FindIndex(Cells, c => c.Vk == vk); if (i >= 0) return i; double at = TypeSound.Place(vk) * 11.5; int row = vk >= 0x70 && vk <= 0x7B || vk == 0x1B ? 0 : vk >= 0x25 && vk <= 0x28 ? 4 : 2; double best = 99; for (int n = 0; n < Cells.Length; n++) if (Cells[n].Row == row) { double d = Math.Abs(Cells[n].X + Cells[n].W / 2 - at); if (d < best) { best = d; i = n; } } return i; }
-    static Rect Place(Cell c) { double lean = (4 - c.Row) * 1.5; double k = (174 - lean * 2) / 11.7; return new Rect(BX + 4 + lean + c.X * k + .7, BY + 4 + c.Row * RH, c.W * k - 1.4, RH - 1.9); }
+    Rect Place(Cell c) { int row = 4 - c.Row; double wide = 164 + row * 2.6, k = wide / 11.7, x = flip ? c.X : 11.7 - c.X - c.W; return new Rect(BX + 91 - wide / 2 + x * k + .8, BY + 4.5 + row * RH, c.W * k - 1.6, RH - 1.8); }
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint how);
     static readonly Dictionary<int, string> names = new Dictionary<int, string> { { 0x08, "\u232B" }, { 0x09, "Tab" }, { 0x0D, "Enter" }, { 0x13, "Pause" }, { 0x14, "Caps" }, { 0x1B, "Esc" }, { 0x20, "Space" }, { 0x21, "Page up" }, { 0x22, "Page down" }, { 0x23, "End" }, { 0x24, "Home" }, { 0x25, "\u2190" }, { 0x26, "\u2191" }, { 0x27, "\u2192" }, { 0x28, "\u2193" }, { 0x2C, "PrtSc" }, { 0x2D, "Ins" }, { 0x2E, "Del" }, { 0x5B, "Win" }, { 0x5C, "Win" }, { 0x5D, "Menu" }, { 0xA0, "Shift" }, { 0xA1, "Shift" }, { 0xA2, "Ctrl" }, { 0xA3, "Ctrl" }, { 0xA4, "Alt" }, { 0xA5, "Alt" }, { 0x6A, "*" }, { 0x6B, "+" }, { 0x6D, "-" }, { 0x6E, "." }, { 0x6F, "/" }, { 0x90, "Num" } };
     internal static string CapOf(int vk) { string n; if (names.TryGetValue(vk, out n)) return n; if (vk >= '0' && vk <= '9' || vk >= 'A' && vk <= 'Z') return ((char)vk).ToString(); if (vk >= 0x60 && vk <= 0x69) return ((char)(vk - 0x30)).ToString(); if (vk >= 0x70 && vk <= 0x87) return "F" + (vk - 0x6F); uint c = MapVirtualKey((uint)vk, 2) & 0x7FFF; return c > 32 ? char.ToUpperInvariant((char)c).ToString() : ""; }
 
     public Bongo()
     {
-        Width = W; Height = H; IsHitTestVisible = false; SetLeft(pup, 111 - 59); SetTop(pup, 17); pup.Clip = Shape("M-30,-40L150,-40 150,84 104,84C99,98 74,99 59,99 44,99 19,98 14,84L-30,84Z"); pup.RenderTransform = new TransformGroup { Children = { squash, lean, bob } }; Children.Add(back); Children.Add(pup); Children.Add(front); back.Draw = Behind; front.Draw = Before; run = new SpringRun(Move); Unloaded += (s, e) => run.Stop();
+        Width = W; Height = H; IsHitTestVisible = false; SetLeft(pup, 111 - 59); SetTop(pup, 17); pup.Clip = Shape("M-30,-40L150,-40 150,84 104,84C99,98 74,99 59,99 44,99 19,98 14,84L-30,84Z"); pup.RenderTransform = new TransformGroup { Children = { squash, lean, bob } }; Children.Add(back); Children.Add(pup); Children.Add(front); back.Draw = Behind; front.Draw = Before; run = new SpringRun(Move); Unloaded += (s, e) => run.Stop(); Sit();
     }
+    // She sits opposite: her keyboard and mouse are seen from her side, so the space bar is next to her and the mouse points at you. Her right paw is on your left; the drawing is turned over for it, all but her face and what is written
+    bool flip; public void Sit() { flip = Settings.Get("paws.side", "hers") != "mine"; var t = new ScaleTransform(flip ? -1 : 1, 1, W / 2, 0); back.RenderTransform = front.RenderTransform = t; if (Over != null) Over.RenderTransform = t; SetLeft(pup, (flip ? W - 111 : 111) - 59); back.InvalidateVisual(); front.InvalidateVisual(); }
     public void Show(Mood m) { mood = m; if (act.Length > 0) return; Wear(m, looks); }
-    void Wear(Mood m, int look) { if (m == worn && look == wornLook && m != Mood.Blink && m != Mood.Idle) return; worn = m; wornLook = look; pup.Show(m, look, Mascot.On.Black); var p = Mascot.Of(m, 0); line = p.Line; glow = p.Glow; back.InvalidateVisual(); front.InvalidateVisual(); } Mood worn; int wornLook;
-    Mood mood; int looks; void LookTo(int way) { if (way == looks || mood != Mood.Idle || act.Length > 0) return; looks = way; pup.Show(mood, way, Mascot.On.Black); }
+    void Wear(Mood m, int look) { if (m == worn && look == wornLook && m != Mood.Blink && m != Mood.Idle) return; worn = m; wornLook = look; pup.Show(m, flip ? -look : look, Mascot.On.Black); var p = Mascot.Of(m, 0); line = p.Line; glow = p.Glow; back.InvalidateVisual(); front.InvalidateVisual(); } Mood worn; int wornLook;
+    Mood mood; int looks; void LookTo(int way) { if (way == looks || mood != Mood.Idle || act.Length > 0) return; looks = way; pup.Show(mood, flip ? -way : way, Mascot.On.Black); }
     public void Rise() { yb = 40; run.Go(); }
     public void Key(int vk, bool press, bool hide)
     {
-        int i = CellOf(vk); var c = Cells[i]; var at = Place(c); bool r = c.X + c.W / 2 > 5.6; var arm = r ? right : left; if (press) Stop(); if (!press) { arm.TD = 0; run.Go(); return; }
+        int i = CellOf(vk); var c = Cells[i]; var at = Place(c); bool r = at.X + at.Width / 2 > BX + 91; var arm = r ? right : left; if (press) Stop(); if (!press) { arm.TD = 0; run.Go(); return; }
         if (r) { onMouse = 0; idleR = 0; } else idleL = 0; arm.TX = at.X + at.Width / 2; arm.TY = at.Y + 1; arm.TD = 1; if (arm.Down > .6) arm.Down = .3; lit[i] = 1; vb += 46; LookTo(r ? 1 : -1);
         Add(new Pop { Vk = vk, Cap = CapOf(vk), Hide = hide, X = at.X + at.Width / 2, Y = at.Y - 2 });
     }
@@ -143,7 +147,7 @@ class Bongo : Canvas
     // the mouse went to (x, y) of the screen, by (dx, dy)
     public void Point(double x, double y, double dx, double dy, bool fresh)
     {
-        mouse.TX = MX + (Math.Max(0, Math.Min(1, x)) - .5) * 30; mouse.TY = MY + (Math.Max(0, Math.Min(1, y)) - .5) * 17; if (act.Length == 0 && !asleep && (idleR > .25 || onMouse > 0)) { onMouse = 1; idleR = 0; } LookTo(x > .66 ? 1 : x < .33 ? -1 : 0); if (fresh) Add(new Pop { Button = 6, X = MX, Y = MY - 20, Vk = Math.Abs(dx) > Math.Abs(dy) ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0 }); run.Go();
+        mouse.TX = MX + (Math.Max(0, Math.Min(1, x)) - .5) * (flip ? 28 : -28); mouse.TY = MY - (Math.Max(0, Math.Min(1, y)) - .5) * 15; if (act.Length == 0 && !asleep && (idleR > .25 || onMouse > 0)) { onMouse = 1; idleR = 0; } { int way = x > .66 ? 1 : x < .33 ? -1 : 0; LookTo(flip ? -way : way); } if (fresh) Add(new Pop { Button = 6, X = MX, Y = MY - 20, Vk = Math.Abs(dx) > Math.Abs(dy) ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0 }); run.Go();
     }
     static bool Go(Arm a, double dt, double k, double c)
     {
@@ -152,9 +156,9 @@ class Bongo : Canvas
     }
     bool Move(double dt)
     {
-        dt = Math.Min(.03, dt); clock += dt; idleL += dt; idleR += dt; bool more = Live_(dt); if (onMouse > 0 && act.Length == 0 && !asleep) { right.TX = mouse.TX - 1; right.TY = mouse.TY + 3; } if (act.Length == 0 && !asleep && idleL > 1.6 && left.TD == 0) { left.TX = 60; left.TY = 186; } if (act.Length == 0 && !asleep && idleR > 1.6 && right.TD == 0 && onMouse == 0) { right.TX = 154; right.TY = 187; }
+        dt = Math.Min(.03, dt); clock += dt; idleL += dt; idleR += dt; bool more = Live_(dt); if (onMouse > 0 && act.Length == 0 && !asleep) { right.TX = mouse.TX - 1; right.TY = mouse.TY - 6; } if (act.Length == 0 && !asleep && idleL > 1.6 && left.TD == 0) { left.TX = 60; left.TY = 186; } if (act.Length == 0 && !asleep && idleR > 1.6 && right.TD == 0 && onMouse == 0) { right.TX = 154; right.TY = 187; }
         more |= Go(left, dt, 900, 42); more |= Go(right, dt, 900, 42); more |= Go(mouse, dt, 700, 40); for (int i = 0; i < lit.Length; i++) if (lit[i] > 0) { lit[i] = Math.Max(0, lit[i] - dt * 1.9); more = true; }
-        for (int n = 0; n < 4; n++) { vb += (-yb * 260 - vb * Motions.Brake(260, 17)) * dt / 4; yb += vb * dt / 4; } if (Math.Abs(yb) > .1 || Math.Abs(vb) > 1) more = true; else yb = vb = 0; bob.X = head.X; bob.Y = yb + head.Y; lean.Angle = turn.X; squash.ScaleY = 1 + .03 * Math.Min(1, tongue) * Math.Sin(clock * 17) * (act == "pant" ? 1 : 0);
+        for (int n = 0; n < 4; n++) { vb += (-yb * 260 - vb * Motions.Brake(260, 17)) * dt / 4; yb += vb * dt / 4; } if (Math.Abs(yb) > .1 || Math.Abs(vb) > 1) more = true; else yb = vb = 0; bob.X = flip ? -head.X : head.X; bob.Y = yb + head.Y; lean.Angle = flip ? -turn.X : turn.X; squash.ScaleY = 1 + .03 * Math.Min(1, tongue) * Math.Sin(clock * 17) * (act == "pant" ? 1 : 0);
         if (wheel != 0) { wheel *= Math.Exp(-dt * 5); if (Math.Abs(wheel) < .05) wheel = 0; more = true; } wag += (Math.Max(pops.Count > 0 ? .8 : 0, wagTo) - wag) * Math.Min(1, dt * 5); tail += dt * (2 + 5 * wag); for (int i = pops.Count - 1; i >= 0; i--) { pops[i].T += dt; if (pops[i].T > 1.15) pops.RemoveAt(i); } more |= pops.Count > 0 || wag > .02 || idleL < 1.7 || idleR < 1.7;
         back.InvalidateVisual(); front.InvalidateVisual(); if (Over != null) Over.InvalidateVisual(); return more;
     }
@@ -220,8 +224,9 @@ class Bongo : Canvas
     // a short collar close to the neck, with a bone that swings
     void Collar(DrawingContext g)
     {
-        double y = 109 + yb * .8 + head.Y * .55, x = 111 + head.X * .5, w = 21.5; var c = Curve(new Point(x - w, y), new Point(x - w * .5, y + 7), new Point(x + w * .5, y + 7), new Point(x + w, y)); g.DrawGeometry(null, P(red, 11, .25), c); g.DrawGeometry(null, P(red, 6, 1), c); g.PushTransform(new RotateTransform(Math.Max(-38, Math.Min(38, vb * .12 + turn.VX * .10 + 5 * wag * Math.Sin(tail * 1.7))), x, y + 5)); g.PushTransform(new TranslateTransform(x, y + 12)); g.DrawGeometry(B(gold, 1), P(pale, 1, 1), Bone); g.Pop(); g.Pop();
+        double y = 109 + yb * .8 + head.Y * .92, x = 111 + head.X * .7, w = 21.5; var c = Curve(new Point(x - w, y), new Point(x - w * .5, y + 7), new Point(x + w * .5, y + 7), new Point(x + w, y)); g.DrawGeometry(null, P(red, 11, .25), c); g.DrawGeometry(null, P(red, 6, 1), c); g.PushTransform(new RotateTransform(Math.Max(-38, Math.Min(38, vb * .12 + turn.VX * .10 + 5 * wag * Math.Sin(tail * 1.7))), x, y + 5)); g.PushTransform(new TranslateTransform(x, y + 12)); g.DrawGeometry(B(gold, 1), P(pale, 1, 1), Bone); g.Pop(); g.Pop();
     }
+    static readonly Geometry Deck = Shape("M33,164L193,164C198,164 200.5,166 201.4,170L206,207C206.6,212 204,214 199,214L27,214C22,214 19.4,212 20,207L24.6,170C25.5,166 28,164 33,164Z"), Lip = Shape("M33,163L193,163C198.6,163 201.4,165.4 202.2,170L207.4,210C208.2,217 205,220 199,220L27,220C21,220 17.8,217 18.6,210L23.8,170C24.6,165.4 27.4,163 33,163Z");
     static readonly Geometry Bone = Shape("M-4.4,-2L4.4,-2C4.4,-5.6 9.6,-5.2 8.6,-1.5 11,1 7.9,4.9 4.8,2.3L-4.8,2.3C-7.9,4.9 -11,1 -8.6,-1.5 -9.6,-5.2 -4.4,-5.6 -4.4,-2Z");
     void Tongue(DrawingContext g) { if (tongue < .04) return; g.PushTransform(new TranslateTransform(head.X, head.Y + yb)); g.PushTransform(new RotateTransform(turn.X, 111, 113)); double l = 13 * tongue; var s = new StreamGeometry(); using (var q = s.Open()) { q.BeginFigure(new Point(106.4, 102), true, true); q.BezierTo(new Point(106, 102 + l * .8), new Point(106.5, 103 + l), new Point(111, 103 + l), true, true); q.BezierTo(new Point(115.5, 103 + l), new Point(116, 102 + l * .8), new Point(115.6, 102), true, true); } s.Freeze(); g.DrawGeometry(null, P(pink, 6, .22), s); g.DrawGeometry(B(pink, 1), P(Color.FromRgb(0xFF, 0xC2, 0xD0), 1.2, 1), s); g.DrawLine(P(Color.FromRgb(0xD8, 0x4E, 0x72), 1.2, .8), new Point(111, 103), new Point(111, 101 + l * .8)); g.Pop(); g.Pop(); }
     // what flies about while she is at it: drops, puffs, woofs, a ball, a butterfly
@@ -235,17 +240,21 @@ class Bongo : Canvas
         if (act == "butterfly") { double f = Math.Abs(Math.Sin(t * 16)) * .8 + .2, o = Up(t, 0, 4.9, .3); var c = Color.FromRgb(0xFF, 0xB8, 0x5A); g.PushOpacity(o); g.PushTransform(new TranslateTransform(toy.X, toy.Y)); g.PushTransform(new RotateTransform(12 * Math.Sin(t * 3))); foreach (int way in new[] { -1, 1 }) { g.DrawEllipse(B(c, .9), P(pale, 1.2, 1), new Point(way * 5.6 * f, -3), 5.4 * f, 5.6); g.DrawEllipse(B(pink, .9), P(pale, 1, 1), new Point(way * 4.2 * f, 4), 3.8 * f, 3.8); } g.DrawLine(P(night, 2.4, 1), new Point(0, -5), new Point(0, 6)); g.DrawLine(P(pale, 1, 1), new Point(0, -5), new Point(-3, -10)); g.DrawLine(P(pale, 1, 1), new Point(0, -5), new Point(3, -10)); g.Pop(); g.Pop(); g.Pop(); }
         if (act == "yawn") { double u = (t - .7) / 1.6; if (u > 0 && u < 1) g.DrawEllipse(null, P(line, 1.6, .5 * (1 - u)), new Point(111 + 34 * u, 92 - 26 * u), 3 + 5 * u, 3 + 5 * u); }
     }
+    internal double Where(int vk, bool down = false) { var q = Place(Cells[CellOf(vk)]); return down ? q.Y : flip ? W - q.X - q.Width : q.X; }
     internal bool Quiet { get { return act.Length == 0 && !asleep && Math.Abs(head.X) + Math.Abs(head.Y) + Math.Abs(turn.X) < .5; } }
     // for a film: one thing after another
     internal void Play(string a, double seconds) { Do(a); Pose(seconds); }
     void Before(DrawingContext g)
     {
         g.PushTransform(Body_(Math.Max(0, head.Y) * .22)); g.DrawGeometry(null, P(line, 2, .7), fur); g.Pop();
-        var board = new StreamGeometry(); using (var x = board.Open()) { x.BeginFigure(new Point(BX + 6, BY), true, true); x.LineTo(new Point(BX + 176, BY), true, true); x.LineTo(new Point(BX + 184, BY + 53), true, true); x.LineTo(new Point(BX - 2, BY + 53), true, true); } board.Freeze();
-        g.DrawGeometry(null, P(glow, 12, .10), board); g.DrawGeometry(null, P(glow, 6, .2), board); g.DrawGeometry(B(night, .97), P(line, 2.2, 1), board);
-        for (int i = 0; i < Cells.Length; i++) { var q = Place(Cells[i]); double l = lit[i]; if (l > 0) { q.Offset(0, 1.2 * l); g.DrawRoundedRectangle(B(glow, .4 * l), null, new Rect(q.X - 2, q.Y - 2, q.Width + 4, q.Height + 4), 3.4, 3.4); } g.DrawRoundedRectangle(B(line, .17 + .8 * l), null, q, 2, 2); }
+        g.DrawGeometry(null, P(glow, 12, .10), Lip); g.DrawGeometry(null, P(glow, 6, .2), Lip); g.DrawGeometry(B(Color.FromRgb(0x05, 0x08, 0x10), 1), P(line, 2.2, 1), Lip); g.DrawGeometry(Mat.Down(Color.FromRgb(0x1A, 0x22, 0x33), Color.FromRgb(0x0D, 0x12, 0x1E)), P(line, 1.1, .55), Deck);
+        for (int i = 0; i < Cells.Length; i++)
+        {
+            var q = Place(Cells[i]); double l = lit[i]; int vk = Cells[i].Vk; bool mark = vk == 0x0D || vk == 0x08; var side = B(Color.FromRgb(0x04, 0x07, 0x0E), 1); var top = mark ? Color.FromRgb(0x8E, 0x3B, 0x3A) : vk == 0x20 || vk < 0x30 || vk > 0x5A ? Color.FromRgb(0x2A, 0x36, 0x4C) : Color.FromRgb(0x3A, 0x49, 0x63);
+            g.DrawRoundedRectangle(side, null, new Rect(q.X, q.Y + 1.7, q.Width, q.Height), 2.2, 2.2); q.Offset(0, 1.3 * l); if (l > 0) g.DrawRoundedRectangle(B(glow, .45 * l), null, new Rect(q.X - 2.4, q.Y - 2.4, q.Width + 4.8, q.Height + 4.8), 4, 4); g.DrawRoundedRectangle(B(Color.FromRgb((byte)(top.R + (line.R - top.R) * l), (byte)(top.G + (line.G - top.G) * l), (byte)(top.B + (line.B - top.B) * l)), 1), null, q, 2.2, 2.2); g.DrawRoundedRectangle(B(Colors.White, .10), null, new Rect(q.X + 1.2, q.Y + .8, Math.Max(0, q.Width - 2.4), q.Height * .38), 1.4, 1.4);
+        }
         // the mouse on its mat, with a cord that follows
-        g.DrawRoundedRectangle(B(night, .9), P(glow, 1.4, .5), new Rect(212, BY + 1, 54, 51), 9, 9); double mx = mouse.X, my = mouse.Y; g.DrawGeometry(null, P(line, 1.5, .55), Curve(new Point(mx, my - 12), new Point(mx, my - 26), new Point(224, BY - 4), new Point(208, BY + 4))); MouseAt(g, mx, my, 1, held1, held2, wheel);
+        g.DrawRoundedRectangle(B(night, .9), P(glow, 1.4, .5), new Rect(212, BY + 1, 54, 51), 9, 9); double mx = mouse.X, my = mouse.Y; g.DrawGeometry(null, P(line, 1.5, .55), Curve(new Point(mx, my + 12), new Point(mx, my + 30), new Point(222, 226), new Point(205, 216))); g.PushTransform(new MatrixTransform(flip ? 1 : -1, 0, 0, -1, mx, my)); MouseAt(g, 0, 0, 1, held1, held2, wheel); g.Pop();
         Collar(g); Tongue(g); Leg(g, left, false); Leg(g, right, true); Air(g); Pops(g, false);
     }
     void MouseAt(DrawingContext g, double x, double y, double k, double l, double r, double turn)
@@ -261,13 +270,13 @@ class Bongo : Canvas
         {
             if (letters && (p.Button > 0 || p.Hide || !Says || p.Cap.Length == 0)) continue; double s = 1 - Math.Exp(-7.5 * p.T) * Math.Cos(15 * p.T), up = 46 * (1 - Math.Exp(-3.4 * p.T)), a = Math.Min(1, p.T * 16) * Math.Min(1, (1.15 - p.T) / .3);
             var text = p.Button > 0 ? null : new FormattedText(p.Cap, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, type, p.Cap.Length > 1 ? 11.5 : 15, B(Color.FromRgb(0x14, 0x1C, 0x2C), 1), 1.5); double w = text == null ? 27 : Math.Max(25, (p.Hide || !Says ? 0 : text.Width) + 14), h = p.Button > 0 ? 34 : 25;
-            double x = Math.Max(w / 2 + 3, Math.Min(W - w / 2 - 3, p.X + p.Drift * p.T)), y = p.Y - up - 6; g.PushOpacity(a); g.PushTransform(new TranslateTransform(x, y)); g.PushTransform(new RotateTransform(p.Lean * (1 - .5 * s))); g.PushTransform(new ScaleTransform(s, s));
+            double x = Math.Max(w / 2 + 3, Math.Min(W - w / 2 - 3, p.X + p.Drift * p.T)), y = p.Y - up - 6; g.PushOpacity(a); g.PushTransform(new TranslateTransform(x, y)); g.PushTransform(new ScaleTransform(flip ? -1 : 1, 1)); g.PushTransform(new RotateTransform(p.Lean * (1 - .5 * s))); g.PushTransform(new ScaleTransform(s, s));
             var r = new Rect(-w / 2, -h / 2, w, h); if (p.Button > 0) Tag(g, p); else
             {
                 g.DrawRoundedRectangle(B(glow, .16), null, new Rect(r.X - 5, r.Y - 5, w + 10, h + 12), 11, 11); g.DrawRoundedRectangle(B(Color.FromRgb(0x7F, 0x93, 0xAE), 1), null, new Rect(r.X, r.Y + 3.4, w, h), 7, 7); g.DrawRoundedRectangle(Mat.Down(Color.FromRgb(255, 255, 255), Color.FromRgb(0xD9, 0xE6, 0xF2)), null, r, 7, 7); g.DrawRoundedRectangle(null, P(Colors.White, 1, .9), new Rect(r.X + 2.6, r.Y + 2, w - 5.2, h - 5), 5, 5);
                 if (letters) g.DrawText(text, new Point(-text.Width / 2, -text.Height / 2 - .6)); else { var ink = B(Color.FromRgb(0x2A, 0x3A, 0x55), 1); g.DrawEllipse(ink, null, new Point(0, 2.6), 4.8, 3.9); foreach (var t in new[] { new Point(-5.4, -1.6), new Point(-1.9, -4.6), new Point(1.9, -4.6), new Point(5.4, -1.6) }) g.DrawEllipse(ink, null, t, 1.7, 2.1); }
             }
-            g.Pop(); g.Pop(); g.Pop(); g.Pop();
+            g.Pop(); g.Pop(); g.Pop(); g.Pop(); g.Pop();
         }
     }
     // a small mouse that says what the real one did: 1 left, 2 right, 3 middle, 4 and 5 the wheel, 6 moved (Vk: up, right, down, left)
