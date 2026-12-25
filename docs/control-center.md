@@ -73,6 +73,7 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 | `tuner` | Tune a guitar or any instrument; the microphone is on only while it is open |
 | `why slow` | Names what holds your PC back, with a button for each |
 | `tell me when it's done` | A card when the app that works hardest, or the one you name (`tell me when blender is done`), has come to rest or closed |
+| `shut down when it's done` | The same, and then the PC goes off; `sleep when blender is done` lets it sleep. It waits for two quiet minutes and counts down another: touch the mouse and it stays on. Unsaved work keeps it on too |
 | `startup` | What starts together with Windows, with a switch for each |
 | `reopen` | The last eight folders you closed in File Explorer, tabs too |
 | `verse`, `church`, `easter 2027` | A Bible verse for the day, the next feasts, the date of Easter |

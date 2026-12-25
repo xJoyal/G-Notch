@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-25
 
+### v4.86
+
+#### New
+
+- **Shut down when it's done.** Type `shut down when it's done` or `sleep when blender is done` and go to bed. G-Notch waits until the work has been quiet for two minutes, counts down another in the notch, and any touch of the mouse or a key keeps the PC on. Nothing is forced to close: unsaved work keeps it on too.
+
 ### v4.85
 
 #### Fixed
