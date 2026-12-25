@@ -40,7 +40,7 @@ static class Evening
     static Dictionary<string, ushort[]> Kept() { var d = new Dictionary<string, ushort[]>(); try { if (File.Exists(File_)) using (var r = new BinaryReader(File.OpenRead(File_))) while (r.BaseStream.Position < r.BaseStream.Length) { string n = r.ReadString(); d[n] = Enumerable.Range(0, 768).Select(i => r.ReadUInt16()).ToArray(); } } catch (Exception e) { App.Log("evening light: " + e.Message); } return d; }
     static void Apply(double warm, double dim)
     {
-        Remember(); var g = Gains(warm, dim); bool ok = true; Each((n, h) => { ushort[] was; if (!before.TryGetValue(n, out was)) was = before[n] = Plain(); var r = new RAMP { V = Table(was, g) }; ok &= SetDeviceGammaRamp(h, ref r); }); if (Refused != !ok) { Refused = !ok; if (!ok) App.Log("evening light: Windows did not take the table"); if (Changed != null) Changed(); }
+        Remember(); var g = Gains(warm, dim); bool ok = true; Each((n, h) => { ushort[] was; if (!before.TryGetValue(n, out was)) was = before[n] = Plain(); var r = new RAMP { V = Table(was, g) }; ok &= SetDeviceGammaRamp(h, ref r); }); if (Refused != !ok) { Refused = !ok; if (!ok) App.Log("evening light: Windows did not take the table"); Changed.Each(); }
     }
     static void Restore(Dictionary<string, ushort[]> to) { Each((n, h) => { ushort[] was; var r = new RAMP { V = to.TryGetValue(n, out was) ? was : Plain() }; SetDeviceGammaRamp(h, ref r); }); try { File.Delete(File_); } catch (IOException) { } before = null; }
 

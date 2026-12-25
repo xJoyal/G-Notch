@@ -80,7 +80,7 @@ static class Scene
     static bool fetching, replaceOld;
     // the download, step by step, for the button in Settings: look, load, check, set (it is on the desktop now), none, fail; "" when there is nothing to say
     public static string Step = ""; public static double Part; public static event Action Moved;
-    static void Tell(string step, double part = 0) { App.UI.BeginInvoke(new Action(() => { Step = step; Part = part; if (Moved != null) Moved(); })); }
+    static void Tell(string step, double part = 0) { App.UI.BeginInvoke(new Action(() => { Step = step; Part = part; Moved.Each(); })); }
     // "Ship Tracks over the sea" from .../Ship_Tracks_over_the_sea.webm
     internal static string Title(string url) { if (url.Length == 0) return ""; string n = Uri.UnescapeDataString(url.Split('?')[0]); return Path.GetFileNameWithoutExtension(n.Substring(n.LastIndexOf('/') + 1)).Replace('_', ' '); }
     public static string VideoName { get { try { return shownVideo.StartsWith("live-wm-") ? Title(LastUrl()) : ""; } catch (IOException) { return ""; } } }

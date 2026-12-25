@@ -62,7 +62,7 @@ static class Sites
     public static List<Site> All { get { return all ?? (all = Read(Settings.Get("sites", ""))); } }
     internal static List<Site> Read(string s) { return s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(u => SitesPanel.Address(u) != null).Take(Most).Select(u => new Site { Url = u }).ToList(); }
     internal static string Short(string u) { return Regex.Replace(u, @"^https?://(www\.)?|/$", ""); }
-    static void Save() { Settings.Set("sites", string.Join(" ", All.Select(s => s.Url))); if (Changed != null) Changed(); }
+    static void Save() { Settings.Set("sites", string.Join(" ", All.Select(s => s.Url))); Changed.Each(); }
     public static bool Add(string url) { if (All.Any(s => s.Url == url)) return true; if (All.Count >= Most) { Osd.Show("\uE783", "Up to " + Most + " sites", -1); return false; } var n = new Site { Url = url }; All.Add(n); Save(); Look(n); return true; }
     public static void Remove(Site s) { All.Remove(s); Save(); }
     public static void Start() { t.Tick += (s, e) => { if (All.Count > 0) foreach (var x in All.Where(x => DateTime.Now - x.At > TimeSpan.FromMinutes(x.Bad > 0 ? .9 : 4.9)).ToList()) Look(x); }; t.Start(); }
@@ -73,7 +73,7 @@ static class Sites
         try { if (http == null) { http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) }; http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (compatible; G-Notch)"); http.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true }; } var w = Stopwatch.StartNew(); using (var r = await http.GetAsync(s.Url, HttpCompletionOption.ResponseHeadersRead)) { int c = (int)r.StatusCode; if (c < 500) ms = (int)w.ElapsedMilliseconds; else why = "error " + c; } }
         catch (TaskCanceledException) { why = "no answer in 15 seconds"; } catch (Exception e) { var x = e; while (x.InnerException != null) x = x.InnerException; why = x is System.Net.Sockets.SocketException || x is System.Net.WebException ? "can't be reached" : x.Message; }
         s.Busy = false; if (ms < 0 && !System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable()) return;   // this PC is offline: says nothing about the site
-        string card = Heard(s, ms, why, DateTime.Now); if (card != null && All.Contains(s)) Notify.Own("germu.site", Short(s.Url) + (ms < 0 ? " is down" : " is back"), card, Tuple.Create<string, Action>("Open", () => AppId.Launch(s.Url))); if (Changed != null) Changed();
+        string card = Heard(s, ms, why, DateTime.Now); if (card != null && All.Contains(s)) Notify.Own("germu.site", Short(s.Url) + (ms < 0 ? " is down" : " is back"), card, Tuple.Create<string, Action>("Open", () => AppId.Launch(s.Url))); Changed.Each();
     }
     // the words of a card when something changed, else null
     internal static string Heard(Site s, int ms, string why, DateTime now) { s.Ms.Add(ms); if (s.Ms.Count > Keep) s.Ms.RemoveAt(0); s.Why = why; if (ms < 0) { if (++s.Bad == 1) s.Down = now; return s.Bad == 2 ? char.ToUpper(why[0]) + why.Substring(1) : null; } int was = s.Bad; s.Bad = 0; if (was < 2) return null; int min = (int)Math.Round((now - s.Down).TotalMinutes); return "It was away for " + (min < 1 ? "a moment" : min < 60 ? min + " min" : min / 60 + " h " + min % 60 + " min"); }

@@ -19,7 +19,7 @@ static class Bills
     const string F = "yyyy-MM-dd"; static string D(DateTime d) { return d.ToString(F, CultureInfo.InvariantCulture); } static bool D(string s, out DateTime d) { return DateTime.TryParseExact(s, F, CultureInfo.InvariantCulture, DateTimeStyles.None, out d); }
     internal static string Write(Bill b) { return D(b.From) + "\t" + b.Every + "\t" + (b.Paid == DateTime.MinValue ? "" : D(b.Paid)) + "\t" + b.Much.ToString(CultureInfo.InvariantCulture) + "\t" + Regex.Replace(b.Name, @"[\t\r\n]", " "); }
     internal static Bill Read(string s) { var p = s.Split(new[] { '\t' }, 5); DateTime f, d = DateTime.MinValue; decimal m; return p.Length == 5 && D(p[0], out f) && p[1].Length == 1 && "wmy".Contains(p[1]) && (p[2].Length == 0 || D(p[2], out d)) && decimal.TryParse(p[3], NumberStyles.Number, CultureInfo.InvariantCulture, out m) ? new Bill { From = f, Every = p[1][0], Paid = d, Much = m, Name = p[4] } : null; }
-    static void Save() { Settings.Write(File_, All.Select(Write)); if (Changed != null) Changed(); }
+    static void Save() { Settings.Write(File_, All.Select(Write)); Changed.Each(); }
     public static void Add(Bill b) { All.Add(b); Save(); } public static void Remove(Bill b) { All.Remove(b); Save(); }
     // the n-th time after the first; the 31st becomes the last day of a short month, and the 31st again after it
     static DateTime Nth(Bill b, int n) { return b.Every == 'w' ? b.From.AddDays(7 * n) : b.Every == 'y' ? b.From.AddYears(n) : b.From.AddMonths(n); }

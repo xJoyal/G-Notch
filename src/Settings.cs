@@ -39,7 +39,7 @@ static class Settings
     {
         Put(key, value); for (int i = 0; i + 1 < more.Length; i += 2) Put((string)more[i], more[i + 1]);
         lock (values) Write(File_, values.ToArray().OrderBy(p => p.Key).Select(p => p.Key + "=" + p.Value));
-        if (Changed != null) Changed();
+        Changed.Each();
     }
 
     // Every line, none if there is no such file. Busy for a moment (OneDrive, a virus scanner): tries again; still busy: throws, and nothing is written over it until it was read.

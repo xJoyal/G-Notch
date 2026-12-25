@@ -20,7 +20,7 @@ static class Expander
     public static List<Item> All { get { return all ?? (all = Settings.Lines(File_).Select(Read).Where(i => i != null).ToList()); } }
     internal static string Write(Item i) { return i.Short + "\t" + i.Text.Replace("\\", "\\\\").Replace("\r\n", "\n").Replace("\n", "\\n").Replace("\t", "\\t"); } internal static Item Read(string l) { int t = l.IndexOf('\t'); if (t < 0 || !Good(l.Substring(0, t))) return null; return new Item { Short = l.Substring(0, t), Text = Regex.Replace(l.Substring(t + 1), @"\\(.)", m => m.Groups[1].Value == "n" ? "\n" : m.Groups[1].Value == "t" ? "\t" : m.Groups[1].Value) }; }
     public static bool Good(string s) { return s.Length >= 2 && s.Length <= Longest && !s.Any(char.IsWhiteSpace); }
-    static void Keep(List<Item> l) { all = l; Settings.Write(File_, l.Select(Write)); if (Changed != null) Changed(); } public static void Set_(string s, string text) { var l = All.Where(i => i.Short != s).ToList(); l.Insert(0, new Item { Short = s, Text = text }); Keep(l); } public static void Remove(Item i) { Keep(All.Where(x => x != i).ToList()); }
+    static void Keep(List<Item> l) { all = l; Settings.Write(File_, l.Select(Write)); Changed.Each(); } public static void Set_(string s, string text) { var l = All.Where(i => i.Short != s).ToList(); l.Insert(0, new Item { Short = s, Text = text }); Keep(l); } public static void Remove(Item i) { Keep(All.Where(x => x != i).ToList()); }
     public static bool On { get { return Settings.Bool("expander.on", true); } } static volatile bool live; public static void Start() { Action look = () => live = Settings.Enabled && On && All.Count > 0; look(); Settings.Changed += look; Changed += look; }
 
     // ---- watching ----

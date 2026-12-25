@@ -30,7 +30,7 @@ static class Habits
         var p = line.Split('\t'); int e; if (p.Length != 3 || p[0].Trim().Length == 0) return null; var h = new Habit { Name = p[0], Emoji = int.TryParse(p[1], NumberStyles.HexNumber, null, out e) ? e : 0x2B50 };
         foreach (var x in p[2].Split(' ')) { DateTime d; if (DateTime.TryParseExact(x, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) h.Days.Add(d); } return h;
     }
-    static void Save() { Settings.Write(File_, All.Select(Write)); if (Changed != null) Changed(); }
+    static void Save() { Settings.Write(File_, All.Select(Write)); Changed.Each(); }
     public static bool Add(string name)
     {
         name = name.Trim(); if (name.Length == 0) return false; if (name.Length > 40) name = name.Substring(0, 40); if (All.Any(h => Same(h.Name, name))) return false; if (All.Count >= Most) { Osd.Show("\uE783", "Up to " + Most + " habits", -1); return false; }

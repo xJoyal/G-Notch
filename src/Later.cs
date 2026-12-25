@@ -20,7 +20,7 @@ static class Later
     public static List<Link> All { get { return all ?? (all = Settings.Lines(File_).Select(Parse).Where(l => l != null).ToList()); } }
     internal static string Write(Link l) { return l.At.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture) + "\t" + (l.Read ? 1 : 0) + "\t" + l.Min + "\t" + l.Url + "\t" + Regex.Replace(l.Title, @"[\t\r\n]", " "); }
     internal static Link Parse(string s) { var p = s.Split(new[] { '\t' }, 5); DateTime d; int n; return p.Length == 5 && DateTime.TryParseExact(p[0], "yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out d) && int.TryParse(p[2], out n) && MyKeys.Web(p[3]) != null ? new Link { At = d, Read = p[1] == "1", Min = n, Url = p[3], Title = p[4] } : null; }
-    static void Save() { Settings.Write(File_, All.Select(Write)); if (Changed != null) Changed(); }
+    static void Save() { Settings.Write(File_, All.Select(Write)); Changed.Each(); }
     public static void Remove(Link l) { All.Remove(l); Save(); } public static void Mark(Link l, bool read) { l.Read = read; Save(); }
     public static async void Add(string url)
     {

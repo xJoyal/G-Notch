@@ -41,7 +41,7 @@ static class Theme
         Accent = hex == null ? before : (WColor)System.Windows.Media.ColorConverter.ConvertFromString(hex);
         UI.Retint();
         Desk.Latest("ink", string.Format("window.germuInk&&germuInk('{0}','#{1:X2}{2:X2}{3:X2}')", DeskInk(), Accent.R, Accent.G, Accent.B));
-        if (rested == null) { rested = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; rested.Tick += (s, e) => { rested.Stop(); if (Changed != null) Changed(); }; }
+        if (rested == null) { rested = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; rested.Tick += (s, e) => { rested.Stop(); Changed.Each(); }; }
         rested.Stop(); rested.Start();
     }
     // Keep a colour ("" = automatic): saved, and the Windows accent and shortcuts follow.

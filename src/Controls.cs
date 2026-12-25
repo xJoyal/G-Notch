@@ -55,7 +55,7 @@ static class Audio
         if (cached != null) try { cached.UnregisterControlChangeNotify(callback); } catch (Exception) { }
         cached = ep; cachedId = id;
         if (cached != null) try { cached.RegisterControlChangeNotify(callback); } catch (Exception e) { App.Log("volume listener: " + e.Message); }
-        if (Changed != null) Changed();
+        Changed.Each();
     }
 
     // the default speakers as another audio interface (Beat's loopback capture), or null

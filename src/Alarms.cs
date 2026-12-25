@@ -34,7 +34,7 @@ static class Alarms
     {
         var l = new List<Item>(); foreach (var p in s.Split(';').Select(x => x.Split('|')).Where(p => p.Length == 5)) { TimeSpan t; int d; DateTime on; if (TimeSpan.TryParseExact(p[0], @"hh\:mm", CultureInfo.InvariantCulture, out t) && int.TryParse(p[1], out d) && DateTime.TryParseExact(p[2], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out on)) l.Add(new Item { At = t, Days = d & 127, Date = on, On = p[3] == "1", Name = p[4] }); } return l;
     }
-    public static void Keep() { Settings.Set("alarms", Write(All)); Wake(); if (Changed != null) Changed(); }
+    public static void Keep() { Settings.Set("alarms", Write(All)); Wake(); Changed.Each(); }
     public static void Turn(Item a, bool on) { a.On = on; if (on && a.Days == 0) a.Date = Soon(a.At, DateTime.Now); Keep(); }
     static DateTime Soon(TimeSpan at, DateTime now) { return now.Date + at > now ? now.Date : now.Date.AddDays(1); }
 

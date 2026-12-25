@@ -21,7 +21,7 @@ static class Moods
     public static SortedDictionary<DateTime, Day> All { get { return all ?? (all = Read(Settings.Lines(File_))); } }
     internal static SortedDictionary<DateTime, Day> Read(IEnumerable<string> lines) { var r = new SortedDictionary<DateTime, Day>(); foreach (var p in lines.Select(l => l.Split(new[] { '\t' }, 3))) { DateTime d; int n; if (p.Length > 1 && DateTime.TryParseExact(p[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d) && int.TryParse(p[1], out n) && n >= 1 && n <= 5) r[d] = new Day { How = n, Note = p.Length > 2 ? p[2] : "" }; } return r; }
     internal static IEnumerable<string> Write(SortedDictionary<DateTime, Day> a) { return a.Select(x => x.Key.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "\t" + x.Value.How + "\t" + Regex.Replace(x.Value.Note, @"[\t\r\n]", " ")); }
-    public static void Set(DateTime d, int how, string note) { Day was; All.TryGetValue(d.Date, out was); if (how == 0) All.Remove(d.Date); else All[d.Date] = new Day { How = how, Note = note ?? (was == null ? "" : was.Note) }; Settings.Write(File_, Write(All)); if (Changed != null) Changed(); }
+    public static void Set(DateTime d, int how, string note) { Day was; All.TryGetValue(d.Date, out was); if (how == 0) All.Remove(d.Date); else All[d.Date] = new Day { How = how, Note = note ?? (was == null ? "" : was.Note) }; Settings.Write(File_, Write(All)); Changed.Each(); }
     internal static string Sum(IEnumerable<int> l) { var a = l.ToList(); if (a.Count < 3) return ""; double m = a.Average(); return a.Count + " days, mostly " + Names[(int)Math.Round(m) - 1].ToLower(); }
     public static IEnumerable<Orders.Order> Say(string low)
     {

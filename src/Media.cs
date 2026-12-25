@@ -121,7 +121,7 @@ static class Media
         if (dur <= TimeSpan.Zero) { pos = title == Title && artist == Artist ? LivePosition() : TimeSpan.Zero; stamp = DateTimeOffset.Now; }   // a player without a clock: counted from when its song came
         Title = title; Artist = artist; App = app; Playing = playing; Duration = dur; Position = pos; posStamp = stamp;
         if (art != ArtBytes || art == null) { Art = Decode(art); ArtBytes = art; }
-        if (Changed != null) Changed();
+        Changed.Each();
     }
     // Position moves on its own while playing; Windows only stamps it when something changes.
     public static TimeSpan LivePosition()

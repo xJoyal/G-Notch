@@ -28,7 +28,7 @@ static class Skin
         Set(Back, Dark ? 0xFF17171B : 0xFFF7F7F9); Set(Card, Dark ? 0x12FFFFFFL : 0xE6FFFFFF); Set(Text, Dark ? 0xFFF3F3F5 : 0xFF17171B); Set(Soft, Dark ? 0xFFA1A1AA : 0xFF62626B);
         Set(Line, Dark ? 0x17FFFFFF : 0x14000000); Set(Hover, Dark ? 0x14FFFFFF : 0x0D000000); Set(Track, Dark ? 0x40FFFFFF : 0x2E000000);
         var p = Readable(a, Dark); Pick.Color = p; OnPick.Color = Light(p) > 140 ? Color.FromRgb(17, 17, 17) : Colors.White;
-        Glow1.Color = a; if (Changed != null) Changed();
+        Glow1.Color = a; Changed.Each();
     }
     static void Set(SolidColorBrush b, long c) { b.Color = Color.FromArgb((byte)(c >> 24), (byte)(c >> 16), (byte)(c >> 8), (byte)c); }
     internal static double Light(Color c) { return .2126 * c.R + .7152 * c.G + .0722 * c.B; }

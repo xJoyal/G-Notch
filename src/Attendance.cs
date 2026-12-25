@@ -17,7 +17,7 @@ static class Attendance
     public static List<Mark> All { get { return all ?? (all = Settings.Lines(File_).Select(Read).Where(m => m != null).ToList()); } }
     internal static string Write(Mark m) { return m.At.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + "\t" + m.There + "/" + m.All + "\t" + Regex.Replace(m.Subject, @"[\t\r\n]", " "); }
     internal static Mark Read(string l) { var p = l.Split(new[] { '\t' }, 3); DateTime d; if (p.Length != 3) return null; var n = Regex.Match(p[1], @"^(\d{1,4})/(\d{1,4})$"); if (!n.Success || !DateTime.TryParseExact(p[0], "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) return null; var m = new Mark { At = d, Subject = p[2], There = int.Parse(n.Groups[1].Value), All = int.Parse(n.Groups[2].Value) }; return m.There <= m.All ? m : null; }
-    static void Save() { Settings.Write(File_, All.Select(Write)); if (Changed != null) Changed(); }
+    static void Save() { Settings.Write(File_, All.Select(Write)); Changed.Each(); }
     static bool Same(string a, string b) { return string.Equals(a, b, StringComparison.CurrentCultureIgnoreCase); }
     public static void Add(string subject, DateTime at, int there, int all_) { All.RemoveAll(m => Same(m.Subject, subject) && m.At == at); All.Add(new Mark { Subject = subject, At = at, There = there, All = all_ }); Save(); }
     public static void Undo(string subject) { int i = All.FindLastIndex(m => Same(m.Subject, subject)); if (i >= 0) { All.RemoveAt(i); Save(); } }

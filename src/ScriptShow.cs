@@ -50,7 +50,7 @@ static class ScriptShow
     static void Sync()
     {
         bool on = Settings.Enabled && Settings.Bool("show.on", true); if (on == (pipe != null)) return;
-        if (on) { pipe = new Pipe(Name, it => App.UI.InvokeAsync(() => Heard(it)).Task); return; } pipe.Dispose(); pipe = null; Now.Clear(); if (Changed != null) Changed();
+        if (on) { pipe = new Pipe(Name, it => App.UI.InvokeAsync(() => Heard(it)).Task); return; } pipe.Dispose(); pipe = null; Now.Clear(); Changed.Each();
     }
     internal static bool Heard(Item it)
     {

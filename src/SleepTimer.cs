@@ -31,7 +31,7 @@ static class SleepTimer
     public static void Stop() { if (On) End(null); }
     public static void Quit() { Stop(); Fader.Last(); }   // G-Notch closes: the volume first
     static void End(string say) { if (fade != null) fade.Stop(); fade = null; t.Stop(); On = quiet = false; paused = DateTime.MinValue; pretend = null; Fire(); if (say != null) Osd.Show("\uE708", say, -1); }
-    static void Fire() { if (Changed != null) Changed(); }
+    static void Fire() { Changed.Each(); }
 
     static void Tick()
     {

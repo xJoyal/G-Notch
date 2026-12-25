@@ -18,7 +18,7 @@ static class Kanban
     public static List<Card> All { get { return all ?? (all = Settings.Lines(File_).Select(Read).Where(c => c != null).ToList()); } }
     internal static string Write(Card c) { return c.Column + "\t" + c.Tone + "\t" + Regex.Replace(c.Text, @"\s+", " ").Trim(); }
     internal static Card Read(string s) { var p = s.Split(new[] { '\t' }, 3); int c, t; return p.Length == 3 && int.TryParse(p[0], out c) && c >= 0 && c < 3 && int.TryParse(p[1], out t) && t >= 0 && t < Tones.Length && p[2].Trim().Length > 0 ? new Card { Column = c, Tone = t, Text = p[2] } : null; }
-    public static void Save() { Settings.Write(File_, All.Select(Write)); if (Changed != null) Changed(); }
+    public static void Save() { Settings.Write(File_, All.Select(Write)); Changed.Each(); }
     public static bool Add(string text) { if (text.Trim().Length == 0) return false; if (All.Count >= Most) { Osd.Show("\uE783", "The board is full. Clear Done first", -1); return false; } All.Add(new Card { Text = text.Trim() }); Save(); return true; }
     // puts a card at this place of a column; place counts the other cards of it
     internal static void Move(List<Card> l, Card c, int column, int place) { l.Remove(c); c.Column = column; var there = l.Where(x => x.Column == column).ToList(); if (place >= there.Count) l.Add(c); else l.Insert(l.IndexOf(there[Math.Max(0, place)]), c); }

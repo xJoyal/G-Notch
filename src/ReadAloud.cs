@@ -17,7 +17,7 @@ static class ReadAloud
     public static List<string> All = new List<string>(); public static int At, Pos; public static bool On, Paused; public static event Action Changed;   // Pos: the letter the current word begins at
     public static int Rate { get { return (int)Math.Max(-6, Math.Min(10, Settings.Num("read.rate", 0))); } }
     public static string Speed(int rate) { return Math.Pow(3, rate / 10.0).ToString("0.0") + "\u00D7"; }
-    static void Fire() { if (Changed != null) Changed(); }
+    static void Fire() { Changed.Each(); }
     // the voice's own calls, one after another, away from the UI thread
     static void Do(Action a) { work = work.ContinueWith(t => { try { a(); } catch (Exception e) { App.Log("read aloud: " + e); App.UI.BeginInvoke(new Action(() => { if (On) End("Reading aloud failed"); })); } }); }
 

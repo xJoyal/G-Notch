@@ -18,7 +18,7 @@ class MinuteRuler : FrameworkElement
         MouseWheel += (s, e) => { e.Handled = true; Turn(Minutes + Math.Sign(e.Delta)); };
     }
     public void Turn(int minutes) { to = Math.Max(1, Math.Min(Most, minutes)); Tell(); run.Go(); }
-    void Tell() { if (Minutes == told) return; told = Minutes; if (Turned != null) Turned(); }
+    void Tell() { if (Minutes == told) return; told = Minutes; Turned.Each(); }
     protected override void OnRender(DrawingContext g)
     {
         double w = ActualWidth, half = w / 2; if (w < 60) return; g.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, Height)); var a = Theme.Accent; var face = new Typeface(UI.Font, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);

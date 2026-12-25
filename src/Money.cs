@@ -21,7 +21,7 @@ static class Money
     public static List<Entry> All { get { return all ?? (all = Settings.Lines(File_).Select(Read).Where(e => e != null).ToList()); } }
     internal static string Write(Entry e) { return e.On.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "\t" + e.Much.ToString(CultureInfo.InvariantCulture) + "\t" + e.Kind + "\t" + Regex.Replace(e.What, @"[\t\r\n]", " "); }
     internal static Entry Read(string l) { var p = l.Split(new[] { '\t' }, 4); DateTime d; decimal m; int k; return p.Length == 4 && DateTime.TryParseExact(p[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d) && decimal.TryParse(p[1], NumberStyles.Number, CultureInfo.InvariantCulture, out m) && int.TryParse(p[2], out k) && k >= 0 && k < 8 ? new Entry { On = d, Much = m, Kind = k, What = p[3] } : null; }
-    static void Save() { Settings.Write(File_, All.Select(Write)); if (Changed != null) Changed(); }
+    static void Save() { Settings.Write(File_, All.Select(Write)); Changed.Each(); }
     public static void Add(Entry e) { All.Add(e); Save(); } public static void Remove(Entry e) { All.Remove(e); Save(); } public static void Turn(Entry e) { e.Kind = (e.Kind + 1) % 8; Save(); }
     static string sign; public static string Sign { get { if (sign == null) { sign = ""; try { var b = Zones.Land; sign = b == null ? RegionInfo.CurrentRegion.CurrencySymbol : b.CurrencySymbol; } catch (Exception e) { App.Log("currency: " + e.Message); } } return sign; } }
     public static string Says(decimal m) { return Sign + (m == Math.Truncate(m) ? m.ToString("#,0") : m.ToString("#,0.00")); }

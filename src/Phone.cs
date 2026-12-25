@@ -32,7 +32,7 @@ static class Phone
     public static Device[] Devices { get { if (!On) return new Device[0]; lock (devices) return devices.Where(d => DateTime.UtcNow - d.Seen < TimeSpan.FromMinutes(10)).OrderByDescending(d => d.Here).ToArray(); } }
     public static bool Connected { get { return Devices.Any(d => d.Here); } }
     // The phone's pass ends at once, and the code changes: the page it still has open can't get back in without scanning the new one.
-    public static void Disconnect(Device d) { PhoneOut.Clear(); lock (devices) devices.Remove(d); Settings.Set("phone.token", Http.Secret()); if (Changed != null) Changed(); }
+    public static void Disconnect(Device d) { PhoneOut.Clear(); lock (devices) devices.Remove(d); Settings.Set("phone.token", Http.Secret()); Changed.Each(); }
     internal static string Kind(string agent) { agent = agent ?? ""; return agent.Contains("iPhone") ? "iPhone" : agent.Contains("iPad") ? "iPad" : agent.Contains("Android") ? "Android phone" : agent.Contains("Windows") || agent.Contains("Macintosh") ? "Computer" : "Device"; }
     static Device Known(Http.Req q)
     {
@@ -79,7 +79,7 @@ static class Phone
                 try { srv = new Http(at, Port, "phone", Answer); Url = "http://" + at + ":" + Port + "/" + token + "/"; }
                 catch (SocketException e) { Problem = "Couldn't start: " + e.Message; App.Log("phone: " + e.Message); }
         }
-        if (Changed != null) Changed();
+        Changed.Each();
     }
     public static void NewCode() { PhoneOut.Clear(); lock (devices) devices.Clear(); Settings.Set("phone.token", Http.Secret()); }
 
@@ -106,7 +106,7 @@ static class Phone
         if (!SameNetwork(from, me, mask)) return Http.Res.No(403);
         var part = q.Path.Split(new[] { '/' }, 3); if (part.Length < 3) return Http.Res.No(404);
         var who = Known(q); bool fresh = who == null; if (fresh) { if (!Http.Same(part[1], token)) return Http.Res.No(404); who = Welcome(q); }
-        bool first = fresh || !who.Here; who.Seen = DateTime.UtcNow; if (first) App.UI.BeginInvoke(new Action(() => { if (Changed != null) Changed(); }));
+        bool first = fresh || !who.Here; who.Seen = DateTime.UtcNow; if (first) App.UI.BeginInvoke(new Action(() => { Changed.Each(); }));
         var r = Reply(q, part[2], who); if (fresh) r.Extra += "Set-Cookie: gn=" + who.Pass + "; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200\r\n"; return r;
     }
     static Http.Res Reply(Http.Req q, string what, Device who)

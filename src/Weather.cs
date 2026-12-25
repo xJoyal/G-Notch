@@ -84,9 +84,9 @@ static class Weather
                 Lat = lat; Lon = lon; Utc = Convert.ToDouble(w["utc_offset_seconds"]) / 3600; string at = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:F2} {1:F2} {2}", lat, lon, Utc); if (at != Settings.Get("weather.at", "")) Settings.Set("weather.at", at);
                 Air.UvMax = Air.Most(daily); Days = days; if (days.Count > 0) { Max = days[0].Item3; Min = days[0].Item4; }
                 fetched = DateTime.Now; RainSoon.Read(w);
-                if (Changed != null) Changed();
+                Changed.Each();
             }));
-            await Air.Fetch(http, lat, lon, () => { if (Changed != null) Changed(); });
+            await Air.Fetch(http, lat, lon, () => { Changed.Each(); });
         }
     }
 

@@ -27,7 +27,7 @@ static class ClaudeCode
     static void Sync()
     {
         bool want = On && Settings.Enabled; if (want == (srv != null)) return;
-        if (!want) { srv.Stop(); srv = null; all.Clear(); if (Changed != null) Changed(); return; }
+        if (!want) { srv.Stop(); srv = null; all.Clear(); Changed.Each(); return; }
         try { srv = new Http(IPAddress.Loopback, Port, "claude", Answer); } catch (Exception e) { App.Log("claude: " + e.Message); }
     }
     // the switch: writes the hooks or takes them out again. False: the file couldn't be changed, and nothing was
@@ -110,7 +110,7 @@ static class ClaudeCode
             var took = DateTime.Now - s.Since; bool worked = s.Now != State.Done; s.Now = State.Done; s.Since = DateTime.Now;
             if (worked && took.TotalSeconds > 10 && !InFront()) Notify.Own("germu.claude", ev == "Stop" ? "Claude is done" : "Claude stopped with an error", name + ", " + Took(took), Tuple.Create<string, Action>("Open", Open));
         }
-        if (Changed != null) Changed();
+        Changed.Each();
     }
     // once a second, from the notch. An answered question and a stopped session send no message, but the conversation file shows both
     public static void Tick(DateTime now)

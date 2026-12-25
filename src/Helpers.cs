@@ -20,7 +20,7 @@ static class Awake
     public static void Set(double minutes)
     {
         until = minutes < 0 ? DateTime.MinValue : minutes == 0 ? DateTime.MaxValue : DateTime.Now.AddMinutes(minutes); SetThreadExecutionState(0x80000000 | (minutes < 0 ? 0u : 3u));   // from the UI thread: it lasts as long as that thread
-        if (end == null) { end = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; end.Tick += (s, e) => { if (!On) Set(-1); }; } end.IsEnabled = On; Osd.Show("\uEC32", minutes < 0 ? "Sleeps as usual" : "Staying awake", -1); if (Changed != null) Changed();
+        if (end == null) { end = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; end.Tick += (s, e) => { if (!On) Set(-1); }; } end.IsEnabled = On; Osd.Show("\uEC32", minutes < 0 ? "Sleeps as usual" : "Staying awake", -1); Changed.Each();
     }
     public static string Left { get { return !On ? "" : until == DateTime.MaxValue ? "On" : Says(until - DateTime.Now); } }
     internal static string Says(TimeSpan t) { int m = (int)Math.Ceiling(t.TotalMinutes); return m < 60 ? m + "m" : m / 60 + "h" + (m % 60 > 0 ? " " + m % 60 + "m" : ""); }

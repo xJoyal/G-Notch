@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-25
 
+### v4.87
+
+#### Fixed
+
+- **One hiccup no longer holds up the rest.** When you change a setting, some forty parts of G-Notch are told one after another. If one of them failed, those behind it never heard, so a new colour or size reached only half of the app until the next start. Now everyone hears it, in 47 places.
+
 ### v4.86
 
 #### New

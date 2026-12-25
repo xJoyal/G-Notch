@@ -15,5 +15,11 @@ sealed class DispatcherTimer
     public void Start() { t.Start(); }
     public void Stop() { t.Stop(); }
     internal static Delegate Of(object windows) { var w = windows as System.Windows.Threading.DispatcherTimer; var me = w == null ? null : w.Tag as DispatcherTimer; return me == null ? null : me.Tick; }   // for the tests that ask who is at work
-    static void Tell(Exception x) { string key = x.GetType().Name + x.StackTrace; DateTime at; if (told.TryGetValue(key, out at) && DateTime.UtcNow - at < TimeSpan.FromMinutes(10)) return; if (told.Count > 200) told.Clear(); told[key] = DateTime.UtcNow; App.Log("timer: " + x); }   // the same one at most every ten minutes
+    internal static void Tell(Exception x) { string key = x.GetType().Name + x.StackTrace; DateTime at; if (told.TryGetValue(key, out at) && DateTime.UtcNow - at < TimeSpan.FromMinutes(10)) return; if (told.Count > 200) told.Clear(); told[key] = DateTime.UtcNow; App.Log("went on after: " + x); }   // the same one at most every ten minutes
+}
+
+static class Calls
+{
+    // tells everyone who listens, also when one of them fails: with a plain call the others behind it in the line would hear nothing
+    public static void Each(this Action all) { if (all == null) return; foreach (Action one in all.GetInvocationList()) try { one(); } catch (Exception x) { DispatcherTimer.Tell(x); } }
 }

@@ -17,7 +17,7 @@ static class Liked
     public static void Start()
     {
         try { new Http(IPAddress.Loopback, Port, "liked", Answer); } catch (Exception e) { App.Log("liked: " + e.Message); }
-        Media.Changed += () => { if (Changed != null) Changed(); };
+        Media.Changed += () => { Changed.Each(); };
     }
     public static bool Heard { get { return DateTime.UtcNow - at < TimeSpan.FromSeconds(8); } }
     // null: not known (no helper, another player, or another song)
@@ -41,7 +41,7 @@ static class Liked
     {
         bool was = Live; seen = DateTime.UtcNow;
         if (!Regex.IsMatch(version, @"^[0-9.]{1,12}$") || was && version == Version) return;
-        App.UI.BeginInvoke(new Action(() => { if (version != Version) Settings.Set("helper.version", version); if (Changed != null) Changed(); }));
+        App.UI.BeginInvoke(new Action(() => { if (version != Version) Settings.Set("helper.version", version); Changed.Each(); }));
     }
 
     internal static bool SameSong(string a, string b)
@@ -72,7 +72,7 @@ static class Liked
         if (!mine && Heard && SameSong(title, Media.Title)) return Json("{}");   // another tab, while the one that is playing is known
         bool? was = State;
         d.TryGetValue("liked", out o); title = name; liked = o as bool?; site = where; at = DateTime.UtcNow;
-        if (was != State) App.UI.BeginInvoke(new Action(() => { if (Changed != null) Changed(); }));
+        if (was != State) App.UI.BeginInvoke(new Action(() => { Changed.Each(); }));
         string q0 = d.TryGetValue("quality", out o) ? o as string ?? "" : ""; if (q0 != quality && Regex.IsMatch(q0, "^[A-Za-z0-9 ]{1,60}$")) App.Log("YouTube quality: " + (quality = q0));
         bool press = want && State.HasValue; want = false;
         bool film = mine && d.TryGetValue("video", out o) && o is bool && (bool)o; int round = film ? Stage.Round : 0; if (round != 0) Stage.StillPlaying();

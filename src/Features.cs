@@ -68,7 +68,7 @@ static class FocusTimer
     }
 
     internal static string Exact(TimeSpan t) { return (t.TotalHours >= 1 ? (int)t.TotalHours + ":" + t.Minutes.ToString("00") : t.Minutes.ToString()) + ":" + t.Seconds.ToString("00") + "." + (t.Milliseconds / 10).ToString("00"); }
-    static void Fire() { if (Changed != null) Changed(); }
+    static void Fire() { Changed.Each(); }
 }
 
 // Tasks (with optional reminder time), notes and today's water count, saved in germu-notch\data.
@@ -191,5 +191,5 @@ static class Shelf
     public static void Put(string p) { Items.Remove(p); Items.Add(p); Save(); }   // without the words in the notch
     public static void Remove(string p) { Items.Remove(p); Save(); }
     public static void Clear() { Items.Clear(); away.Clear(); Save(); }
-    static void Save() { Settings.Write(File_, Items.Concat(away.Except(Items))); if (Changed != null) Changed(); }
+    static void Save() { Settings.Write(File_, Items.Concat(away.Except(Items))); Changed.Each(); }
 }

@@ -82,7 +82,7 @@ static class Outputs
         var from = In(Current); bool moved = known && id != Current; Now = all; Current = id; known = true; var to = In(id);
         if (moved) { Moving = true; try { Audio.WatchDefault(); } catch (Exception e) { App.Log("volume listener: " + e.Message); } finally { Moving = false; } }
         if (moved) Ears(from, to);
-        if (moved && to != null && Moved != null) Moved(from, to); if (Changed != null) Changed();
+        if (moved && to != null && Moved != null) Moved(from, to); Changed.Each();
     }
     // headphones out or switched off: the music stops rather than playing on for the whole room, and goes on when they are back
     static string paused = ""; static DateTime pausedAt; static bool Ear(Device d) { return d != null && (d.Glyph == "\uE95B" || d.Glyph == "\uE7F6"); }
@@ -123,7 +123,7 @@ static class Outputs
         {
             int r = -1; try { var p = (IPolicyConfig)Com("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9"); string calls = "", music = ""; IDevice at; var en = (IEnumerator)Com("BCDE0395-E52F-467C-8E3D-C4579291692E"); if (en.GetDefaultAudioEndpoint(0, 1, out at) == 0) at.GetId(out music); if (en.GetDefaultAudioEndpoint(0, 2, out at) == 0) at.GetId(out calls);
                 for (int role = 0; role < (calls == music ? 3 : 2); role++) { int one = p.SetDefaultEndpoint(id, role); if (role == 1) r = one; } } catch (Exception e) { App.Log("sound output: " + e.Message); }   // programs, music, and calls unless those have a device of their own
-            if (r != 0) { App.Log("sound output: Windows says 0x" + r.ToString("x")); App.UI.BeginInvoke(new Action(() => { Osd.Show("\uE783", "Windows didn't switch the sound", -1); if (Changed != null) Changed(); })); }
+            if (r != 0) { App.Log("sound output: Windows says 0x" + r.ToString("x")); App.UI.BeginInvoke(new Action(() => { Osd.Show("\uE783", "Windows didn't switch the sound", -1); Changed.Each(); })); }
             else Ring();
         });
     }

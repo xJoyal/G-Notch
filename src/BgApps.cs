@@ -18,7 +18,7 @@ using Microsoft.Win32;
 class BgApps : DropPanel
 {
     // the arrow in the notch turns with this
-    static int opened; public static bool IsOpen { get { return opened > 0; } } public static event Action Turned; static void Tell() { if (Turned != null) Turned(); }
+    static int opened; public static bool IsOpen { get { return opened > 0; } } public static event Action Turned; static void Tell() { Turned.Each(); }
     public class App_ { public string Exe, Path, Name; public byte[] Snapshot; public List<Proc> Procs = new List<Proc>(); public double Cpu = -1, Disk = -1, Net = -1; public long Mem; public double By(int page) { return page == 0 ? Cpu : page == 1 ? Mem : page == 2 ? Disk : Net; } }
 
     // never offered for closing: Windows' own shell, Germu itself, and Windows' security and helper hosts

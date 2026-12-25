@@ -24,8 +24,8 @@ static class Sounds
     public static void Loud(double v) { if (player != null) player.Goal = Gain(v); }   // while the slider moves; the setting is written when it rests
     static double Gain(double v) { return Soak.On ? 0 : v * v; }   // evenly spaced to the ear
     public static void Play(string id) { Begin(id); byFocus = false; if (Settings.Get("sound.last", "") != id) Settings.Set("sound.last", id); }
-    internal static void Begin(string id) { if (player != null) player.End(); player = new Player(id, Gain(Volume)); Now = id; if (Changed != null) Changed(); }
-    public static void Stop() { if (player != null) player.End(); player = null; Now = null; byFocus = false; if (Changed != null) Changed(); }
+    internal static void Begin(string id) { if (player != null) player.End(); player = new Player(id, Gain(Volume)); Now = id; Changed.Each(); }
+    public static void Stop() { if (player != null) player.End(); player = null; Now = null; byFocus = false; Changed.Each(); }
 
     public static void Start() { FocusTimer.Changed += Follow; }
     // with "Start with focus" on: from the start of a focus round to its end or a pause. A sound you started yourself is left alone.

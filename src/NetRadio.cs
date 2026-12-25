@@ -25,7 +25,7 @@ static class NetRadio
     internal static Station Read(string l) { var p = l.Split('\t'); int r; return p.Length == 5 && Good(p[0]) && p[1].Length > 0 && int.TryParse(p[4], out r) ? new Station { Url = p[0], Name = p[1], Tags = p[2], Land = p[3], Rate = r } : null; }
     internal static bool Good(string url) { Uri u; return Uri.TryCreate(url, UriKind.Absolute, out u) && (u.Scheme == "http" || u.Scheme == "https") && !Regex.IsMatch(u.AbsolutePath, @"\.(m3u8?|pls|asx|xspf)$", RegexOptions.IgnoreCase); }
     public static bool Has(Station s) { return Kept.Any(k => k.Url == s.Url); }
-    public static void Keep(Station s) { if (Kept.RemoveAll(k => k.Url == s.Url) == 0) Kept.Insert(0, s); Settings.Write(File_, Kept.Select(Write)); Tell(); } static void Tell() { if (Changed != null) Changed(); }
+    public static void Keep(Station s) { if (Kept.RemoveAll(k => k.Url == s.Url) == 0) Kept.Insert(0, s); Settings.Write(File_, Kept.Select(Write)); Tell(); } static void Tell() { Changed.Each(); }
 
     // what the list answers, without the ones that can't be played and the same station twice
     internal static List<Station> Parse(string json)

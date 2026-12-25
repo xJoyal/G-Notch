@@ -30,7 +30,7 @@ static class Agenda
     public static List<Event> All { get { return all ?? (all = Settings.Lines(File_).Select(Read).Where(e => e != null).ToList()); } }
     internal static string Write(Event e) { return e.At.ToString(e.AllDay ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + "\t" + (int)e.Every + "\t" + Regex.Replace(e.Title, @"[\t\r\n]", " "); }
     internal static Event Read(string line) { var p = line.Split(new[] { '\t' }, 3); DateTime d; int n; if (p.Length != 3 || !int.TryParse(p[1], out n) || n < 0 || n > 4 || !DateTime.TryParseExact(p[0], new[] { "yyyy-MM-dd", "yyyy-MM-dd HH:mm" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) return null; return new Event { At = d, AllDay = p[0].Length == 10, Every = (Again)n, Title = p[2] }; }
-    static void Save() { Settings.Write(File_, All.Select(Write)); if (Changed != null) Changed(); }
+    static void Save() { Settings.Write(File_, All.Select(Write)); Changed.Each(); }
     public static void Add(Event e) { All.Add(e); Save(); }
     public static void Remove(Event e) { All.Remove(e); Save(); }
     public static int Import(IEnumerable<Meetings.Event> l) { int n = 0; foreach (var m in l.Where(m => !All.Any(e => e.At == m.Start && e.Name == m.Title)).Take(1000).ToList()) { All.Add(new Event { At = m.Start, Title = m.Title + (m.Link != null ? " " + m.Link : "") }); n++; } if (n > 0) Save(); return n; }
