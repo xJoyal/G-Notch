@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.35
+
+#### Added
+
+- **Your weather over Fuji and the balloons.** Rain and snow fall there when they fall where you are, and clouds take the sun.
+
 ### v4.34
 
 #### Fixed

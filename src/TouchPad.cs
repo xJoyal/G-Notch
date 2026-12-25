@@ -57,7 +57,7 @@ static class PadControl
     }
 
     static Fingers fingers; static PadGlow glow; static string zone; static Point first, last; static DateTime down; static double start, moved; static readonly List<Point> path = new List<Point>(); static TimeSpan song; static DateTime sent; static double bright = -1; static int asked; static bool lit;
-    static void Begin() { if (fingers != null || Native.ForegroundIsFullscreen() && !Settings.Bool("pad.games", false)) return; zone = null; bright = -1; try { fingers = new Fingers(Touch, Lift); } catch (Exception e) { App.Log("touchpad: " + e.Message); return; } Still(true); glow = new PadGlow(fingers.Shape); glow.Show(); }
+    static void Begin() { if (fingers != null || Native.ForegroundIsFullscreen()) return; zone = null; bright = -1; try { fingers = new Fingers(Touch, Lift); } catch (Exception e) { App.Log("touchpad: " + e.Message); return; } Still(true); glow = new PadGlow(fingers.Shape); glow.Show(); }
     static void End() { Still(false); if (fingers != null) { if (zone != null) Lift(); fingers.Dispose(); fingers = null; } if (glow != null) { glow.Go(); glow = null; } }
 
     static void Touch(double x, double y)
