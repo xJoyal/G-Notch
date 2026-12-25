@@ -115,6 +115,7 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 | Fireflies | Over a night meadow they light up as they fly | They circle it, the grass bends | A swarm |
 | Hearts | Of glass, rising | Swirls them | A burst of them |
 | Lamps | Paper lanterns rise over a row of oil lamps | Swirls them | One more lantern |
+| Fireworks | Rockets that burst into balls, rings, hearts and golden willows; also by itself on New Year's Eve | | One bursts there |
 
 Type `season leaves` or any other name to see one now, `season next` for the one after it, `season automatic` to go back to the calendar. `season weather` shows rain or snow only while it falls where you are. They move with the beat of your music.
 

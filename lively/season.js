@@ -33,7 +33,7 @@ void main(){ int kind=int(K.x+.5); float sd=K.y; o=vec4(0);
  else if(kind==5){ // a paper lantern
   float y=q.y, w=.50*(1.-.20*S(.1,.85,y))*pow(max(0.,1.-pow(max(0.,-(y+.12)/.72),2.6)),.42); float d=max(abs(q.x)-w,max(-y-.84,y-.66))*.9; float fl=.88+.12*sin(T*7.+sd*40.)*sin(T*4.3+sd*17.); vec2 fp=vec2(.05*sin(T*1.3+sd*9.),.52); float near=length((q-fp)*vec2(1.05,.72)); vec3 c=mix(vec3(1.,.93,.66),vec3(.98,.55,.16),S(.0,.72,near)); c=mix(c,vec3(.72,.19,.08),S(.62,1.30,near)); c*=.95+.30*fl*exp(-near*2.); float u=clamp(q.x/max(w,.02),-1.,1.), rib=abs(fract((asin(u)/3.14159+.5)*6.)-.5); c*=1.-.26*S(.10,.0,rib); c*=1.-.30*pow(abs(u),4.); c*=.94+.10*n2(q*14.+sd); c=mix(c,vec3(.36,.13,.06),S(.60,.63,y)); if(abs(q.x)<.10&&y>.44&&y<.66) c+=vec3(1.,.9,.6)*S(.14,.0,length((q-vec2(fp.x,.56))/vec2(1.,1.5)))*.8; cut(c,d,1.); float gl=exp(-dot(q-vec2(0.,.02),q-vec2(0.,.02))*1.9)*S(1.4,.85,length(q)); o.rgb*=1.+.16*FL; o.rgb+=vec3(1.,.50,.14)*gl*(.42+.55*FL)*fl*F.y*(1.-o.a); }
  else if(kind==6){ // a point of light: a firefly, an ember, a mote
-  float l=length(q)/1.4, a=exp(-l*l*26.)*1.1+.34*exp(-l*l*6.)*(1.-l); a=max(0.,a)*F.y*S(1.,.8,l); vec3 c=K.z<.5?mix(vec3(.72,1.,.26),vec3(1.,1.,.80),exp(-l*l*60.)):K.z<1.5?mix(vec3(1.,.50,.12),vec3(1.,.94,.70),exp(-l*l*50.)):mix(vec3(1.,.66,.80),vec3(1.),exp(-l*l*30.)); o=vec4(c*a,a*.18); }
+  float l=length(q)/1.4, a=exp(-l*l*26.)*1.1+.34*exp(-l*l*6.)*(1.-l); a=max(0.,a)*F.y*S(1.,.8,l); vec3 c=K.z<.5?mix(vec3(.72,1.,.26),vec3(1.,1.,.80),exp(-l*l*60.)):K.z<1.5?mix(vec3(1.,.50,.12),vec3(1.,.94,.70),exp(-l*l*50.)):K.z>2.5?mix(K.z<3.5?vec3(1.,.24,.30):K.z<4.5?vec3(1.,.70,.18):K.z<5.5?vec3(.25,.75,1.):K.z<6.5?vec3(.72,.42,1.):K.z<7.5?vec3(.30,1.,.60):vec3(1.,.45,.80),vec3(1.,.98,.92),exp(-l*l*42.)):mix(vec3(1.,.66,.80),vec3(1.),exp(-l*l*30.)); o=vec4(c*a,a*.18); }
  else if(kind==7){ // a drop that falls
   float x=q.x/1.4, y=q.y/(1.4*K.w)*.5+.5; y=y*.5+.25; y=clamp((q.y/(1.4*K.w)+1.)*.5,0.,1.); float a=S(1.,.0,abs(x)*(1.+F.x*0.)/mix(.35,1.,y))*pow(y,1.5)*S(1.,.985,y); vec3 c=mix(vec3(.66,.80,.98),vec3(.96,.99,1.),y*y*(1.-abs(x)))+FL*.6; a*=F.y*(1.+FL); o=vec4(c*a,a*.85); }
  else if(kind==8){ // where a drop met the ground: rings that run, and a small crown
@@ -53,7 +53,7 @@ void main(){ int kind=int(K.x+.5); float sd=K.y; o=vec4(0);
 const SEASON_AIR = `#version 300 es
 precision mediump float; uniform vec2 R; uniform vec3 AIR; uniform sampler2D SKY; out vec4 o;   // AIR: which, how solid, how far they have drifted
 void main(){ vec2 q=gl_FragCoord.xy/R; float y=1.-q.y; if(AIR.x<.5) o=y<.7?texture(SKY,vec2(q.x*.66+AIR.z,y/.7)):vec4(.102,.137,.208,1.)*mix(.143,.34,(y-.7)/.3); else o=AIR.x<1.5?vec4(.016,.043,.086,1.)*mix(.62,.30,y):vec4(.075,.024,.078,1.)*mix(.58,.26,y); o*=AIR.y; }`;
-const SEASONS = ['Petals', 'Rain', 'Fireflies', 'Leaves', 'Hearts', 'Lamps'];
+const SEASONS = ['Petals', 'Rain', 'Fireflies', 'Leaves', 'Hearts', 'Lamps', 'Fireworks'];
 const sea = { kind: '', much: 1, all: [], on: 0, at: 0, seen: 0, hand: [-999, -999], to: [-999, -999], fast: [0, 0], wind: 0, gust: 0, next: 5, flash: 0, bolt: 0, storm: 6, fade: 0, extra: [], data: new Float32Array(12 * 900) };
 const seaR = (a = 1, b = 0) => b + Math.random() * (a - b), seaS = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // one of them, new: y undefined: where it comes in, otherwise anywhere
@@ -72,7 +72,29 @@ function seaClouds() {
   const w = 512, h = 160, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), v = Array.from({ length: 64 * 64 }, () => Math.random()), n = (x, y, m) => { const xi = Math.floor(x), yi = Math.floor(y), f = seaS(0, 1, x - xi), e = seaS(0, 1, y - yi), at = (a, b) => v[(b & 63) * 64 + (((a % m + m) % m) & 63)]; return (at(xi, yi) * (1 - f) + at(xi + 1, yi) * f) * (1 - e) + (at(xi, yi + 1) * (1 - f) + at(xi + 1, yi + 1) * f) * e; };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, a = .5; for (let o = 0, m = 8; o < 5; o++, m *= 2) { s += a * n(x / w * m, y / h * m * .42 + o * 9, m); a *= .5; } const up = 1 - y / h, k = seaS(.34, .68, s), al = (.34 + k * .52 * seaS(0, .5, up)) * (.42 + .58 * seaS(0, .35, up)), i = (y * w + x) * 4, l = seaS(.42, .75, s) * seaS(0, .4, up); im.data[i] = 26 + 52 * l; im.data[i + 1] = 35 + 58 * l; im.data[i + 2] = 53 + 64 * l; im.data[i + 3] = 255 * al; } g.putImageData(im, 0, 0); return c;
 }
-const seaMany = () => Math.round({ Petals: 120, Rain: 300, Fireflies: 44, Leaves: 66, Hearts: 40, Lamps: 30 }[sea.kind] * [.5, 1, 1.7][sea.much] * Math.min(1.4, innerWidth / 1536));
+// a shell: it climbs with a trail and bursts at its top. how: 0 ball, 1 ring in a ball, 2 willow, 3 heart, 4 two colours that split once more
+function seaShell(x, top, now) { const H = innerHeight, d = H - top, p = { shell: true, x: x + seaR(60, -60), y: now ? top : H + 10, tx: x, top, v: -Math.sqrt(2 * 520 * d), c: 3 + Math.floor(Math.random() * 6), how: Math.floor(Math.random() * 5), age: 0 }; p.u = (x - p.x) / (Math.sqrt(2 * d / 520)); sea.all.push(p); if (now) p.v = 0; }
+function seaBurst(p) {
+  const n = Math.min([104, 110, 84, 72, 54][p.how], 760 - sea.all.length), big = seaR(1.75, 1.15) * innerHeight / 864, c2 = 3 + (p.c + 1 + Math.floor(Math.random() * 4)) % 6; sea.all.push({ flash: true, x: p.x, y: p.y, age: 0, c: p.c }); if (n <= 0) return;
+  for (let i = 0; i < n; i++) {
+    let a = i * 2.39996, f = Math.sqrt((i + .5) / n), c = p.c, life = seaR(2, 1.4), drag = 1.9, g = 46, x = Math.cos(a) * f, y = Math.sin(a) * f, s = 330;
+    if (p.how === 1) { if (i < 34) { a = i / 34 * 6.2832; x = Math.cos(a) * 1.15; y = Math.sin(a) * .34; const k = .5; [x, y] = [x * Math.cos(k) - y * Math.sin(k), x * Math.sin(k) + y * Math.cos(k)]; c = c2; } else { x *= .66; y *= .66; } } if (p.how === 2) { c = 4; life = seaR(3.4, 2.4); drag = 1.4; g = 74; s = 270; } if (p.how === 3) { a = i / n * 6.2832; x = .062 * 16 * Math.sin(a) ** 3; y = -.062 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); c = Math.random() < .5 ? 3 : 8; } if (p.how === 4) { c = i % 2 ? c2 : p.c; x *= 1.1; y *= 1.1; }
+    s *= big * (p.how === 3 || p.how === 1 && i < 34 ? 1 : seaR(1.06, .94)); sea.all.push({ spark: true, x: p.x, y: p.y, u: x * s * drag * .62, v: y * s * drag * .62, life, drag, g, c, age: 0, seed: Math.random() * 9, split: p.how === 4 && i % 3 === 0 ? seaR(.75, .55) : 0, long: p.how === 2 ? 6 : 4.2 });
+  }
+}
+function seaFire(dt, t, song, put) {
+  const W = innerWidth, H = innerHeight, l = sea.all; let up = 0; for (const p of l) if (p.shell) up++; const most = [2, 4, 7][sea.much];
+  if (t > (sea.fuse || 0) && up < most && l.length < 520 || song > .8 && up < most + 1 && l.length < 420 && t > (sea.fuse || 0) - .7) { sea.fuse = t + seaR([2.2, 1.05, .6][sea.much], .3); seaShell(W * seaR(.9, .1), H * seaR(.46, .12)); }
+  for (let i = l.length - 1; i >= 0; i--) {
+    const p = l[i]; p.age += dt;
+    if (p.shell) { p.v += 520 * dt; p.x += p.u * dt; p.y += p.v * dt; if (Math.random() < dt * 60 && l.length < 640) l.push({ spark: true, x: p.x, y: p.y, u: seaR(16, -16), v: seaR(60, 20), life: seaR(.55, .3), drag: 1, g: 60, c: 1, age: 0, seed: 1, long: 1, small: true }); put(p.x, p.y, 13, 0, 0, 0, 0, .95, 6, 0, 1, 1); if (p.v > -40) { l.splice(i, 1); seaBurst(p); } continue; }
+    if (p.flash) { if (p.age > .5) { l.splice(i, 1); continue; } const f = 1 - p.age / .5; put(p.x, p.y, 230, 0, 0, 0, 0, f * f * .5, 6, 0, p.c, 1); continue; }
+    const k = Math.exp(-p.drag * dt); p.u *= k; p.v = p.v * k + p.g * dt; p.x += p.u * dt; p.y += p.v * dt; const z = p.age / p.life; if (z >= 1) { l.splice(i, 1); continue; }
+    if (p.split && p.age > p.split) { p.split = 0; for (let j = 0; j < 4 && l.length < 640; j++) { const a = j * 1.5708 + p.seed; l.push({ spark: true, x: p.x, y: p.y, u: Math.cos(a) * 95, v: Math.sin(a) * 95, life: .7, drag: 1.7, g: 50, c: p.c, age: 0, seed: p.seed + j, long: 1.6, small: true }); } }
+    const fade = z < .55 ? 1 : 1 - (z - .55) / .45, tw = z > .5 ? .6 + .4 * Math.sin(t * 26 + p.seed * 40) : 1, sp = Math.hypot(p.u, p.v); put(p.x, p.y, (p.small ? 5.5 : 9) * (1 - .35 * z), Math.atan2(p.v, p.u) - 1.5708, 0, 0, 0, fade * tw, 6, p.seed, p.c, 1 + (p.long - 1) * Math.min(1.5, sp / 120));
+  }
+}
+const seaMany = () => Math.round({ Petals: 120, Rain: 300, Fireflies: 44, Leaves: 66, Hearts: 40, Lamps: 30, Fireworks: 0 }[sea.kind] * [.5, 1, 1.7][sea.much] * Math.min(1.4, innerWidth / 1536));
 const seaFloor = () => innerHeight - (window.GERMU_SCENE && GERMU_SCENE.low ? 70 : 8);
 function seasonMake() {
   const cv = sea.cv = document.getElementById('season'); if (!cv) return false; const gl = sea.gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); if (!gl) return false; const make = (vs, fs) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) { console.error('season: ' + gl.getShaderInfoLog(h)); return null; } gl.attachShader(p, h); } gl.linkProgram(p); return p; };
@@ -93,6 +115,7 @@ const seaSay = (what, x) => { if (window.chrome && chrome.webview) chrome.webvie
 function seasonTap(x, y) {
   if (!sea.kind || sea.out) return false; seaSay(sea.kind, x); x *= innerWidth; y *= innerHeight; const k = sea.kind;
   if (k === 'Rain') { sea.flash = 1; sea.bolt = (x / innerWidth * 2 - 1) * innerWidth / innerHeight; sea.storm = 9 + seaR(14); return true; }
+  if (k === 'Fireworks') { seaShell(x, y, true); return true; }
   for (let i = 0, n = k === 'Lamps' ? 1 : k === 'Fireflies' ? 12 : 16; i < n && sea.all.length < 420; i++) { const p = seaNew(true), a = seaR(6.28), f = seaR(420, 120); p.x = x; p.y = y; p.u = Math.cos(a) * f; p.v = Math.sin(a) * f - (k === 'Hearts' || k === 'Lamps' ? 0 : 160); p.age = 0; p.once = true; if (k === 'Lamps') { p.u = p.v = 0; p.size = 30; p.solid = 1; p.soft = 0; } if (p.far === 2 && k !== 'Lamps') { p.size *= .55; p.soft = 0; p.solid = 1; } sea.all.push(p); } return true;
 }
 function seasonStep(now) {
@@ -104,7 +127,7 @@ function seasonStep(now) {
   if (song > .55 && t > (sea.jump || 0) && ['Petals', 'Leaves'].includes(k)) { sea.jump = t + .22; for (const p of sea.all) if (p.lie && Math.random() < .22) { p.lie = 0; p.u = seaR(150, -150); p.v = -150 - 190 * song * Math.random(); } }   // what lies there hops with it
  
   const floor = seaFloor(), want = seaMany(), l = sea.all; while (l.length < want) l.push(seaNew(false)); let lying = 0; for (const p of l) if (p.lie) lying++;
-  for (let i = l.length - 1; i >= 0; i--) {
+  if (k !== 'Fireworks') for (let i = l.length - 1; i >= 0; i--) {
     const p = l[i]; p.age += dt; const deep = [.55, 1, 1.6][p.far];
     if (k === 'Rain') { p.x += (-p.fall * .115 + breeze * 1.5) * dt; p.y += p.fall * dt; if (p.y > p.ground) { if (p.far < 2 && sea.extra.length < 90) sea.extra.push({ x: p.x, y: p.ground, age: 0, size: [9, 15][p.far] * seaR(1.2, .8), solid: [.55, .9][p.far] }); if (l.length > want) l.splice(i, 1); else l[i] = seaNew(false); } continue; }
     if (k === 'Fireflies') {
@@ -125,10 +148,10 @@ function seasonStep(now) {
     if (sea.again && t > sea.again) { sea.again = 0; sea.flash = .9; } } else sea.flash = 0;
   for (let i = sea.extra.length - 1; i >= 0; i--) { const e = sea.extra[i]; if (e.diya) continue; e.age += dt; if (e.age > .42) sea.extra.splice(i, 1); }
   // everything into one list for the graphics card, the far ones first
-  const D = sea.data; let n = 0; const put = (x, y, s, a, tx, ty, soft, solid, kind, seed, own, long) => { if (n >= 890 || solid < .004) return; D.set([x, y, s, a, tx, ty, soft, solid * sea.fade, kind, seed, own, long], 12 * n++); }, lights = [], air = ['Rain', 'Fireflies', 'Lamps'].indexOf(k);
+  const D = sea.data; let n = 0; const put = (x, y, s, a, tx, ty, soft, solid, kind, seed, own, long) => { if (n >= 890 || solid < .004) return; D.set([x, y, s, a, tx, ty, soft, solid * sea.fade, kind, seed, own, long], 12 * n++); }, lights = [], air = { Rain: 0, Fireflies: 1, Lamps: 2, Fireworks: 1 }[k] ?? -1; if (k === 'Fireworks') seaFire(dt, t, song, put);
   if (k === 'Rain' && sea.flash > .02) put(0, 0, 1, 0, 0, 0, 0, 1, 20, 0, 0, 0); if (k === 'Fireflies') put(0, 0, 1, 0, 0, 0, 0, 1, 21, 0, .22, 1);
   for (const e of sea.extra) if (e.diya) { const x = e.x * W, y = floor - 14; put(x, y, 20, 0, 0, 0, 0, 1, 9, e.seed, 0, 1); }
-  for (let f = 0; f < 3; f++) for (const p of l) if (p.far === f) {
+  if (k !== 'Fireworks') for (let f = 0; f < 3; f++) for (const p of l) if (p.far === f) {
     const come = Math.min(1, p.age * 1.6); if (k === 'Rain') { put(p.x, p.y - p.size * p.long, p.size, .115, 0, 0, 0, p.solid, 7, p.seed, 0, p.long); continue; }
     if (k === 'Fireflies') { const wave = .5 + .5 * Math.sin(t * .8 - p.x * .004), blink = Math.pow(.5 + .5 * Math.sin(t * (1.1 + .5 * Math.sin(p.ph)) + p.ph * 4), 2.2) * .75 + .25 * wave, s = p.solid * Math.min(1.25, .10 + .95 * blink * (1 - .5 * Math.min(1, sea.mid * 3)) + song * (.55 + .45 * Math.sin(p.ph * 9))) * come * (p.once ? seaS(7, 5, p.age) : 1); for (let j = 8; j > 0; j--) if (p.trail[j * 4]) put(p.trail[j * 4], p.trail[j * 4 + 1], p.size * (.62 - .055 * j), 0, 0, 0, 0, s * (.30 - .034 * j), 6, p.seed, 0, 1); put(p.x, p.y, p.size * (.85 + .3 * blink), 0, 0, 0, 0, s, 6, p.seed, 0, 1); if (lights.length < 32 && p.y > H * .62) lights.push(p.x, p.y, s, 0); continue; }
     put(p.x, p.y, p.size * (k === 'Hearts' ? 1 + .22 * song : k === 'Lamps' ? 1 + .06 * song : 1), p.a, p.tx, p.ty, p.soft, p.solid * come, p.kind, p.seed, 0, 1); if (k === 'Lamps' && p.far && Math.sin(p.seed * 9 + t * 2.1) > .2) { const z = (t * .35 + p.seed) % 1; put(p.x + Math.sin(z * 7 + p.seed) * p.size * .5, p.y - p.size * (.2 + 2.2 * z), 5, 0, 0, 0, 0, (1 - z) * z * 2.6, 6, p.seed, 1, 1); } if (k === 'Hearts' && p.far === 1 && ((p.seed * 10) | 0) % 3 === 0) { const z = (t * .5 + p.seed) % 1; put(p.x + Math.sin(p.seed * 5 + z * 4) * p.size, p.y + p.size * (1 + 1.6 * z), 6, 0, 0, 0, 0, (1 - z) * .55, 6, p.seed, 2, 1); }

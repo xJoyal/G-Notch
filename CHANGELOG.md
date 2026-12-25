@@ -4,19 +4,31 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
-### v4.66
+### v4.68
+
+#### New
+
+- **The Record room and the Cassette in letters.** The whole desktop becomes a room at night, written in characters: the grooves flow round a steel ball with the sound, tubes, dials and the lamp glow, and words of the song stand among the letters. Settings, Music and lyrics, lets you choose **In letters** or **Simple**, the drawn ones as before; so does a right-click on the desktop. Click the record or the cassette to play or pause. What lies behind it is not drawn meanwhile. Looks you kept stay simple.
+
+### v4.67
 
 #### New since the last download, v3.89
 
 - **Seasons:** petals, rain, fireflies, leaves, hearts and lamps are drawn anew and play on the desktop, behind your icons and every window. They turn in the light, move with your music, follow your cursor and answer a click. **Your weather** lets it rain there only when it rains where you are. Snow still lies on your windows.
 - **Living wallpapers:** Germu is a drawn dog in them now. She wags, naps, catches a ball, dances and opens an umbrella. Two new scenes, a coral reef and a valley of balloons, and most of the others drawn anew. Eight show your real rain and snow, with lightning. They move twice as smoothly.
-- **New Year:** a countdown at midnight, fireworks over the screen and over the living city. One switch turns it all off.
+- **New Year:** fireworks on the desktop all evening, a countdown at midnight, then a minute of them over the whole screen. One switch turns it all off.
 - **Weather:** a card says up to an hour before that rain is coming. Ask with `will it rain`.
 - **Your PC:** `why slow` names what holds it back, with a button for each. Startup apps with a switch, folders you closed by accident, what G-Notch itself takes, and a light mode for slow PCs.
 - **Dock:** windows go in and out without a white flash and come back the way they left. The list of background apps stays open while you end several, and shows which hold much memory.
 - **Phone:** lyrics that run along, timers, the heart for a song, volume and brightness.
 - **Faith:** Christian prayer times beside the Muslim ones, a card at each time, a verse for the day, the rosary, a plan to read the Bible, and a candle for someone.
 - **Little helpers:** a guitar tuner, a wheel that decides, clean links, YouTube for the ears only.
+
+#### Added
+
+- **Fireworks on the desktop.** `season fireworks`: rockets climb and burst into balls, rings, hearts and golden willows behind your windows, on the beat of your music. A click lets one burst there. On New Year's Eve they come by themselves from eight in the evening, along with the snow, unless **New Year fireworks** is off.
+
+### v4.66
 
 #### Added
 

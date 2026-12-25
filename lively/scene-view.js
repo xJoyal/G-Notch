@@ -147,7 +147,7 @@ void main(){ vec2 px=vec2(gl_FragCoord.x,H-gl_FragCoord.y), c=floor(px/Cell), f=
 function filmStart(sc) {
   const mine = ++filmOn; if (!gl && !filmMake()) return; inkCv.style.display = 'block';
   const next = () => vid.requestVideoFrameCallback ? vid.requestVideoFrameCallback(step) : setTimeout(() => requestAnimationFrame(step), 33);
-  const step = t => { if (mine !== filmOn) return; if (!window.GERMU_RESTING && t - filmAt > 24) {   // every picture of a video with 30 a second, though some come early; every second one of 60
+  const step = t => { if (mine !== filmOn) return; if (!window.GERMU_RESTING && !window.GERMU_OVER && t - filmAt > 24) {   // every picture of a video with 30 a second, though some come early; every second one of 60
       filmAt = t; try { filmDraw(sc, t); } catch (e) { console.log(e); filmStop(); return; } } next(); }; next();
 }
 // paint: puts the picture into a small canvas of that size, two dots for each half of a letter. The video behind the desktop, unless told otherwise
@@ -202,11 +202,13 @@ const songPos = () => !music.on ? 0 : music.playing ? music.pos + (Date.now() - 
 const STAGE = { orbit: [22, 31], vinyl: [44, 20], cassette: [44, 21], dots: [38, 17], edge: [26, 8], half: [50, 61], cascade: [70, 30], stage: [100, 56.25], desk: [100, 56.25] };
 const ICON = { prev: 'M6 5h2.5v14H6zM20 5v14L9.5 12z', play: 'M7 4.5v15L20 12z', pause: 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z', next: 'M15.5 5H18v14h-2.5zM4 5v14l10.5-7z', find: 'M10 3a7 7 0 1 0 4.3 12.5l5 5 1.4-1.4-5-5A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z' };
 const icon = (k, z) => '<svg viewBox="0 0 24 24"' + (z ? ' data-z="' + z + '"' : '') + '><path d="' + ICON[k] + '"/></svg>';
+let lettered = false, noLetters = false, letterSong = '', letterAt = 0;
+const sc_ = t => scene.lettered && !noLetters && (t === 'desk' || t === 'cassette');   // the room drawn in letters (letters.js) instead of the pieces
 function buildTemplate() { songInk(false); songPic.bad = '';
   const t = scene.template || 'off';
   const meta = '<div class="meta"><b class="t"></b><span class="a"></span><div class="prog"><i></i></div></div>';
 
-  const inner =
+  lettered = !!sc_(t); const inner = lettered ? '' :
     t === 'orbit' ? '<div class="ring r2 spin"><i></i></div><div class="ring r1 spin"><i></i></div><canvas class="rays" width="400" height="400"></canvas><div class="glow"></div><div class="orb spin"><img class="art"></div>' + meta :
     t === 'dots' ? '<canvas class="dots" width="480" height="480"></canvas>' + meta :
     t === 'vinyl' ? '<div class="disc spin"><u></u><img class="art"><b></b></div><div class="shine"></div><div class="arm"><i></i></div>' + meta :
@@ -217,18 +219,19 @@ function buildTemplate() { songInk(false); songPic.bad = '';
       + '<div class="pl sck" data-p="clock"><span></span><b></b></div><div class="pl say" data-p="words"></div><div class="pl" data-p="list"><div class="glas list"></div></div><div class="pl cov" data-p="cover"></div>'
       + '<div class="pl glas bar" data-p="bar">' + icon('prev', 'prev') + icon('play', 'play') + icon('next', 'next') + '<div class="m"><b class="t"></b><small class="a"></small><div class="sk" data-z="seek"><i><em></em></i></div></div><div class="find" data-z="search">' + icon('find') + '<span>Search music</span></div></div>' :
     t === 'desk' ? germuRoom.html() : t === 'edge' ? meta : '';
-  box.innerHTML = (t === 'cascade' ? '<canvas class="cbg" width="64" height="36"></canvas><canvas class="dust" width="960" height="540"></canvas>' : '') + (inner ? '<div class="stage">' + inner + '</div>' : '');
+  box.innerHTML = (t === 'cascade' ? '<canvas class="cbg" width="64" height="36"></canvas><canvas class="dust" width="960" height="540"></canvas>' : '') + (inner ? '<div class="stage">' + inner + '</div>' : '') + (lettered ? '<canvas class="letters"></canvas><div class="lplay" data-z="play"></div>' + (t === 'desk' ? '<div class="pl onwall say wallsay" data-p="wall"></div>' : '') : '');
+  if (!lettered) germuLetters.end(); else if (!germuLetters.start(box.querySelector('.letters'), t)) { noLetters = true; buildTemplate(); return; } else letterSong = '';
   own = { line: -2, cur: -1, ws: [], ts: [], live: [] };
   const st = box.querySelector('.stage');
   if (st) { st.style.width = STAGE[t][0] + 'vw'; st.style.height = STAGE[t][1] + 'vw'; }
   dotsShown = ''; rim.still = false; silk.still = ''; loops = deck = null; endFilm(); fillMeta();
-  germuRoom.end(); if (t === 'desk') germuRoom.start(box, layout); if (t === 'stage' || t === 'desk') { tell('new'); placeStage(); recentSongs(); }
+  germuRoom.end(); if (lettered) { placeStage(); requestAnimationFrame(zones); setTimeout(zones, 1000); return; } if (t === 'desk') germuRoom.start(box, layout); if (t === 'stage' || t === 'desk') { tell('new'); placeStage(); recentSongs(); }
 }
 
 // Stage's own pieces; Germu clicks for the page, so it hears where the buttons went once a move is over
 let zonesDue = 0;
 function placeStage() {
-  const at = layout && layout.stage; if (!at) return; const room = box.querySelector('.rkroom');
+  const at = layout && layout.stage; if (!at) return; const room = box.querySelector('.rkroom, .letters');
   const st = box.querySelector('.stage'), sv = st && !room && box.querySelector('.sv'), how = (layout.looks || {}).film || 'full'; if (sv && at.film) {   // the video: over the whole screen, or in a frame of its own
     st.dataset.film = how; const f = at.film, on = how !== 'full'; for (const [k, v] of [['left', f.x * 100 + 'vw'], ['top', f.y * 100 + 'vh'], ['width', 48 * f.s + 'vw'], ['height', (how === 'round' ? 48 : 27) * f.s + 'vw'], ['right', 'auto'], ['bottom', 'auto']]) sv.style[k] = on ? v : ''; sv.style.setProperty('--fs', f.s); }
   for (const e of box.querySelectorAll('.pl')) { const q = at[e.dataset.p]; if (!q) continue; e.style.left = q.x * 100 + 'vw'; e.style.top = q.y * 100 + 'vh'; e.style.transform = 'scale(' + q.s + ')'; const l = (layout.looks || {})[e.dataset.p] || ''; if (e.dataset.look !== l) { e.dataset.look = l; e.style.display = l === 'off' ? 'none' : ''; clockText = ''; if (e.classList.contains('say')) { own.line = -2; e.textContent = ''; e.drum = null; e.className = room ? 'pl onwall say wallsay' : 'pl say'; } else if (room) germuRoom.look(e); } }
@@ -462,6 +465,10 @@ function turn(t) {
   if (music.playing) for (const a of loops) a.currentTime = (a.currentTime || 0) + dt;
 }
 let glowWas = '';
+function letterFrame(t, b, tpl) {
+  const p = songPos(), song = music.title + '|' + music.art, sung = music.on && (music.lines || []).length ? lineIndex(p) : -1; if (song !== letterSong) { letterSong = song; germuLetters.label(music); }
+  germuLetters.say(sung >= 0 ? timing(sung).ws.join(' ') : music.on ? (music.title || '') + ' ' + (music.artist || '') : ''); germuLetters.frame(t, { playing: music.on && music.playing, part: music.dur > 0 ? p / music.dur : 0, beat: music.playing ? b : 0, bands: Array.from({ length: 20 }, (_, i) => { const r = band(t, i); return r !== null ? r : music.playing ? .25 + .3 * b : 0; }) }); if (tpl === 'desk') sayFrame(p);
+}
 function musicFrame(t) {
   const tpl = scene && scene.template || 'off', show = (music.on || tpl === 'desk') && tpl !== 'off';
   box.style.opacity = show ? 1 : 0;
@@ -469,7 +476,8 @@ function musicFrame(t) {
   document.body.classList.toggle('on-stage', show && tpl === 'stage');
   const b = beat(t); if (tpl === 'stage' || inkCv.parentNode !== vid.parentNode) songInk(show && tpl === 'stage' && !!scene.paint, t, b);
   const glow = glowIs(); edge.style.display = glow ? 'block' : 'none'; if (glow !== glowWas) { glowWas = glow; edgeStill = silk.still = ''; } if (glow) { edge.style.opacity = scene.glowPower || 1; if (glow === 'soft') softFrame(t, b); else silkFrame(t, b, glow === 'full'); }
-  if (!show) return;
+  window.GERMU_OVER = show && lettered; if (!show) return;   // nothing behind it needs drawing
+  if (lettered) { letterFrame(t, b, tpl); return; }
   turn(t);
   const p = songPos(), bar = box.querySelector('.prog i');
   if (bar) bar.style.width = (music.dur > 0 ? Math.min(100, p / music.dur * 100) : 0) + '%';
@@ -727,7 +735,7 @@ window.germuStream = async o => {
 };
 // Germu clicks for the page, so it needs to know where the buttons are
 function zones() {
-  if (!box.querySelector('.bar, .rkroom')) return;
+  if (!box.querySelector('.bar, .rkroom, .lplay')) return;
   tell('zones ' + JSON.stringify([...box.querySelectorAll('[data-z]')].map(e => { const r = e.getBoundingClientRect(); return [e.dataset.z, r.left / innerWidth, r.top / innerHeight, r.width / innerWidth, r.height / innerHeight]; })));
 }
 function recentSongs() {

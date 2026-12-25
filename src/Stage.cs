@@ -18,7 +18,8 @@ static class Stage
     public static bool On { get { return Settings.Get("music.tpl", "off") == "stage"; } }
     // Record room: the desk with the turntable (lively\room.js). It is there without music too.
     public static bool Room { get { return Settings.Get("music.tpl", "off") == "desk"; } }
-    public static bool Pieces { get { return Shown || Room && Settings.Enabled; } }   // something with pieces and buttons of its own is on the desktop
+    public static bool Letters { get { string t = Settings.Get("music.tpl", "off"); return (t == "desk" || t == "cassette") && Settings.Bool("music.letters", true); } }   // Record room and Cassette drawn in letters
+    public static bool Pieces { get { return Shown || Settings.Enabled && (Room || Letters && Media.HasSession); } }   // something with pieces and buttons of its own is on the desktop
     static bool Film { get { return Shown || Room && Settings.Enabled && Media.HasSession && !StageMenu.Hidden("rm.tv"); } }   // something here can show the playing video
     public static bool Shown { get { return On && Media.HasSession && Settings.Enabled; } }
 

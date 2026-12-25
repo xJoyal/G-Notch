@@ -17,12 +17,14 @@ static class Looks
     public static IEnumerable<Look> Mine { get { return All.Where(l => !Old(l)); } } public static bool Back { get { return All.Any(Old); } }
 
     // which settings belong to a look: the desktop's, nothing else
-    internal static bool Ours(string key) { return Regex.IsMatch(key, @"^(st|rm|words|lyric|half|cascade)\.|^music\.(tpl|style|paint|glow|glow\.power|tint|x|y|s)$|^clock\.(style|x|y|s)$"); }
-    static readonly string[] always = { "music.tpl", "off", "music.style", "off", "clock.style", "glass" };
+    internal static bool Ours(string key) { return Regex.IsMatch(key, @"^(st|rm|words|lyric|half|cascade)\.|^music\.(tpl|letters|style|paint|glow|glow\.power|tint|x|y|s)$|^clock\.(style|x|y|s)$"); }
+    static readonly string[] always = { "music.tpl", "off", "music.style", "off", "clock.style", "glass", "music.letters", "1" };
     internal static string Write(Look l) { return Clean(l.Name, true) + "\t" + string.Join("\t", l.Has.Select(p => p.Key + "=" + p.Value.Replace('\t', ' '))); }
     internal static Look Read(string line)
     {
-        var p = line.Split('\t'); int n; if (p.Length < 2 || p[0].Length == 0 || p[0].StartsWith(Before, StringComparison.Ordinal) && !int.TryParse(p[0].Substring(Before.Length), out n)) return null; var l = new Look { Name = p[0] }; foreach (var q in p.Skip(1)) { int i = q.IndexOf('='); if (i > 0 && Ours(q.Substring(0, i))) l.Has[q.Substring(0, i)] = q.Substring(i + 1); } return l.Has.Count == 0 ? null : l;
+        var p = line.Split('\t'); int n; if (p.Length < 2 || p[0].Length == 0 || p[0].StartsWith(Before, StringComparison.Ordinal) && !int.TryParse(p[0].Substring(Before.Length), out n)) return null; var l = new Look { Name = p[0] }; foreach (var q in p.Skip(1)) { int i = q.IndexOf('='); if (i > 0 && Ours(q.Substring(0, i))) l.Has[q.Substring(0, i)] = q.Substring(i + 1); }
+        string tpl; if (!l.Has.ContainsKey("music.letters") && l.Has.TryGetValue("music.tpl", out tpl) && (tpl == "desk" || tpl == "cassette")) l.Has["music.letters"] = "0";   // kept before there were letters
+        return l.Has.Count == 0 ? null : l;
     }
     static string Clean(string s, bool raw = false) { s = Regex.Replace(s ?? "", raw ? @"[\t\r\n]" : @"[\x00-\x1F]", " ").Trim(' '); return s.Length > 28 ? s.Substring(0, 28).Trim() : s; }
     static Look Now(string name) { var l = new Look { Name = name }; foreach (var p in Settings.All) if (Ours(p.Key)) l.Has[p.Key] = p.Value; for (int i = 0; i < always.Length; i += 2) if (!l.Has.ContainsKey(always[i])) l.Has[always[i]] = always[i + 1]; return l; }
@@ -43,13 +45,13 @@ static class Looks
         var to = Change(Settings.All, l); if (to.Count < 2) return; Settings.Set((string)to[0], to[1], to.Skip(2).ToArray()); string style; if (!Old(l) && !Settings.Lyrics && (Scene.OwnWords || l.Has.TryGetValue("music.style", out style) && style != "off")) Osd.Show("\uE8D6", "Turn on Synced lyrics for the words", -1); DeskLayout.Write();
     }
     public static void GoBack() { var l = Last(All); if (l == null) return; Put_(l); Remove(l.Name); }
-    public static bool On(Look l) { var now = Settings.All.Where(p => Ours(p.Key) && !Leaves(l, p.Key)).ToDictionary(p => p.Key, p => p.Value); return l.Has.All(p => { string v; return now.TryGetValue(p.Key, out v) ? v == p.Value : p.Value == ""; }) && now.All(p => p.Value == "" || l.Has.ContainsKey(p.Key)); }
+    public static bool On(Look l) { var now = Settings.All.Where(p => Ours(p.Key) && !Leaves(l, p.Key)).ToDictionary(p => p.Key, p => p.Value); for (int i = 0; i < always.Length; i += 2) if (l.Has.ContainsKey(always[i]) && !now.ContainsKey(always[i])) now[always[i]] = always[i + 1]; return l.Has.All(p => { string v; return now.TryGetValue(p.Key, out v) ? v == p.Value : p.Value == ""; }) && now.All(p => p.Value == "" || l.Has.ContainsKey(p.Key)); }
 
     static Look R(string name, string pic, string has) { var l = new Look { Name = name, Pic = pic, Ready = true }; foreach (var p in ("music.tpl=off " + "music.style=off " + has).Split(' ')) { int i = p.IndexOf('='); l.Has[p.Substring(0, i)] = p.Substring(i + 1); } return l; }
     public static readonly Look[] Ready = {
-        R("Lamplight", "music-desk", "music.tpl=desk rm.art.look=window rm.room.look=amber"),
-        R("Night radio", "look-night", "music.tpl=desk rm.room.look=night rm.table.look=black rm.deck.look=black rm.lamp.look=lava rm.tv.look=flat rm.art.look=window rm.now.look=frame rm.pile.look=crate rm.plant.look=cactus"),
-        R("Sunny morning", "look-morning", "music.tpl=desk rm.room.look=cream rm.table.look=white rm.deck.look=mint rm.lamp.look=shade rm.art.look=window rm.pile.look=spread rm.now.look=bare"),
+        R("Lamplight", "music-desk", "music.tpl=desk music.letters=0 rm.art.look=window rm.room.look=amber"),
+        R("Night radio", "look-night", "music.tpl=desk music.letters=0 rm.room.look=night rm.table.look=black rm.deck.look=black rm.lamp.look=lava rm.tv.look=flat rm.art.look=window rm.now.look=frame rm.pile.look=crate rm.plant.look=cactus"),
+        R("Sunny morning", "look-morning", "music.tpl=desk music.letters=0 rm.room.look=cream rm.table.look=white rm.deck.look=mint rm.lamp.look=shade rm.art.look=window rm.pile.look=spread rm.now.look=bare"),
         R("Neon", "look-neon", "music.style=kinetic music.tint=pink words.halo=strong words.font=tall music.glow=line lyric.x=0.5 lyric.y=0.45 lyric.s=1.5"),
         R("Quiet evening", "look-quiet", "music.tpl=vinyl music.style=page music.tint=warm words.font=book music.glow=soft music.glow.power=0.35 music.x=0.06 music.y=0.4 music.s=1 lyric.x=0.66 lyric.y=0.42 lyric.s=0.95"),
         R("Cinema", "look-cinema", "music.tpl=stage st.film.look=tilt st.words.look=line st.clock.x=0.07 st.clock.y=0.11 st.clock.s=1 st.words.x=0.05 st.words.y=0.62 st.words.s=0.85 st.film.x=0.3 st.film.y=0.2 st.film.s=0.95") };

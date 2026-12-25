@@ -11,11 +11,12 @@ using System.Windows.Threading;
 // The season, each in its time of the year by itself: snow that settles on your windows, drawn here; and petals, rain, fireflies, leaves, hearts and festival lamps on the desktop, behind every window, which the desktop page draws (lively\season.js). Clicks go through it. It rests in full screen, on a low battery and when nobody is there.
 partial class Season : Window
 {
-    public static readonly string[] Names = { "Snow", "Petals", "Rain", "Fireflies", "Leaves", "Hearts", "Lamps" }; public static readonly int[] Looks = { 0x2744, 0x1F338, 0x1F327, 0x2728, 0x1F342, 0x1F497, 0x1FA94 };
+    public static readonly string[] Names = { "Snow", "Petals", "Rain", "Fireflies", "Leaves", "Hearts", "Lamps", "Fireworks" }; public static readonly int[] Looks = { 0x2744, 0x1F338, 0x1F327, 0x2728, 0x1F342, 0x1F497, 0x1FA94, 0x1F386 };
     public static string Mode { get { return Settings.Get("season.mode", "Automatic"); } } public static int Much { get { return (int)Settings.Num("season.much", 1, 0, 2); } }
     static readonly DateTime[] diwali = { new DateTime(2026, 11, 8), new DateTime(2027, 10, 29), new DateTime(2028, 10, 17), new DateTime(2029, 11, 5), new DateTime(2030, 10, 26) };
     // which one it is time for; -1 for none
     internal static int Of(DateTime d) { if (diwali.Any(x => Math.Abs((d.Date - x).TotalDays) <= 3)) return 6; if (d.Month == 2 && d.Day >= 7 && d.Day <= 14) return 5; int m = d.Month; return m == 12 || m <= 2 ? 0 : m <= 4 ? 1 : m == 5 ? 3 : m <= 8 ? 2 : 4; }
+    internal static bool Eve(DateTime d) { return d.Month == 12 && d.Day == 31 && d.Hour >= 20 || d.Month == 1 && d.Day == 1 && d.Hour < 2; }
     internal static bool Diwali(DateTime d) { return diwali.Contains(d.Date); }
     internal static bool Festive(DateTime d) { return d.Month == 12 && d.Day >= 10 || d.Month == 1 && d.Day <= 6; }
     // what really falls where you are: snow, rain, or nothing
@@ -29,7 +30,8 @@ partial class Season : Window
     static void Set_()
     {
         int k = !Settings.Enabled || App.Shooting || !Motions.Any ? -1 : Pick(Mode, DateTime.Now); var ps = System.Windows.Forms.SystemInformation.PowerStatus; if (k >= 0 && (Native.ForegroundIsFullscreen() || Native.IdleSeconds() > 600 && !App.Tracing || ps.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline && ps.BatteryLifePercent < .25)) k = -1;
-        string page = k > 0 ? Names[k] : ""; if (page != shown) { shown = page; Scene.Paced(); }
+        string page = k > 0 ? Names[k] : k == 0 && Mode == "Automatic" && Fireworks.Wanted && Eve(DateTime.Now) && Scene.World != "city" ? "Fireworks" : "";   // on the last night of the year fireworks behind the windows, with the snow; the living city has its own
+        if (page != shown) { shown = page; Scene.Paced(); }
         if (open != null && k != 0) { open.Out(); return; } if (k == 0 && open == null) { open = new Season(); open.Closed += (s, e) => open = null; open.Show(); }
     }
 

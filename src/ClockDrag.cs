@@ -72,6 +72,7 @@ static class DeskLayout
     // Is the piece turned on at all (the layout editor shows it even before a song plays)?
     public static bool Used(string p)
     {
+        if (Stage.Letters && (p == "music" || p[0] == 'r' && p != "rm.wall")) return false;   // one whole picture: only the words can be moved
         if (OnStage.ContainsKey(p)) return (p[0] == 'r' ? Stage.Room : Stage.On) && !StageMenu.Hidden(p) && (p != "st.film" || StageMenu.Framed);
         if (p == "clock") return !Stage.Shown;   // Stage brings its own
         if (p == "music") return Settings.Get("music.tpl", "off") != "off" && !Stage.On && !Stage.Room;   // Stage and Record room fill the screen: nothing to place

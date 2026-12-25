@@ -32,6 +32,14 @@
 
 Half record, Cascade, Stage and Record room show the words themselves, so the lyric style below steps aside.
 
+## Record room and Cassette in letters
+
+![A room at night written in letters: a record whose grooves flow round a steel ball, an amplifier with glowing tubes, a lamp, a plant and a shelf of records](images/letters-room.webp)
+
+Both fill the desktop with a room at night, written in characters. The grooves flow with the sound, tubes and dials follow it, and words of the song stand among the letters. The cassette carries the title and shows itself while a song is there. Click the record or the cassette to play or pause.
+
+**Settings, Music and lyrics, Record room and Cassette** offers **In letters** and **Simple**. Simple is the drawn room below, with pieces to move, and the tape deck. A right-click on the desktop changes it too.
+
 ## Record room
 
 ![Record room in four looks: amber, night with a lava lamp, sage with an easel, cream with a mint turntable](images/record-room.webp)
