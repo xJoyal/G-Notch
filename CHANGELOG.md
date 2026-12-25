@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.55
+
+#### Added
+
+- **Settings > Wallpaper and clock > "Move smoothly"** for the living scenes. Off, they draw 15 pictures a second instead of 30, and the graphics chip has about half the work.
+
 ### v4.54
 
 #### Fixed
