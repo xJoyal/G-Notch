@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-25
 
+### v4.91
+
+#### New
+
+- **A flight recorder for black screens.** When Windows resets the graphics driver, or the screen is black although an app is open on it, the log gets what lay there, window by window, with the memory in use and what the driver reported. So the cause can still be read after a restart. G-Notch also renews its own windows that lie over the others, which can already bring the picture back. Names of programs and sizes only, no window titles.
+
 ### v4.90
 
 #### Fixed

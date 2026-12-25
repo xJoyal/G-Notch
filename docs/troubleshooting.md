@@ -18,6 +18,10 @@
 | The taskbar is gone after a crash | Start G-Notch and turn the dock off |
 | A start-up or display problem | Look at the end of `germu.log`. Read it before you share it: it can contain names of songs and files |
 
+## The screen is black, but the dock and snow are there
+
+Usually the graphics driver was reset. Press **Win + Ctrl + Shift + B**. If that does not help, press **Ctrl + Alt + Del** and restart. Afterwards `germu.log` in G-Notch's folder says what lay on the screen at that moment: look for `black screen` or `graphics driver`. It holds names of programs and sizes of windows, no titles.
+
 ---
 
 [← Building from source](building.md) &nbsp;|&nbsp; [All pages](README.md)

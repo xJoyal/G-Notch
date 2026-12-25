@@ -27,6 +27,8 @@ partial class Season : Window
     static string shown = ""; internal static string OnDesk { get { return shown; } }   // what the desktop page shows of it, or nothing
     static DispatcherTimer look;
     public static void Start() { Settings.Changed += Set_; look = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; look.Tick += (s, e) => Set_(); look.Start(); }
+    // its windows anew, about three seconds later: after the graphics driver was reset they may have lost their picture
+    internal static void Renew() { if (open != null) open.Close(); }
     static void Set_()
     {
         int k = !Settings.Enabled || App.Shooting || !Motions.Any ? -1 : Pick(Mode, DateTime.Now); var ps = System.Windows.Forms.SystemInformation.PowerStatus; if (k >= 0 && (Native.ForegroundIsFullscreen() || Native.IdleSeconds() > 600 && !App.Tracing || LightMode.Sparing && ps.BatteryLifePercent < .25)) k = -1;
