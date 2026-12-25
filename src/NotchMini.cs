@@ -220,7 +220,7 @@ partial class Notch
         names.Children.Add(name); cArtist.Margin = new Thickness(0, 3, 0, 0); names.Children.Add(cArtist); swapMini = Deck(cArt, names, all); DockPanel.SetDock(swapMini, Dock.Left); top.Children.Insert(0, swapMini); top.Children.Add(names); all.Children.Add(top);
 
         var line = new Grid { Width = WaveW, Height = 22, Margin = new Thickness(0, 8, 0, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand };
-        line.Children.Add(waveAll); line.Children.Add(waveDone); line.Children.Add(waveDot);
+        line.Children.Add(waveAll); line.Children.Add(new LoopMark()); line.Children.Add(waveDone); line.Children.Add(waveDot);
         line.MouseLeftButtonUp += (s, e) => { if (Media.Duration > TimeSpan.Zero) Media.Seek(TimeSpan.FromTicks((long)(Media.Duration.Ticks * Math.Max(0, Math.Min(1, e.GetPosition(line).X / WaveW))))); };
         all.Children.Add(line); all.Children.Add(wideVol);
 

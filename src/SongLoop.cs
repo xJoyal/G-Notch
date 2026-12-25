@@ -2,12 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 // Repeats a part of the playing song or video: "loop 1:20 to 1:45", "loop last 15 s", "loop off". And "jump to 2:30".
 // For the bars you practise and the sentence of a lecture you didn't get.
 static class SongLoop
 {
-    static readonly DispatcherTimer t = new DispatcherTimer(); static double from, to; static string song; static DateTime sought; static int vain;
+    static readonly DispatcherTimer t = new DispatcherTimer(); static double from, to; static string song; static DateTime sought; static int vain; public static event Action Changed;
     public static bool On { get { return t.IsEnabled; } }
     static SongLoop() { t.Tick += (s, e) => Tick(); }
     static string Song { get { return Media.Title + "\n" + Media.Artist; } }
@@ -15,13 +18,16 @@ static class SongLoop
     public static void Start(double a, double b)
     {
         if (!Ready()) return; if (Media.Duration > TimeSpan.Zero) b = Math.Min(b, Media.Duration.TotalSeconds - .4); if (b - a < 1) { Osd.Show("\uE8ED", "That part is too short", -1); return; }
-        from = a; to = b; song = Song; vain = 0; double at = Media.LivePosition().TotalSeconds; sought = DateTime.MinValue; if (at < a || at > b) Back(); t.Interval = TimeSpan.FromMilliseconds(100); t.Start(); Osd.Show("\uE8ED", "Repeats " + Clock(a) + " to " + Clock(b), -1);
+        from = a; to = b; song = Song; vain = 0; double at = Media.LivePosition().TotalSeconds; sought = DateTime.MinValue; if (at < a || at > b) Back(); t.Interval = TimeSpan.FromMilliseconds(100); t.Start(); Changed.Each(); Osd.Show("\uE8ED", "Repeats " + Clock(a) + " to " + Clock(b), -1);
     }
     public static void Last(double seconds) { if (!Ready()) return; double at = Media.LivePosition().TotalSeconds; Start(Math.Max(0, at - seconds), at); }
-    public static void Stop(string say) { t.Stop(); if (say != null) Osd.Show("\uE8ED", say, -1); }
+    public static void Stop(string say) { t.Stop(); Changed.Each(); if (say != null) Osd.Show("\uE8ED", say, -1); }
     static bool Ready() { if (!Media.HasSession) Osd.Show("\uE8ED", "Nothing is playing", -1); else if (Media.Duration <= TimeSpan.Zero) Osd.Show("\uE8ED", "This player doesn't say where it is", -1); else return true; return false; }
     static void Back() { sought = DateTime.UtcNow; vain++; Media.Seek(TimeSpan.FromSeconds(from)); }
 
+    // where the part lies on a line as wide as the song: left and width, or nothing
+    internal static Rect Part(double a, double b, double song, double w, double h) { if (song <= 0 || w <= 0) return Rect.Empty; double x = Math.Min(w, w * a / song), r = Math.Min(w, w * b / song); return new Rect(x, 0, Math.Max(3, r - x), h); }
+    public static Rect Part(double w, double h) { return On ? Part(from, to, Media.Duration.TotalSeconds, w, h) : Rect.Empty; }
     internal enum Do { Wait, Back, Left }
     // pos: where the song is, since: seconds since the last jump back. A player needs a moment for a jump, and until then still tells the old place
     internal static Do Next(double pos, double from, double to, double since) { if (since < 1.5) return Do.Wait; return pos > to + 3 || pos < from - 3 ? Do.Left : pos >= to ? Do.Back : Do.Wait; }
@@ -50,8 +56,26 @@ static class SongLoop
 
     internal static void Test(Action<string, bool> check)
     {
+        check("loop a part: its place on the song's line", Part(45, 90, 180, 200, 4) == new Rect(50, 0, 50, 4) && Part(0, 1, 3600, 200, 4).Width == 3 && Part(1, 2, 0, 200, 4).IsEmpty && Part(200, 4).IsEmpty);
         check("loop a part: reads times", Read("1:20") == 80 && Read("80 s") == 80 && Read("1:02:03") == 3723 && Read("0:05.5") == 5.5 && Read("1:75") == -1 && Read("x") == -1 && Clock(80) == "1:20" && Clock(3723) == "1:02:03");
         check("loop a part: back at the end, patient after a jump, gone when you leave", Next(100, 80, 105, 9) == Do.Wait && Next(105.1, 80, 105, 9) == Do.Back && Next(105.4, 80, 105, .5) == Do.Wait && Next(140, 80, 105, 9) == Do.Left && Next(20, 80, 105, 9) == Do.Left && Next(79, 80, 105, 9) == Do.Wait);
         Func<string, int> n = q => { int c = 0; foreach (var o in Say(q)) c++; return c; }; check("loop a part: the words for it", n("loop 1:20 to 1:45") == 1 && n("repeat 0:10-0:20") == 1 && n("loop last 15 s") == 1 && n("loop off") == 1 && n("jump to 2:30") == 1 && n("loop 1:45 to 1:20") == 0 && n("loop") == 0 && n("go to school") == 0);
+    }
+}
+
+// The repeated part on the song's line: a glowing band that breathes while it repeats
+class LoopMark : FrameworkElement
+{
+    public LoopMark() { IsHitTestVisible = false; SongLoop.Changed += Show; Visibility = Visibility.Collapsed; }
+    void Show()
+    {
+        Visibility = SongLoop.On ? Visibility.Visible : Visibility.Collapsed; InvalidateVisual();
+        BeginAnimation(OpacityProperty, SongLoop.On && Motions.Any ? new DoubleAnimation(1, .55, TimeSpan.FromSeconds(1.1)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() } : null);
+    }
+    protected override void OnRender(DrawingContext g)
+    {
+        double y = ActualHeight / 2; var r = SongLoop.Part(ActualWidth, 4); if (r.IsEmpty) return; r.Y = y - 2;
+        foreach (var k in new[] { 5.0, 3, 1 }) { var o = r; o.Inflate(k, k); g.PushOpacity(.16); g.DrawRoundedRectangle(UI.Accent, null, o, 2 + k, 2 + k); g.Pop(); } g.DrawRoundedRectangle(UI.Accent, null, r, 2, 2);
+        foreach (double x in new[] { r.Left, r.Right }) g.DrawRoundedRectangle(Brushes.White, null, new Rect(x - 1.25, y - 6, 2.5, 12), 1.25, 1.25);
     }
 }

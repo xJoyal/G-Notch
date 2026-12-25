@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v4.98
+
+#### Better
+
+- **You see what repeats.** While a part of a song is repeated, it glows on the song's line in the open notch, with a mark at each end.
+
 ### v4.97
 
 #### New
