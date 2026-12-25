@@ -18,7 +18,7 @@ static class SongLoop
 
     public static void Start(double a, double b)
     {
-        if (!Ready()) return; if (Media.Duration > TimeSpan.Zero) b = Math.Min(b, Media.Duration.TotalSeconds - .4); if (b - a < 1) { Osd.Show("\uE8ED", "That part is too short", -1); return; }
+        if (!Ready()) return; a = Math.Max(0, a); if (Media.Duration > TimeSpan.Zero) b = Math.Min(b, Media.Duration.TotalSeconds - .4); if (!(b - a >= 1)) { Osd.Show("\uE8ED", "That part is too short", -1); return; }
         from = a; to = b; song = Song; vain = 0; double at = Media.LivePosition().TotalSeconds; sought = DateTime.MinValue; if (at < a || at > b) Back(); t.Interval = TimeSpan.FromMilliseconds(100); t.Start(); Changed.Each(); Osd.Show("\uE8ED", "Repeats " + Clock(a) + " to " + Clock(b), -1);
     }
     public static void Last(double seconds) { if (!Ready()) return; double at = Media.LivePosition().TotalSeconds; Start(Math.Max(0, at - seconds), at); }
