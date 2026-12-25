@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.37
+
+#### Changed
+
+- The balloons over the valley are drawn about a third faster and look the same: the sky behind the hills is no longer worked out.
+
 ### v4.36
 
 #### Fixed
