@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.45
+
+#### Added
+
+- **Your weather over the night sea and the neon drive.** A storm by the lighthouse, rain on the neon road, or snow, when it falls where you are. Eight scenes know your weather now.
+
 ### v4.44
 
 #### Fixed

@@ -72,7 +72,7 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 | Type | Scene | What is real in it | A click |
 | --- | --- | --- | --- |
 | `living sky` | Anime sky | Your hour and weather, tonight's moon | Petals |
-| `living sea` | Night sea with a lighthouse; now and then a whale leaps | Tonight's moon | A rocket |
+| `living sea` | Night sea with a lighthouse; now and then a whale leaps | Tonight's moon, your rain and snow | A rocket |
 | `living city` | A city in neon rain, with a train that glides by; on New Year's Eve fireworks instead | | A rocket |
 | `living train` | A train across a still sea | Your hour, tonight's moon, your rain and snow on the glass | A rocket outside |
 | `living space` | Space | | A shooting star |
@@ -81,7 +81,7 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 | `living pond` | Koi pond; the fish come to your cursor | Your rain and snow on the water | Food for the koi |
 | `living aurora` | Northern lights | | A shooting star |
 | `living lanterns` | Lantern festival | Tonight's moon | A lantern of your own |
-| `living drive` | Neon drive; your cursor steers | | A rocket |
+| `living drive` | Neon drive; your cursor steers | Your rain and snow | A rocket |
 | `living earth` | The Earth now | Sunlight, the space station, where you are | A shooting star |
 | `living room` | Lofi room | Your hour and weather, tonight's moon | The lamp, or the record player |
 | `living fuji` | Fuji in blossom | Your hour and weather, tonight's moon | Petals |
