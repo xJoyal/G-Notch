@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.60
+
+#### Added
+
+- **The seasons can be heard.** With the sound of the living wallpapers on, the rain on your desktop patters and the fireflies bring a summer night. Only while you see the desktop, never over your music.
+
 ### v4.59
 
 #### Changed
