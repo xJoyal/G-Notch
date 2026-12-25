@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-25
 
+### v4.90
+
+#### Fixed
+
+- **No more black screen under the snow.** Beneath the falling snow lay a second, see-through window over the whole screen that had nothing to draw any more. After a graphics driver was reset it could turn solid black, above every window, with only the snow, the dock and the notch in sight. It is now a single dot.
+
 ### v4.89
 
 #### Faster
