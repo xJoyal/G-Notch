@@ -43,7 +43,7 @@ static class Scene
     internal static string After(string w) { var l = Worlds.Skip(2).ToArray(); return l[(Array.IndexOf(l, w) + 1) % l.Length]; }
     public static void Next() { string w = After(World); Pick(w); Osd.Show("\uE91B", WorldNames[Array.IndexOf(Worlds, w)], -1); }
     // the page says what was hit, so it is heard: "tap scene 0.52" or "tap pet 0.40"
-    internal static bool Heard(string m) { var p = (m ?? "").Split(' '); double x; if (p.Length != 3 || p[0] != "tap" || !double.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) return false; App.UI.BeginInvoke(new Action(() => { TapSound.Play(p[1] == "pet" ? "pet" : World, Math.Max(0, Math.Min(1, x))); if (p[1] == "player") Turntable(); })); return true; }
+    internal static bool Heard(string m) { var p = (m ?? "").Split(' '); double x; if (p.Length != 3 || p[0] != "tap" || !double.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) return false; App.UI.BeginInvoke(new Action(() => { TapSound.Play(p[1] == "pet" || p[1] == "Far" || Season.Names.Contains(p[1]) ? p[1] : World, Math.Max(0, Math.Min(1, x))); if (p[1] == "player") Turntable(); })); return true; }
     // the record player in the lofi room: stops or goes on with what plays, or puts on your last radio station
     internal static string Needle(bool radio, bool session, bool last) { return radio ? "stop" : session ? "music" : last ? "radio" : "choose"; }
     static void Turntable()

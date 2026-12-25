@@ -4,7 +4,7 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
-### v4.65
+### v4.66
 
 #### New since the last download, v3.89
 
@@ -17,6 +17,12 @@ All changes to G-Notch, newest first, grouped by date.
 - **Phone:** lyrics that run along, timers, the heart for a song, volume and brightness.
 - **Faith:** Christian prayer times beside the Muslim ones, a card at each time, a verse for the day, the rosary, a plan to read the Bible, and a candle for someone.
 - **Little helpers:** a guitar tuner, a wheel that decides, clean links, YouTube for the ears only.
+
+#### Added
+
+- With the sound on, a click on the seasons is heard too: thunder follows the lightning, near where you clicked, far off when it comes by itself.
+
+### v4.65
 
 #### Fixed
 

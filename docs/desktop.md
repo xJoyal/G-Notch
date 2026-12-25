@@ -106,6 +106,8 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 
 **The other seasons** live on the desktop, behind your icons and windows. They answer your cursor and a click on the open desktop:
 
+<p align="center"><img src="images/seasons.webp" alt="Petals, rain with lightning, fireflies, leaves, hearts and paper lanterns" width="720"></p>
+
 | Season | What you see | Your cursor | A click |
 | --- | --- | --- | --- |
 | Petals, leaves | They turn in the light, lie down, and a gust lifts them again | Whirls them up | A handful more |

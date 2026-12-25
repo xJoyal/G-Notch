@@ -87,9 +87,11 @@ function seasonBegin() {
   sea.kind = sea.want; sea.out = false; sea.fade = 0; sea.all = []; sea.extra = []; const cv = document.getElementById('season'); if (!sea.kind) { sea.on++; if (cv) { cv.style.display = 'none'; cv.width = cv.height = 1; } return; }
   if (!sea.gl && !seasonMake()) { sea.kind = ''; return; } if (sea.kind === 'Rain' && !sea.sky) { const g = sea.gl; sea.sky = g.createTexture(); g.bindTexture(g.TEXTURE_2D, sea.sky); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, seaClouds()); for (const [n, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.REPEAT], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, n, v); } sea.cv.style.display = 'block'; for (let i = 0, n = seaMany(); i < n; i++) sea.all.push(seaNew(true)); if (sea.kind === 'Lamps') for (let i = 0; i < 11; i++) sea.extra.push({ diya: true, x: (i + .5) / 11, seed: i * 7.3 }); const mine = ++sea.on, step = t => { if (mine !== sea.on) return; seasonStep(t); const gap = window.GERMU_RESTING ? 400 : window.GERMU_CALM ? 62 : (window.GERMU_PACE || 0) > 26 ? 50 : 32; setTimeout(() => requestAnimationFrame(step), Math.max(0, gap - (performance.now() - t) - 5)); }; sea.at = 0; requestAnimationFrame(step);
 }
+// tells the app what to play, if the sound is on: what, and where from left to right
+const seaSay = (what, x) => { if (window.chrome && chrome.webview) chrome.webview.postMessage('tap ' + what + ' ' + Math.min(1, Math.max(0, x)).toFixed(3)); };
 // a click on the open desktop: a burst of the season there
 function seasonTap(x, y) {
-  if (!sea.kind || sea.out) return false; x *= innerWidth; y *= innerHeight; const k = sea.kind;
+  if (!sea.kind || sea.out) return false; seaSay(sea.kind, x); x *= innerWidth; y *= innerHeight; const k = sea.kind;
   if (k === 'Rain') { sea.flash = 1; sea.bolt = (x / innerWidth * 2 - 1) * innerWidth / innerHeight; sea.storm = 9 + seaR(14); return true; }
   for (let i = 0, n = k === 'Lamps' ? 1 : k === 'Fireflies' ? 12 : 16; i < n && sea.all.length < 420; i++) { const p = seaNew(true), a = seaR(6.28), f = seaR(420, 120); p.x = x; p.y = y; p.u = Math.cos(a) * f; p.v = Math.sin(a) * f - (k === 'Hearts' || k === 'Lamps' ? 0 : 160); p.age = 0; p.once = true; if (k === 'Lamps') { p.u = p.v = 0; p.size = 30; p.solid = 1; p.soft = 0; } if (p.far === 2 && k !== 'Lamps') { p.size *= .55; p.soft = 0; p.solid = 1; } sea.all.push(p); } return true;
 }
@@ -119,7 +121,8 @@ function seasonStep(now) {
     if (up ? p.y < -90 : p.y > H + 60 || p.x > W * 1.3 || p.x < -W * .4) { if (l.length > want || p.once) l.splice(i, 1); else l[i] = seaNew(false); }
   }
   // thunder: two flashes in short order
-  if (k === 'Rain') { sea.flash = Math.max(0, sea.flash - dt * (sea.flash > .55 ? 5 : 2.4)); if (t > sea.storm + 100) { sea.storm = t - 100 + 11 + seaR(22); sea.flash = 1; sea.again = t + .16; sea.bolt = seaR(1.4, -1.4) * W / H * .6; } if (sea.again && t > sea.again) { sea.again = 0; sea.flash = .9; } } else sea.flash = 0;
+  if (k === 'Rain') { sea.flash = Math.max(0, sea.flash - dt * (sea.flash > .55 ? 5 : 2.4)); if (t > sea.storm + 100) { sea.storm = t - 100 + 11 + seaR(22); sea.flash = 1; sea.again = t + .16; sea.bolt = seaR(1.4, -1.4) * W / H * .6; const at = sea.bolt / 2 * H / W + .5; setTimeout(() => { if (sea.kind === 'Rain' && !window.GERMU_RESTING) seaSay('Far', at); }, 700 + seaR(1900)); }   // light first, then thunder
+    if (sea.again && t > sea.again) { sea.again = 0; sea.flash = .9; } } else sea.flash = 0;
   for (let i = sea.extra.length - 1; i >= 0; i--) { const e = sea.extra[i]; if (e.diya) continue; e.age += dt; if (e.age > .42) sea.extra.splice(i, 1); }
   // everything into one list for the graphics card, the far ones first
   const D = sea.data; let n = 0; const put = (x, y, s, a, tx, ty, soft, solid, kind, seed, own, long) => { if (n >= 890 || solid < .004) return; D.set([x, y, s, a, tx, ty, soft, solid * sea.fade, kind, seed, own, long], 12 * n++); }, lights = [], air = ['Rain', 'Fireflies', 'Lamps'].indexOf(k);
