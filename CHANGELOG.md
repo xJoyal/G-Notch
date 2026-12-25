@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.64
+
+#### Added
+
+- Germu opens her umbrella in every open-air scene when the rain of the season falls in front of it.
+
 ### v4.63
 
 #### Added

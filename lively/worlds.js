@@ -544,7 +544,7 @@ function herDraw(g, q) {
 }
 // what she does, one after another. Nothing while the desktop rests
 // does rain fall on her here? In the city it always does, but for the last night of the year
-function herWet(n) { return n === 'city' ? !worldNewYear(window.GERMU_NOW || new Date()) : (n === 'sky' || n === 'fuji' || n === 'sea') && worldWeather(window.GERMU_SKY)[1] > 0; }
+function herWet(n) { if (typeof sea === 'object' && sea.kind === 'Rain' && ['sky', 'fuji', 'sea', 'forest', 'village', 'aurora', 'lanterns', 'sound'].includes(n)) return true; return n === 'city' ? !worldNewYear(window.GERMU_NOW || new Date()) : (n === 'sky' || n === 'fuji' || n === 'sea') && worldWeather(window.GERMU_SKY)[1] > 0; }
 // her umbrella, stuck into the ground behind her and leaning over her head. o: how far it is open, blow: the wind in it
 function herBrolly(c, t, o, blow) {
   if (o < .02) return; const w = 1 - Math.exp(-5 * o) * Math.cos(9 * o), W = Math.max(3, 53 * w), top = -146 + 10 * (1 - Math.min(1, w)), rim = -113 + 14 * (1 - Math.min(1, w)); c.save(); c.translate(-34, 2); c.rotate(.215 + .025 * Math.sin(t * 1.1) + .05 * blow * Math.sin(t * 2.7)); c.lineCap = c.lineJoin = 'round';
