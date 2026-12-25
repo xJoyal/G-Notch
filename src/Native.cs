@@ -186,8 +186,4 @@ static class Native
         for (int i = keys.Length - 1; i >= 0; i--) keybd_event(keys[i], 0, 2, UIntPtr.Zero);
     }
 
-    public static void PressWinKey()
-    {
-        keybd_event(0x5B, 0, 0, UIntPtr.Zero); keybd_event(0x5B, 0, 2, UIntPtr.Zero);
-    }
 }

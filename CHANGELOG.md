@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.51
+
+#### Added
+
+- `why slow` notices a program that runs hundreds of times, which happens when a script starts itself over and over. Each one is small, so no other list shows it.
+
 ### v4.50
 
 #### Fixed

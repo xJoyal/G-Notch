@@ -107,11 +107,6 @@ static class Wallpaper
     internal static bool Yours(string path, string root) { return path.Length > 0 && !path.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase) && !Copy(path); }
 
     // Where the desktop clock sits, as fractions of the screen (centre x, top of the digits). The page reads layout.js.
-    public static void ResetClock() { DeskLayout.Set("clock", 0.5, 0.205, 1); }
-    public static void SetClock(double x, double y)
-    {
-        DeskLayout.Set("clock", x, y, DeskLayout.S("clock"));
-    }
 
     // On battery or in energy saver the desktop page rests unless this is on (Desk checks it).
     public static bool KeepsRunning() { return Settings.Bool("desk.keep", true); }
