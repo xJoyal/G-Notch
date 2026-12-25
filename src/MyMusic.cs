@@ -21,6 +21,7 @@ static class MyMusic
         public int Since { get { return Array.FindIndex(Days, d => d > 0); } }
         public List<Song> Top { get { return Songs.Values.OrderByDescending(s => s.Sec).Take(5).ToList(); } }
         public List<Song> Artists { get { return Songs.Values.GroupBy(s => s.Artist, StringComparer.OrdinalIgnoreCase).Select(g => new Song { Artist = g.Key, Title = g.Count() + (g.Count() == 1 ? " song" : " songs"), Sec = g.Sum(s => s.Sec) }).OrderByDescending(s => s.Sec).Take(5).ToList(); } }
+        public List<Song> Genres(Func<Song, string> of) { return Songs.Values.Select(s => new { s.Sec, G = of(s) }).Where(x => x.G != null).GroupBy(x => x.G).Select(g => new Song { Artist = g.Key, Title = g.Count() + (g.Count() == 1 ? " song" : " songs"), Sec = g.Sum(x => x.Sec) }).OrderByDescending(s => s.Sec).Take(4).ToList(); }
         public bool Thin { get { return Total < 1800 || Songs.Count < 3; } }
         public void Add(int day, string title, string artist, int sec)
         {
@@ -48,7 +49,7 @@ static class MyMusic
     // the time since the last look goes to what is playing now; a longer gap means the PC slept, so it counts for nothing
     internal static void Heard()
     {
-        var at = DateTime.Now; double gap = (at - last).TotalSeconds; bool was = played; last = at; played = Settings.Bool("recap.on", true) && Media.HasSession && Media.Playing && Media.Artist.Length > 0;
+        var at = DateTime.Now; double gap = (at - last).TotalSeconds; bool was = played; last = at; played = Settings.Bool("recap.on", true) && Media.HasSession && Media.Playing && Media.Artist.Length > 0 && Kinds.Music(Media.Title, Media.Artist, Media.App, Media.Duration.TotalSeconds);
         if (!played || !was || gap <= 0 || gap > 45) return;
         var m = Now; if (now == null) return;   // the file is there but could not be read: never write over it
         m.Add(at.Day, Plain(Media.Title), Plain(Media.Artist), (int)Math.Round(gap)); if (writing || (at - saved).TotalSeconds < 60 && at.Day == saved.Day) return;
@@ -67,6 +68,7 @@ static class MyMusic
     {
         var m = new Month { First = new DateTime(2026, 12, 1) }; m.Add(3, "A", "X", 100); m.Add(4, "a", "x", 200); m.Add(4, "B", "X", 50); m.Add(5, "C", "Y", 320); var r = Month.Of(m.First, m.Lines().Concat(new[] { "song\tbroken", "", "day\t40\t9", "song\tD\tZ\t-4" }));
         check("month in music: adds up, survives its file, and skips broken lines", r.Total == 670 && r.Songs.Count == 3 && r.Top[0].Title == "C" && r.Top[1].Sec == 300 && r.Artists[0].Artist == "X" && r.Artists[0].Sec == 350 && r.Best == 4 && r.Since == 2 && r.Thin && !Sample().Thin && new Month().Best == -1);
+        var ge = m.Genres(s => s.Title == "C" ? null : s.Title == "B" ? "Jazz" : "Rock"); check("month in music: genres by time, unknown ones left out", ge.Count == 2 && ge[0].Artist == "Rock" && ge[0].Sec == 300 && ge[1].Title == "1 song");
         string f = Path.Combine(Path.GetTempPath(), "germu-month.txt"); Save(f, m.Lines()); Save(f, new[] { "day\t1\t5" }); check("month in music: the file is replaced whole", File.ReadAllText(f).Trim() == "day\t1\t5" && !File.Exists(f + ".new")); File.Delete(f);
     }
     internal static void Make(string dir, Action<Window, double, string> snap)
@@ -92,6 +94,7 @@ class MusicPanel : DropPanel
             Body.Children.Add(new DockPanel { Children = { tape, left }, Margin = new Thickness(2, 0, 0, 14) });
             if (m.Thin) Body.Children.Add(Say("Not much to go on yet. The list gets better the more you listen.", 12.5, UI.White, 0, 12)); else Body.Children.Add(DayRow());
             Body.Children.Add(List("Songs", m.Top, false)); if (m.Artists.Count > 1 || !m.Thin) Body.Children.Add(List("Artists", m.Artists, true));
+            var kinds = m.Genres(s => Kinds.Of(s.Title, s.Artist)); if (kinds.Count > 1) Body.Children.Add(List("Genres", kinds, true));
         }
         var foot = new WrapPanel(); if (MusicStory.Enough(month)) foot.Children.Add(Kit.Pill("As a ride", () => { Close(); new MusicStory(month).Show(); })); foot.Children.Add(Kit.Pill("Today", () => App.Open(new RecapPanel())));
         if (month == MyMusic.Now) { var b = MyMusic.Before; if (b.Total >= 60) foot.Children.Add(Kit.Pill(b.First.ToString("MMMM"), () => { Close(); App.Open(new MusicPanel(b)); })); } Body.Children.Add(foot);

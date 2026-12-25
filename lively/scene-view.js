@@ -474,10 +474,11 @@ const lot = () => music.on ? 1 + Math.floor(Math.random() * 2147483000) : 0;
 function planetFrame(t, b) { const p = songPos(), n = fresh(p); if (n) { germuPlanet.song(music.title + '|' + music.artist, ''); const e = box.querySelector('.pname'); if (e) { e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } } if (n || music.art !== planetArt) { planetArt = music.art; const m = t; setTimeout(() => { if (scene.template === 'planet') germuPlanet.ink(music.art ? window.GERMU_TUNE : ''); }, 700); } germuPlanet.frame(t, { playing: !!music.playing, beat: music.playing ? b : 0, bands: heard(t, b) }); }
 let planetArt = '';
 // Which scene fits the song: the app tells it (its genre), otherwise nine seconds of listening do, otherwise a world is put together by chance
-let ear = null;
+let ear = null, kindWas = '';
 function fitting(p, t, b) {
   if (fresh(p)) { ear = scene.worlds && scene.kinds && music.on ? { from: t, was: t, secs: 0, low: 0, high: 0, all: 0, hits: [], up: false } : null; germuLetters.grow(ear ? 0 : scene.worlds ? lot() : 0); }
-  if (!ear) return; const kind = music.kind || '', grow = k => { ear = null; germuLetters.grow(k ? [k, lot()] : lot()); }; if (germuGenres[kind]) return grow(kind);
+  const kind = music.kind || '', other = kind !== kindWas; kindWas = kind; if (!ear && other && scene.kinds && music.on && germuGenres[kind]) germuLetters.grow([kind, lot()]);   // another scene was chosen in the settings
+  if (!ear) return; const grow = k => { ear = null; germuLetters.grow(k ? [k, lot()] : lot()); }; if (germuGenres[kind]) return grow(kind);
   const dt = Math.min(200, t - ear.was) / 1000; ear.was = t; if (!music.on) { ear = null; return; } if (!music.playing) { ear.from += dt * 1000; return; }
   if (!liveAudio(t)) { if (t - ear.from > 6000) grow(kind === 'pop' ? 'drive' : ''); return; }
   const mean = (a, z) => { let q = 0; for (let i = a; i < z; i++) q += band(t, i); return q / (z - a); }; ear.secs += dt; ear.low += mean(0, 4) * dt; ear.high += mean(13, 20) * dt; ear.all += mean(0, 20) * dt; if (b > .5 && !ear.up) ear.hits.push(t); ear.up = b > .25 && (ear.up || b > .5);

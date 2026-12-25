@@ -30,7 +30,7 @@
 | Speed test | speed.cloudflare.com | Only when you start one |
 | Your city | ipwho.is | Only if Windows location is off |
 | Song title, artist and length | lrclib.net | Only with lyrics on, and only for songs whose lyrics are not kept on your PC yet, or when you open **Other lyrics** |
-| Song title and artist | itunes.apple.com | Only with **Look up the genre** on and the Record room in letters, once for every song |
+| Song title and artist | itunes.apple.com | Only with **Look up the genre** on, once for every song: for the Record room in letters, and in a browser for your month in music |
 | Your calendar | The address you paste | Only if you paste one |
 | Song and video clips | Spotify's and Apple's picture servers | Only with Stage on and such a clip playing |
 | Text you translate | mymemory.translated.net | Only when you press a language |

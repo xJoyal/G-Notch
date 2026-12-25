@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v4.93
+
+#### Better
+
+- **Your month in music counts music only.** A browser plays advertisements, lessons and posts too, and all of them were counted as songs. They are left out now; with **Look up the genre** on, so is every video that is no song, and the card shows your genres.
+- **Pick a scene for the record.** The settings show all nine with a picture; choose one, and it grows for every song.
+
 ### v4.92
 
 #### New

@@ -59,7 +59,7 @@ Both fill the desktop with a room at night, written in characters. The grooves f
 | Beach island | Reggae, Latin, summer songs | A small sailing boat |
 | Festival | Indian film and folk music | An autorickshaw, between elephants and lamps |
 
-G-Notch goes by the words of the title and by nine seconds of listening: how fast the song is, how much bass, how loud. With **Look up the genre** on, it also asks Apple's free music search, once for every song. Songs it can't place get a world by chance, as before. `scene night drive`, `scene club` and so on in the command bar grow the one you name.
+G-Notch goes by the words of the title and by nine seconds of listening: how fast the song is, how much bass, how loud. With **Look up the genre** on, it also asks Apple's free music search, once for every song. Songs it can't place get a world by chance, as before. `scene night drive`, `scene club` and so on in the command bar grow the one you name. To keep one for every song, choose it under **What grows out of the record** in the settings.
 
 ![Six worlds, from a desert with a pagoda to a rainy beach](images/worlds.webp)
 
@@ -122,7 +122,7 @@ Kinetic, Fisheye, Code, Messages, Constellation, Clock line, Highlighter, Poster
 
 - **Player** in the settings chooses the app the notch follows. Right-click the player in the open notch to switch or to hide one, and to stop the music after a time.
 - **Your own music server:** type the address of your Navidrome or Jellyfin, and the open notch gets a button for it while nothing plays.
-- **Your month in music:** type `my music` in the command bar for hours, top songs and artists. Counted on your PC only.
+- **Your month in music:** type `my music` in the command bar for hours, top songs and artists. Counted on your PC only. In a browser, advertisements and posts are left out; with **Look up the genre** on, so are all videos that are no songs.
 
 <img src="images/music-month.png" alt="Your month in music, and the menu to shift or choose lyrics" width="600">
 

@@ -45,11 +45,29 @@ static class Kinds
     // Now: a scene, "pop" or "?" (the page listens), or nothing yet while Apple is asked. Called once a second.
     public static string Now(string title, string artist)
     {
-        if (!Settings.Bool("music.kinds", true) || !Settings.Bool("music.worlds", true) || !Stage.Letters || !Stage.Room) return "";
-        var t = Lyrics.Tries(title, artist)[0]; string key = Lyrics.Norm(t.Item2) + "|" + Lyrics.Norm(t.Item1), g; if (key.Length < 3) return "?";
-        lock (known) { Read(); if (known.TryGetValue(key, out g)) return OfTitle(title, OfGenre(g)); }
-        if (!Settings.Bool("music.kinds.ask", false) || DateTime.UtcNow < quiet) return OfTitle(title, "?");
-        if (asking != key) { asking = key; Ask(key, t.Item1, t.Item2); } return "";
+        if (!Settings.Bool("music.kinds", true) || !Settings.Bool("music.worlds", true) || !Stage.Letters || !Stage.Room) return ""; string only = Settings.Get("music.kinds.only", ""); if (Ids.Contains(only)) return only;
+        bool wait; string g = Look(title, artist, out wait); return wait ? "" : OfTitle(title, OfGenre(g));
+    }
+    // the genre as far as it is known: "" when Apple has no such song, null when nobody was asked. wait: the answer is on its way
+    static string Look(string title, string artist, out bool wait)
+    {
+        wait = false; var t = Lyrics.Tries(title, artist)[0]; string key = Lyrics.Norm(t.Item2) + "|" + Lyrics.Norm(t.Item1), g; if (key.Length < 3) return null;
+        lock (known) { Read(); if (known.TryGetValue(key, out g)) return g; }
+        if (!Settings.Bool("music.kinds.ask", false) || DateTime.UtcNow < quiet) return null;
+        wait = true; if (asking != key) { asking = key; Ask(key, t.Item1, t.Item2); } return null;
+    }
+    // what Apple called it, for your month in music; null when nobody asked or there is no such song
+    public static string Of(string title, string artist) { var t = Lyrics.Tries(title, artist)[0]; string g; lock (known) { Read(); return known.TryGetValue(Lyrics.Norm(t.Item2) + "|" + Lyrics.Norm(t.Item1), out g) && g.Length > 0 ? g : null; } }
+    // Is it music? A browser plays films, lessons and advertisements too, and Windows calls all of them songs. Not known yet counts as no.
+    public static bool Music(string title, string artist, string app, double seconds)
+    {
+        bool? sure = Sure(title, artist, app, seconds); if (sure.HasValue) return sure.Value; bool wait; string g = Look(title, artist, out wait); return !wait && (g == null || g.Length > 0);
+    }
+    internal static bool? Sure(string title, string artist, string app, double seconds)
+    {
+        if (!Sources.Odd(app ?? "") && !Regex.IsMatch(app ?? "", "chrome|msedge|firefox|brave|opera|vivaldi", I)) return true;
+        if (Regex.IsMatch(artist ?? "", @"\s-\sTopic$|VEVO$", I) || Regex.IsMatch(title ?? "", @"\bofficial (music |lyrics? |hd )?(video|audio|visuali[sz]er)\b|\blyric(s| video)\b", I)) return true;
+        if (Regex.IsMatch(title ?? "", @"https?://|\bt\.co/|(^|\s)#\w", I) || seconds > 0 && seconds < 45) return false; return null;
     }
     static async void Ask(string key, string title, string artist)
     {
@@ -68,7 +86,7 @@ static class Kinds
     {
         var o = new JavaScriptSerializer { MaxJsonLength = 1 << 20 }.DeserializeObject(json) as Dictionary<string, object>; object l; if (o == null || !o.TryGetValue("results", out l) || !(l is object[])) return "";
         Func<Dictionary<string, object>, string, string> s = (d, n) => { object v; return d.TryGetValue(n, out v) ? v as string ?? "" : ""; }; string a = Lyrics.Norm(artist), t = Lyrics.Norm(title);
-        var all = ((object[])l).OfType<Dictionary<string, object>>().Where(d => { string b = Lyrics.Norm(s(d, "artistName")); return a.Length == 0 ? Lyrics.Norm(s(d, "trackName")) == t : b.Length > 0 && (b.Contains(a) || a.Contains(b)); }).ToList();
+        var all = ((object[])l).OfType<Dictionary<string, object>>().Where(d => { string b = Lyrics.Norm(s(d, "artistName")); return a.Length == 0 ? Lyrics.Norm(s(d, "trackName")) == t : b.Length > 0 && (b.Contains(a) || a.Contains(b) || b.Length > 3 && t.Contains(b)); }).ToList();   // a video names the singer in its title, and who uploaded it as the artist
         var best = all.FirstOrDefault(d => Lyrics.Norm(s(d, "trackName")).StartsWith(t)) ?? all.FirstOrDefault(); return best == null ? "" : s(best, "primaryGenreName").Replace("\t", " ").Replace("\n", " ");
     }
     static void Read()
@@ -91,7 +109,8 @@ static class Kinds
         check("genres: a title says more than pop, and less than a clear genre", OfTitle("Midnight City", "pop") == "drive" && OfTitle("Lofi beats to study to", "pop") == "cafe" && OfTitle("Endless Love", "?") == "love" && OfTitle("Love me", "stage") == "stage" && OfTitle("Glove", "pop") == "pop" && OfTitle("Clubhouse", "?") == "?" && OfTitle("", "") == "?");
         string js = "{\"resultCount\":3,\"results\":[{\"artistName\":\"Someone\",\"trackName\":\"Harbour Lights\",\"primaryGenreName\":\"Rock\"},{\"artistName\":\"The Tides\",\"trackName\":\"Other\",\"primaryGenreName\":\"Pop\"},{\"artistName\":\"The Tides & Mara\",\"trackName\":\"Harbour Lights (Live)\",\"primaryGenreName\":\"Jazz\"}]}";
         check("genres: the song itself, then the artist, never somebody else", Genre(js, "Harbour Lights", "The Tides") == "Jazz" && Genre(js, "New one", "The Tides") == "Pop" && Genre(js, "Harbour Lights", "Nobody") == "" && Genre("{}", "a", "b") == "" && Genre("[]", "a", "b") == "");
+        check("genres: advertisements and posts are no music, songs are", Sure("Any film", "Someone", "Spotify.exe", 20) == true && Sure("Harbour Lights", "The Tides - Topic", "Chrome", 200) == true && Sure("The Tides - Harbour Lights (Official Video)", "North", "Chrome", 200) == true && Sure("New chocolate, milky and soft", "Sweets", "Chrome", 20) == false && Sure("Look at this https://t.co/abc", "Someone", "Chrome", 90) == false && Sure("Slides, sorted", "Office", "MSEdge", 300) == null && Genre(js, "The Tides Harbour Lights full song", "North Label") == "Pop");
         string page = File.ReadAllText(Path.Combine(Wallpaper.Live, "genres.js")), index = File.ReadAllText(Path.Combine(Wallpaper.Live, "index.html"));
-        check("genres: every scene is in the page, with a name and a command", Ids.Length == Names.Length && Ids.All(k => page.Contains("\n    " + k + "(g)")) && index.IndexOf("genres.js") > 0 && index.IndexOf("genres.js") < index.IndexOf("letters.js\"") && Names.All(n => Stage.Say("scene " + n.ToLowerInvariant()).Count() == 1) && !Stage.Say("scene nothing").Any());
+        check("genres: every scene is in the page, with a name and a command", Ids.Length == Names.Length && Ids.All(k => page.Contains("\n    " + k + "(g)")) && index.IndexOf("genres.js") > 0 && index.IndexOf("genres.js") < index.IndexOf("letters.js\"") && Ids.All(k => File.Exists(Path.Combine(Wallpaper.Root, "thumbs", "kind-" + k + ".jpg"))) && Names.All(n => Stage.Say("scene " + n.ToLowerInvariant()).Count() == 1) && !Stage.Say("scene nothing").Any());
     }
 }
