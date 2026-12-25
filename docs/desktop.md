@@ -78,7 +78,7 @@ Snow falls and settles on top of your windows until a snowman stands there. Move
 | `living space` | Space | | A shooting star |
 | `living forest` | Firefly forest | | Fireflies |
 | `living village` | Snowy village | | A rocket |
-| `living pond` | Koi pond; the fish come to your cursor | | Food for the koi |
+| `living pond` | Koi pond; the fish come to your cursor | Your rain and snow on the water | Food for the koi |
 | `living aurora` | Northern lights | | A shooting star |
 | `living lanterns` | Lantern festival | Tonight's moon | A lantern of your own |
 | `living drive` | Neon drive; your cursor steers | | A rocket |

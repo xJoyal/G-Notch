@@ -3,7 +3,7 @@
 <canvas id="world"></canvas><script src="worlds.js"></script>
 <script>
 // Standby's picture: the scenes named after the #, five minutes each
-const [list, here, santa, sound] = location.hash.slice(1).split('@'); window.GERMU_HERE = here ? here.split(',').map(Number) : null; window.GERMU_SANTA = !!santa;   // #sea,earth@latitude,longitude@santa@port/key of the beat
+const [list, here, santa, sound, sky] = location.hash.slice(1).split('@'); window.GERMU_SKY = +sky || 0; window.GERMU_HERE = here ? here.split(',').map(Number) : null; window.GERMU_SANTA = !!santa;   // #sea,earth@latitude,longitude@santa@port/key of the beat@weather code
 if (sound) { let v = null, at = 0; new EventSource('http://127.0.0.1:' + sound).onmessage = e => { v = JSON.parse(e.data); at = performance.now(); }; window.germuBand = (t, i) => v && performance.now() - at < 500 ? v[i] / 99 : null; window.germuBeat = () => v && performance.now() - at < 500 ? Math.min(1, (v[0] + v[1] + v[2]) / 240) : 0; }
 const names = list.split(',').filter(n => WORLDS[n]), cv = document.getElementById('world'); let i = 0;
 function show() { worldStart(names[i++ % names.length]); setTimeout(() => cv.style.opacity = 1, 250); }

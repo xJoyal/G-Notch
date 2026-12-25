@@ -37,7 +37,7 @@ class Backdrop : Form
             c.ProcessFailed += (s, e) => App.Log("standby scene: " + e.ProcessFailedKind);
             var done = new TaskCompletionSource<bool>(); c.NavigationCompleted += (s, e) => done.TrySetResult(e.IsSuccess);
             c.SetVirtualHostNameToFolderMapping("desk.g-notch", Wallpaper.Live, CoreWebView2HostResourceAccessKind.Allow);   // so a scene may read its picture
-            c.Navigate(page + "#" + (stays ?? string.Join(",", Turns(Scene.Chosen, Scene.ByItself(Weather.Code, DateTime.Now), DateTime.Now.Hour))) + (double.IsNaN(Weather.Lat) ? "@" : string.Format(System.Globalization.CultureInfo.InvariantCulture, "@{0:0.0},{1:0.0}", Weather.Lat, Weather.Lon)) + (santa ? "@1" : "@") + (Beat.Url.Length > 0 ? "@" + Beat.Url.Substring("http://127.0.0.1:".Length) : ""));
+            c.Navigate(page + "#" + (stays ?? string.Join(",", Turns(Scene.Chosen, Scene.ByItself(Weather.Code, DateTime.Now), DateTime.Now.Hour))) + (double.IsNaN(Weather.Lat) ? "@" : string.Format(System.Globalization.CultureInfo.InvariantCulture, "@{0:0.0},{1:0.0}", Weather.Lat, Weather.Lon)) + (santa ? "@1" : "@") + "@" + (Beat.Url.Length > 0 ? Beat.Url.Substring("http://127.0.0.1:".Length) : "") + "@" + Weather.Code);
             bool there = await done.Task; if (!there) App.Log("standby scene: the page did not open"); if (!there || gone) return;
             Show(); SetWindowPos(Handle, under, 0, 0, 0, 0, 0x13); v.IsVisible = false; v.IsVisible = true; ready(); if ((stays ?? Scene.Chosen) == "earth") { string js = await Station.Script(); if (js != null && !gone) await c.ExecuteScriptAsync(js); }   // right below the clock, which is above every other window
         }

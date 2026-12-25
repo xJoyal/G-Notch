@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.32
+
+#### Added
+
+- **Rain and snow on the koi pond.** Raindrops draw rings that bend the fish below, snowflakes land and melt, and clouds take the shine off the water.
+
+#### Fixed
+
+- The living train really gets your weather now; v4.31 drew it but was never told it.
+- The focus timer and standby show the weather in their scenes too.
+
 ### v4.31
 
 #### Added
