@@ -21,14 +21,14 @@ static class BusyApp
     // hears every half minute how many processor cores each app kept busy, and how full memory is
     internal class Ear
     {
-        readonly double most; readonly Dictionary<string, int> runs = new Dictionary<string, int>(), slow = new Dictionary<string, int>(); const int Long = 20; /* slow: a whole core, for ten minutes without a break */ readonly Dictionary<string, DateTime> told = new Dictionary<string, DateTime>(); int full; public Ear(int cores) { most = Math.Max(1.5, cores * .15); }
+        readonly double most; readonly Dictionary<string, int> runs = new Dictionary<string, int>(), slow = new Dictionary<string, int>(); const int Long = 20; const double Core = .8; /* slow: about a whole core, for ten minutes without a break. An app hung in a loop keeps one core busy, and never quite reaches 1 */ readonly Dictionary<string, DateTime> told = new Dictionary<string, DateTime>(); int full; public Ear(int cores) { most = Math.Max(1.5, cores * .15); }
         bool Fresh(string key, DateTime now) { DateTime t; if (told.TryGetValue(key, out t) && now - t < TimeSpan.FromHours(3)) return false; told[key] = now; return true; }
         // what was told lately, as text: so a restart does not tell it again
         public string Told { get { return string.Join(";", told.OrderByDescending(t => t.Value).Take(12).Select(t => t.Key + "=" + t.Value.Ticks)); } set { foreach (var s in (value ?? "").Split(';')) { int at = s.LastIndexOf('='); long n; if (at > 0 && long.TryParse(s.Substring(at + 1), out n) && n > 0 && n < DateTime.MaxValue.Ticks) told[s.Substring(0, at)] = new DateTime(n, DateTimeKind.Utc); } } }
         // the app that was over the limit four times in a row, or null
         public string Hear(Dictionary<string, double> cores, string front, string plays, DateTime now)
         {
-            string hot = Hear(runs, most, 4, cores, front, plays, now), warm = Hear(slow, 1, Long, cores, "", plays, now); return hot ?? warm;
+            string hot = Hear(runs, most, 4, cores, front, plays, now), warm = Hear(slow, Core, Long, cores, "", plays, now); return hot ?? warm;
         }
         string Hear(Dictionary<string, int> runs, double most, int times, Dictionary<string, double> cores, string front, string plays, DateTime now)
         {
@@ -69,7 +69,7 @@ static class BusyApp
     {
         var see = Tuple.Create<string, Action>("Look", () => App.Open(new BgApps())); string pc = Math.Round(part * 100) + "%"; App.Log("busy: " + (memory ? "memory " : exe + " ") + pc);
         if (memory) Notify.Show(() => new HeatCell(part), "germu.busy", "Memory is " + pc + " full", name, Tuple.Create<string, Action>("Free some", Optimize.Order), see);
-        else Notify.Show(() => new HeatCell(part * 2.4), "germu.busy", name + " is working hard", pc + " of the processor, for minutes", Tuple.Create<string, Action>("Calm it", () => Calm(exe, name)), Again(exe) ? Tuple.Create<string, Action>("Restart it", () => Restart(exe, name)) : see);
+        else Notify.Show(() => new HeatCell(part * 2.4), "germu.busy", name + " is working hard", part * Environment.ProcessorCount < 1.5 ? "One processor core without a break, for ten minutes" : pc + " of the processor, for minutes", Tuple.Create<string, Action>("Calm it", () => Calm(exe, name)), Again(exe) ? Tuple.Create<string, Action>("Restart it", () => Restart(exe, name)) : see);
     }
     // OneDrive can hang in a loop for days. It has a switch of its own to end cleanly; after a start it goes on where it was, and no file is touched
     internal static bool Again(string exe) { return string.Equals(exe, "onedrive", StringComparison.OrdinalIgnoreCase); }
