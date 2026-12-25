@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.40
+
+#### Fixed
+
+- **Startup apps** shows the memory each app really holds too.
+
 ### v4.39
 
 #### Fixed

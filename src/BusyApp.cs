@@ -52,7 +52,7 @@ static class BusyApp
         if (!On || busy) return; if (Native.ForegroundIsFullscreen()) { before.Clear(); return; } busy = true; string front = Front(), plays = (Media.HasSession && Media.Playing ? Media.App : "").ToLowerInvariant(); var was = before; var since = at;
         Task.Run(() =>
         {
-            var now = new Dictionary<int, TimeSpan>(); var use = new Dictionary<string, double>();var t = DateTime.UtcNow; double passed = (t - since).TotalSeconds; int me; using (var self = Process.GetCurrentProcess()) me = self.SessionId; var gb = Held(me);
+            var now = new Dictionary<int, TimeSpan>(); var use = new Dictionary<string, double>();var t = DateTime.UtcNow; double passed = (t - since).TotalSeconds; int me; using (var self = Process.GetCurrentProcess()) me = self.SessionId; var gb = BgApps.Held(me).ToDictionary(g => g.Key.ToLowerInvariant(), g => g.Value / 1073741824.0);
             
             foreach (var p in Process.GetProcesses()) using (p) try { if (p.SessionId != me) continue; var c = p.TotalProcessorTime; now[p.Id] = c; TimeSpan w; if (!was.TryGetValue(p.Id, out w) || c < w || passed < 5 || passed > 90) continue; string n = p.ProcessName.ToLowerInvariant(); double v; use.TryGetValue(n, out v); use[n] = v + (c - w).TotalSeconds / passed; } catch (Exception) { }   // ended, or not ours to ask
             var m = new Microsoft.VisualBasic.Devices.ComputerInfo(); double part = 1 - (double)m.AvailablePhysicalMemory / m.TotalPhysicalMemory; before = now; at = t; string hot = ear.Hear(use, front, plays, t); if (hot != null) return Tuple.Create(hot, Name(hot), use[hot] / Environment.ProcessorCount, false); string fat = ear.Heavy(gb, m.TotalPhysicalMemory / 1073741824.0, front, plays, t); if (fat != null) return Tuple.Create(fat, Name(fat), -gb[fat], false); if (!ear.Full(part, t)) return null; var big = gb.OrderByDescending(g => g.Value).First(); return Tuple.Create(big.Key, Name(big.Key) + " holds the most, " + FileCell.Words((long)(big.Value * 1073741824)), part, true);
@@ -60,8 +60,6 @@ static class BusyApp
     }
     // a name people know: "Google Chrome" rather than chrome
     static string Name(string exe) { foreach (var p in Process.GetProcessesByName(exe)) using (p) try { string d = p.MainModule.FileVersionInfo.FileDescription; if (!string.IsNullOrWhiteSpace(d) && d.Length < 34) return d.Trim(); } catch (Exception) { } return char.ToUpper(exe[0]) + exe.Substring(1); }
-    // what each app really holds in GB, with its helpers, as in Task Manager: what is only reserved, or paged out, costs you nothing
-    static Dictionary<string, double> Held(int session) { return BgApps.Proc.All().Where(p => p.Session == session && p.Name != null).GroupBy(p => System.IO.Path.GetFileNameWithoutExtension(p.Name).ToLowerInvariant()).ToDictionary(g => g.Key, g => g.Sum(p => p.Mem) / 1073741824.0); }
     internal static void TellHeavy(string exe, string name, double gb)
     {
         double all = new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory / 1073741824.0; App.Log("busy: " + exe + " holds " + gb.ToString("0.0") + " GB"); var see = Tuple.Create<string, Action>("Look", () => App.Open(new BgApps()));

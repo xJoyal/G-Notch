@@ -36,11 +36,10 @@ class StartupPanel : DropPanel
     public StartupPanel(List<Item> made = null) : base(440)
     {
         Title = "Startup apps"; Body.Children.Add(Kit.Title("Starts with Windows")); says.TextWrapping = TextWrapping.Wrap; says.TextTrimming = TextTrimming.None; says.Margin = new Thickness(4, 0, 4, 10); Body.Children.Add(says); var rows = new StackPanel(); try { items = made ?? All(Base, Environment.GetFolderPath(Environment.SpecialFolder.Startup)); } catch (Exception e) { items = new List<Item>(); App.Log("startup apps: " + e.Message); }
-        var use = Used(); foreach (var i in items) rows.Children.Add(Row(i, use)); Body.Children.Add(new ScrollViewer { Content = rows, MaxHeight = 400, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }); Tell();
+        var use = BgApps.Held(System.Diagnostics.Process.GetCurrentProcess().SessionId); foreach (var i in items) rows.Children.Add(Row(i, use)); Body.Children.Add(new ScrollViewer { Content = rows, MaxHeight = 400, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }); Tell();
         var more = UI.Text("Store apps and the rest are in Windows' own list", 12, UI.Accent, FontWeights.SemiBold); more.Margin = new Thickness(6, 6, 6, 6); var link = UI.Clickable(more, 10, () => { Leave(); WinTools.Page("startupapps"); }, null); link.HorizontalAlignment = HorizontalAlignment.Left; link.Margin = new Thickness(0, 8, 0, 0); Body.Children.Add(link);
     }
     void Tell() { int on = items.Count(i => i.On); says.Text = items.Count == 0 ? "Nothing here starts by itself." : on + (on == 1 ? " app starts" : " apps start") + " when you sign in. Fewer make the PC ready sooner. You can still open an app that is off, and change it back any time."; }
-    static Dictionary<string, long> Used() { var d = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase); foreach (var p in Process.GetProcesses()) using (p) { long v; d.TryGetValue(p.ProcessName, out v); try { d[p.ProcessName] = v + p.PrivateMemorySize64; } catch (Exception) { } } return d; }
     FrameworkElement Row(Item i, Dictionary<string, long> use)
     {
         var d = new DockPanel { Margin = new Thickness(10, 8, 10, 8) }; var face = new Image { Width = 30, Height = 30, Source = File.Exists(i.Path) ? ShellIcon.Get(i.Path, 48) : null, Margin = new Thickness(0, 0, 12, 0), Opacity = i.On ? 1 : .4 }; DockPanel.SetDock(face, Dock.Left); d.Children.Add(face);

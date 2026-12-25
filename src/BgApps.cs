@@ -116,6 +116,9 @@ class BgApps : DropPanel
         foreach (var p in all) { App_ a; if (owner.TryGetValue(p.Id, out a)) a.Procs.Add(p); }
     }
 
+    // the bytes each program really holds, all its processes together, as in Task Manager: what is only reserved, or paged out, costs you nothing
+    internal static Dictionary<string, long> Held(int session) { return Proc.All().Where(p => p.Session == session && p.Name != null).GroupBy(p => p.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? p.Name.Substring(0, p.Name.Length - 4) : p.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Sum(p => p.Mem), StringComparer.OrdinalIgnoreCase); }
+
     // One process as Windows reports it. Unlike the Process class this also covers apps running as administrator.
     public class Proc
     {

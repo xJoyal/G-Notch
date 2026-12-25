@@ -7,7 +7,7 @@
 **A living island at the top of Windows 11.**<br>
 Music, timers, messages and quick tools in one small notch, with a dock and a desktop that move with your day.
 
-<img src="https://img.shields.io/badge/version-4.39-FFD60A?style=flat-square" alt="Version 4.39">
+<img src="https://img.shields.io/badge/version-4.40-FFD60A?style=flat-square" alt="Version 4.40">
 <img src="https://img.shields.io/badge/Windows-11-0A84FF?style=flat-square" alt="Windows 11">
 <img src="https://img.shields.io/badge/channel-beta-FF9F0A?style=flat-square" alt="Beta">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-34C759?style=flat-square" alt="Licence: GPL-3.0"></a>
