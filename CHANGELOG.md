@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.78
+
+#### Faster
+
+- **Germu's idle life costs less.** On her own she is drawn 30 times a second, asleep 22, instead of as often as the screen allows.
+
 ### v4.77
 
 #### New

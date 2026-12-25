@@ -122,6 +122,6 @@ class Pup : FrameworkElement
     }
     // the lids are quick, colours don't swing, all the rest may go a little too far and come back
     internal static bool Step(double[] now, double[] speed, double[] goal, double dt) { bool more = false; for (int i = 0; i < now.Length; i++) { double hard = i == 4 ? 900 : i >= 12 ? 90 : 210, brake = i == 4 ? 60 : i >= 12 ? 19 : Motions.Brake(210, 14); for (int n = 0; n < 4; n++) { speed[i] += ((goal[i] - now[i]) * hard - speed[i] * brake) * dt / 4; now[i] += speed[i] * dt / 4; } double near = i >= 12 ? .8 : .004; if (Math.Abs(goal[i] - now[i]) > near || Math.Abs(speed[i]) > near * 12) more = true; else { now[i] = goal[i]; speed[i] = 0; } } return more; }
-    internal bool Move(double dt) { bool more = Step(now, speed, goal, Math.Min(.034, dt)); InvalidateVisual(); return more && IsVisible; }
+    internal bool Move(double dt) { if (now == null) return false; bool more = Step(now, speed, goal, Math.Min(.034, dt)); InvalidateVisual(); return more && IsVisible; }
     protected override void OnRender(DrawingContext g) { if (now == null) return; double k = Math.Min(ActualWidth / 80, ActualHeight / 66); g.PushTransform(new MatrixTransform(k, 0, 0, k, (ActualWidth - 80 * k) / 2, (ActualHeight - 66 * k) / 2)); Mascot.Draw(g, Mascot.Pose.From(now), mood, t, ground, Solid); g.Pop(); }
 }
