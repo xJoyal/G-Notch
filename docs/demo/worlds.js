@@ -34,6 +34,8 @@ uniform vec4 WX;   // your weather: how overcast, rain, snow, storm
 vec3 gloom(vec3 c,float dark){ if(WX.x<=0.) return c; float gy=dot(c,vec3(.30,.59,.11)); gy=.86*(1.-exp(-1.7*gy)); return mix(min(c,vec3(1.)),mix(vec3(.50,.56,.63),vec3(.13,.16,.27),dark)*(.35+.30*dark+.75*gy),WX.x*.88)*(1.-.16*WX.w); }
 // rain and snow in front of c. w: how slanted the rain falls, how fast the flakes fly aside
 vec3 falls(vec3 c,vec2 p,float dark,vec2 w){
+ // a storm: now and then the whole sky lights up, twice in short order, brighter above and by night
+ if(WX.w>0.){ float k=T*.42, u=fract(k); if(h1(floor(k)*3.7)>.74) c+=(c*.9+vec3(.16,.18,.26))*(exp(-u*9.)+.7*exp(-abs(u-.16)*30.))*(.35+.65*dark)*S(-.6,.45,p.y); }
  if(WX.y>0.) for(int i=0;i<3;i++){ float f=float(i), x=(p.x+p.y*w.x)*(24.+15.*f)+f*13.; vec2 g=vec2(x,p.y*(1.9+.8*f)+T*(5.+1.5*f)+h1(floor(x)*7.)*9.); vec2 id=floor(g), e=fract(g); if(h2(id+f*31.)<.20+.55*WX.y) c=mix(c,mix(vec3(.86,.92,.98),vec3(.46,.54,.76),dark),S(.075,.0,abs(e.x-.5))*S(.0,.55,e.y)*S(1.,.9,e.y)*(.30-.05*f)); }
  if(WX.z>0.) for(int i=0;i<4;i++){ float f=float(i), s=6.+4.*f; vec2 g=p*s+vec2(T*w.y*(1.+.2*f)+.4*sin(T*.5+f),T*(.62+.10*f)), id=floor(g), e=fract(g)-.5-.55*(h22(id+f*9.)-.5); if(h2(id+f*17.)<.30+.6*WX.z) c=mix(c,mix(vec3(1.),vec3(.66,.74,.94),dark),S(.12,.03,length(e*vec2(.8,1.)))*(.88-.12*f)); }
  return c; }

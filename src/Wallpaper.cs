@@ -106,8 +106,6 @@ static class Wallpaper
     // not one of ours, and not Windows' own copy: that one changes with every wallpaper
     internal static bool Yours(string path, string root) { return path.Length > 0 && !path.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase) && !Copy(path); }
 
-    // Where the desktop clock sits, as fractions of the screen (centre x, top of the digits). The page reads layout.js.
-
     // On battery or in energy saver the desktop page rests unless this is on (Desk checks it).
     public static bool KeepsRunning() { return Settings.Bool("desk.keep", true); }
     public static void KeepRunning(bool keep) { Settings.Set("desk.keep", keep); }

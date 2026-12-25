@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.52
+
+#### Added
+
+- **Lightning in the living scenes.** In a thunderstorm where you are, the sky now lights up over the sea, Fuji, the balloons and the neon road, and outside the train; until now only in the anime sky and the lofi room.
+
 ### v4.51
 
 #### Added
