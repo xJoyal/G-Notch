@@ -6,6 +6,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ### v4.88
 
+#### New since the last download, v4.81
+
+- **Tell me when it's done:** type it while a render, an export or an installation works, and a card says when it has finished. `shut down when it's done` and `sleep when blender is done` switch the PC off afterwards, with a minute to say no.
+- **On battery, your choice:** full animation without any restriction, or less, in **Settings > Notch**.
+- **Nothing stops silently any more:** a clock, a reminder or the weather could stand still until the next start after one small failure, and a changed setting could miss parts of the app. Both are fixed.
+- **Faster:** the Start menu opens at once. G-Notch steps aside while other programs need the processor, and the snow costs less while nobody is there.
+
 #### Faster
 
 - **The Start menu opens at once.** Whenever its list of apps was older than a minute, G-Notch stood still for half a second to read it again, and the first time the icons of all apps took seconds more. Both happen beside it now: the list is there immediately, and a newly installed app appears by itself.
