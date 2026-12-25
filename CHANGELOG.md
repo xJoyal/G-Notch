@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.65
+
+#### Fixed
+
+- A click on the desktop reaches the seasons: lightning strikes there, hearts burst, one more lantern rises. Until now it only worked with a living scene behind them.
+
 ### v4.64
 
 #### Added
