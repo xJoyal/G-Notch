@@ -76,6 +76,7 @@ Everything is in G-Notch's own folder, unless the table says otherwise. The text
 | Tasks, reminders, notes, timetable, big days, quiz cards, shortcuts, saved texts, teleprompter text, workspaces (which apps, where, their open folders), shelf links and recent apps | `data` |
 | Focus minutes and their subjects, treats, tasks and quiz rounds, as numbers for each day | `data` |
 | Screen time, only if you turn it on, for two weeks | `data` |
+| Your bookmarks in videos and songs: the title, the time and your words | `data\bookmarks.txt`, the last 1,000. Remove them one by one in the card |
 | Today's song titles; and for your month in music, each song's title, artist and listening time, for this month and the one before | `data`, in `songs.txt` and `music-2026-12.txt` and so on. Turn **Recap** off to stop counting |
 | Lyrics of the last 300 songs | `data\lyrics` |
 | Clipboard entries you pin, encrypted by Windows for your account | `data` |

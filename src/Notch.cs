@@ -567,7 +567,7 @@ partial class Notch : Window
         line.Children.Add(posText); line.Children.Add(durText);
         progress.Children.Add(new Border { Background = UI.Tile, CornerRadius = new CornerRadius(2) });
         progress.Children.Add(progressFill);
-        progress.Children.Add(new LoopMark { Height = 12, Margin = new Thickness(0, -4, 0, -4) }); progress.Background = Brushes.Transparent;
+        progress.Children.Add(new LoopMark { Height = 12, Margin = new Thickness(0, -4, 0, -4) }); progress.Children.Add(new MarkDots()); progress.Background = Brushes.Transparent;
         SongLoop.Line(progress, f => Media.Seek(TimeSpan.FromTicks((long)(Media.Duration.Ticks * f))));
         line.Children.Add(progress);
         Grid.SetRow(line, 1); g.Children.Add(line);

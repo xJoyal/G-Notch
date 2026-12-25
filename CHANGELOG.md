@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.4
+
+#### New
+
+- **Bookmarks in time.** `bookmark why the sign flips` keeps this moment of the lecture, video or song that plays, with your words, from when you began to type. `bookmarks` lists them, a click jumps there, and they are dots on the song's line. **Copy as text** makes notes with times out of them.
+
 ### v5.3
 
 #### New since the last download, v4.81
