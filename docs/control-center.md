@@ -71,6 +71,7 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 | `typing test`, `metronome` | See how fast you type, or keep the beat |
 | `pick pizza, burger, noodles` | A wheel with your words decides, up to 24 of them |
 | `tuner` | Tune a guitar or any instrument; the microphone is on only while it is open |
+| `why slow` | Names what holds your PC back, with a button for each |
 | `startup` | What starts together with Windows, with a switch for each |
 | `reopen` | The last eight folders you closed in File Explorer, tabs too |
 | `verse`, `church`, `easter 2027` | A Bible verse for the day, the next feasts, the date of Easter |

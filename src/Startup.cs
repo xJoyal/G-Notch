@@ -30,6 +30,7 @@ class StartupPanel : DropPanel
         using (var marks = Registry.CurrentUser.OpenSubKey(at + @"Explorer\StartupApproved\StartupFolder")) if (Directory.Exists(folder)) foreach (string f in Directory.GetFiles(folder).Where(f => !f.EndsWith("desktop.ini", StringComparison.OrdinalIgnoreCase))) { string n = System.IO.Path.GetFileName(f); l.Add(new Item { Key = n, Path = f, Name = System.IO.Path.GetFileNameWithoutExtension(f), Folder = true, On = Allowed(marks == null ? null : marks.GetValue(n) as byte[]) }); }
         return l.OrderBy(i => i.Locked).ThenByDescending(i => i.On).ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
+    internal static int Running() { return All(Base, Environment.GetFolderPath(Environment.SpecialFolder.Startup)).Count(i => i.On); }
     internal static void Turn(string at, Item i, bool on) { if (i.Locked) return; using (var k = Registry.CurrentUser.CreateSubKey(at + @"Explorer\StartupApproved\" + (i.Folder ? "StartupFolder" : "Run"))) k.SetValue(i.Key, Mark(on, DateTime.UtcNow), RegistryValueKind.Binary); i.On = on; }
 
     readonly TextBlock says = UI.Text("", 12.5, UI.Grey, FontWeights.Normal); List<Item> items;

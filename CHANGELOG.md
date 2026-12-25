@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.43
+
+#### Added
+
+- **Why is it slow?** Type `why slow`: a card looks for three seconds and names only what really holds the PC back, the worst first, with a button for it. It knows whether an app is busy right now or has been for days.
+
 ### v4.42
 
 #### Changed

@@ -59,7 +59,7 @@ static class BusyApp
         }).ContinueWith(r => App.UI.BeginInvoke(new Action(() => { busy = false; if (r.Exception != null) { App.Log("busy app: " + r.Exception.GetBaseException().Message); return; } if (r.Result != null) Settings.Set("busy.told", ear.Told); if (r.Result != null && r.Result.Item3 < 0) TellHeavy(r.Result.Item1, r.Result.Item2, -r.Result.Item3); else if (r.Result != null) Tell(r.Result.Item1, r.Result.Item2, r.Result.Item3, r.Result.Item4); })));
     }
     // a name people know: "Google Chrome" rather than chrome
-    static string Name(string exe) { foreach (var p in Process.GetProcessesByName(exe)) using (p) try { string d = p.MainModule.FileVersionInfo.FileDescription; if (!string.IsNullOrWhiteSpace(d) && d.Length < 34) return d.Trim(); } catch (Exception) { } return char.ToUpper(exe[0]) + exe.Substring(1); }
+    internal static string Name(string exe) { foreach (var p in Process.GetProcessesByName(exe)) using (p) try { string d = p.MainModule.FileVersionInfo.FileDescription; if (!string.IsNullOrWhiteSpace(d) && d.Length < 34) return d.Trim(); } catch (Exception) { } return char.ToUpper(exe[0]) + exe.Substring(1); }
     internal static void TellHeavy(string exe, string name, double gb)
     {
         double all = new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory / 1073741824.0; App.Log("busy: " + exe + " holds " + gb.ToString("0.0") + " GB"); var see = Tuple.Create<string, Action>("Look", () => App.Open(new BgApps()));
