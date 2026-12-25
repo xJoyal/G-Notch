@@ -27,11 +27,11 @@ static class Media
 
     public static async Task Start(Dispatcher dispatcher)
     {
-        ui = dispatcher; calm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; calm.Tick += (s, e) => { calm.Stop(); if (session != null) Hear(session, true, true); Refresh(); };
+        ui = dispatcher; settle = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; settle.Tick += (s, e) => { settle.Stop(); Attach(); }; calm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; calm.Tick += (s, e) => { calm.Stop(); if (session != null) Hear(session, true, true); Refresh(); };
         try
         {
             mgr = await WinRt.Run(GlobalSystemMediaTransportControlsSessionManager.RequestAsync());
-            mgr.CurrentSessionChanged += (s, e) => ui.BeginInvoke(new Action(Attach)); mgr.SessionsChanged += (s, e) => ui.BeginInvoke(new Action(() => { if (Follow.Length > 0 || Sources.Hidden.Count > 0) Attach(); }));
+            mgr.CurrentSessionChanged += (s, e) => ui.BeginInvoke(new Action(() => { if (Sources.Hidden.Count > 0) Later(); else Attach(); })); mgr.SessionsChanged += (s, e) => ui.BeginInvoke(new Action(() => { if (Follow.Length > 0 || Sources.Hidden.Count > 0) Later(); }));
             Attach();
         }
         catch (Exception e) { global::App.Log("media unavailable: " + e.Message); }
@@ -44,7 +44,7 @@ static class Media
     // change, and otherwise only after a quarter of a second without any news.
     static bool reading, again, newSong; static int turn;
     class Told { public TimeSpan Pos, Dur; public DateTimeOffset Stamp = DateTimeOffset.Now; public DateTime At; public bool? Playing; }
-    static Told told = new Told(); static DateTime songAt; static DispatcherTimer calm;
+    static Told told = new Told(); static DateTime songAt; static DispatcherTimer calm, settle;
     static void Hear(Session s, bool time, bool play)
     {
         var to = told;
@@ -55,6 +55,7 @@ static class Media
         }
         catch (Exception) { }   // that player has closed
     }
+    static void Later() { settle.Stop(); settle.Start(); }   // with a player left out, Attach asks the others whether they play: not while they are just coming or going
     static void News() { calm.Stop(); calm.Start(); }
 
     public static string Follow { get { return Settings.Get("media.follow", ""); } }

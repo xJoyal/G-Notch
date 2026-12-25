@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v4.99
+
+#### Fixed
+
+- **The same crash, one more way.** With a player left out of the notch, G-Notch asked the others whether they play at the very moment one opened or closed. It waits a quarter of a second now.
+
 ### v4.98
 
 #### Better
