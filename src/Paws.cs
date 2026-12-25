@@ -32,15 +32,15 @@ class Paws : Window
         hold.MouseRightButtonUp += (s, e) => { e.Handled = true; var p = System.Windows.Forms.Control.MousePosition; var m = new PopMenu(p.X / Scr.K, p.Y / Scr.K).Header("Germu's paws"); foreach (var z in new[] { Tuple.Create("Small", "0.8"), Tuple.Create("Medium", "1"), Tuple.Create("Large", "1.35") }) { var q = z; m.Item("\uE8A3", q.Item1, () => { Settings.Set("paws.size", q.Item2); double f = double.Parse(q.Item2, System.Globalization.CultureInfo.InvariantCulture); double r = Left + Width, b = Top + Height; Width = W * f; Height = H * f; Left = r - Width; Top = b - Height; }); } bool hers = Settings.Get("paws.side", "hers") != "mine"; m.Line().Item(hers ? "\uE73E" : " ", "Mouse in her right paw", () => Settings.Set("paws.side", "hers")).Item(hers ? " " : "\uE73E", "Mouse in her left paw", () => Settings.Set("paws.side", "mine")); m.Line().Item("\uE711", "Put them away", () => Settings.Set("pet.paws", false)).Show(); };
         life.Tick += (s, e) => Look(); letters = new Letters(this, she); she.Sit(); LocationChanged += (s, e) => letters.Follow(); SizeChanged += (s, e) => letters.Follow();
         at = System.Windows.Forms.Control.MousePosition; eye.Tick += (s, e) => Watch();
-        Loaded += (s, e) => { letters.Show(); letters.Follow(); eye.Start(); Look(); life.Start(); if (Motions.Any) { Opacity = 0; UI.Animate(this, OpacityProperty, 1, 200); she.Rise(); } }; Closed += (s, e) => { life.Stop(); eye.Stop(); letters.Close(); };
+        Loaded += (s, e) => { letters.Show(); letters.Follow(); eye.Start(); Look(); life.Start(); if (Motions.Any) { Opacity = 0; UI.Animate(this, OpacityProperty, 1, 200); she.Rise(); } }; Closed += (s, e) => { life.Stop(); eye.Stop(); she.Listen(false); letters.Close(); };
     }
     DateTime glad; Mood mood;
     // how she feels while you type: quick makes her glad, a long rest makes her sleep
     internal static Mood Feels(double perSecond, double rest) { return rest > 45 ? Mood.Sleep : perSecond > 5.5 ? Mood.Happy : Mood.Idle; }
     void Look()
     {
-        bool full = Native.ForegroundIsFullscreen(); var v = full ? Visibility.Hidden : Visibility.Visible; if (Visibility != v) { Visibility = v; letters.Visibility = v; } if (full) return; var now = DateTime.Now; while (taps.Count > 0 && (now - taps.Peek()).TotalSeconds > 2) taps.Dequeue();
-        var m = now < glad ? Mood.Love : Feels(taps.Count / 2.0, (now - last).TotalSeconds); if (m == Mood.Idle && now > wink) { m = Mood.Blink; wink = now.AddSeconds(3 + now.Millisecond / 400.0); } she.Rests((now - last).TotalSeconds, m == Mood.Sleep); if (m == mood && m != Mood.Idle && m != Mood.Blink) return; mood = m; she.Show(m);
+        bool full = Native.ForegroundIsFullscreen(); var v = full ? Visibility.Hidden : Visibility.Visible; if (Visibility != v) { Visibility = v; letters.Visibility = v; } if (full) { she.Listen(false); return; } var now = DateTime.Now; while (taps.Count > 0 && (now - taps.Peek()).TotalSeconds > 2) taps.Dequeue();
+        var m = now < glad ? Mood.Love : Feels(taps.Count / 2.0, (now - last).TotalSeconds); if (m == Mood.Idle && now > wink) { m = Mood.Blink; wink = now.AddSeconds(3 + now.Millisecond / 400.0); } bool tune = Media.Playing && Settings.Bool("paws.music", true); if (tune && m == Mood.Sleep) m = Mood.Idle; she.Listen(tune); she.Rests((now - last).TotalSeconds, m == Mood.Sleep); if (m == mood && m != Mood.Idle && m != Mood.Blink) return; mood = m; she.Show(m);
     }
     void Tap(int vk, bool press, bool hide) { if (!IsVisible) return; if (press) { last = DateTime.Now; taps.Enqueue(last); if (mood == Mood.Sleep) Look(); } she.Key(vk, press, hide); }
     void Press(int b) { if (!IsVisible) return; if (b > 0) { last = DateTime.Now; if (mood == Mood.Sleep) Look(); } she.Click(b); }
@@ -53,7 +53,7 @@ class Paws : Window
     internal static void Pictures(string dir, Action<Window, double, string> snap)
     {
         var acts = new Action<Bongo>[] { b => { b.Key('G', true, false); b.Pose(.2); b.Key('G', false, true); b.Key('E', true, false); b.Pose(.14); b.Key('K', true, false); b.Pose(.12); }, b => { b.Click(1); b.Pose(.2); }, b => { b.Point(.9, .3, 9, 1, true); b.Pose(.25); }, b => { b.Key('S', true, true); b.Pose(.15); b.Key(0x0D, true, false); b.Pose(.2); } };
-        acts = acts.Concat(Bongo.Acts.Select(a => new Action<Bongo>(b => b.Play(a, a == "yawn" ? 1.3 : a == "shake" ? .62 : a == "bark" ? .47 : a == "ball" ? 1.9 : a == "butterfly" ? 1.9 : a == "stretch" ? 1.4 : a == "tilt" ? .9 : 1.25)))).Concat(new[] { new Action<Bongo>(b => { b.Rests(60, true); b.Show(Mood.Sleep); b.Pose(1.5); }), new Action<Bongo>(b => b.Pose(.5)) }).ToArray(); var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 6, Background = Mat.S(Color.FromRgb(0x2A, 0x30, 0x44)) }; foreach (var act in acts) { var b = new Bongo { Says = true }; var over = new Letters.Face { Width = 276, Height = 226 }; over.Draw = c => b.Pops(c, true); b.Over = over; Settings.Hold("paws.side", g.Children.Count % 2 == 0 ? "hers" : "mine"); b.Sit(); b.Show(Mood.Idle); act(b); g.Children.Add(new Grid { Children = { b, over }, Margin = new Thickness(8) }); }
+        acts = acts.Concat(Bongo.Acts.Select(a => new Action<Bongo>(b => b.Play(a, a == "yawn" ? 1.3 : a == "shake" ? .62 : a == "bark" ? .47 : a == "ball" ? 1.9 : a == "butterfly" ? 1.9 : a == "stretch" ? 1.4 : a == "tilt" ? .9 : 1.25)))).Concat(new[] { new Action<Bongo>(b => { b.Rests(60, true); b.Show(Mood.Sleep); b.Pose(1.5); }), new Action<Bongo>(b => { b.Listen(true); b.Pose(1.35); b.Listen(false); }) }).ToArray(); var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 6, Background = Mat.S(Color.FromRgb(0x2A, 0x30, 0x44)) }; foreach (var act in acts) { var b = new Bongo { Says = true }; var over = new Letters.Face { Width = 276, Height = 226 }; over.Draw = c => b.Pops(c, true); b.Over = over; Settings.Hold("paws.side", g.Children.Count % 2 == 0 ? "hers" : "mine"); b.Sit(); b.Show(Mood.Idle); act(b); g.Children.Add(new Grid { Children = { b, over }, Margin = new Thickness(8) }); }
         snap(new Window { Content = g, WindowStyle = WindowStyle.None }, 1752, System.IO.Path.Combine(dir, "paws.png"));
     }
     void Go_() { if (going) return; going = true; if (!Motions.Any) { Close(); return; } var a = new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(180)); a.Completed += (s, e) => Close(); BeginAnimation(OpacityProperty, a); }
@@ -156,7 +156,7 @@ class Bongo : Canvas
     }
     bool Move(double dt)
     {
-        if (act.Length > 0 && act != "shake" || asleep) { owed += dt; if (owed < (asleep ? .044 : .031)) return true; dt = owed; owed = 0; } dt = Math.Min(.045, dt); clock += dt; idleL += dt; idleR += dt; bool more = Live_(dt); if (onMouse > 0 && act.Length == 0 && !asleep) { right.TX = mouse.TX - 1; right.TY = mouse.TY - 6; } if (act.Length == 0 && !asleep && idleL > 1.6 && left.TD == 0) { left.TX = 60; left.TY = 186; } if (act.Length == 0 && !asleep && idleR > 1.6 && right.TD == 0 && onMouse == 0) { right.TX = 154; right.TY = 187; }
+        if (act.Length > 0 && act != "shake" || asleep || hears && pops.Count == 0) { owed += dt; if (owed < (asleep ? .044 : .031)) return true; dt = owed; owed = 0; } dt = Math.Min(.045, dt); clock += dt; idleL += dt; idleR += dt; bool more = Live_(dt) | Music(dt); if (onMouse > 0 && act.Length == 0 && !asleep) { right.TX = mouse.TX - 1; right.TY = mouse.TY - 6; } if (act.Length == 0 && !asleep && idleL > 1.6 && left.TD == 0) { left.TX = 60; left.TY = 186; } if (act.Length == 0 && !asleep && idleR > 1.6 && right.TD == 0 && onMouse == 0) { right.TX = 154; right.TY = 187; }
         more |= Go(left, dt, 900, 42); more |= Go(right, dt, 900, 42); more |= Go(mouse, dt, 700, 40); for (int i = 0; i < lit.Length; i++) if (lit[i] > 0) { lit[i] = Math.Max(0, lit[i] - dt * 1.9); more = true; }
         for (int n = 0; n < 4; n++) { vb += (-yb * 260 - vb * Motions.Brake(260, 17)) * dt / 4; yb += vb * dt / 4; } if (Math.Abs(yb) > .1 || Math.Abs(vb) > 1) more = true; else yb = vb = 0; bob.X = flip ? -head.X : head.X; bob.Y = yb + head.Y; lean.Angle = flip ? -turn.X : turn.X; squash.ScaleY = 1 + .03 * Math.Min(1, tongue) * Math.Sin(clock * 17) * (act == "pant" ? 1 : 0);
         if (wheel != 0) { wheel *= Math.Exp(-dt * 5); if (Math.Abs(wheel) < .05) wheel = 0; more = true; } wag += (Math.Max(pops.Count > 0 ? .8 : 0, wagTo) - wag) * Math.Min(1, dt * 5); tail += dt * (2 + 5 * wag); for (int i = pops.Count - 1; i >= 0; i--) { pops[i].T += dt; if (pops[i].T > 1.15) pops.RemoveAt(i); } more |= pops.Count > 0 || wag > .02 || idleL < 1.7 || idleR < 1.7;
@@ -170,6 +170,20 @@ class Bongo : Canvas
     static readonly Random dice = new Random(); readonly Arm head = new Arm(), turn = new Arm(); string act = "", before = ""; double actT, nextAct = 5, wagTo, tongue, tongueTo, chin; bool asleep; Point toy; double owed;   // on her own she is drawn 30 times a second, asleep 22
     // called four times a second with how long nobody has done anything: after five seconds the first thing, then one every eight to twenty
     public void Rests(double seconds, bool sleep) { if (sleep != asleep) { asleep = sleep; if (sleep) { act = ""; onMouse = 0; } else { Home(); } run.Go(); } if (seconds < 4) { nextAct = 5 + 4 * dice.NextDouble(); return; } if (asleep || act.Length > 0 || seconds < nextAct || !Motions.Full) return; string a = seconds > 36 ? "yawn" : Acts[dice.Next(Acts.Length)]; if (a == before && a != "yawn") a = Acts[(Array.IndexOf(Acts, a) + 5) % Acts.Length]; Do(a); nextAct = seconds + 8 + 12 * dice.NextDouble(); }
+    // a song plays: she puts her headphones on and nods with the bass, as it really sounds
+    bool hears; double on, bass, before_, nod; readonly int[] sound = new int[20]; public bool Hears { get { return hears; } }
+    public void Listen(bool yes) { if (yes == hears) return; hears = yes; Beat.Watch(yes ? 1 : -1); if (!yes && act.Length == 0 && !asleep) { head.TX = head.TY = turn.TX = wagTo = 0; left.TY = 186; right.TY = 187; } run.Go(); }
+    double low = 999, high; internal double Low(int[] l, double dt) { double v = (l[0] + l[1] + l[2] + l[3]) / 4.0; low = Math.Min(v, low + 5 * dt); high = Math.Max(v, high - 5 * dt); return Math.Pow(Math.Max(0, Math.Min(1, (v - low) / Math.Max(14, high - low))), 1.4); }   // between the quietest and the loudest lately, so a soft song moves her too
+    bool Music(double dt)
+    {
+        on += ((hears ? 1 : 0) - on) * Math.Min(1, dt * 7); if (!hears) { bass = nod = 0; return on > .01; } double v = Beat.Hear(sound) ? Low(sound, dt) : .35 + .35 * Math.Max(0, Math.Sin(clock * 6.6)); if (v - before_ > .12) nod = 1; before_ += (v - before_) * Math.Min(1, dt * 9); bass += (v - bass) * Math.Min(1, dt * 16); nod *= Math.Exp(-dt * 6.5);
+        if (act.Length == 0 && !asleep) { head.TY = 5.5 * nod + 1.5 * bass; turn.TX = 4.5 * Math.Sin(clock * 1.65); head.TX = 2.5 * Math.Sin(clock * 1.65); wagTo = .35 + .7 * bass; if (idleL > 1.6 && idleR > 1.6 && onMouse == 0) { bool side = Math.Sin(clock * 1.65) > 0; left.TY = 186 - (side ? 7 * nod : 0); right.TY = 187 - (side ? 0 : 7 * nod); } } return true;
+    }
+    void Phones(DrawingContext g)
+    {
+        if (on < .02) return; g.PushTransform(new TranslateTransform(head.X, head.Y + yb - 26 * (1 - on))); g.PushTransform(new RotateTransform(turn.X, 111, 113)); g.PushOpacity(Math.Min(1, on * 1.4)); var band = Curve(new Point(68, 78), new Point(70, 33), new Point(152, 33), new Point(154, 78)); var c = Color.FromRgb(0x9A, 0x7B, 0xFF); g.DrawGeometry(null, P(c, 12, .2), band); g.DrawGeometry(null, P(night, 8.4, 1), band); g.DrawGeometry(null, P(Color.FromRgb(0xD9, 0xCC, 0xFF), 5.4, 1), band);
+        foreach (int way in new[] { -1, 1 }) { double k = 1 + .10 * nod; var at = new Point(111 + way * 43.5, 84); g.DrawEllipse(null, P(c, 6, .25 + .3 * nod), at, 8 * k, 13 * k); g.DrawEllipse(B(c, 1), P(Color.FromRgb(0xE6, 0xDD, 0xFF), 2, 1), at, 8 * k, 13 * k); g.DrawEllipse(B(Color.FromRgb(0x4B, 0x35, 0x9E), 1), null, at, 3.6, 7); } g.Pop(); g.Pop(); g.Pop();
+    }
     public void Do(string a) { if (Array.IndexOf(Acts, a) < 0 || !Motions.Full) return; if (act.Length > 0) Home(); act = before = a; actT = 0; onMouse = 0; run.Go(); }
     void Stop() { if (act.Length == 0 && !asleep) return; act = ""; asleep = false; Home(); }
     void Home() { head.TX = head.TY = turn.TX = 0; wagTo = tongueTo = 0; act = ""; left.TX = 60; left.TY = 186; right.TX = 154; right.TY = 187; left.TD = right.TD = 0; idleL = idleR = 0; Wear(mood, looks); run.Go(); }
@@ -241,7 +255,7 @@ class Bongo : Canvas
         if (act == "yawn") { double u = (t - .7) / 1.6; if (u > 0 && u < 1) g.DrawEllipse(null, P(line, 1.6, .5 * (1 - u)), new Point(111 + 34 * u, 92 - 26 * u), 3 + 5 * u, 3 + 5 * u); }
     }
     internal double Where(int vk, bool down = false) { var q = Place(Cells[CellOf(vk)]); return down ? q.Y : flip ? W - q.X - q.Width : q.X; }
-    internal bool Quiet { get { return act.Length == 0 && !asleep && Math.Abs(head.X) + Math.Abs(head.Y) + Math.Abs(turn.X) < .5; } }
+    internal bool Quiet { get { return act.Length == 0 && !asleep && !hears && Math.Abs(head.X) + Math.Abs(head.Y) + Math.Abs(turn.X) < .5; } }
     // for a film: one thing after another
     internal void Play(string a, double seconds) { Do(a); Pose(seconds); }
     void Before(DrawingContext g)
@@ -255,7 +269,7 @@ class Bongo : Canvas
         }
         // the mouse on its mat, with a cord that follows
         g.DrawRoundedRectangle(B(night, .9), P(glow, 1.4, .5), new Rect(212, BY + 1, 54, 51), 9, 9); double mx = mouse.X, my = mouse.Y; g.DrawGeometry(null, P(line, 1.5, .55), Curve(new Point(mx, my + 12), new Point(mx, my + 30), new Point(222, 226), new Point(205, 216))); g.PushTransform(new MatrixTransform(flip ? 1 : -1, 0, 0, -1, mx, my)); MouseAt(g, 0, 0, 1, held1, held2, wheel); g.Pop();
-        Collar(g); Tongue(g); Leg(g, left, false); Leg(g, right, true); Air(g); Pops(g, false);
+        Collar(g); Tongue(g); Phones(g); Leg(g, left, false); Leg(g, right, true); Air(g); Pops(g, false);
     }
     void MouseAt(DrawingContext g, double x, double y, double k, double l, double r, double turn)
     {

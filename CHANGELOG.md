@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.79
+
+#### New
+
+- **Germu listens to your music.** While a song plays she wears headphones at her desk, nods with the bass as it really sounds, taps her paws and wags along. **Headphones for music** in the settings switches it off.
+
 ### v4.78
 
 #### Faster
