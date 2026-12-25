@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.46
+
+#### Added
+
+- **Rain you can hear.** With the sound of the scenes on, a scene that shows your rain sounds like rain too, on the desktop and behind the focus timer.
+
 ### v4.45
 
 #### Added
