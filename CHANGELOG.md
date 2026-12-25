@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.3
+
+#### Better
+
+- **Mark the part to repeat with the mouse.** Hold Shift and drag along the song's line in the open notch; it glows as you mark it, and repeats when you let go.
+
 ### v5.2
 
 #### Fixed

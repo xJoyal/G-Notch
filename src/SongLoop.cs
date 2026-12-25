@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -27,7 +28,18 @@ static class SongLoop
 
     // where the part lies on a line as wide as the song: left and width, or nothing
     internal static Rect Part(double a, double b, double song, double w, double h) { if (song <= 0 || w <= 0) return Rect.Empty; double x = Math.Min(w, w * a / song), r = Math.Min(w, w * b / song); return new Rect(x, 0, Math.Max(3, r - x), h); }
-    public static Rect Part(double w, double h) { return On ? Part(from, to, Media.Duration.TotalSeconds, w, h) : Rect.Empty; }
+    public static Rect Part(double w, double h) { return Marking ? Part(markA, markB, 1, w, h) : On ? Part(from, to, Media.Duration.TotalSeconds, w, h) : Rect.Empty; }
+    // Shift and drag along the song's line marks the part; without Shift a click there jumps, as ever. go: that jump, to 0..1
+    public static bool Marking { get; private set; } static double markA, markB, first;
+    internal static void Mark(double a, double b) { a = Math.Max(0, Math.Min(1, a)); b = Math.Max(0, Math.Min(1, b)); markA = Math.Min(a, b); markB = Math.Max(a, b); }
+    public static void Line(FrameworkElement line, Action<double> go)
+    {
+        Func<MouseEventArgs, double> at = e => line.ActualWidth > 0 ? Math.Max(0, Math.Min(1, e.GetPosition(line).X / line.ActualWidth)) : 0;
+        line.MouseLeftButtonDown += (s, e) => { if ((Keyboard.Modifiers & ModifierKeys.Shift) == 0 || Media.Duration <= TimeSpan.Zero) return; e.Handled = true; first = at(e); Mark(first, first); Marking = line.CaptureMouse(); Changed.Each(); };
+        line.MouseMove += (s, e) => { if (!Marking) return; Mark(first, at(e)); Changed.Each(); };
+        line.LostMouseCapture += (s, e) => { if (Marking) { Marking = false; Changed.Each(); } };
+        line.MouseLeftButtonUp += (s, e) => { if (Marking) { e.Handled = true; Marking = false; line.ReleaseMouseCapture(); double all = Media.Duration.TotalSeconds; Start(markA * all, markB * all); Changed.Each(); } else if (Media.Duration > TimeSpan.Zero) go(at(e)); };
+    }
     internal enum Do { Wait, Back, Left }
     // pos: where the song is, since: seconds since the last jump back. A player needs a moment for a jump, and until then still tells the old place
     internal static Do Next(double pos, double from, double to, double since) { if (since < 1.5) return Do.Wait; return pos > to + 3 || pos < from - 3 ? Do.Left : pos >= to ? Do.Back : Do.Wait; }
@@ -57,6 +69,7 @@ static class SongLoop
     internal static void Test(Action<string, bool> check)
     {
         check("loop a part: its place on the song's line", Part(45, 90, 180, 200, 4) == new Rect(50, 0, 50, 4) && Part(0, 1, 3600, 200, 4).Width == 3 && Part(1, 2, 0, 200, 4).IsEmpty && Part(200, 4).IsEmpty);
+        Mark(.8, .2); check("loop a part: marked from either side, inside the song", markA == .2 && markB == .8 && ((Func<bool>)(() => { Mark(-1, 4); return markA == 0 && markB == 1; }))() && !Marking);
         check("loop a part: reads times", Read("1:20") == 80 && Read("80 s") == 80 && Read("1:02:03") == 3723 && Read("0:05.5") == 5.5 && Read("1:75") == -1 && Read("x") == -1 && Clock(80) == "1:20" && Clock(3723) == "1:02:03");
         check("loop a part: back at the end, patient after a jump, gone when you leave", Next(100, 80, 105, 9) == Do.Wait && Next(105.1, 80, 105, 9) == Do.Back && Next(105.4, 80, 105, .5) == Do.Wait && Next(140, 80, 105, 9) == Do.Left && Next(20, 80, 105, 9) == Do.Left && Next(79, 80, 105, 9) == Do.Wait);
         Func<string, int> n = q => { int c = 0; foreach (var o in Say(q)) c++; return c; }; check("loop a part: the words for it", n("loop 1:20 to 1:45") == 1 && n("repeat 0:10-0:20") == 1 && n("loop last 15 s") == 1 && n("loop off") == 1 && n("jump to 2:30") == 1 && n("loop 1:45 to 1:20") == 0 && n("loop") == 0 && n("go to school") == 0);
@@ -69,7 +82,7 @@ class LoopMark : FrameworkElement
     public LoopMark() { IsHitTestVisible = false; SongLoop.Changed += Show; Visibility = Visibility.Collapsed; }
     void Show()
     {
-        Visibility = SongLoop.On ? Visibility.Visible : Visibility.Collapsed; InvalidateVisual();
+        bool on = SongLoop.On || SongLoop.Marking; Visibility = on ? Visibility.Visible : Visibility.Collapsed; InvalidateVisual(); if (SongLoop.Marking) { BeginAnimation(OpacityProperty, null); return; }
         BeginAnimation(OpacityProperty, SongLoop.On && Motions.Any ? new DoubleAnimation(1, .55, TimeSpan.FromSeconds(1.1)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() } : null);
     }
     protected override void OnRender(DrawingContext g)

@@ -221,7 +221,7 @@ partial class Notch
 
         var line = new Grid { Width = WaveW, Height = 22, Margin = new Thickness(0, 8, 0, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand };
         line.Children.Add(waveAll); line.Children.Add(new LoopMark()); line.Children.Add(waveDone); line.Children.Add(waveDot);
-        line.MouseLeftButtonUp += (s, e) => { if (Media.Duration > TimeSpan.Zero) Media.Seek(TimeSpan.FromTicks((long)(Media.Duration.Ticks * Math.Max(0, Math.Min(1, e.GetPosition(line).X / WaveW))))); };
+        SongLoop.Line(line, f => Media.Seek(TimeSpan.FromTicks((long)(Media.Duration.Ticks * f))));
         all.Children.Add(line); all.Children.Add(wideVol);
 
         lyricLines.Width = 360;
