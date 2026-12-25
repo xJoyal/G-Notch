@@ -4,6 +4,18 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.75
+
+#### New
+
+- **Germu is a dog, from nose to tail.** Broad shoulders that run into strong front legs, a short collar with a bone, a tail that wags. Left alone she does what dogs do: yawns with her ears back, stretches, shakes herself, pants, scratches her ear, sniffs about, tilts her head, licks a paw, barks (you only see it), waves, plays with a ball or watches a butterfly until she sneezes, and in the end she sleeps with her head on her paws. A key or a click calls her back at once.
+
+### v4.74
+
+#### New
+
+- **Another world, whenever you like.** `new world` in the command bar grows one on the record right away, also without a song; Cascade gets another one too, and Planet another shape.
+
 ### v4.73
 
 #### New

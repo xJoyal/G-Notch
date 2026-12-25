@@ -28,7 +28,7 @@ class Paws : Window
     {
         UI.Overlay(this, true); Title = "Germu's paws"; Width = W; Height = H; double k = Settings.Num("paws.size", 1, .7, 1.6); Width *= k; Height *= k; Left = Scr.L + Settings.Num("paws.x", .84, 0, .98) * Scr.W; Top = Scr.T + Settings.Num("paws.y", .80, 0, .96) * Scr.H; Left = Math.Min(Left, Scr.R - Width); Top = Math.Min(Top, Scr.B - Height);
         var hold = new Border { Width = W, Height = H, Background = Mat.S(Color.FromArgb(1, 0, 0, 0)), Cursor = Cursors.Hand }; Content = new Viewbox { Child = new Canvas { Width = W, Height = H, Children = { hold, she } } };
-        hold.MouseLeftButtonDown += (s, e) => { double x = Left, y = Top; try { DragMove(); } catch (InvalidOperationException) { } if (Math.Abs(Left - x) + Math.Abs(Top - y) > 4) Settings.Set("paws.x", Math.Max(0, (Left - Scr.L) / Scr.W).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture), "paws.y", Math.Max(0, (Top - Scr.T) / Scr.H).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)); else { last = DateTime.Now; glad = DateTime.Now.AddSeconds(2.6); Look(); } };
+        hold.MouseLeftButtonDown += (s, e) => { double x = Left, y = Top; try { DragMove(); } catch (InvalidOperationException) { } if (Math.Abs(Left - x) + Math.Abs(Top - y) > 4) Settings.Set("paws.x", Math.Max(0, (Left - Scr.L) / Scr.W).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture), "paws.y", Math.Max(0, (Top - Scr.T) / Scr.H).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)); else { last = DateTime.Now; glad = DateTime.Now.AddSeconds(2.6); she.Do("pant"); Look(); } };
         hold.MouseRightButtonUp += (s, e) => { e.Handled = true; var p = System.Windows.Forms.Control.MousePosition; var m = new PopMenu(p.X / Scr.K, p.Y / Scr.K).Header("Germu's paws"); foreach (var z in new[] { Tuple.Create("Small", "0.8"), Tuple.Create("Medium", "1"), Tuple.Create("Large", "1.35") }) { var q = z; m.Item("\uE8A3", q.Item1, () => { Settings.Set("paws.size", q.Item2); double f = double.Parse(q.Item2, System.Globalization.CultureInfo.InvariantCulture); double r = Left + Width, b = Top + Height; Width = W * f; Height = H * f; Left = r - Width; Top = b - Height; }); } m.Line().Item("\uE711", "Put them away", () => Settings.Set("pet.paws", false)).Show(); };
         life.Tick += (s, e) => Look(); letters = new Letters(this, she); LocationChanged += (s, e) => letters.Follow(); SizeChanged += (s, e) => letters.Follow();
         at = System.Windows.Forms.Control.MousePosition; eye.Tick += (s, e) => Watch();
@@ -40,7 +40,7 @@ class Paws : Window
     void Look()
     {
         bool full = Native.ForegroundIsFullscreen(); var v = full ? Visibility.Hidden : Visibility.Visible; if (Visibility != v) { Visibility = v; letters.Visibility = v; } if (full) return; var now = DateTime.Now; while (taps.Count > 0 && (now - taps.Peek()).TotalSeconds > 2) taps.Dequeue();
-        var m = now < glad ? Mood.Love : Feels(taps.Count / 2.0, (now - last).TotalSeconds); if (m == Mood.Idle && now > wink) { m = Mood.Blink; wink = now.AddSeconds(3 + now.Millisecond / 400.0); } if (m == mood && m != Mood.Idle && m != Mood.Blink) return; mood = m; she.Show(m);
+        var m = now < glad ? Mood.Love : Feels(taps.Count / 2.0, (now - last).TotalSeconds); if (m == Mood.Idle && now > wink) { m = Mood.Blink; wink = now.AddSeconds(3 + now.Millisecond / 400.0); } she.Rests((now - last).TotalSeconds, m == Mood.Sleep); if (m == mood && m != Mood.Idle && m != Mood.Blink) return; mood = m; she.Show(m);
     }
     void Tap(int vk, bool press, bool hide) { if (!IsVisible) return; if (press) { last = DateTime.Now; taps.Enqueue(last); if (mood == Mood.Sleep) Look(); } she.Key(vk, press, hide); }
     void Press(int b) { if (!IsVisible) return; if (b > 0) { last = DateTime.Now; if (mood == Mood.Sleep) Look(); } she.Click(b); }
@@ -53,8 +53,8 @@ class Paws : Window
     internal static void Pictures(string dir, Action<Window, double, string> snap)
     {
         var acts = new Action<Bongo>[] { b => { b.Key('G', true, false); b.Pose(.2); b.Key('G', false, true); b.Key('E', true, false); b.Pose(.14); b.Key('K', true, false); b.Pose(.12); }, b => { b.Click(1); b.Pose(.2); }, b => { b.Point(.9, .3, 9, 1, true); b.Pose(.25); }, b => { b.Key('S', true, true); b.Pose(.15); b.Key(0x0D, true, false); b.Pose(.2); } };
-        var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2, Background = Mat.S(Color.FromRgb(0x2A, 0x30, 0x44)) }; foreach (var act in acts) { var b = new Bongo { Says = true }; var over = new Letters.Face { Width = 276, Height = 226 }; over.Draw = c => b.Pops(c, true); b.Over = over; b.Show(Mood.Idle); act(b); g.Children.Add(new Grid { Children = { b, over }, Margin = new Thickness(8) }); }
-        snap(new Window { Content = g, WindowStyle = WindowStyle.None }, 1168, System.IO.Path.Combine(dir, "paws.png"));
+        acts = acts.Concat(Bongo.Acts.Select(a => new Action<Bongo>(b => b.Play(a, a == "yawn" ? 1.3 : a == "shake" ? .62 : a == "bark" ? .47 : a == "ball" ? 1.9 : a == "butterfly" ? 1.9 : a == "stretch" ? 1.4 : a == "tilt" ? .9 : 1.25)))).Concat(new[] { new Action<Bongo>(b => { b.Rests(60, true); b.Show(Mood.Sleep); b.Pose(1.5); }), new Action<Bongo>(b => b.Pose(.5)) }).ToArray(); var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 6, Background = Mat.S(Color.FromRgb(0x2A, 0x30, 0x44)) }; foreach (var act in acts) { var b = new Bongo { Says = true }; var over = new Letters.Face { Width = 276, Height = 226 }; over.Draw = c => b.Pops(c, true); b.Over = over; b.Show(Mood.Idle); act(b); g.Children.Add(new Grid { Children = { b, over }, Margin = new Thickness(8) }); }
+        snap(new Window { Content = g, WindowStyle = WindowStyle.None }, 1752, System.IO.Path.Combine(dir, "paws.png"));
     }
     void Go_() { if (going) return; going = true; if (!Motions.Any) { Close(); return; } var a = new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(180)); a.Completed += (s, e) => Close(); BeginAnimation(OpacityProperty, a); }
 
@@ -99,11 +99,11 @@ class Letters : Window
 class Bongo : Canvas
 {
     const double W = 276, H = 226, BX = 22, BY = 164, U = 14.9, RH = 9.2, MX = 238, MY = 187;
-    readonly Pup pup = new Pup { Width = 118, Height = 97.3, Solid = true }; readonly Letters.Face back = new Letters.Face { Width = W, Height = H }, front = new Letters.Face { Width = W, Height = H }; readonly TranslateTransform bob = new TranslateTransform(); readonly SpringRun run;
+    readonly Pup pup = new Pup { Width = 118, Height = 97.3, Solid = true }; readonly Letters.Face back = new Letters.Face { Width = W, Height = H }, front = new Letters.Face { Width = W, Height = H }; readonly TranslateTransform bob = new TranslateTransform(); readonly RotateTransform lean = new RotateTransform(0, 59, 96); readonly ScaleTransform squash = new ScaleTransform(1, 1, 59, 96); readonly SpringRun run;
     public FrameworkElement Over; public bool Says; Color line = Color.FromRgb(0xC9, 0xF0, 0xFA), glow = Color.FromRgb(0x4F, 0xC3, 0xF0);
     // one thing on a spring, in two directions
     class Arm { public double X, Y, VX, VY, TX, TY, Down, VD, TD; }
-    readonly Arm left = new Arm { X = 66, Y = 166, TX = 66, TY = 166 }, right = new Arm { X = 156, Y = 166, TX = 156, TY = 166 }, mouse = new Arm { X = MX, Y = MY, TX = MX, TY = MY }; readonly double[] lit = new double[80]; double yb, vb, tail, wag, clock, onMouse, held1, held2, wheel, idleL = 9, idleR = 9;
+    readonly Arm left = new Arm { X = 60, Y = 186, TX = 60, TY = 186 }, right = new Arm { X = 154, Y = 187, TX = 154, TY = 187 }, mouse = new Arm { X = MX, Y = MY, TX = MX, TY = MY }; readonly double[] lit = new double[80]; double yb, vb, tail, wag, clock, onMouse, held1, held2, wheel, idleL = 9, idleR = 9;
     class Pop { public int Vk, Button; public string Cap; public bool Hide; public double T, X, Y, Lean, Drift; } readonly List<Pop> pops = new List<Pop>();
     internal struct Cell { public int Vk; public double X, W; public int Row; }
     internal static readonly Cell[] Cells = Board();
@@ -121,28 +121,29 @@ class Bongo : Canvas
 
     public Bongo()
     {
-        Width = W; Height = H; IsHitTestVisible = false; SetLeft(pup, 111 - 59); SetTop(pup, 24); pup.RenderTransform = bob; Children.Add(back); Children.Add(pup); Children.Add(front); back.Draw = Behind; front.Draw = Before; run = new SpringRun(Move); Unloaded += (s, e) => run.Stop();
+        Width = W; Height = H; IsHitTestVisible = false; SetLeft(pup, 111 - 59); SetTop(pup, 17); pup.Clip = Shape("M-30,-40L150,-40 150,84 104,84C99,98 74,99 59,99 44,99 19,98 14,84L-30,84Z"); pup.RenderTransform = new TransformGroup { Children = { squash, lean, bob } }; Children.Add(back); Children.Add(pup); Children.Add(front); back.Draw = Behind; front.Draw = Before; run = new SpringRun(Move); Unloaded += (s, e) => run.Stop();
     }
-    public void Show(Mood m) { pup.Show(m, looks, Mascot.On.Black); var p = Mascot.Of(m, 0); line = p.Line; glow = p.Glow; mood = m; back.InvalidateVisual(); front.InvalidateVisual(); }
-    Mood mood; int looks; void LookTo(int way) { if (way == looks || mood != Mood.Idle) return; looks = way; pup.Show(mood, way, Mascot.On.Black); }
+    public void Show(Mood m) { mood = m; if (act.Length > 0) return; Wear(m, looks); }
+    void Wear(Mood m, int look) { if (m == worn && look == wornLook && m != Mood.Blink && m != Mood.Idle) return; worn = m; wornLook = look; pup.Show(m, look, Mascot.On.Black); var p = Mascot.Of(m, 0); line = p.Line; glow = p.Glow; back.InvalidateVisual(); front.InvalidateVisual(); } Mood worn; int wornLook;
+    Mood mood; int looks; void LookTo(int way) { if (way == looks || mood != Mood.Idle || act.Length > 0) return; looks = way; pup.Show(mood, way, Mascot.On.Black); }
     public void Rise() { yb = 40; run.Go(); }
     public void Key(int vk, bool press, bool hide)
     {
-        int i = CellOf(vk); var c = Cells[i]; var at = Place(c); bool r = c.X + c.W / 2 > 5.6; var arm = r ? right : left; if (!press) { arm.TD = 0; run.Go(); return; }
+        int i = CellOf(vk); var c = Cells[i]; var at = Place(c); bool r = c.X + c.W / 2 > 5.6; var arm = r ? right : left; if (press) Stop(); if (!press) { arm.TD = 0; run.Go(); return; }
         if (r) { onMouse = 0; idleR = 0; } else idleL = 0; arm.TX = at.X + at.Width / 2; arm.TY = at.Y + 1; arm.TD = 1; if (arm.Down > .6) arm.Down = .3; lit[i] = 1; vb += 46; LookTo(r ? 1 : -1);
         Add(new Pop { Vk = vk, Cap = CapOf(vk), Hide = hide, X = at.X + at.Width / 2, Y = at.Y - 2 });
     }
     void Add(Pop p) { p.Lean = (pops.Count % 2 == 0 ? -1 : 1) * (5 + pops.Count * 3 % 7); p.Drift = p.Lean * .9; if (pops.Count > 9) pops.RemoveAt(0); pops.Add(p); run.Go(); }
     public void Click(int b)
     {
-        if (b < 0) { held1 = held2 = 0; right.TD = 0; run.Go(); return; } if (b == 1 || b == 3) held1 = 1; if (b == 2) held2 = 1; if (b > 3) wheel = b == 4 ? 1 : -1; onMouse = 1; idleR = 0; right.TD = b > 3 ? .3 : 1; LookTo(1);
+        if (b > 0) Stop(); if (b < 0) { held1 = held2 = 0; right.TD = 0; run.Go(); return; } if (b == 1 || b == 3) held1 = 1; if (b == 2) held2 = 1; if (b > 3) wheel = b == 4 ? 1 : -1; onMouse = 1; idleR = 0; right.TD = b > 3 ? .3 : 1; LookTo(1);
         var old = pops.LastOrDefault(); if (b > 3 && old != null && old.Button == b && old.T < .5) { old.T = Math.Min(old.T, .12); run.Go(); return; }   // the wheel turns: one picture, not twenty
         Add(new Pop { Button = b, X = MX, Y = MY - 20 }); if (b > 3) right.TD = 0;
     }
     // the mouse went to (x, y) of the screen, by (dx, dy)
     public void Point(double x, double y, double dx, double dy, bool fresh)
     {
-        mouse.TX = MX + (Math.Max(0, Math.Min(1, x)) - .5) * 30; mouse.TY = MY + (Math.Max(0, Math.Min(1, y)) - .5) * 17; if (idleR > .25 || onMouse > 0) { onMouse = 1; idleR = 0; } LookTo(x > .66 ? 1 : x < .33 ? -1 : 0); if (fresh) Add(new Pop { Button = 6, X = MX, Y = MY - 20, Vk = Math.Abs(dx) > Math.Abs(dy) ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0 }); run.Go();
+        mouse.TX = MX + (Math.Max(0, Math.Min(1, x)) - .5) * 30; mouse.TY = MY + (Math.Max(0, Math.Min(1, y)) - .5) * 17; if (act.Length == 0 && !asleep && (idleR > .25 || onMouse > 0)) { onMouse = 1; idleR = 0; } LookTo(x > .66 ? 1 : x < .33 ? -1 : 0); if (fresh) Add(new Pop { Button = 6, X = MX, Y = MY - 20, Vk = Math.Abs(dx) > Math.Abs(dy) ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0 }); run.Go();
     }
     static bool Go(Arm a, double dt, double k, double c)
     {
@@ -151,36 +152,101 @@ class Bongo : Canvas
     }
     bool Move(double dt)
     {
-        dt = Math.Min(.03, dt); clock += dt; idleL += dt; idleR += dt; bool more = false; if (onMouse > 0) { right.TX = mouse.TX - 1; right.TY = mouse.TY + 3; } if (idleL > 1.6 && left.TD == 0) { left.TX = 66; left.TY = 166; } if (idleR > 1.6 && right.TD == 0 && onMouse == 0) { right.TX = 156; right.TY = 166; }
+        dt = Math.Min(.03, dt); clock += dt; idleL += dt; idleR += dt; bool more = Live_(dt); if (onMouse > 0 && act.Length == 0 && !asleep) { right.TX = mouse.TX - 1; right.TY = mouse.TY + 3; } if (act.Length == 0 && !asleep && idleL > 1.6 && left.TD == 0) { left.TX = 60; left.TY = 186; } if (act.Length == 0 && !asleep && idleR > 1.6 && right.TD == 0 && onMouse == 0) { right.TX = 154; right.TY = 187; }
         more |= Go(left, dt, 900, 42); more |= Go(right, dt, 900, 42); more |= Go(mouse, dt, 700, 40); for (int i = 0; i < lit.Length; i++) if (lit[i] > 0) { lit[i] = Math.Max(0, lit[i] - dt * 1.9); more = true; }
-        for (int n = 0; n < 4; n++) { vb += (-yb * 260 - vb * Motions.Brake(260, 17)) * dt / 4; yb += vb * dt / 4; } if (Math.Abs(yb) > .1 || Math.Abs(vb) > 1) more = true; else yb = vb = 0; bob.Y = yb;
-        if (wheel != 0) { wheel *= Math.Exp(-dt * 5); if (Math.Abs(wheel) < .05) wheel = 0; more = true; } wag += ((pops.Count > 0 ? 1 : 0) - wag) * Math.Min(1, dt * 5); tail += dt * (2 + 5 * wag); for (int i = pops.Count - 1; i >= 0; i--) { pops[i].T += dt; if (pops[i].T > 1.15) pops.RemoveAt(i); } more |= pops.Count > 0 || wag > .02 || idleL < 1.7 || idleR < 1.7;
+        for (int n = 0; n < 4; n++) { vb += (-yb * 260 - vb * Motions.Brake(260, 17)) * dt / 4; yb += vb * dt / 4; } if (Math.Abs(yb) > .1 || Math.Abs(vb) > 1) more = true; else yb = vb = 0; bob.X = head.X; bob.Y = yb + head.Y; lean.Angle = turn.X; squash.ScaleY = 1 + .03 * Math.Min(1, tongue) * Math.Sin(clock * 17) * (act == "pant" ? 1 : 0);
+        if (wheel != 0) { wheel *= Math.Exp(-dt * 5); if (Math.Abs(wheel) < .05) wheel = 0; more = true; } wag += (Math.Max(pops.Count > 0 ? .8 : 0, wagTo) - wag) * Math.Min(1, dt * 5); tail += dt * (2 + 5 * wag); for (int i = pops.Count - 1; i >= 0; i--) { pops[i].T += dt; if (pops[i].T > 1.15) pops.RemoveAt(i); } more |= pops.Count > 0 || wag > .02 || idleL < 1.7 || idleR < 1.7;
         back.InvalidateVisual(); front.InvalidateVisual(); if (Over != null) Over.InvalidateVisual(); return more;
     }
     static Brush B(Color c, double a) { return Mat.S(Color.FromArgb((byte)(255 * Math.Max(0, Math.Min(1, a))), c.R, c.G, c.B)); }
     static Pen P(Color c, double w, double a) { return new Pen(B(c, a), w) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }; }
-    static readonly Color night = Color.FromRgb(9, 13, 22);
-    void Tube(DrawingContext g, Geometry a, double thick) { g.DrawGeometry(null, P(glow, thick + 11, .10), a); g.DrawGeometry(null, P(glow, thick + 6, .22), a); g.DrawGeometry(null, P(line, thick + 2.4, 1), a); g.DrawGeometry(null, P(night, thick - 2.2, 1), a); }
+    static readonly Color night = Color.FromRgb(9, 13, 22), red = Color.FromRgb(0xFF, 0x5A, 0x4F), gold = Color.FromRgb(0xFF, 0xD3, 0x4D), pale = Color.FromRgb(0xFF, 0xF3, 0xC4), pink = Color.FromRgb(0xFF, 0x7C, 0x98);
+    // ---- what a dog does when nobody types ----
+    internal static readonly string[] Acts = { "yawn", "stretch", "shake", "pant", "scratch", "sniff", "tilt", "lick", "bark", "wave", "ball", "butterfly" }; static readonly double[] lasts = { 3.2, 3.4, 1.7, 3.4, 2.7, 3.0, 2.8, 3.0, 2.0, 2.8, 4.6, 5.0 };
+    static readonly Random dice = new Random(); readonly Arm head = new Arm(), turn = new Arm(); string act = "", before = ""; double actT, nextAct = 5, wagTo, tongue, tongueTo, chin; bool asleep; Point toy;
+    // called four times a second with how long nobody has done anything: after five seconds the first thing, then one every eight to twenty
+    public void Rests(double seconds, bool sleep) { if (sleep != asleep) { asleep = sleep; if (sleep) { act = ""; onMouse = 0; } else { Home(); } run.Go(); } if (seconds < 4) { nextAct = 5 + 4 * dice.NextDouble(); return; } if (asleep || act.Length > 0 || seconds < nextAct || !Motions.Full) return; string a = seconds > 36 ? "yawn" : Acts[dice.Next(Acts.Length)]; if (a == before && a != "yawn") a = Acts[(Array.IndexOf(Acts, a) + 5) % Acts.Length]; Do(a); nextAct = seconds + 8 + 12 * dice.NextDouble(); }
+    public void Do(string a) { if (Array.IndexOf(Acts, a) < 0 || !Motions.Full) return; if (act.Length > 0) Home(); act = before = a; actT = 0; onMouse = 0; run.Go(); }
+    void Stop() { if (act.Length == 0 && !asleep) return; act = ""; asleep = false; Home(); }
+    void Home() { head.TX = head.TY = turn.TX = 0; wagTo = tongueTo = 0; act = ""; left.TX = 60; left.TY = 186; right.TX = 154; right.TY = 187; left.TD = right.TD = 0; idleL = idleR = 0; Wear(mood, looks); run.Go(); }
+    static double Up(double t, double from, double to, double ease) { return Math.Max(0, Math.Min(1, Math.Min((t - from) / ease, (to - t) / ease))); }
+    static double Soft(double x) { x = Math.Max(0, Math.Min(1, x)); return x * x * (3 - 2 * x); }
+    void Paws_(double lx, double ly, double rx, double ry) { left.TX = lx; left.TY = ly; right.TX = rx; right.TY = ry; }
+    bool Live_(double dt)
+    {
+        if (asleep) { head.TY = 25 + 1.3 * Math.Sin(clock * 1.5); head.TX = -3; turn.TX = 5; Paws_(68, 192 + (Math.Sin(clock * .8) > .93 ? 2.5 * Math.Sin(clock * 30) : 0), 148, 193); wagTo = tongueTo = 0; }
+        else if (act.Length > 0)
+        {
+            double t = actT += dt, all = lasts[Array.IndexOf(Acts, act)], e = Soft(Up(t, 0, all, .35)); head.TX = head.TY = turn.TX = 0; tongueTo = 0; wagTo = .25; Paws_(60, 186, 154, 187); left.TD = right.TD = 0;
+            switch (act)
+            {
+                case "yawn": { double o = Soft(Up(t, .45, 2.35, .45)); head.TY = -5 * o + 3 * e; turn.TX = -9 * o; tongueTo = .75 * o; Paws_(60 - 14 * o, 186 + 12 * o, 154 + 12 * o, 187 + 12 * o); left.TD = right.TD = o > .5 ? 1 : 0; Wear(t < .4 ? Mood.Blink : t < 2.3 ? Mood.Yawn : t < 2.7 ? Mood.Blink : Mood.Idle, 0); break; }
+                case "stretch": { double o = Soft(Up(t, .2, 2.7, .55)); head.TY = 26 * o; turn.TX = 3 * Math.Sin(t * 5) * o; Paws_(60 - 24 * o, 186 + 19 * o, 154 + 26 * o, 187 + 18 * o); wagTo = 1.2 * o; Wear(t < 2.6 ? Mood.Happy : Mood.Idle, 0); break; }
+                case "shake": { double o = Soft(Up(t, .1, 1.3, .22)); turn.X = Math.Sin(t * 41) * 17 * o; turn.TX = turn.X; turn.VX = 0; head.TX = Math.Sin(t * 41 + 1) * 5 * o; wagTo = .9; Wear(t < 1.25 ? Mood.Blink : Mood.Happy, 0); break; }
+                case "pant": head.TY = 1.6 * Math.Sin(t * 17) * e; tongueTo = 1.15 * e; wagTo = 1.3; Wear(Mood.Happy, 0); break;
+                case "scratch": { double o = Soft(Up(t, .1, 2.4, .3)); turn.TX = 15 * o + 2.4 * Math.Sin(t * 34) * o; head.TX = 4 * o; head.TY = 5 * o; Paws_(60, 186, 154 + 17 * o, 187 - 126 * o + 8 * Math.Sin(t * 34) * o); wagTo = .5; Wear(t < 2.3 ? Mood.Happy : Mood.Idle, 0); break; }
+                case "sniff": { double o = Soft(Up(t, .1, 2.8, .4)); head.TY = 15 * o; head.TX = 17 * Math.Sin(t * 2.5) * o; turn.TX = 5 * Math.Sin(t * 2.5) * o; head.TY += 1.8 * Math.Sin(t * 22) * o; wagTo = .6; Wear(Mood.Idle, Math.Sin(t * 2.5) > .2 ? 1 : Math.Sin(t * 2.5) < -.2 ? -1 : 0); break; }
+                case "tilt": { double o = t < 1.35 ? 1 : -1; turn.TX = 15 * o * e; head.TX = 4 * o * e; wagTo = .35; Wear(t < 2.6 ? Mood.Tilt : Mood.Idle, t < 1.35 ? 1 : -1); break; }
+                case "lick": { double o = Soft(Up(t, .1, 2.7, .35)); Paws_(60, 186, 154 - 32 * o, 187 - 60 * o + 2.5 * Math.Sin(t * 13) * o); head.TY = 5 * o + 2.6 * Math.Sin(t * 13) * o; turn.TX = 9 * o; tongueTo = (.55 + .45 * Math.Sin(t * 13)) * o; Wear(t < 2.6 ? Mood.Happy : Mood.Idle, 0); break; }
+                case "bark": { double o = Math.Max(Math.Exp(-Math.Pow((t - .45) * 9, 2)), Math.Exp(-Math.Pow((t - 1.0) * 9, 2))); head.TY = -8 * o; head.TX = 3 * o; turn.TX = -8 * o; Paws_(60, 186 - 6 * o, 154, 187 - 6 * o); wagTo = 1; Wear(o > .3 ? Mood.Yawn : Mood.Idle, 0); break; }
+                case "wave": { double o = Soft(Up(t, .1, 2.5, .35)); Paws_(60 - 22 * o, 186 - 96 * o, 154, 187); left.TX += 8 * Math.Sin(t * 10) * o; turn.TX = -7 * o; wagTo = 1.1; Wear(t < 2.4 ? Mood.Happy : Mood.Idle, 0); break; }
+                case "ball": { double x = t < 1.1 ? 14 + 50 * t / 1.1 : t < 2.6 ? 64 + 88 * (t - 1.1) / 1.5 : t < 3.1 ? 152 : 152 - 175 * (t - 3.1) / 1.2, hop = t < 1.1 ? Math.Abs(Math.Sin(t * 7)) * 12 : t < 2.6 ? Math.Sin((t - 1.1) / 1.5 * Math.PI) * 46 : t < 3.1 ? 0 : Math.Abs(Math.Sin((t - 3.1) * 6)) * 14; toy = new Point(x, 188 - hop); int way = x < 90 ? -1 : x > 132 ? 1 : 0; double a = Math.Exp(-Math.Pow((t - 1.1) * 5, 2)), b = Math.Exp(-Math.Pow((t - 2.75) * 4, 2)); Paws_(60, 186 - 16 * Up(t, .7, 1.1, .3) + 6 * a, 154 + 4 * b, 187 - 26 * Up(t, 2.0, 2.62, .3) + 6 * b); turn.TX = way * 7; head.TX = way * 5; head.TY = 4; wagTo = 1.2; Wear(t > 3.2 ? Mood.Happy : Mood.Idle, way); break; }
+                default: { double q = Math.Min(1, t / 3.0), fx = 215 - 104 * Soft(q) + 34 * Math.Sin(t * 2.3) * (1 - q), fy = 20 + 71 * Soft(q) - 12 * Math.Abs(Math.Sin(t * 3.4)) * (1 - q); if (t > 3.9) { fx += (t - 3.9) * 90; fy -= (t - 3.9) * 120; } toy = new Point(fx, fy); int way = fx > 128 ? 1 : fx < 96 ? -1 : 0; bool sneeze = t > 3.55 && t < 4.0; head.TX = way * 5 * e; head.TY = sneeze ? 9 : -2 * e; turn.TX = sneeze ? 6 : way * 6 * e; wagTo = .5; Wear(sneeze ? Mood.Blink : t > 3.0 && t < 3.55 ? Mood.Surprised : Mood.Idle, way); break; }
+            }
+            if (t > all) Home();
+        }
+        bool more = Go(head, dt, 230, 21) | Go(turn, dt, 230, 19); tongue += (tongueTo - tongue) * Math.Min(1, dt * 14); return more || act.Length > 0 || asleep || tongue > .02;
+    }
+    void Lit(DrawingContext g, Geometry a, Brush fill, double thick) { g.DrawGeometry(null, P(glow, thick + 9, .10), a); g.DrawGeometry(null, P(glow, thick + 4, .24), a); g.DrawGeometry(fill, P(line, thick, 1), a); }
     static StreamGeometry Curve(Point a, Point b, Point c, Point d) { var s = new StreamGeometry(); using (var x = s.Open()) { x.BeginFigure(a, false, false); x.BezierTo(b, c, d, true, true); } s.Freeze(); return s; }
+    static Geometry Shape(string d) { var q = Geometry.Parse(d); q.Freeze(); return q; }
+    // broad shoulders that run down from the neck, and a tail that wags about its root
+    static readonly Geometry body = Shape("M88,92L134,92C135,106 140,113 152,119 172,129 176,152 164,176L58,176C46,152 50,129 70,119 82,113 87,106 88,92Z"), inside = Shape("M90,92L132,92C133,107 139,115 151,121 169,130 173,152 162,175L60,175C49,152 53,130 71,121 83,115 89,107 90,92Z"), brush = Shape("M156,132C172,130 184,115 182,98 191,93 202,103 200,118 196,139 178,152 158,150Z"), hairs = Shape("M190,102C192,118 184,132 170,141"), fur = Shape("M98,128L103,139 107,133 111,148 115,133 119,139 124,128"), paw = Shape("M-14.5,3C-17,-9 -8,-12.5 0,-12.5 8,-12.5 17,-9 14.5,3 13.4,9 7,10 0,10 -7,10 -13.4,9 -14.5,3Z"), toes = Shape("M-5.2,9L-5.2,1M5.2,9L5.2,1"), all = new RectangleGeometry(new Rect(-60, -60, W + 120, H + 120)), outside = new CombinedGeometry(GeometryCombineMode.Exclude, all, inside);
     void Behind(DrawingContext g)
     {
-        double y = yb * .5, w = Math.Sin(tail) * (3 + 9 * wag); Tube(g, Curve(new Point(158, 158), new Point(196, 162), new Point(178 + w, 118), new Point(204 + w, 100 - Math.Abs(w) * .4)), 9);
-        var s = new StreamGeometry(); using (var x = s.Open()) { x.BeginFigure(new Point(74, 104 + y), true, true); x.BezierTo(new Point(52, 124 + y), new Point(48, 150), new Point(56, 176), true, true); x.LineTo(new Point(166, 176), true, true); x.BezierTo(new Point(174, 150), new Point(170, 124 + y), new Point(148, 104 + y), true, true); } s.Freeze();
-        g.DrawGeometry(null, P(glow, 11, .10), s); g.DrawGeometry(null, P(glow, 6, .22), s); g.DrawGeometry(B(night, .96), P(line, 2.4, 1), s); var chest = Curve(new Point(98, 128 + y), new Point(104, 140 + y), new Point(118, 140 + y), new Point(124, 128 + y)); g.DrawGeometry(null, P(line, 1.8, .5), chest);
+        double dip = Math.Max(0, head.Y) * .22; g.PushTransform(new RotateTransform(Math.Sin(tail * 1.25) * (3 + 15 * wag) - 3 * wag, 160, 142)); Lit(g, brush, B(night, 1), 2.4); g.DrawGeometry(null, P(line, 1.6, .5), hairs); g.Pop();
+        g.PushTransform(Body_(dip)); Lit(g, body, B(night, 1), 2.4); g.Pop();
     }
-    void Paw(DrawingContext g, Arm a, bool r)
+    Transform Body_(double dip) { double breath = 1 + (asleep ? .016 : .007) * Math.Sin(clock * (asleep ? 1.5 : 2.4)); return new MatrixTransform(2 - breath, 0, 0, breath, 111 * (breath - 1), 176 * (1 - breath) + yb * .4 + dip); }
+    // a foreleg out of the shoulder. Its outline is drawn only where it leaves the body, so the two are one shape; on the chest a softer line tells where it runs
+    void Leg(DrawingContext g, Arm a, bool r)
     {
-        double lift = (1 - Math.Max(0, Math.Min(1.2, a.Down))) * 9 - 3, x = a.X, y = a.Y - lift; var from = r ? new Point(151, 128 + yb * .5) : new Point(71, 128 + yb * .5); double out_ = r ? 16 : -16; Tube(g, Curve(from, new Point(from.X + out_, from.Y + 14), new Point(x + out_ * .5, y - 22), new Point(x, y)), 12);
-        double w = 10.5 + 1.4 * Math.Max(0, a.Down), h = 8.4 - 1.2 * Math.Max(0, a.Down); var c = new Point(x, y); g.DrawEllipse(null, P(glow, 6, .22), c, w, h); g.DrawEllipse(B(night, 1), P(line, 2.4, 1), c, w, h); foreach (double t in new[] { -3.2, 3.2 }) g.DrawLine(P(line, 1.6, .85), new Point(x + t, y + h * .2), new Point(x + t, y + h * .72));
+        double lift = (1 - Math.Max(0, Math.Min(1.2, a.Down))) * 8 - 3, x = a.X, y = a.Y - lift, side = r ? 1 : -1, sx = 111 + side * 41, sy = 135 + yb * .4 + Math.Max(0, head.Y) * .22, dx = x - sx, dy = y - sy, d = Math.Max(1, Math.Sqrt(dx * dx + dy * dy)), half = Math.Min(d / 2, 31), knee = Math.Sqrt(Math.Max(0, 31 * 31 - half * half)) * .55; double px = -dy / d, py = dx / d; if (px * side < 0) { px = -px; py = -py; } double kx = (sx + x) / 2 + px * (knee + 2.5), ky = (sy + y) / 2 + py * (knee + 2.5); const int N = 12;
+        var one = new Point[N + 1]; var two = new Point[N + 1]; for (int i = 0; i <= N; i++) { double t = i / (double)N, u = 1 - t, cx = u * u * sx + 2 * u * t * kx + t * t * x, cy = u * u * sy + 2 * u * t * ky + t * t * y, tx = 2 * u * (kx - sx) + 2 * t * (x - kx), ty = 2 * u * (ky - sy) + 2 * t * (y - ky), l = Math.Max(.01, Math.Sqrt(tx * tx + ty * ty)), w = 15.5 - 5 * t + 1.4 * Math.Sin(t * Math.PI); one[i] = new Point(cx + ty / l * w, cy - tx / l * w); two[i] = new Point(cx - ty / l * w, cy + tx / l * w); }
+        Func<bool, int, StreamGeometry> make = (shut, from) => { var s = new StreamGeometry(); using (var q = s.Open()) { q.BeginFigure(one[from], shut, shut); for (int i = from + 1; i <= N; i++) q.LineTo(one[i], true, true); q.LineTo(two[N], shut, true); for (int i = N - 1; i >= from; i--) q.LineTo(two[i], true, true); if (shut) q.ArcTo(one[from], new Size(15.5, 15.5), 0, false, SweepDirection.Clockwise, true, true); } s.Freeze(); return s; };
+        var whole = make(true, 0); g.PushClip(outside); g.DrawGeometry(null, P(glow, 11.4, .10), whole); g.DrawGeometry(null, P(glow, 6.4, .24), whole); g.DrawGeometry(null, P(line, 2.4 * 2, 1), whole); g.Pop(); g.DrawGeometry(B(night, 1), null, whole); g.DrawGeometry(null, P(glow, 6, .16), make(false, 3)); g.DrawGeometry(null, P(line, 1.9, .62), make(false, 3)); g.DrawGeometry(null, P(line, 2.4, 1), make(false, 7));
+        double h = Math.Max(0, a.Down), ang = Math.Atan2(y - ky, x - kx) * 57.3 - 90; if (ang < -180) ang += 360; g.PushTransform(new MatrixTransform(1 + .10 * h, 0, 0, 1 - .12 * h, x, y)); g.PushTransform(new RotateTransform(Math.Abs(ang) < 60 ? ang * .5 : ang)); Lit(g, paw, B(night, 1), 2.4); g.DrawGeometry(null, P(line, 1.8, .9), toes); g.Pop(); g.Pop();
     }
+    // a short collar close to the neck, with a bone that swings
+    void Collar(DrawingContext g)
+    {
+        double y = 109 + yb * .8 + head.Y * .55, x = 111 + head.X * .5, w = 21.5; var c = Curve(new Point(x - w, y), new Point(x - w * .5, y + 7), new Point(x + w * .5, y + 7), new Point(x + w, y)); g.DrawGeometry(null, P(red, 11, .25), c); g.DrawGeometry(null, P(red, 6, 1), c); g.PushTransform(new RotateTransform(Math.Max(-38, Math.Min(38, vb * .12 + turn.VX * .10 + 5 * wag * Math.Sin(tail * 1.7))), x, y + 5)); g.PushTransform(new TranslateTransform(x, y + 12)); g.DrawGeometry(B(gold, 1), P(pale, 1, 1), Bone); g.Pop(); g.Pop();
+    }
+    static readonly Geometry Bone = Shape("M-4.4,-2L4.4,-2C4.4,-5.6 9.6,-5.2 8.6,-1.5 11,1 7.9,4.9 4.8,2.3L-4.8,2.3C-7.9,4.9 -11,1 -8.6,-1.5 -9.6,-5.2 -4.4,-5.6 -4.4,-2Z");
+    void Tongue(DrawingContext g) { if (tongue < .04) return; g.PushTransform(new TranslateTransform(head.X, head.Y + yb)); g.PushTransform(new RotateTransform(turn.X, 111, 113)); double l = 13 * tongue; var s = new StreamGeometry(); using (var q = s.Open()) { q.BeginFigure(new Point(106.4, 102), true, true); q.BezierTo(new Point(106, 102 + l * .8), new Point(106.5, 103 + l), new Point(111, 103 + l), true, true); q.BezierTo(new Point(115.5, 103 + l), new Point(116, 102 + l * .8), new Point(115.6, 102), true, true); } s.Freeze(); g.DrawGeometry(null, P(pink, 6, .22), s); g.DrawGeometry(B(pink, 1), P(Color.FromRgb(0xFF, 0xC2, 0xD0), 1.2, 1), s); g.DrawLine(P(Color.FromRgb(0xD8, 0x4E, 0x72), 1.2, .8), new Point(111, 103), new Point(111, 101 + l * .8)); g.Pop(); g.Pop(); }
+    // what flies about while she is at it: drops, puffs, woofs, a ball, a butterfly
+    void Air(DrawingContext g)
+    {
+        double t = actT; if (act == "shake") for (int i = 0; i < 10; i++) { double u = (t * 1.7 + i * .1) % 1, a = -Math.PI * (.08 + .84 * i / 9), d = 52 + 40 * u; double o = Up(t, .1, 1.35, .15) * (1 - u); g.DrawLine(P(line, 2.2, o), new Point(111 + Math.Cos(a) * d, 66 + Math.Sin(a) * d * .82), new Point(111 + Math.Cos(a) * (d + 7), 66 + Math.Sin(a) * (d + 7) * .82)); }
+        if (act == "sniff") for (int i = 0; i < 3; i++) { double u = (t * 1.5 + i / 3.0) % 1; double way = i % 2 == 0 ? 1 : -1; g.DrawEllipse(null, P(line, 1.6, .7 * (1 - u) * Up(t, .2, 2.6, .3)), new Point(111 + head.X + way * (11 + 15 * u), 103 + head.Y - 3 * u), 2 + 4.5 * u, 1.6 + 3 * u); }
+        if (act == "bark") foreach (double at in new[] { .45, 1.0 }) { double u = (t - at + .06) / .42; if (u > 0 && u < 1) for (int i = 0; i < 3; i++) foreach (int way in new[] { -1, 1 }) { double k = 40 + 34 * u + i * 9; g.DrawGeometry(null, P(line, 2.4, (1 - u) * (1 - i * .25)), Curve(new Point(111 + way * k, 74), new Point(111 + way * (k + 7), 84), new Point(111 + way * (k + 7), 96), new Point(111 + way * k, 106))); } }
+        if (act == "scratch") for (int i = 0; i < 3; i++) { double u = (t * 3 + i / 3.0) % 1; g.DrawLine(P(line, 1.8, .7 * (1 - u) * Up(t, .4, 2.2, .2)), new Point(176 + 10 * u, 44 + i * 9), new Point(183 + 12 * u, 40 + i * 9)); }
+        if (act == "ball") { double o = Up(t, 0, 4.4, .25); g.PushOpacity(o); g.DrawEllipse(B(red, .25), null, toy, 15, 15); g.DrawEllipse(B(red, 1), P(Color.FromRgb(0xFF, 0xC9, 0xC4), 1.6, 1), toy, 9.5, 9.5); g.PushTransform(new RotateTransform(toy.X * 6, toy.X, toy.Y)); g.DrawGeometry(null, P(Color.FromRgb(0xFF, 0xF0, 0xEE), 1.8, .9), Curve(new Point(toy.X - 8, toy.Y - 4), new Point(toy.X - 2, toy.Y), new Point(toy.X + 2, toy.Y), new Point(toy.X + 8, toy.Y - 4))); g.Pop(); g.Pop(); }
+        if (act == "butterfly") { double f = Math.Abs(Math.Sin(t * 16)) * .8 + .2, o = Up(t, 0, 4.9, .3); var c = Color.FromRgb(0xFF, 0xB8, 0x5A); g.PushOpacity(o); g.PushTransform(new TranslateTransform(toy.X, toy.Y)); g.PushTransform(new RotateTransform(12 * Math.Sin(t * 3))); foreach (int way in new[] { -1, 1 }) { g.DrawEllipse(B(c, .9), P(pale, 1.2, 1), new Point(way * 5.6 * f, -3), 5.4 * f, 5.6); g.DrawEllipse(B(pink, .9), P(pale, 1, 1), new Point(way * 4.2 * f, 4), 3.8 * f, 3.8); } g.DrawLine(P(night, 2.4, 1), new Point(0, -5), new Point(0, 6)); g.DrawLine(P(pale, 1, 1), new Point(0, -5), new Point(-3, -10)); g.DrawLine(P(pale, 1, 1), new Point(0, -5), new Point(3, -10)); g.Pop(); g.Pop(); g.Pop(); }
+        if (act == "yawn") { double u = (t - .7) / 1.6; if (u > 0 && u < 1) g.DrawEllipse(null, P(line, 1.6, .5 * (1 - u)), new Point(111 + 34 * u, 92 - 26 * u), 3 + 5 * u, 3 + 5 * u); }
+    }
+    internal bool Quiet { get { return act.Length == 0 && !asleep && Math.Abs(head.X) + Math.Abs(head.Y) + Math.Abs(turn.X) < .5; } }
+    // for a film: one thing after another
+    internal void Play(string a, double seconds) { Do(a); Pose(seconds); }
     void Before(DrawingContext g)
     {
+        g.PushTransform(Body_(Math.Max(0, head.Y) * .22)); g.DrawGeometry(null, P(line, 2, .7), fur); g.Pop();
         var board = new StreamGeometry(); using (var x = board.Open()) { x.BeginFigure(new Point(BX + 6, BY), true, true); x.LineTo(new Point(BX + 176, BY), true, true); x.LineTo(new Point(BX + 184, BY + 53), true, true); x.LineTo(new Point(BX - 2, BY + 53), true, true); } board.Freeze();
         g.DrawGeometry(null, P(glow, 12, .10), board); g.DrawGeometry(null, P(glow, 6, .2), board); g.DrawGeometry(B(night, .97), P(line, 2.2, 1), board);
         for (int i = 0; i < Cells.Length; i++) { var q = Place(Cells[i]); double l = lit[i]; if (l > 0) { q.Offset(0, 1.2 * l); g.DrawRoundedRectangle(B(glow, .4 * l), null, new Rect(q.X - 2, q.Y - 2, q.Width + 4, q.Height + 4), 3.4, 3.4); } g.DrawRoundedRectangle(B(line, .17 + .8 * l), null, q, 2, 2); }
         // the mouse on its mat, with a cord that follows
         g.DrawRoundedRectangle(B(night, .9), P(glow, 1.4, .5), new Rect(212, BY + 1, 54, 51), 9, 9); double mx = mouse.X, my = mouse.Y; g.DrawGeometry(null, P(line, 1.5, .55), Curve(new Point(mx, my - 12), new Point(mx, my - 26), new Point(224, BY - 4), new Point(208, BY + 4))); MouseAt(g, mx, my, 1, held1, held2, wheel);
-        Paw(g, left, false); Paw(g, right, true); Pops(g, false);
+        Collar(g); Tongue(g); Leg(g, left, false); Leg(g, right, true); Air(g); Pops(g, false);
     }
     void MouseAt(DrawingContext g, double x, double y, double k, double l, double r, double turn)
     {
@@ -212,7 +278,7 @@ class Bongo : Canvas
         double go = 1.6 * Math.Sin(p.T * 12); if (b == 4) arrow(12, -8 - go, 0); if (b == 5) arrow(12, -4 + go, 2); if (b == 6) { var at = new[] { new Point(0, -14 - go * .5), new Point(12.5 + go * .5, 0), new Point(0, 14 + go * .5), new Point(-12.5 - go * .5, 0) }; for (int i = 0; i < 4; i++) { g.PushOpacity(i == p.Vk ? 1 : .28); arrow(at[i].X, at[i].Y, i); g.Pop(); } }
     }
     // for a picture: this far into the caps
-    internal void Pose(double seconds) { for (double t = 0; t < seconds; t += .016) Move(.016); }
+    internal void Pose(double seconds) { for (double t = 0; t < seconds; t += .016) { Move(.016); pup.Move(.016); } }
 }
 
 // Germu at her keyboard, 158 x 132: used at the edge of the screen and in the study room
