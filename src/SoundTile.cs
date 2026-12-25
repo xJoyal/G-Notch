@@ -13,7 +13,7 @@ using System.Windows.Threading;
 class SoundTile : Grid
 {
     const double W = 100, H = 66; readonly string id; readonly Canvas scene = new Canvas { Width = W, Height = H, IsHitTestVisible = false }; readonly Border shade, rim; readonly Border hover; bool on; double level, t; DateTime last;
-    readonly DispatcherTimer clock = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) }; readonly List<Action<double>> moves = new List<Action<double>>();
+    readonly DispatcherTimer clock = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(30) }; readonly List<Action<double>> moves = new List<Action<double>>();
 
     public SoundTile(string id, string name, Action click)
     {

@@ -4,11 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.57
+
+#### Fixed
+
+- **Snow, lights, confetti, fireworks and the candle move more smoothly.** They ran at 20 to 24 pictures a second instead of 30, the quick ones at 37 instead of 60: Windows' timer rounds up to its next tick.
+
 ### v4.56
 
 #### Fixed
 
-- **A video drawn in letters runs smoothly.** One picture in four was left out.
+- **A video drawn in letters runs smoothly.** One picture in five was left out.
 
 ### v4.55
 

@@ -248,7 +248,7 @@ static class VoiceNote
 class WaveView : OsdAct
 {
     const int N = 34; const double Pitch = 4.4, V = N * Pitch, H = 44, Beat = .075; readonly ScaleTransform[] size = new ScaleTransform[N]; readonly TranslateTransform[] place = new TranslateTransform[N]; readonly double[] loud = new double[N + 1], y = new double[N], v = new double[N];
-    readonly TextBlock time = UI.Text("0:00", 13, UI.White, FontWeights.SemiBold), go; readonly System.Windows.Threading.DispatcherTimer tick = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
+    readonly TextBlock time = UI.Text("0:00", 13, UI.White, FontWeights.SemiBold), go; readonly System.Windows.Threading.DispatcherTimer tick = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(30) };
     double age, since, end = -1, dim = 1; readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch(); readonly Canvas wave = new Canvas { Width = V, Height = H, VerticalAlignment = VerticalAlignment.Center };
     public WaveView()
     {

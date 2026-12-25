@@ -88,8 +88,10 @@ class Flurry : Form
         if (fresh || strip == null) { int from = were.Count, foot = 0; draw(); for (int i = from; i < were.Count; i++) foot = Math.Max(foot, were[i][3]); were.RemoveRange(from, were.Count - from); foot_ = Math.Min(h, foot); if (strip == null || strip.Length < foot_ * w) strip = new int[foot_ * w]; Buffer.BlockCopy(page, 0, strip, 0, foot_ * w * 4); } else Buffer.BlockCopy(strip, 0, page, 0, foot_ * w * 4);
         if (foot_ > 0) were.Add(new[] { 0, 0, w, foot_ });
     }
+    double last, gap; int count; readonly System.Diagnostics.Stopwatch beat = System.Diagnostics.Stopwatch.StartNew();   // for a test: how many pictures a second, and the longest wait
     public void End()
     {
+        if (App.Tracing) { double t = beat.Elapsed.TotalMilliseconds; if (count > 0) gap = Math.Max(gap, t - last); last = t; if (++count == 100) { App.Log("flurry " + w + "x" + h + ": " + (99000 / t).ToString("0.0") + " a second, longest gap " + gap.ToString("0") + " ms"); count = 0; gap = 0; beat.Restart(); } }
         old.AddRange(were); double now = Math.Max(0, Math.Min(1, Seen));
         uint few = GdiSetBatchLimit(1000); var to = GetDC(Handle); foreach (var r in Patches(old, 160)) for (int l = r[0]; l < r[2]; l += 160) { int n = Math.Min(160, r[2] - l), t, d; if (Fresh(pinned.AddrOfPinnedObject(), bits, w, l, r[1], n, r[3], out t, out d)) BitBlt(to, l, t, n, d - t, dc, l, t, 0xCC0020); } ReleaseDC(Handle, to); GdiSetBatchLimit(few);
         if (shown != now) { if (shown < 0) { Invalidate(); Update(); } shown = now; SetLayeredWindowAttributes(Handle, 0, (byte)(255 * now), 2); }   // a new window is white until it has painted itself once: only then it comes to sight

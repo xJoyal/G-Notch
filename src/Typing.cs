@@ -53,7 +53,7 @@ class TypingPanel : DropPanel
     {
         over = true; tick.Stop(); double gone = Math.Min(secs, (DateTime.UtcNow - began).TotalSeconds); int wpm = (int)Math.Round(Speed(want, typed, gone)), was = Best(secs), sure = all == 0 ? 0 : (int)Math.Round(100.0 * good / all); if (wpm > was && sure >= 60) Settings.Set("typing.best" + secs, wpm); stage.Visibility = Visibility.Collapsed; done.Visibility = Visibility.Visible; clock.Text = "";
         while (done.Children.Count > 1) done.Children.RemoveAt(1); if (pace.Count > 4) done.Children.Add(new Line_(pace.ToList(), 520, 60)); says.Text = "words a minute, " + sure + "% right" + (wpm > was && was > 0 && sure >= 60 ? ". Your new best!" : was > 0 ? ". Your best is " + was + "." : "") + "\nEnter for another round"; int n = 0; if (!Motions.Any || wpm == 0) { big.Text = wpm.ToString(); return; }
-        var c = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) }; c.Tick += (s, e) => { n++; double k = 1 - Math.Pow(1 - Math.Min(1, n / 42.0), 3); big.Text = Math.Round(wpm * k).ToString("0"); if (n >= 42 || !over) c.Stop(); }; c.Start(); Mat.Pop(big, 0);
+        var c = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(15) }; c.Tick += (s, e) => { n++; double k = 1 - Math.Pow(1 - Math.Min(1, n / 42.0), 3); big.Text = Math.Round(wpm * k).ToString("0"); if (n >= 42 || !over) c.Stop(); }; c.Start(); Mat.Pop(big, 0);
     }
     class Line_ : FrameworkElement
     {

@@ -18,7 +18,7 @@ static class Confetti
     public static void Throw(int n)
     {
         if (!Settings.Enabled || App.Shooting || !Motions.Full || Native.ForegroundIsFullscreen()) return; Rect box; double round; bool floats; if (!Notch.Shape(out box, out round, out floats)) box = new Rect(Scr.Mid - 90, Scr.T, 180, 34); box.Offset(-Scr.L, -Scr.T); if (all != null) { if (all.Count < 400) all.AddRange(Load(box, n, r)); return; }
-        all = Load(box, n, r); Flurry f; try { f = new Flurry(Scr.Px); f.Show(); } catch (Exception e) { App.Log("confetti: " + e.Message); all = null; return; } double k = Scr.K, was = 0; var clock = System.Diagnostics.Stopwatch.StartNew(); var made = new Dictionary<int, Flurry.Sprite>(); var t = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
+        all = Load(box, n, r); Flurry f; try { f = new Flurry(Scr.Px); f.Show(); } catch (Exception e) { App.Log("confetti: " + e.Message); all = null; return; } double k = Scr.K, was = 0; var clock = System.Diagnostics.Stopwatch.StartNew(); var made = new Dictionary<int, Flurry.Sprite>(); var t = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
         t.Tick += (s, e) =>
         {
             double now = clock.Elapsed.TotalSeconds; Step(all, Math.Min(.05, now - was), Scr.H); was = now; f.Seen = 1; f.Begin();

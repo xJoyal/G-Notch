@@ -231,7 +231,7 @@ class Framed : Decorator
 // A phone effect as a moving picture: still until the cursor is on it. The ones PhoneShow plays come from a sheet of 40 pictures, open only while it moves.
 class FxPicture : FrameworkElement
 {
-    readonly string name; readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch(); readonly DispatcherTimer run = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
+    readonly string name; readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch(); readonly DispatcherTimer run = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(30) };
     static readonly Brush Desk = new LinearGradientBrush(Color.FromRgb(11, 47, 99), Color.FromRgb(47, 127, 196), 45);
     const int Across = 5, Down = 8, Rate = 10; BitmapSource sheet, still;
     internal static string Sheet(string name) { return System.IO.Path.Combine(Wallpaper.Root, "thumbs", "fx-" + name.ToLowerInvariant() + ".jpg"); }

@@ -11,7 +11,7 @@ using System.Windows.Threading;
 class Candle : Window
 {
     const double W = 230, H = 270, Foot = 226, Tall = 104; internal const double Hour = 60; static Candle here;
-    readonly string name; readonly View view; readonly DispatcherTimer beat = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) }; readonly Random r = new Random(); readonly List<double[]> smoke = new List<double[]>();
+    readonly string name; readonly View view; readonly DispatcherTimer beat = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) }; readonly Random r = new Random(); readonly List<double[]> smoke = new List<double[]>();
     double burned, t, lean, v, size = .02, vs, was = double.NaN, wind; bool lit = true, moved; DateTime last = DateTime.UtcNow, kept = DateTime.UtcNow;
     // what is left of it, 1 to 0
     internal static double Left_(double minutes) { return Math.Max(0, Math.Min(1, 1 - minutes / Hour)); }

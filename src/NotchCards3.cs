@@ -36,7 +36,7 @@ partial class Notch
 // How much you drank today: the card is the glass, and its water moves.
 class WaterCard : FrameworkElement
 {
-    double t, at, v, wild = .2, asked = -9; int have; readonly DispatcherTimer tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+    double t, at, v, wild = .2, asked = -9; int have; readonly DispatcherTimer tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
     public WaterCard() { tick.Tick += (s, e) => { if (!IsVisible) { tick.Stop(); return; } Step(.033); InvalidateVisual(); }; }
     internal static double Full(int glasses, double goal) { return Math.Max(0, Math.Min(1, glasses / Math.Max(1, goal))); }
     void Step(double dt) { t += dt; if (t - asked > 1) { asked = t; have = Today.Water; } double to = Full(have, Settings.WaterGoal); v += ((to - at) * 40 - v * 5) * dt; at += v * dt; wild += (.2 - wild) * dt * 1.4; }

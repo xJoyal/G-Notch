@@ -41,7 +41,7 @@ class Gauges : FrameworkElement
 class Crown : FrameworkElement
 {
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p); [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint f); [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
-    const double S = 250; readonly double[] bar = new double[Beat.Bands], low = Enumerable.Repeat(60.0, Beat.Bands).ToArray(), high = Enumerable.Repeat(61.0, Beat.Bands).ToArray(); double turn, thump; readonly DispatcherTimer t = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) }; bool watching; DateTime last; readonly int[] now = new int[Beat.Bands];
+    const double S = 250; readonly double[] bar = new double[Beat.Bands], low = Enumerable.Repeat(60.0, Beat.Bands).ToArray(), high = Enumerable.Repeat(61.0, Beat.Bands).ToArray(); double turn, thump; readonly DispatcherTimer t = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(30) }; bool watching; DateTime last; readonly int[] now = new int[Beat.Bands];
     public Crown() { Width = Height = S; t.Tick += (s, e) => Step(); Unloaded += (s, e) => Rest(); }
     void Rest() { t.Stop(); if (watching) { watching = false; Beat.Watch(-1); } }
     // once a second from the widget: is there music, and is this place of the desktop in sight?

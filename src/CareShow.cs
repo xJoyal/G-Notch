@@ -198,7 +198,7 @@ class GermuShow : FrameworkElement
     protected override void OnRender(DrawingContext dc) { double k = Width / 92; dc.PushTransform(new TranslateTransform(Width / 2, Height / 2)); dc.PushTransform(new ScaleTransform(k, k)); dc.DrawDrawing(root); dc.Pop(); dc.Pop(); }
 
     // ---- playing: every frame while something arrives, 30 a second for the calm part, and nothing at all afterwards ----
-    DateTime began; bool quick; readonly DispatcherTimer calm = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
+    DateTime began; bool quick; readonly DispatcherTimer calm = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(30) };
     double Length { get { return kind == "glad" ? 5 : kind == "wear" ? 4.8 : kind == "bond" ? 5.6 : Close; } }
     public void Play(double from = 0)
     {
