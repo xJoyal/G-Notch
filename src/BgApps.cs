@@ -222,7 +222,7 @@ class BgApps : DropPanel
         under.Points.Add(new Point(150, 40)); under.Points.Add(new Point(curve.Points[0].X, 40));
     }
 
-    static string Size(long b) { return b >= 1L << 30 ? (b / (double)(1L << 30)).ToString("0.0") + " GB" : (b >> 20) + " MB"; }
+    internal static string Size(long b) { return b >= 1L << 30 ? (b / (double)(1L << 30)).ToString("0.0") + " GB" : (b >> 20) + " MB"; }
 
     // the picture Windows shows for it in the tray, or its own icon
     public static ImageSource Icon(App_ a)

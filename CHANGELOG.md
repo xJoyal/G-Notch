@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.38
+
+#### Added
+
+- The background apps in Horizon's dock show how much memory an app holds, in amber, from 1 GB on. OneDrive can be restarted from its right-click menu.
+
+#### Fixed
+
+- The card about an app that swells counts the memory it really holds, as Task Manager does. It counted what the app had only reserved, and blamed OneDrive for 6 GB when it held 0.3.
+
 ### v4.37
 
 #### Changed

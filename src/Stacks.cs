@@ -113,24 +113,26 @@ abstract class DockPop : DropPanel
     bool Over(Point c) { return new[] { (Window)this }.Concat(OwnedWindows.Cast<Window>()).Any(w => w.IsVisible && new Rect(w.Left, w.Top, w.ActualWidth, w.ActualHeight).Contains(c)); }
 }
 
-// Horizon's dock: the apps running in the background, icons and names only, like Windows' own hidden icons.
+// Horizon's dock: the apps running in the background, icons and names, like Windows' own hidden icons, and the memory of those that hold 1 GB or more.
 class TrayPop : DockPop
 {
     // an app that was ended shrinks away, the others stay
     void Away_(Panel grid, FrameworkElement t) { Parts.Remove(t); UI.Animate(t, OpacityProperty, 0, 220); var d = new DoubleAnimation(t.ActualWidth, 0, TimeSpan.FromMilliseconds(Motions.Any ? 260 : 0)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } }; d.Completed += (s, e) => grid.Children.Remove(t); t.BeginAnimation(WidthProperty, d); }
     internal void Try() { Parts[0].RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Right) { RoutedEvent = MouseRightButtonUpEvent }); }   // a right-click, for a test
     const double W = 74; static double Size { get { return Math.Max(18, Math.Min(26, Settings.DockIcon * .8)); } }   // a little under the dock's own icons
+    internal static string Heavy(BgApps.App_ a) { long b = a.Procs.Sum(p => p.Mem); return b >= 1L << 30 ? BgApps.Size(b) : null; }
     public TrayPop(List<BgApps.App_> apps, double cx, double bottom) : base(Math.Max(3, Math.Min(5, (int)Math.Ceiling(Math.Sqrt(apps.Count * 1.4)))) * W + 50, cx, bottom)
     {
         var grid = new WrapPanel(); Body.Children.Add(apps.Count == 0 ? (UIElement)UI.Text("Nothing runs in the background.", 12.5, UI.Grey, FontWeights.Normal) : grid);
         foreach (var a in apps.GroupBy(a => a.Name).Select(g => g.First()).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
         {
-            var app = a; var t = Tile(new Image { Source = BgApps.Icon(a), Width = Size, Height = Size }, a.Name, null, W); t.ToolTip = "Open " + a.Name; Parts.Add(t); grid.Children.Add(t);
+            var app = a; var t = Tile(new Image { Source = BgApps.Icon(a), Width = Size, Height = Size }, a.Name, Heavy(a), W); if (Heavy(a) != null) ((TextBlock)t.Children[2]).Foreground = UI.B(0xFFFF9F0A); t.ToolTip = "Open " + a.Name; Parts.Add(t); grid.Children.Add(t);
             t.MouseLeftButtonUp += (s, e) => { e.Handled = true; Close(); BgApps.Open(app); };
             t.MouseRightButtonUp += (s, e) =>
             {
                 e.Handled = true; var m = MenuHere().Header(app.Name).Item("\uE8A7", "Open", () => { Close(); BgApps.Open(app); });
                 if (File.Exists(app.Path)) m.Item("\uE838", "Open file location", () => WinTools.ShowInFolder(app.Path));
+                string plain = Path.GetFileNameWithoutExtension(app.Exe).ToLowerInvariant(); if (BusyApp.Again(plain)) m.Item("\uE72C", "Restart", () => BusyApp.Restart(plain, app.Name));
                 m.Line().Item("\uE711", "End", () => MenuHere().Header("Unsaved work in it is lost").Item("\uE711", "End " + app.Name, () => { UI.Animate(t, OpacityProperty, .3, 160); t.IsHitTestVisible = false; BgApps.End(app.Exe, () => { if (!IsLoaded) return; if (!BgApps.Read().Any(x => x.Exe == app.Exe)) Away_(grid, t); else { UI.Animate(t, OpacityProperty, 1, 200); t.IsHitTestVisible = true; } }); }).Show()).Show();
             };
         }

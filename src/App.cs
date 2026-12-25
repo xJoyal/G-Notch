@@ -16,7 +16,7 @@ static class App
 {
     static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v4.37";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v4.38";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -383,6 +383,7 @@ static class App
                 ConfigWindow.Pictures(dir, (w, d, f) => Snap(w, d, f)); if (File.Exists(Path.Combine(dir, "only-settings"))) { app.Shutdown(); return; }
                 Snap(new ControlCenter(), 376, Path.Combine(dir, "control-center.png")); Snap(ControlCenter.InEditMode(), 376, Path.Combine(dir, "control-center-edit.png"));
                 Snap(new Widgets(), 760, Path.Combine(dir, "widgets.png"));
+                if (File.Exists(Path.Combine(dir, "only-tray"))) { Snap(new TrayPop(BgApps.Read(), 300, 300), 400, Path.Combine(dir, "tray.png")); app.Shutdown(); return; }
                 Snap(new Notch(), 540, Path.Combine(dir, "notch.png")); Notch.Pictures(dir, (w, d, f) => Snap(w, d, f));
                 Snap(new TodayPanel(), 420, Path.Combine(dir, "today.png"));
                 Snap(new FocusPanel(), 360, Path.Combine(dir, "focus.png"));
