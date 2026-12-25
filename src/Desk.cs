@@ -63,7 +63,7 @@ static class Desk
 
     // Something changed: the page looks right away instead of at its next look.
     public static void PhotoChanged() { photo = true; Page("checkWallpaper()"); }
-    public static void Page(string js) { if (post != null) post.BeginInvoke(new Action(async () => { try { if (view != null) await view.CoreWebView2.ExecuteScriptAsync(js); } catch (Exception e) { App.Log("desk: " + e.Message); } })); }
+    public static void Page(string js) { if (post != null) post.BeginInvoke(new Action(async () => { try { if (view == null) return; string said = await view.CoreWebView2.ExecuteScriptAsync(js); if (App.Tracing && said != "null") App.Log("page: " + said); } catch (Exception e) { App.Log("desk: " + e.Message); } })); }
 
     // For things that change many times a second (a drag, a colour under the cursor): only the newest of each kind is sent,
     // and never while the page is still busy with the one before, so the desktop can't fall behind.

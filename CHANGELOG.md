@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.54
+
+#### Fixed
+
+- **The living scenes move as smoothly as they were meant to.** Their timer missed every second picture, so they ran at 15 a second. Now it is up to 30, and fewer when the graphics chip needs long or G-Notch saves power.
+
 ### v4.53
 
 #### Fixed
