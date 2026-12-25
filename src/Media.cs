@@ -27,7 +27,7 @@ static class Media
 
     public static async Task Start(Dispatcher dispatcher)
     {
-        ui = dispatcher;
+        ui = dispatcher; calm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; calm.Tick += (s, e) => { calm.Stop(); if (session != null) Hear(session, true, true); Refresh(); };
         try
         {
             mgr = await WinRt.Run(GlobalSystemMediaTransportControlsSessionManager.RequestAsync());
@@ -39,8 +39,23 @@ static class Media
 
     // Windows' media objects are only touched from the UI thread, one read at a time. A song change raises several events
     // at once; each used to start its own read on its own thread, and listeners of earlier players were never removed.
-    // On 2026-12-21 Germu crashed inside Windows.Media.MediaControl.dll while such an object was being cleaned up.
+    // Asking for the position while Windows is replacing it breaks its memory and ends G-Notch some time later (seen on 2026-12-21 and 26; a test that
+    // asks all the time dies within seconds). So position and playing are read where Windows announces them, on its own thread, when they can't
+    // change, and otherwise only after a quarter of a second without any news.
     static bool reading, again, newSong; static int turn;
+    class Told { public TimeSpan Pos, Dur; public DateTimeOffset Stamp = DateTimeOffset.Now; public DateTime At; public bool? Playing; }
+    static Told told = new Told(); static DateTime songAt; static DispatcherTimer calm;
+    static void Hear(Session s, bool time, bool play)
+    {
+        var to = told;
+        try
+        {
+            if (play) { bool on = s.GetPlaybackInfo().PlaybackStatus == Status.Playing; lock (to) to.Playing = on; }
+            if (time) { var t = s.GetTimelineProperties(); lock (to) { to.Pos = t.Position; to.Dur = t.EndTime - t.StartTime; to.Stamp = t.LastUpdatedTime; to.At = DateTime.UtcNow; } }
+        }
+        catch (Exception) { }   // that player has closed
+    }
+    static void News() { calm.Stop(); calm.Start(); }
 
     public static string Follow { get { return Settings.Get("media.follow", ""); } }
     public static void Choose(string app) { Settings.Set("media.follow", app); Look(); }
@@ -72,11 +87,11 @@ static class Media
             catch (Exception) { }   // that player has closed
         session = s;
         if (s != null) { s.MediaPropertiesChanged += OnSong; s.PlaybackInfoChanged += OnPlayback; s.TimelinePropertiesChanged += OnTimeline; }
-        newSong = true; Refresh();
+        newSong = true; told = new Told(); if (s == null) Refresh(); else News();
     }
-    static void OnSong(Session s, MediaPropertiesChangedEventArgs e) { ui.BeginInvoke(new Action(() => { newSong = true; Refresh(); })); }
-    static void OnPlayback(Session s, PlaybackInfoChangedEventArgs e) { ui.BeginInvoke(new Action(Refresh)); }
-    static void OnTimeline(Session s, TimelinePropertiesChangedEventArgs e) { ui.BeginInvoke(new Action(Refresh)); }
+    static void OnSong(Session s, MediaPropertiesChangedEventArgs e) { ui.BeginInvoke(new Action(() => { newSong = true; News(); Refresh(); })); }
+    static void OnPlayback(Session s, PlaybackInfoChangedEventArgs e) { Hear(s, false, true); ui.BeginInvoke(new Action(() => { News(); Refresh(); })); }
+    static void OnTimeline(Session s, TimelinePropertiesChangedEventArgs e) { Hear(s, true, false); ui.BeginInvoke(new Action(() => { News(); Refresh(); })); }
 
     static async void Refresh()
     {
@@ -109,9 +124,7 @@ static class Media
                     title = p.Title ?? ""; artist = p.Artist ?? ""; app = s.SourceAppUserModelId ?? "";
                     art = Clean(await WinRt.ReadAll(p.Thumbnail), app);
                 }
-                playing = s.GetPlaybackInfo().PlaybackStatus == Status.Playing;
-                var t = s.GetTimelineProperties();
-                pos = t.Position; dur = t.EndTime - t.StartTime; stamp = t.LastUpdatedTime;
+                var t = told; if (title != Title || artist != Artist) songAt = DateTime.UtcNow; lock (t) { playing = t.Playing ?? Playing; if (t.At > songAt.AddSeconds(-1.5)) { pos = t.Pos; dur = t.Dur; stamp = t.Stamp; } }   // what was told long before this song belongs to the last one
             }
             catch (Exception) { newSong = true; }   // session closed mid-read: treat as nothing playing, and read everything next time
         }

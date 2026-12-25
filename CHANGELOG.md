@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v4.95
+
+#### Fixed
+
+- **G-Notch no longer ends by itself while music plays.** About twice a week it closed and came back after some seconds: Windows hands out a broken song position when it is asked at the very moment it changes. G-Notch now takes the position from Windows' own announcement, and otherwise waits until all is quiet.
+
 ### v4.94
 
 #### New
