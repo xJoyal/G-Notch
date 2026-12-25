@@ -215,7 +215,7 @@ static class Soak
     static void Drive(int seconds)
     {
         Say("seed " + seed_); using (var b = new System.Drawing.Bitmap(300, 300)) using (var m = new MemoryStream()) { using (var g = System.Drawing.Graphics.FromImage(b)) g.Clear(System.Drawing.Color.Teal); b.Save(m, System.Drawing.Imaging.ImageFormat.Png); cover = m.ToArray(); }
-        Settings.Set("weather.city", "Nowhere"); Glide.Start(); Scr.Start(); var pill = new global::Notch(); typeof(App).GetField("notch", Any).SetValue(null, pill); pill.Show();
+        Settings.Set("weather.city", "Nowhere"); Freezes.Start(); Glide.Start(); Scr.Start(); var pill = new global::Notch(); typeof(App).GetField("notch", Any).SetValue(null, pill); pill.Show();
         // not started: what listens to the real PC (music, notifications, sound, keys, downloads, phone) or needs WebView2 (Desk, Scene, the big effects)
         foreach (var b in typeof(UI).GetFields(Any).Where(f => !((Freezable)(f.GetValue(null) as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Red)).IsFrozen)) { var f = (Freezable)b.GetValue(null); string n = b.Name; f.Changed += (s, e) => { if (f.IsFrozen) Note("frozen for ever: UI." + n, new StackTrace(true).ToString()); }; }   // shared, and recoloured later: whoever freezes one breaks every settings change after it
         foreach (var a in new Action[] { Private.Start, () => App.SetDock(true), Park.Start, Tiler.Start, DeskWidgets.Start, ScreenTime.Start, Recap.Start, Shield.Start, Corners.Start, PadControl.Start, Shake.Start, Desktops.Start }) Step("start " + a.Method.Name, a, 0);

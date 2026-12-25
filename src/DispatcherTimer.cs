@@ -21,5 +21,5 @@ sealed class DispatcherTimer
 static class Calls
 {
     // tells everyone who listens, also when one of them fails: with a plain call the others behind it in the line would hear nothing
-    public static void Each(this Action all) { if (all == null) return; foreach (Action one in all.GetInvocationList()) try { one(); } catch (Exception x) { DispatcherTimer.Tell(x); } }
+    public static void Each(this Action all) { if (all == null) return; foreach (Action one in all.GetInvocationList()) { long t = System.Diagnostics.Stopwatch.GetTimestamp(); try { one(); } catch (Exception x) { DispatcherTimer.Tell(x); } Freezes.Took(one, t); } }
 }

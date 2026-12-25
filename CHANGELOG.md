@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v4.94
+
+#### New
+
+- **Freezes leave a note.** When something keeps G-Notch from answering for more than half a second, the log says how long and which part it was. The scenes of the Record room are in **Discover** now, and what rides in the groove is there from the start.
+
 ### v4.93
 
 #### Better
