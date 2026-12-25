@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.47
+
+#### Added
+
+- **Settings > General** has "Why is it slow?", for those who don't know the search bar's words.
+
 ### v4.46
 
 #### Added

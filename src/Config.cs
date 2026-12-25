@@ -249,6 +249,7 @@ class ConfigWindow : Window
         // "Latest", plain, when there is nothing newer; "Check" in your colour when there is
         Action state = () => { bool more = !string.IsNullOrEmpty(Update.Newer), latest = Update.Newer == ""; up.Child = Set.Button(latest ? "Latest" : "Check", UpdateWindow.Open, more); ((Border)up.Child).Margin = new Thickness(0); upSays.Text = more ? Update.Newer + " is here. You have " + App.Version + "." : latest ? "You have the newest version, " + App.Version + "." : App.Name + " " + App.Version + ". See what changed, and get the newest version."; };
         state(); if (Skin.Force == null) Update.Know().ContinueWith(x => state(), System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+        Set.Row(c, "Why is it slow?", "Looks for three seconds and names what holds your PC back.", Set.Button("Look", () => App.Open(new SlowPanel())));
         Set.Row(c, "Discover", "Everything " + App.Name + " can do, to look through and to try.", Set.Button("Open", () => App.Open(new DiscoverPanel())));
         Set.Row(c, "All changes", "Every version, by date.", Set.Button("Open", () => Open(Path.Combine(Wallpaper.Root, "CHANGELOG.md"))));
         Set.Row(c, "Your data", "Tasks, notes, reminders and settings, on this PC only.", Set.Button("Open folder", () => Open(Settings.DataDir)));
