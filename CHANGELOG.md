@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.30
+
+#### Fixed
+
+- The card about a busy or swollen app no longer comes again after every restart of G-Notch; it remembers what it told you in the last three hours.
+
 ### v4.29
 
 #### Added

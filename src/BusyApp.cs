@@ -16,13 +16,15 @@ static class BusyApp
     static readonly DispatcherTimer look = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) }, back = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; static Dictionary<int, TimeSpan> before = new Dictionary<int, TimeSpan>(); static DateTime at; static bool busy; static readonly Ear ear = new Ear(Environment.ProcessorCount);
     static readonly Dictionary<int, ProcessPriorityClass> calm = new Dictionary<int, ProcessPriorityClass>(); static string calmed = "";
     static bool On { get { return Settings.Enabled && Settings.Bool("busy.on", true); } }
-    public static void Start() { look.Tick += (s, e) => Look(); look.Start(); back.Tick += (s, e) => { if (Front() == calmed) Release(); }; Application.Current.Exit += (s, e) => Release(); }
+    public static void Start() { ear.Told = Settings.Get("busy.told", ""); look.Tick += (s, e) => Look(); look.Start(); back.Tick += (s, e) => { if (Front() == calmed) Release(); }; Application.Current.Exit += (s, e) => Release(); }
 
     // hears every half minute how many processor cores each app kept busy, and how full memory is
     internal class Ear
     {
         readonly double most; readonly Dictionary<string, int> runs = new Dictionary<string, int>(), slow = new Dictionary<string, int>(); const int Long = 20; /* slow: a whole core, for ten minutes without a break */ readonly Dictionary<string, DateTime> told = new Dictionary<string, DateTime>(); int full; public Ear(int cores) { most = Math.Max(1.5, cores * .15); }
         bool Fresh(string key, DateTime now) { DateTime t; if (told.TryGetValue(key, out t) && now - t < TimeSpan.FromHours(3)) return false; told[key] = now; return true; }
+        // what was told lately, as text: so a restart does not tell it again
+        public string Told { get { return string.Join(";", told.OrderByDescending(t => t.Value).Take(12).Select(t => t.Key + "=" + t.Value.Ticks)); } set { foreach (var s in (value ?? "").Split(';')) { int at = s.LastIndexOf('='); long n; if (at > 0 && long.TryParse(s.Substring(at + 1), out n) && n > 0 && n < DateTime.MaxValue.Ticks) told[s.Substring(0, at)] = new DateTime(n, DateTimeKind.Utc); } } }
         // the app that was over the limit four times in a row, or null
         public string Hear(Dictionary<string, double> cores, string front, string plays, DateTime now)
         {
@@ -53,7 +55,7 @@ static class BusyApp
             var now = new Dictionary<int, TimeSpan>(); var use = new Dictionary<string, double>(); var gb = new Dictionary<string, double>(); var t = DateTime.UtcNow; double passed = (t - since).TotalSeconds; int me; using (var self = Process.GetCurrentProcess()) me = self.SessionId;
             foreach (var p in Process.GetProcesses()) using (p) try { if (p.SessionId != me) continue; { double had; string nm = p.ProcessName.ToLowerInvariant(); gb.TryGetValue(nm, out had); gb[nm] = had + p.PrivateMemorySize64 / 1073741824.0; } var c = p.TotalProcessorTime; now[p.Id] = c; TimeSpan w; if (!was.TryGetValue(p.Id, out w) || c < w || passed < 5 || passed > 90) continue; string n = p.ProcessName.ToLowerInvariant(); double v; use.TryGetValue(n, out v); use[n] = v + (c - w).TotalSeconds / passed; } catch (Exception) { }   // ended, or not ours to ask
             var m = new Microsoft.VisualBasic.Devices.ComputerInfo(); double part = 1 - (double)m.AvailablePhysicalMemory / m.TotalPhysicalMemory; before = now; at = t; string hot = ear.Hear(use, front, plays, t); if (hot != null) return Tuple.Create(hot, Name(hot), use[hot] / Environment.ProcessorCount, false); string fat = ear.Heavy(gb, m.TotalPhysicalMemory / 1073741824.0, front, plays, t); if (fat != null) return Tuple.Create(fat, Name(fat), -gb[fat], false); if (!ear.Full(part, t)) return null; var big = Biggest(me); return Tuple.Create(big.Item1, big.Item2, part, true);
-        }).ContinueWith(r => App.UI.BeginInvoke(new Action(() => { busy = false; if (r.Exception != null) { App.Log("busy app: " + r.Exception.GetBaseException().Message); return; } if (r.Result != null && r.Result.Item3 < 0) TellHeavy(r.Result.Item1, r.Result.Item2, -r.Result.Item3); else if (r.Result != null) Tell(r.Result.Item1, r.Result.Item2, r.Result.Item3, r.Result.Item4); })));
+        }).ContinueWith(r => App.UI.BeginInvoke(new Action(() => { busy = false; if (r.Exception != null) { App.Log("busy app: " + r.Exception.GetBaseException().Message); return; } if (r.Result != null) Settings.Set("busy.told", ear.Told); if (r.Result != null && r.Result.Item3 < 0) TellHeavy(r.Result.Item1, r.Result.Item2, -r.Result.Item3); else if (r.Result != null) Tell(r.Result.Item1, r.Result.Item2, r.Result.Item3, r.Result.Item4); })));
     }
     // a name people know: "Google Chrome" rather than chrome
     static string Name(string exe) { foreach (var p in Process.GetProcessesByName(exe)) using (p) try { string d = p.MainModule.FileVersionInfo.FileDescription; if (!string.IsNullOrWhiteSpace(d) && d.Length < 34) return d.Trim(); } catch (Exception) { } return char.ToUpper(exe[0]) + exe.Substring(1); }
