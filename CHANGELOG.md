@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-24
 
+### v4.44
+
+#### Fixed
+
+- The self-test passes on a PC without Wi-Fi or Chrome.
+
 ### v4.43
 
 #### Added
