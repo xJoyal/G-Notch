@@ -47,7 +47,7 @@ static class Sources
     public static PopMenu Menu()
     {
         double k = Scr.K; var p = WF.Control.MousePosition;
-        return Fill(LyricsTape.Fill(SleepTimer.Fill(SongCard.Fill(new PopMenu(p.X / k, p.Y / k + 8) { Down = true }.Header(Media.App.Length > 0 ? "Playing from " + Name(Media.App) : "Nothing playing")))));
+        return Fill(LyricsTape.Fill(SleepTimer.Fill(SongLoop.Fill(SongCard.Fill(new PopMenu(p.X / k, p.Y / k + 8) { Down = true }.Header(Media.App.Length > 0 ? "Playing from " + Name(Media.App) : "Nothing playing"))))));
     }
 
     // the settings row

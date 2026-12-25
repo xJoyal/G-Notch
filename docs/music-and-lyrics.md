@@ -122,6 +122,7 @@ Kinetic, Fisheye, Code, Messages, Constellation, Clock line, Highlighter, Poster
 
 - **Player** in the settings chooses the app the notch follows. Right-click the player in the open notch to switch or to hide one, and to stop the music after a time.
 - **Your own music server:** type the address of your Navidrome or Jellyfin, and the open notch gets a button for it while nothing plays.
+- **Repeat a part:** `loop 1:20 to 1:45` or `loop last 15 s` in the command bar plays that piece of the song or video again and again, `loop off` ends it. It is in the right-click menu of the player too. `jump to 2:30` goes there.
 - **Your month in music:** type `my music` in the command bar for hours, top songs and artists. Counted on your PC only. In a browser, advertisements and posts are left out; with **Look up the genre** on, so are all videos that are no songs.
 
 <img src="images/music-month.png" alt="Your month in music, and the menu to shift or choose lyrics" width="600">

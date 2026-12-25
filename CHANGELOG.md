@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v4.97
+
+#### New
+
+- **Repeat a part.** `loop 1:20 to 1:45` or `loop last 15 s` plays that piece of a song or video again and again until `loop off`: for the bars you practise and the sentence you didn't get. Also in the right-click menu of the player. `jump to 2:30` goes there.
+
 ### v4.96
 
 #### New
