@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.18
+
+#### Fixed
+
+- **Bookmarks without a mouse.** Tab reaches every bookmark, Enter jumps there, and Narrator reads its time and your words.
+
 ### v5.17
 
 #### Fixed
