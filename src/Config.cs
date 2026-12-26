@@ -262,10 +262,10 @@ class ConfigWindow : Window
         Set.Row(c, "Discover", "Everything " + App.Name + " can do, to look through and to try.", Set.Button("Open", () => App.Open(new DiscoverPanel())));
         Set.Row(c, "All changes", "Every version, by date.", Set.Button("Open", () => Open(Path.Combine(Wallpaper.Root, "CHANGELOG.md"))));
         Set.Row(c, "Your data", "Tasks, notes, reminders and settings, on this PC only.", Set.Button("Open folder", () => Open(Settings.DataDir)));
-        Set.Row(c, "Copy of your data", "One file to keep, or to take to another PC. Voice notes are not in it.", Set.Side(Set.Button("Save a copy", () => Keep_()), Set.Button("Bring back", () => Pick("Choose a copy made by G-Notch", "G-Notch copy (*.zip)|*.zip", f =>
+        Set.Row(c, "Copy of your data", "One file to keep, or to take to another PC. Voice notes are not in it. G-Notch also makes one every day by itself and keeps the last seven, in data\\copies.", Set.Side(Set.Button("Save a copy", () => Keep_()), Set.Button("Bring back", () => Pick("Choose a copy made by G-Notch", "G-Notch copy (*.zip)|*.zip", f =>
         {
             string no = Backup.Wrong(f); if (no != null) { MessageBox.Show(this, no, App.Name); return; } if (MessageBox.Show(this, "Your settings, notes and lists go back to how they are in this copy, and G-Notch starts again. What you have now is kept in data-before.zip in the app folder.", "Bring this copy back?", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel) == MessageBoxResult.OK) Backup.Restart(f);
-        }))));
+        }, Backup.Newest(Backup.Copies).Count > 0 ? Backup.Copies : null))));
         p.Children.Add(Set.Head("Danger zone")); c = Set.Card(p);
         Set.Row(c, "Terminate", "Deletes " + App.FullName + " and everything in it from this PC: the app, your settings, tasks, notes, wallpapers and the start-up entry. Windows gets back its own taskbar, wallpaper and colours. You are asked once more first.", Set.DangerButton("Terminate", () =>
         {

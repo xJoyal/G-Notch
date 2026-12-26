@@ -12,6 +12,7 @@
 | The phone page says Disconnected | It was disconnected on the PC. Scan the code again |
 | The update doesn't install | G-Notch must sit in a folder you may write to, not in Program Files. The end of `germu.log` says why |
 | The screen was black, or an app closed by itself | Type `what happened` in the command bar: G-Notch reads Windows' own diary and says what it was and when |
+| Settings, notes or lists are gone | G-Notch copies them once a day and keeps the last seven. **Settings > General > Copy of your data > Bring back** opens them. Damaged settings come back by themselves |
 | No lyrics, or wrong ones | Not every song has synced lyrics on lrclib.net. Right-click the player in the open notch and try **Other lyrics** |
 | Lyrics too early or late | Ctrl + scroll over the line in the notch, up for later |
 | The desktop is a plain photo | The page takes about a second to come back. Check that WebView2 is installed |

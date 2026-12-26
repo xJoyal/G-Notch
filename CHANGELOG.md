@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.15
+
+#### New
+
+- **A copy of your data every day.** Settings, notes, tasks, bills and everything else are packed into one small file a day, on your PC, and the last seven stay. **Bring back** in the settings opens them, and settings that were damaged come back by themselves.
+
 ### v5.14
 
 #### Fixed

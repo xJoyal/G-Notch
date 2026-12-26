@@ -71,8 +71,22 @@ class PinnedShot : Window
 // Your settings, notes, tasks and lists in one zip, and back again. Recorded voice notes and web caches are left out.
 static class Backup
 {
-    static readonly string[] Not = { "webview", "webview-effects", "webview-scene", "voice", "startup.profile", "phone-in" };
+    static readonly string[] Not = { "webview", "webview-effects", "webview-scene", "voice", "startup.profile", "phone-in", "copies" };
     internal static bool Goes(string rel) { return !Not.Contains(rel.Split('\\', '/')[0], StringComparer.OrdinalIgnoreCase); }
+    // every day one copy of all that, the last seven stay
+    public static string Copies { get { return Path.Combine(Settings.DataDir, "copies"); } }
+    public static void Start() { if (App.Shooting) return; var t = new DispatcherTimer { Interval = TimeSpan.FromMinutes(3) }; t.Tick += (s, e) => { t.Interval = TimeSpan.FromHours(2); System.Threading.Tasks.Task.Run(() => Daily(Copies, DateTime.Today)); }; t.Start(); }
+    internal static void Daily(string dir, DateTime day)
+    {
+        try { string to = Path.Combine(dir, day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + ".zip"); if (File.Exists(to) || !File.Exists(Path.Combine(Settings.DataDir, "settings.txt"))) return; Directory.CreateDirectory(dir); Save(to); foreach (var old in Newest(dir).Skip(7)) File.Delete(old); }
+        catch (Exception e) { App.Log("copy of the data: " + e.Message); }
+    }
+    internal static List<string> Newest(string dir) { return !Directory.Exists(dir) ? new List<string>() : Directory.GetFiles(dir, "????-??-??.zip").OrderByDescending(f => Path.GetFileName(f), StringComparer.Ordinal).ToList(); }
+    // the settings out of the newest copy that has good ones, or null
+    internal static string[] Rescue(string dir)
+    {
+        foreach (var zip in Newest(dir)) try { using (var z = System.IO.Compression.ZipFile.OpenRead(zip)) { var e = z.GetEntry("settings.txt"); if (e == null) continue; using (var r = new StreamReader(e.Open())) { var l = r.ReadToEnd().Split('\n').Select(x => x.TrimEnd('\r')).Where(x => x.Length > 0).ToArray(); if (!Settings.Broken(l)) return l; } } } catch (Exception e) { App.Log("copy of the data: " + e.Message); } return null;
+    }
     public static void Save(string to) { string tmp = to + ".part"; File.Delete(tmp); try { using (var z = System.IO.Compression.ZipFile.Open(tmp, System.IO.Compression.ZipArchiveMode.Create)) foreach (var f in Directory.GetFiles(Settings.DataDir, "*", SearchOption.AllDirectories)) { string rel = f.Substring(Settings.DataDir.Length + 1); if (!Goes(rel) || rel.EndsWith(".new")) continue; using (var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var o = z.CreateEntry(rel.Replace('\\', '/')).Open()) s.CopyTo(o); } File.Delete(to); File.Move(tmp, to); } catch (Exception) { File.Delete(tmp); throw; } }
     // why a file can't be used, or null
     internal static string Wrong(string zip) { try { using (var z = System.IO.Compression.ZipFile.OpenRead(zip)) { if (z.GetEntry("settings.txt") == null) return "This is no copy made by G-Notch."; if (z.Entries.Any(e => e.FullName.Contains("..") || e.FullName.Contains(":") || e.FullName.StartsWith("/") || e.FullName.StartsWith("\\"))) return "This file is not safe to use."; if (z.Entries.Sum(e => e.Length) > 200000000) return "This file is too big."; return null; } } catch (Exception) { return "This file can't be read."; } }

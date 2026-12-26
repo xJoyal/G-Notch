@@ -15,13 +15,16 @@ static class Settings
     static readonly HashSet<string> unread = new HashSet<string>();   // files that are there but could not be read: Write leaves them alone
     static Settings()
     {
-        Directory.CreateDirectory(DataDir);
-            foreach (var line in Lines(File_))
-            {
-                int i = line.IndexOf('=');
-                if (i > 0) values[line.Substring(0, i).Trim()] = line.Substring(i + 1).Trim();
-            }
+        Directory.CreateDirectory(DataDir); var l = Lines(File_);
+        if (File.Exists(File_) && Broken(l)) { var good = Backup.Rescue(Backup.Copies); if (good != null) { App.Log("the settings were damaged: taken from the last copy"); try { File.Copy(File_, File_ + ".damaged", true); Write(File_, good); } catch (Exception e) { App.Log("settings: " + e.Message); } l = good; } }
+        foreach (var line in l)
+        {
+            int i = line.IndexOf('=');
+            if (i > 0) values[line.Substring(0, i).Trim()] = line.Substring(i + 1).Trim();
+        }
     }
+    // empty, zeros or rubbish: not one line "name=value"
+    internal static bool Broken(string[] l) { return !l.Any(x => System.Text.RegularExpressions.Regex.IsMatch(x, @"^[a-z][a-z0-9.\-_]*=")); }
 
     public static KeyValuePair<string, string>[] All { get { return values.ToArray(); } }
     public static string Get(string key, string def) { string v; return values.TryGetValue(key, out v) ? v : def; }
