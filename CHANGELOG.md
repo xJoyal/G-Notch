@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.32
+
+#### Fixed
+
+- **Minimized settings really cost nothing now.** The fix in 5.30 did not work: the window still held over 100 MB of graphics memory. Measured now with the real window: from 131 MB to 0, and page, place and typed text are still there when you open it again.
+
 ### v5.31
 
 #### New
