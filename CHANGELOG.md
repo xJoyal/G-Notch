@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.19
+
+#### Fixed
+
+- **Numbers of every keyboard.** The command bar understands the digits of Arabic, Hindi and other keyboards, in timers, sums, alarms and everywhere else. Before, such a command did nothing.
+
 ### v5.18
 
 #### Fixed
