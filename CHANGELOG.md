@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.33
+
+#### Faster
+
+- **The firefly forest needs a third less of the graphics chip**, with exactly the same picture: what a nearer tree covers is no longer painted first.
+
 ### v5.32
 
 #### Fixed
