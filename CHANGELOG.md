@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.14
+
+#### Fixed
+
+- **Read aloud starts on a busy PC too.** Right after the start, Windows' speech part can fail when it is asked for the speakers; reading aloud then gave up at once. It is tried again now.
+
 ### v5.13
 
 #### Fixed

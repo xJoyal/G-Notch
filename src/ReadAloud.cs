@@ -19,7 +19,9 @@ static class ReadAloud
     public static string Speed(int rate) { return Math.Pow(3, rate / 10.0).ToString("0.0") + "\u00D7"; }
     static void Fire() { Changed.Each(); }
     // the voice's own calls, one after another, away from the UI thread
-    static void Do(Action a) { work = work.ContinueWith(t => { try { a(); } catch (Exception e) { App.Log("read aloud: " + e); App.UI.BeginInvoke(new Action(() => { if (On) End("Reading aloud failed"); })); } }); }
+    // Windows' speech part can trip over itself when it is asked for the speakers for the first time, on a PC that is still busy starting. A moment later it works
+    internal static void Again(Action a, int wait = 250) { for (int n = 0; ; n++) try { a(); return; } catch (NullReferenceException e) { if (n == 4 || (e.StackTrace ?? "").IndexOf("DefaultDeviceOut") < 0) throw; System.Threading.Thread.Sleep(wait << n); } }
+    static void Do(Action a) { work = work.ContinueWith(t => { try { Again(a); } catch (Exception e) { App.Log("read aloud: " + e); App.UI.BeginInvoke(new Action(() => { if (On) End("Reading aloud failed"); })); } }); }
 
     public static void Toggle() { if (On) End(null); else Copied(); }
     static void Copied()
@@ -43,7 +45,7 @@ static class ReadAloud
         Pos = from = start; var p = now = new Prompt(All[At].Substring(start)); int rate = Rate; bool m = mute;
         Do(() =>
         {
-            if (voice == null) { voice = new SpeechSynthesizer(); voice.SetOutputToDefaultAudioDevice(); voice.SpeakProgress += (s, e) => { int c = e.CharacterPosition; var of = e.Prompt; App.UI.BeginInvoke(new Action(() => { if (of != now) return; heard = true; Pos = from + c; Fire(); })); }; voice.SpeakCompleted += (s, e) => { var of = e.Prompt; bool bad = e.Error != null; App.UI.BeginInvoke(new Action(() => { if (of == now) Next(bad); })); }; }
+            if (voice == null) { var v = new SpeechSynthesizer(); try { v.SetOutputToDefaultAudioDevice(); } catch (Exception) { try { v.Dispose(); } catch (Exception) { } throw; } voice = v; voice.SpeakProgress += (s, e) => { int c = e.CharacterPosition; var of = e.Prompt; App.UI.BeginInvoke(new Action(() => { if (of != now) return; heard = true; Pos = from + c; Fire(); })); }; voice.SpeakCompleted += (s, e) => { var of = e.Prompt; bool bad = e.Error != null; App.UI.BeginInvoke(new Action(() => { if (of == now) Next(bad); })); }; }
             voice.SpeakAsyncCancelAll(); voice.Rate = rate; voice.Volume = m ? 0 : 100; voice.SpeakAsync(p);
         }); Fire();
     }
@@ -113,9 +115,11 @@ static class ReadAloud
         if (what == "test") Start(Sample, true); else if (what == "pause") Pause(); else if (what == "faster") Faster(2); else if (what == "slower") Faster(-2); else End(null); App.Log("aloud: on " + On + ", paused " + Paused + ", " + Speed(Rate));
     }
 
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void DefaultDeviceOut() { throw new NullReferenceException(); }   // stands in for Windows' in the test
     internal static void Test(Action<string, bool> check)
     {
         Func<string, string> cut = t => string.Join("|", Sentences(t));
+        int tries = 0; Again(() => { if (++tries < 3) DefaultDeviceOut(); }, 1); bool once = tries == 3; try { Again(() => { tries++; throw new NullReferenceException(); }, 1); once = false; } catch (NullReferenceException) { once &= tries == 4; } try { Again(() => { tries++; DefaultDeviceOut(); }, 1); once = false; } catch (NullReferenceException) { once &= tries == 9; } check("read aloud: a stumble of Windows at the start is tried again, other mistakes are not", once);
         check("read aloud: sentences, not after Dr., 3.5 or e.g.", cut(Sample) == Sample.Replace(". Dr", ".|Dr").Replace(". That", ".|That") && cut("See e.g. Germany, Fig. 3 and J. K. Rowling. Is it No. 5? No. It isn't!") == "See e.g. Germany, Fig. 3 and J. K. Rowling.|Is it No. 5?|No.|It isn't!" && cut("At 5 p.m. We left the U.S. Army. \"Go!\" He said... nothing.") == "At 5 p.m.|We left the U.S. Army.|\"Go!\"|He said... nothing.");
         check("read aloud: lines, lists and empty text", cut("1. Cells\n2. Genes and\ntheir work\n\nEnd in 2024. Then") == "1. Cells|2. Genes and their work|End in 2024.|Then" && cut(" \n ... \n") == "" && cut("\u4F60\u597D\u3002\u518D\u89C1\u3002") == "\u4F60\u597D\u3002|\u518D\u89C1\u3002");
         string many = string.Join(" ", Enumerable.Repeat("word", 300)); check("read aloud: long ones go in pieces, nothing is lost", Sentences(many).All(s => s.Length <= Most) && string.Join(" ", Sentences(many)) == many && string.Concat(Sentences(new string('a', 900))).Length == 900);
