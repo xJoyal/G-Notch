@@ -42,11 +42,21 @@ static class TimeMarks
     public static IEnumerable<Orders.Order> Say(string q)
     {
         if (Regex.IsMatch(q, "^(my |show )?(bookmarks|time ?marks)$", RegexOptions.IgnoreCase)) { int n = Now.Count; yield return new Orders.Order { Glyph = "\uE734", Text = "Bookmarks", Kind = n == 0 ? "None in what is playing yet" : n == 1 ? "One in what is playing" : n + " in what is playing", Act = () => App.Open(new MarksPanel()) }; yield break; }
-        var m = Regex.Match(q, @"^bookmark(?: (?:here|this|now)| (.{1,200}))?$", RegexOptions.IgnoreCase); if (!m.Success) yield break; double at = Moment(); yield return new Orders.Order { Glyph = "\uE734", Text = Media.HasSession && Media.Duration > TimeSpan.Zero ? "Bookmark at " + SongLoop.Clock(at) : "Bookmark this moment", Kind = m.Groups[1].Length > 0 ? m.Groups[1].Value : "Of what is playing. Add a word to know why", Act = () => Add(m.Groups[1].Value, at) };
+        var m = Regex.Match(q, @"^bookmark(?: (?:here|this|now)| (.{1,200}))?$", RegexOptions.IgnoreCase); if (!m.Success) { foreach (var f in Find(All, q)) { var one = f; yield return new Orders.Order { Glyph = "\uE734", Text = one.Text, Kind = "Bookmark at " + SongLoop.Clock(one.At) + " in " + Name(one.Of), Act = () => Go(one) }; } yield break; } double at = Moment(); yield return new Orders.Order { Glyph = "\uE734", Text = Media.HasSession && Media.Duration > TimeSpan.Zero ? "Bookmark at " + SongLoop.Clock(at) : "Bookmark this moment", Kind = m.Groups[1].Length > 0 ? m.Groups[1].Value : "Of what is playing. Add a word to know why", Act = () => Add(m.Groups[1].Value, at) };
+    }
+    // your words found again from any lecture, the newest first
+    internal static List<Mark> Find(List<Mark> l, string q) { return q.Trim().Length < 4 ? new List<Mark>() : l.Where(m => m.Text.IndexOf(q.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0).Reverse().Take(3).ToList(); }
+    static string Name(string of) { int i = of.LastIndexOf(" \u00B7 "); return i > 0 ? of.Substring(0, i) : of; }
+    // it plays: jump. Otherwise your browser looks for the video, and the moment is said, so you can go there
+    static void Go(Mark m)
+    {
+        if (Media.HasSession && Key(Media.Title, Media.Artist) == m.Of) { Media.Seek(TimeSpan.FromSeconds(m.At)); return; }
+        try { System.Diagnostics.Process.Start("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(Lyrics.Whole(m.Of.Replace(" \u00B7 ", " ")))); Osd.Show("\uE734", "It is at " + SongLoop.Clock(m.At), -1); } catch (Exception e) { App.Log("bookmarks: " + e.Message); }
     }
     internal static void Test(Action<string, bool> check)
     {
         var l = Read(new[] { "61.5\tA \u00B7 B\twhy the sign flips", "x\tA\tB", "5\tA", "", "-1\tA\tB", "2\tA \u00B7 B\t" }); check("bookmarks: kept and read back, broken lines skipped", l.Count == 2 && l[0].At == 61.5 && l[0].Text == "why the sign flips" && Read(Lines(l)).Count == 2 && Key(" A\tb ", "C\nd") == "A b \u00B7 C d");
+        var fs = Sample(); check("bookmarks: found by their words", Find(fs, "sign FLIPS").Count == 1 && Find(fs, "the").Count == 0 && Find(fs, "triangles")[0].At == 1590 && Find(fs, "nothing like it").Count == 0 && Name("A \u00B7 B \u00B7 C") == "A \u00B7 B");
         var u = Sample(); check("bookmarks: repeats to the next one, or fifteen seconds", Until(u, u[0]) == 754 && Until(u, u[3]) == 3740);
         var d = new DateTime(2026, 12, 26); begun = -1; bool same = Begin(100, "a", d) == 100 && Begin(108, "a", d.AddSeconds(8)) == 100 && Begin(140, "a", d.AddSeconds(40)) == 140 && Begin(5, "b", d.AddSeconds(41)) == 5; begun = -1; check("bookmarks: the moment you began to type", same);
         Func<string, int> n = q => Say(q).Count(); check("bookmarks: the words for them", n("bookmark") == 1 && n("bookmark here") == 1 && n("bookmark why the sign flips") == 1 && n("bookmarks") == 1 && n("my bookmarks") == 1 && n("bookmarked") == 0 && n("book a flight") == 0);

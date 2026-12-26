@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.10
+
+#### Better
+
+- **Find a bookmark by its words.** Type a few of them in the command bar, and it comes up from any lecture or song; a click jumps there, or looks for the video when it isn't playing.
+
 ### v5.9
 
 #### New
