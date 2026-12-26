@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.5
+
+#### Faster
+
+- **A video in letters costs the graphics chip half as much.** Colour and letter are worked out once for every cell instead of for every point of the screen; the picture is the same to the last dot.
+
 ### v5.4
 
 #### New
