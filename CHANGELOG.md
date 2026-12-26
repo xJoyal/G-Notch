@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.28
+
+#### New
+
+- **Planet and Cascade come alive.** Planet: strong beats blow it apart and it pulls itself together, it melts into a galaxy, a heart, a spiral or a tunnel, moons, comets and lightning, and the view flies round it. Cascade: words fall, slam, race or spin in and break into letters that pile up and are blown away by the beat, the world dances, fireworks where the song gets loud, and the scenes for each genre stand behind the words too. **Everything can be adjusted:** size, place, speed, strength and brightness of the planet, the world, the words, the song's name, the lyrics and the glow, by sliders or right on the desktop (drag, Ctrl + scroll). **Music settings in one place:** pick a template and only its own options are shown below it. Fixed: a screen recorder no longer switches the desktop's music off.
+
 ### v5.27
 
 #### New

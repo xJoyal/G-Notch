@@ -48,7 +48,7 @@ static class Kinds
     // Now: a scene, "pop" or "?" (the page listens), or nothing yet while Apple is asked. Called once a second.
     public static string Now(string title, string artist)
     {
-        if (!Settings.Bool("music.kinds", true) || !Settings.Bool("music.worlds", true) || !Stage.Letters || !Stage.Room) return ""; string only = Settings.Get("music.kinds.only", ""); if (Ids.Contains(only)) return only;
+        if (!Settings.Bool("music.kinds", true) || !Settings.Bool("music.worlds", true) || !(Stage.Letters && Stage.Room) && Settings.Get("music.tpl", "off") != "cascade") return ""; string only = Settings.Get("music.kinds.only", ""); if (Ids.Contains(only)) return only;
         bool wait; string g = Look(title, artist, out wait); return wait ? "" : OfTitle(title, OfGenre(g));
     }
     // the genre as far as it is known: "" when Apple has no such song, null when nobody was asked. wait: the answer is on its way

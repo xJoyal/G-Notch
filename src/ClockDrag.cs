@@ -15,10 +15,12 @@ using System.Windows.Shapes;
 // for the wallpaper page. Every new song reuses them.
 static class DeskLayout
 {
-    public static readonly string[] Pieces = { "music", "lyric", "clock", "st.bar", "st.cover", "st.list", "st.words", "st.clock", "rm.now", "rm.lamp", "rm.deck", "rm.pile", "rm.germu", "rm.tv", "rm.plant", "rm.art", "rm.wall", "st.film" };   // hit-test order: the music template's box is exact, the lyrics' box is wide and mostly empty, so music wins where they overlap
+    public static readonly string[] Pieces = { "music", "lyric", "clock", "st.bar", "st.cover", "st.list", "st.words", "st.clock", "rm.now", "rm.lamp", "rm.deck", "rm.pile", "rm.germu", "rm.tv", "rm.plant", "rm.art", "rm.wall", "st.film", "pl.name", "ca.title", "pl.orb", "ca.world" };   // hit-test order: the music template's box is exact, the lyrics' box is wide and mostly empty, so music wins where they overlap
     // The Stage scene has five pieces of its own: x, y, width, height in hundredths of the screen width. Keep in step with .pl in lively\index.html.
     static readonly Dictionary<string, double[]> OnStage = new Dictionary<string, double[]> {
         { "st.clock", new[] { 7, 6.4, 27, 17 } }, { "st.words", new[] { 7, 27.0, 50, 12 } }, { "st.list", new[] { 70, 7.0, 25, 22 } }, { "st.cover", new[] { 70.6, 33.5, 24.4, 9.6 } }, { "st.bar", new[] { 21, 49.25, 58, 4.4 } }, { "st.film", new double[] { 26, 11, 48, 27 } },
+        // Planet and Cascade: the planet, the world behind the words, the song's name
+        { "pl.orb", new double[] { 35.6, 7.3, 40, 40 } }, { "pl.name", new double[] { 5.2, 34.5, 50, 15 } }, { "ca.world", new double[] { 43, 26, 44, 30 } }, { "ca.title", new double[] { 5.2, 5, 30, 9 } },
         // Record room, the same way; keep in step with .rk- in lively\index.html
         { "rm.deck", new double[] { 35, 27.5, 26, 15 } }, { "rm.now", new double[] { 17.5, 21.5, 12.5, 17.5 } }, { "rm.pile", new double[] { 63.5, 38.5, 18, 9 } }, { "rm.lamp", new double[] { 80, 15.5, 11, 25 } }, { "rm.germu", new double[] { 27.5, 39.5, 9, 10 } }, { "rm.tv", new double[] { 64.5, 24.5, 15, 14 } }, { "rm.art", new double[] { 52, 3.6, 13, 17 } }, { "rm.plant", new double[] { 3, 17.5, 12, 23.0 } }, { "rm.wall", new double[] { 8, 7, 42, 9.0 } } };
     static double Low(string p) { return p == "st.bar" && Settings.Bool("dock.on", true) && Settings.Num("dock.side", 0) == 0 ? 4 : 0; }   // above a dock at the bottom
@@ -73,6 +75,7 @@ static class DeskLayout
     public static bool Used(string p)
     {
         if (Stage.Letters && (p == "music" || p[0] == 'r' && p != "rm.wall")) return false;   // one whole picture: only the words can be moved
+        if (p.StartsWith("pl.") || p.StartsWith("ca.")) return Settings.Get("music.tpl", "off") == (p[0] == 'p' ? "planet" : "cascade") && (p == "pl.orb" || (p == "ca.world" ? Settings.Bool("music.worlds", true) : Option("name.on") > 0));
         if (OnStage.ContainsKey(p)) return (p[0] == 'r' ? Stage.Room : Stage.On) && !StageMenu.Hidden(p) && (p != "st.film" || StageMenu.Framed);
         if (p == "clock") return !Stage.Shown;   // Stage brings its own
         if (p == "music") return Settings.Get("music.tpl", "off") != "off" && Settings.Get("music.tpl", "off") != "planet" && !Stage.On && !Stage.Room;   // Stage and Record room fill the screen: nothing to place
@@ -91,7 +94,8 @@ static class DeskLayout
             var c = ClockBase(ck); double em = 0.125 * W * s;
             return new Rect(x - c.Width * em / 2, y, c.Width * em, c.Height * em);
         }
-        if (p == "music") { var b = MusicBase(Settings.Get("music.tpl", "off")); return new Rect(x, y, b.Width / 100 * W * s, b.Height / 100 * W * s); }
+        if (p == "music") { var b = MusicBase(Settings.Get("music.tpl", "off")); if (Settings.Get("music.tpl", "off") == "cascade") return new Rect(x + .17 * W * s, y, .36 * W * s, b.Height / 100 * W * s);   // where its words are, so the world beside them can be grabbed
+            return new Rect(x, y, b.Width / 100 * W * s, b.Height / 100 * W * s); }
         if (OnStage.ContainsKey(p)) return new Rect(x, y, OnStage[p][2] / 100 * W * s, OnStage[p][3] / 100 * W * s);
         double lw = 0.64 * W * s, lh = 0.09 * W * s;   // lyric: centred on x, top at y
         return new Rect(x - lw / 2, y, lw, lh);
@@ -110,11 +114,12 @@ static class DeskLayout
         return null;
     }
 
-    static double[] Clamp(double x, double y, double s) { return new[] { Math.Round(Math.Min(0.97, Math.Max(0.0, x)), 4), Math.Round(Math.Min(0.95, Math.Max(0.0, y)), 4), Math.Round(Math.Min(2.5, Math.Max(0.5, s)), 3) }; }
+    static bool Big(string p) { return p == "pl.orb" || p == "ca.world"; }   // may stand half outside of the screen
+    static double[] Clamp(double x, double y, double s, bool big = false) { double low = big ? -.35 : 0; return new[] { Math.Round(Math.Min(0.97, Math.Max(low, x)), 4), Math.Round(Math.Min(0.95, Math.Max(low, y)), 4), Math.Round(Math.Min(2.5, Math.Max(0.5, s)), 3) }; }
 
     public static void Set(string p, double x, double y, double s)
     {
-        var v = Clamp(x, y, s);
+        var v = Clamp(x, y, s, Big(p));
         Settings.Set(Key(p) + ".x", v[0], Key(p) + ".y", v[1], Key(p) + ".s", v[2]);
         Write();
     }
@@ -123,7 +128,7 @@ static class DeskLayout
     // you let go. A file per mouse step queued up faster than it was read: the piece trailed for seconds after the mouse.
     static readonly Dictionary<string, double[]> moving = new Dictionary<string, double[]>();
     public static bool Moving { get { lock (moving) return moving.Count > 0; } }   // the mouse hook thread reads positions too
-    public static void Preview(string p, double x, double y, double s) { lock (moving) moving[Key(p)] = Clamp(x, y, s); Desk.Latest("layout", "window.germuPlace&&germuPlace(" + Js() + ")"); }
+    public static void Preview(string p, double x, double y, double s) { lock (moving) moving[Key(p)] = Clamp(x, y, s, Big(p)); Desk.Latest("layout", "window.germuPlace&&germuPlace(" + Js() + ")"); }
     public static volatile string Held;   // the piece being dragged on the desktop: the page draws a dashed line around it
     public static void Commit(string p)
     {
@@ -133,6 +138,18 @@ static class DeskLayout
     }
     static double Live(string p, int i, double saved) { double[] v; lock (moving) return moving.TryGetValue(Key(p), out v) ? v[i] : saved; }
 
+    // What can be adjusted on Planet, Cascade and the glow, as the page knows it: name, how it comes, least, most
+    internal static readonly Dictionary<string, double[]> Options = new Dictionary<string, double[]> {
+        { "planet.speed", new[] { 1, .2, 2.5 } }, { "planet.force", new[] { 1, 0, 2.0 } }, { "planet.light", new[] { 1, .3, 1.8 } }, { "planet.burst", new double[] { 1, 0, 1 } }, { "planet.shapes", new double[] { 1, 0, 1 } }, { "planet.moons", new double[] { 1, 0, 1 } }, { "planet.flight", new double[] { 1, 0, 1 } },
+        { "cascade.speed", new[] { 1, 0, 3.0 } }, { "cascade.force", new[] { 1, 0, 1.6 } }, { "cascade.light", new[] { 1, .15, 1 } }, { "cascade.back", new double[] { 1, 0, 1 } }, { "cascade.words", new double[] { 1, 0, 1 } }, { "cascade.dance", new double[] { 1, 0, 1 } }, { "cascade.rain", new double[] { 1, 0, 1 } },
+        { "name.on", new double[] { 1, 0, 1 } }, { "name.tune", new double[] { 0, 0, 1 } }, { "glow.wide", new[] { 1, .4, 2.5 } }, { "glow.speed", new[] { 1, .2, 2.5 } }, { "music.glow.power", new[] { 1, .2, 1 } } };
+    static readonly Dictionary<string, double> trying = new Dictionary<string, double>();   // a slider that is held: shown, not saved
+    public static double Option(string key) { var o = Options[key]; double v; lock (trying) if (!trying.TryGetValue(key, out v)) v = Settings.Num(key, o[0]); return double.IsNaN(v) ? o[0] : Math.Max(o[1], Math.Min(o[2], v)); }
+    public static void Try(string key, double v) { lock (trying) trying[key] = v; Desk.Latest("layout", "window.germuPlace&&germuPlace(" + Js() + ")"); }
+    public static void Keep(string key, double v) { lock (trying) trying.Remove(key); Settings.Set(key, v); Write(); }
+    // a template as it came: its pieces, its options, the song's name
+    public static void Fresh(string tpl) { foreach (var p in Pieces) if (p.StartsWith(tpl == "planet" ? "pl." : "ca.")) Reset(p); if (tpl == "cascade") Reset("music"); Settings.Set("name.on", "", Options.Keys.Where(k => k.StartsWith(tpl + ".") || k == "name.tune").SelectMany(k => new object[] { k, "" }).ToArray()); Write(); }
+
     public static void Reset(string p) { Set(p, DefaultX(p), DefaultY(p), 1); }
     public static void Reset() { foreach (var p in Pieces) if (Used(p)) Set(p, DefaultX(p), DefaultY(p), 1); }
 
@@ -141,7 +158,7 @@ static class DeskLayout
         var c = CultureInfo.InvariantCulture; string h = Held;
         var scr = Scr.Px; var b = h == null ? new Rect() : Box(h, scr.Width, scr.Height);
         Func<string, string> js = p => string.Format(c, "{{ x: {0}, y: {1}, s: {2} }}", X(p), Y(p), S(p));
-        return "{ music: " + js("music") + ", lyric: " + js("lyric") + ", clock: " + js("clock") + ", stage: { " + string.Join(", ", OnStage.Keys.Select(q => q.Substring(3) + ": " + js(q))) + " }, looks: " + StageMenu.Js() + ", editing: " + (LayoutEditor.IsOpen || Moving ? "true" : "false")
+        return "{ music: " + js("music") + ", lyric: " + js("lyric") + ", clock: " + js("clock") + ", stage: { " + string.Join(", ", OnStage.Keys.Select(q => q.Substring(3) + ": " + js(q))) + " }, set: { " + string.Join(", ", Options.Keys.Select(k => "\"" + k + "\": " + Option(k).ToString(c))) + " }, looks: " + StageMenu.Js() + ", editing: " + (LayoutEditor.IsOpen || Moving ? "true" : "false")
             + (h == null ? "" : string.Format(c, ", held: [{0:0.####}, {1:0.####}, {2:0.####}, {3:0.####}]", b.X / scr.Width, b.Y / scr.Height, b.Width / scr.Width, b.Height / scr.Height)) + " }";
     }
 
@@ -227,7 +244,7 @@ static class ClockDrag
             }
             else if (msg == WM_LBUTTONUP && down)
             {
-                down = false;
+                down = false; if (!live && (piece.StartsWith("pl.") || piece.StartsWith("ca."))) { double tx = (double)(p.X - b.X) / b.Width, ty = (double)(p.Y - b.Y) / b.Height; App.UI.BeginInvoke(new Action(() => { Scene.Tap(tx, ty); if (DeskClick.On) DeskClick.Clicked(); })); }   // a click goes on being a click
                 if (live) { string pc = piece; double fx = x0 + (double)(p.X - start.X) / b.Width, fy = y0 + (double)(p.Y - start.Y) / b.Height; App.UI.BeginInvoke(new Action(() => Drop(pc, fx, fy))); }
             }
             else if (msg == WM_MOUSEWHEEL && (GetAsyncKeyState(0x11) & 0x8000) != 0 && !LayoutEditor.IsOpen && DesktopUnder(p))

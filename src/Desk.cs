@@ -229,8 +229,12 @@ static class Desk
     static bool Full()
     {
         IntPtr h = Native.GetForegroundWindow(); if (h == IntPtr.Zero) return false; uint pid; Native.GetWindowThreadProcessId(h, out pid); if (pid == Me) return false;
-        var cls = new StringBuilder(64); Native.GetClassName(h, cls, 64); Native.RECT r; return Native.GetWindowRect(h, out r) && Over(cls.ToString(), Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom), Scr.Px);
+        var cls = new StringBuilder(64); Native.GetClassName(h, cls, 64); Native.RECT r; return Native.GetWindowRect(h, out r) && Over(cls.ToString(), Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom), Scr.Px) && !Films(pid);
     }
+    // Tools that record or snip the screen lay a see-through window over all of it: the desktop is still seen, and it is what is being filmed
+    static uint filmPid; static bool filmIs;
+    static bool Films(uint pid) { if (pid != filmPid) { filmPid = pid; try { using (var p = System.Diagnostics.Process.GetProcessById((int)pid)) filmIs = Filming(p.ProcessName); } catch (Exception) { filmIs = false; } } return filmIs; }
+    internal static bool Filming(string app) { return Array.IndexOf(new[] { "snippingtool", "screenclippinghost", "screensketch", "gamebar", "gamebarftserver", "nvidia overlay", "nvidia share", "sharex", "lightshot", "greenshot", "bdcam", "screenrec", "powertoys.measuretoolui", "powertoys.powerocr", "zoomit", "zoomit64" }, (app ?? "").ToLowerInvariant()) >= 0; }
     static readonly uint Me = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
     internal static bool Over(string kind, Rectangle window, Rectangle screen) { return kind != "Progman" && kind != "WorkerW" && kind != "Shell_TrayWnd" && kind != "XamlExplorerHostIslandWindow" && kind != "ForegroundStaging" && window.Contains(screen); }
     static bool Covered()
@@ -245,7 +249,7 @@ static class Desk
             cls.Clear(); Native.GetClassName(h, cls, 64); string n = cls.ToString();
             if (n == "Progman" || n == "WorkerW") return true;
             Native.RECT r; if (DwmGetWindowAttribute(h, 9, out r, 16) != 0) return true;   // the frame without its shadow
-            r = Scr.Ours(r); rects.Add(Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom));
+            r = Scr.Ours(r); uint pid; if (Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom).Contains(Scr.Area)) { Native.GetWindowThreadProcessId(h, out pid); if (Films(pid)) return true; } rects.Add(Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom));
             return true;
         }, IntPtr.Zero);
         return Hides(Scr.Area, rects);

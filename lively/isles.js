@@ -120,12 +120,13 @@ return { song, draw, away() { if (count && !going) { next = null; going = .001; 
 
 // A world with a sheet of its own, behind the words of Cascade: larger, slowly turning, closer on the drum
 window.germuIsleSheet = (() => {
-let cv = null, gl = null, it = null, was = 0, at = 0, kick = 0, near = 0, took = 0;
+let cv = null, gl = null, it = null, was = 0, at = 0, kick = 0, near = 0, took = 0, hop = 0, jump = 0, tip = 0, side = 1, turned = 0;
 function end() { if (gl) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } gl = cv = it = null; }
 function start(canvas) { end(); cv = canvas; gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: 'low-power' }); it = gl && germuIsles(gl); if (!it) { gl = cv = null; return false; } was = at = 0; return true; }
 function frame(now, s) {
   if (!gl || !cv.isConnected || now - at < (window.GERMU_CALM ? 88 : 58)) return; const dt = Math.min(.1, was ? (now - was) / 1000 : .03); was = at = now; const w0 = cv.clientWidth, h0 = cv.clientHeight, k = Math.min(devicePixelRatio || 1, 1440 / (w0 || 1)), w = Math.round(w0 * k), h = Math.round(h0 * k); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-  kick = Math.max(s.beat || 0, kick * Math.exp(-dt * 6)); near += ((s.playing ? 1 : 0) - near) * Math.min(1, dt * 1.5); const z = (.62 + .03 * Math.sin(now / 5200) + .012 * kick) * (.96 + .04 * near), a = w / h; const there = it.draw(dt, { w, h, x: .30, y: -.46, sx: z * 1.12 / a * 1.12, sy: z * 1.12 * 1.12, tilt: .46 + .07 * Math.sin(now / 7600), kick, spin: .10 * near, pace: 1, ink: .0075 });
+  kick = Math.max(s.beat || 0, kick * Math.exp(-dt * 6)); near += ((s.playing ? 1 : 0) - near) * Math.min(1, dt * 1.5); const f = s.force === undefined ? 1 : s.force, q = s.at ? s.at.s : 1, cx = s.at ? 2 * (s.at.x + .22 * q) - 1 : .30, cy = s.at ? 1 - 2 * (s.at.y + .15 * q * w0 / h0) : -.46; hop = Math.max(0, hop + jump * dt); jump -= dt * 5.2; if (hop <= 0) jump = 0; if (f && s.beat > .55 && hop < .01 && s.playing) jump = .62 * s.beat * f; tip += ((s.beat > .55 ? side : 0) * f - tip) * Math.min(1, dt * 7); if (s.beat > .55 && was - turned > 260) { turned = was; side = -side; }
+  const z = q * (1 + .055 * kick * f) * (.62 + .03 * Math.sin(now / 5200) + .012 * kick) * (.96 + .04 * near), a = w / h; const there = it.draw(dt, { w, h, x: cx + tip * .012, y: cy + hop * q, sx: z * 1.12 / a * 1.12 * (1 + .05 * kick * f), sy: z * 1.12 * 1.12 * (1 - .06 * kick * f), tilt: .46 + .07 * Math.sin(now / 7600) + tip * .05, kick: kick * (.4 + .9 * f), bands: s.bands, spin: .10 * near * (s.speed === undefined ? 1 : s.speed) * (1 + 1.2 * kick * f), pace: 1, ink: .0075 });
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (there) it.show(-1, -1, 1, 1, 1);
 }
 return { start, end, frame, grow(n) { if (it) n ? it.song(n) : it.away(); }, get says() { return it && it.says; } };

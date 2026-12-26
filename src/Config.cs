@@ -347,44 +347,88 @@ class ConfigWindow : Window
 
     static readonly string[] TplNames = { "Off", "Orbit", "Edge glow", "Microdots", "Vinyl", "Cassette", "Half record", "Cascade", "Stage", "Record room", "Planet" };
     static readonly string[] StyleNames = { "Off", "Kinetic", "Fisheye", "Code", "Messages", "Constellation", "Clock line", "Highlighter", "Poster", "Barrel" };
+    // One slider or switch of a template; the desktop follows while you drag
+    static string Percent(double x) { return Math.Round(x * 100) + "%"; }
+    static void Tune(StackPanel c, string key, string title, string says) { var o = DeskLayout.Options[key]; Set.Row(c, title, says, Set.Slide(DeskLayout.Option(key), o[1], o[2], .05, Percent, x => DeskLayout.Try(key, x), x => DeskLayout.Keep(key, x))); }
+    static void Turn(StackPanel c, string key, string title, string says) { Set.Row(c, title, says, Set.Switch(DeskLayout.Option(key) > 0, v => DeskLayout.Keep(key, v ? 1 : 0))); }
+    // Size and place of one piece, the same as dragging it on the desktop
+    static void Place(StackPanel c, string piece, string name)
+    {
+        Action<double, double, double, bool> to = (x, y, s, keep) => { DeskLayout.Preview(piece, x, y, s); if (keep) DeskLayout.Commit(piece); }; double low = piece == "pl.orb" || piece == "ca.world" ? -.35 : 0;
+        Set.Row(c, name + ": size", null, Set.Slide(DeskLayout.S(piece), .5, 2.5, .05, Percent, v => to(DeskLayout.X(piece), DeskLayout.Y(piece), v, false), v => to(DeskLayout.X(piece), DeskLayout.Y(piece), v, true)));
+        Set.Row(c, name + ": left or right", null, Set.Slide(DeskLayout.X(piece), low, .97, .01, Percent, v => to(v, DeskLayout.Y(piece), DeskLayout.S(piece), false), v => to(v, DeskLayout.Y(piece), DeskLayout.S(piece), true)));
+        Set.Row(c, name + ": up or down", null, Set.Slide(DeskLayout.Y(piece), low, .95, .01, Percent, v => to(DeskLayout.X(piece), v, DeskLayout.S(piece), false), v => to(DeskLayout.X(piece), v, DeskLayout.S(piece), true)));
+    }
+    // Only what belongs to the template that is on: its own things, the song's name, the lyrics, the glow
+    void TplOptions(StackPanel p)
+    {
+        p.Children.Clear(); string t = Settings.Get("music.tpl", "off"); int at = Math.Max(0, Array.IndexOf(Scene.Templates, t)); bool letters = Settings.Bool("music.letters", true), worlds = Settings.Bool("music.worlds", true); StackPanel c; Action again = () => Dispatcher.BeginInvoke(new Action(() => TplOptions(p)));
+        if (at > 0) p.Children.Add(Set.Head(TplNames[at]));
+        if (t == "planet")
+        {
+            c = Set.Card(p); Turn(c, "planet.burst", "Beat explosions", "Strong beats blow the planet apart into its sixty thousand grains; it pulls itself together again."); Turn(c, "planet.shapes", "Shape changes", "It melts into a galaxy, a heart, a spiral or a tunnel, at the chorus or every half minute."); Turn(c, "planet.moons", "Moons, comets and lightning", null); Turn(c, "planet.flight", "Camera flight", "The view flies round it, closer when the song gets loud.");
+            Tune(c, "planet.force", "How strongly it moves", null); Tune(c, "planet.speed", "Speed", null); Tune(c, "planet.light", "Brightness", null);
+            Place(Set.Card(p), "pl.orb", "Planet");
+        }
+        if (t == "cascade")
+        {
+            c = Set.Card(p); Turn(c, "cascade.words", "Words with force", "They fall, slam, race or spin in; long notes stretch, loud ones shake everything, old ones break into letters."); Turn(c, "cascade.dance", "The world dances", "It jumps and leans with the bass, and there are fireworks where the song gets loud."); Turn(c, "cascade.rain", "Falling letters", "They pile up at the bottom, and the beat blows them away.");
+            Tune(c, "cascade.force", "How strongly it moves", null); Tune(c, "cascade.speed", "How fast the world turns", null); Tune(c, "cascade.light", "Brightness of the world", null); Tune(c, "cascade.back", "Cover in the background", "At 0% your wallpaper shows.");
+            c = Set.Card(p); Place(c, "music", "Words"); if (worlds) Place(c, "ca.world", "World");
+        }
+        if (t == "desk" || t == "cassette") Set.Gallery(p, 2, new[] { "In letters (ASCII)", "Simple" }, i => Set.Thumb(i == 0 ? "music-letters" : "music-desk"), letters ? 0 : 1, n => { Settings.Set("music.letters", n == 0); again(); });
+        if (t == "cascade" || t == "desk" && letters)
+        {
+            c = Set.Card(p); Set.Row(c, "A world for every song", t == "cascade" ? "A little world grows behind the words, put together anew each time a song starts." : "A little world grows out of the record, put together anew each time a song starts.", Set.Switch(worlds, v => { Settings.Set("music.worlds", v); again(); }));
+            Set.Row(c, "The scene fits the music", "The song decides what grows: a city at night, a club, a rock concert, a hip-hop street, a cafe in the rain, an orchestra, a garden, a beach, a festival, a Christmas village or a chapel. G-Notch goes by the title and listens for nine seconds; what it can't tell gets a world by chance.", Set.Switch(Settings.Bool("music.kinds", true), v => { Settings.Set("music.kinds", v); again(); }));
+            Set.SwitchRow(c, "Look up the genre", "Asks Apple's free music search for the genre, once for every song. It gets the title and the artist, nothing else. Your month in music then leaves out videos that are no songs.", "music.kinds.ask", Settings.Bool("music.kinds.ask", false));
+            if (Settings.Bool("music.kinds", true) && worlds) { p.Children.Add(Set.Head(t == "cascade" ? "What grows behind the words" : "What grows out of the record")); Set.Gallery(p, 4, new[] { "What fits the song" }.Concat(Kinds.Names).ToArray(), i => Set.Thumb(i == 0 ? "music-letters" : "kind-" + Kinds.Ids[i - 1]), Array.IndexOf(Kinds.Ids, Settings.Get("music.kinds.only", "")) + 1, n => Settings.Set("music.kinds.only", n == 0 ? "" : Kinds.Ids[n - 1])); }
+        }
+        if ((t == "desk" || t == "cassette") && letters)
+        {
+            Set.Row(Set.Card(p), "Colours of the letters", "Night is the purple room with a warm lamp; the others draw everything in one colour, like an old screen.", Set.Choice(Scene.ToneNames, Math.Max(0, Array.IndexOf(Scene.Tones, Settings.Get("music.letters.tone", ""))), n => Settings.Set("music.letters.tone", Scene.Tones[n])));
+            p.Children.Add(Set.Note("The grooves flow round a steel ball with the sound, tubes and dials follow the music, and words of the song stand among the letters. Click the record or the cassette to play or pause."));
+        }
+        if (t == "desk" && !letters) p.Children.Add(Set.Note("A desk by lamplight, there with and without music. Drag any piece on the desktop to move it, Ctrl + scroll to resize it, and right-click it for its styles; right-click the wall to change the wall and the table. Click the record to play or pause."));
+        if (t == "stage") { p.Children.Add(Set.Note("Shows the video when a YouTube, Spotify or Apple Music tab in Chrome is playing one; that needs the Chrome helper below.")); Set.Row(Set.Card(p), "Stream in letters (ASCII)", "The playing YouTube or music video is drawn in letters over the whole desktop, and the cover when there is no video.", Set.Choice(new[] { "Off", "In its colours", "In your colour" }, Array.IndexOf(new[] { "", "colour", "accent" }, Scene.Paint), n => Settings.Set("music.paint", new[] { "", "colour", "accent" }[n]))); }
+        if (t == "planet" || t == "cascade")
+        {
+            c = Set.Card(p); Set.Row(c, "The song's name", null, Set.Switch(DeskLayout.Option("name.on") > 0, v => { DeskLayout.Keep("name.on", v ? 1 : 0); again(); }));
+            if (DeskLayout.Option("name.on") > 0) { Turn(c, "name.tune", "In the song's colour", "Otherwise it is white."); Place(c, t == "planet" ? "pl.name" : "ca.title", "Name"); }
+            Set.Row(Set.Card(p), "As it came", "Puts everything of " + TplNames[at] + " back. On the desktop you can also drag each piece, and Ctrl + scroll changes its size.", Set.Button("Reset", () => { DeskLayout.Fresh(t); again(); }));
+        }
+        p.Children.Add(Set.Head("Lyrics on the desktop, word by word"));
+        if (Scene.OwnWords) p.Children.Add(Set.Note(TplNames[at] + " sings the words itself, so there is no other lyric style beside it."));
+        else
+        {
+            Set.Gallery(p, 4, StyleNames, i => i == 0 ? Set.Off("Off") : Set.Thumb("lyric-" + Scene.Styles[i]), Math.Max(0, Array.IndexOf(Scene.Styles, Settings.Get("music.style", "off"))), n => { Settings.Set("music.style", Scene.Styles[n]); if (n > 0) Settings.Set("music.lyrics", true); again(); });
+            if (DeskLayout.Used("lyric")) Place(Set.Card(p), "lyric", "Lyrics");
+        }
+        var own = Set.Card(p); Action<string, string, string, string[], string[]> pick = (n_, says, key, of, names) => Set.Row(own, n_, says, Set.Choice(names, Math.Max(0, Array.IndexOf(of, Scene.One(key, of))), n => Settings.Set(key, of[n])));
+        pick("Colour", "Of every template and lyric style, also of the glow. The clock keeps yours.", "music.tint", Scene.Tints, Scene.TintNames); pick("Letters", "The lettering of the sung words and the song's name.", "words.font", Scene.Fonts, Scene.FontNames); pick("Light behind the words", null, "words.halo", Scene.Halos, Scene.HaloNames);
+        LayoutRow(own);
+        p.Children.Add(Set.Head("Glow round the screen")); Set.Gallery(p, 4, Scene.GlowNames, GlowPicture, Array.IndexOf(Scene.Glows, Scene.Glow), n => { Settings.Set("music.glow", Scene.Glows[n]); again(); });
+        if (Scene.Glow == "" && t != "edge") p.Children.Add(Set.Note("By the template means soft edges for Edge glow and none for the others."));
+        else if (Scene.Glow != "off") { c = Set.Card(p); Tune(c, "music.glow.power", "Strength", null); Tune(c, "glow.wide", "Width", null); Tune(c, "glow.speed", "Speed", null); }
+    }
     void MusicPage(StackPanel p)
     {
         if (!Wallpaper.On) p.Children.Add(Set.Note("Music and lyrics on the desktop need Wallpaper from G-Notch, on the page Wallpaper and clock."));
-        global::Looks.Card(p, Again); p.Children.Add(Set.Head("On the desktop"));
-        Set.Gallery(p, 3, TplNames, i => i == 0 ? Set.Off("Off") : Set.Thumb("music-" + Scene.Templates[i]), Math.Max(0, Array.IndexOf(Scene.Templates, Settings.Get("music.tpl", "off"))), n =>
+        global::Looks.Card(p, Again); p.Children.Add(Set.Head("On the desktop")); var mine = new StackPanel();
+        Set.Gallery(p, 4, TplNames, i => i == 0 ? Set.Off("Off") : Set.Thumb("music-" + Scene.Templates[i]), Math.Max(0, Array.IndexOf(Scene.Templates, Settings.Get("music.tpl", "off"))), n =>
         {
-            Settings.Set("music.tpl", Scene.Templates[n]); if (Scene.OwnWords) Settings.Set("music.lyrics", true);
+            Settings.Set("music.tpl", Scene.Templates[n]); if (Scene.OwnWords) Settings.Set("music.lyrics", true); TplOptions(mine);
         });
-        p.Children.Add(Set.Head("Record room and Cassette")); Set.Gallery(p, 2, new[] { "In letters (ASCII)", "Simple" }, i => Set.Thumb(i == 0 ? "music-letters" : "music-desk"), Settings.Bool("music.letters", true) ? 0 : 1, n => Settings.Set("music.letters", n == 0));
-        var wo_ = Set.Card(p); Set.SwitchRow(wo_, "A world for every song", "A little world grows out of the record in letters, and behind the words of Cascade: isles with castles, mills, reefs or rockets, put together anew each time a song starts.", "music.worlds", Settings.Bool("music.worlds", true));
-        Set.SwitchRow(wo_, "The scene fits the music", "In the Record room the song decides what grows: a city at night with a car in the groove, a club, a rock concert, a hip-hop street, a cafe in the rain, an orchestra, a garden for love songs, a beach, a festival, a Christmas village or a chapel. G-Notch goes by the title and listens for nine seconds; what it can't tell gets a world by chance.", "music.kinds", Settings.Bool("music.kinds", true));
-        Set.SwitchRow(wo_, "Look up the genre", "Asks Apple's free music search for the genre, once for every song. It gets the title and the artist, nothing else. Your month in music then leaves out videos that are no songs.", "music.kinds.ask", Settings.Bool("music.kinds.ask", false));
-        if (Settings.Bool("music.kinds", true) && Settings.Bool("music.worlds", true)) { p.Children.Add(Set.Head("What grows out of the record")); Set.Gallery(p, 4, new[] { "What fits the song" }.Concat(Kinds.Names).ToArray(), i => Set.Thumb(i == 0 ? "music-letters" : "kind-" + Kinds.Ids[i - 1]), Array.IndexOf(Kinds.Ids, Settings.Get("music.kinds.only", "")) + 1, n => Settings.Set("music.kinds.only", n == 0 ? "" : Kinds.Ids[n - 1])); }
-        Set.Row(wo_, "Colours of the letters", "Night is the purple room with a warm lamp; the others draw everything in one colour, like an old screen.", Set.Choice(Scene.ToneNames, Math.Max(0, Array.IndexOf(Scene.Tones, Settings.Get("music.letters.tone", ""))), n => Settings.Set("music.letters.tone", Scene.Tones[n])));
-        p.Children.Add(Set.Note("In letters: the whole desktop is a room at night, written in characters. The grooves flow round a steel ball with the sound, tubes and dials follow the music, and words of the song stand among the letters. The Cassette shows itself while a song is there. Click the record or the cassette to play or pause. Simple is the drawn one, with pieces you can move."));
-        p.Children.Add(Set.Note("Planet is sixty thousand grains of light, every ring of them a pitch. Each song has a shape and colours of its own; push the grains with the mouse, or click for a wave."));
-        p.Children.Add(Set.Note("Simple Record room is a desk by lamplight, there with and without music. Drag any piece on the desktop to move it, Ctrl + scroll to resize it, and right-click it for its styles; right-click the wall to change the wall and the table. Click the record to play or pause.")); p.Children.Add(Set.Note("Half record, Cascade, Stage and Record room sing the words themselves, so the lyric style below steps aside while one of them is on. Stage shows the video when a YouTube, Spotify or Apple Music tab in Chrome is playing one; that needs the Chrome helper below."));
-        var ink = Set.Card(p); Set.Row(ink, "Stream in letters (ASCII)", "The playing YouTube or music video is drawn in letters over the whole desktop, and the cover when there is no video. Videos need the Chrome helper below. This turns Stage on.", Set.Choice(new[] { "Off", "In its colours", "In your colour" }, Array.IndexOf(new[] { "", "colour", "accent" }, Scene.Paint), n => { Settings.Set("music.paint", new[] { "", "colour", "accent" }[n]); if (n > 0 && !Stage.On) { Settings.Set("music.tpl", "stage"); Settings.Set("music.lyrics", true); Again(); } }));
-        p.Children.Add(Set.Head("Glow round the screen")); Set.Gallery(p, 3, Scene.GlowNames, GlowPicture, Array.IndexOf(Scene.Glows, Scene.Glow), n => Settings.Set("music.glow", Scene.Glows[n]));
-        p.Children.Add(Set.Note("Goes with every template above and every lyric style below, or stands alone. By the template means soft edges for Edge glow and none for the others."));
-        double power = Settings.Num("music.glow.power", 1); Set.Row(Set.Card(p), "Strength", null, Set.Choice(new[] { "Faint", "Medium", "Full" }, power < .5 ? 0 : power < .9 ? 1 : 2, n => Settings.Set("music.glow.power", new[] { "0.35", "0.65", "1" }[n])));
-        p.Children.Add(Set.Head("Lyrics on the desktop, word by word"));
-        Set.Gallery(p, 3, StyleNames, i => i == 0 ? Set.Off("Off") : Set.Thumb("lyric-" + Scene.Styles[i]), Math.Max(0, Array.IndexOf(Scene.Styles, Settings.Get("music.style", "off"))), n =>
-        {
-            Settings.Set("music.style", Scene.Styles[n]); if (n > 0) Settings.Set("music.lyrics", true);
-        });
-        p.Children.Add(Set.Head("Colour and letters")); var own = Set.Card(p); Action<string, string, string, string[], string[]> pick = (t, says, key, of, names) => Set.Row(own, t, says, Set.Choice(names, Math.Max(0, Array.IndexOf(of, Scene.One(key, of))), n => Settings.Set(key, of[n])));
-        pick("Colour", "Of every template and lyric style, also of the glow. The clock keeps yours.", "music.tint", Scene.Tints, Scene.TintNames); pick("Letters", "The lettering of the sung words and the song's name.", "words.font", Scene.Fonts, Scene.FontNames); pick("Light behind the words", null, "words.halo", Scene.Halos, Scene.HaloNames);
-        LayoutRow(Set.Card(p));
-        p.Children.Add(Set.Head("Player")); var pl = Set.Card(p); var ids = new List<string> { "" }; ids.AddRange(Media.Players()); string chosen = Media.Follow;
+        p.Children.Add(mine); TplOptions(mine);
+        p.Children.Add(Set.Head("More: player, notch and Chrome helper")); var pl = Set.Card(p); var ids = new List<string> { "" }; ids.AddRange(Media.Players()); string chosen = Media.Follow;
         Action<string> line = id => Set.Row(pl, id == "" ? "Whichever plays" : Sources.Name(id), id == "" ? "Windows picks the one you used last." : "The notch stays with it while it is open." , id == chosen ? (UIElement)Set.T("Followed", 12.5, true, Skin.Pick) : Set.Button("Follow", () => { Media.Choose(id); Again(); }));
         foreach (var id in ids) line(id); Sources.Row(pl, Again);
-        p.Children.Add(Set.Head("In the notch")); var c = Set.Card(p);
-        Set.SwitchRow(c, "Synced lyrics", "The notch widens to each line. Lyrics come from lrclib.net, which gets the song's title, artist and length. Ctrl + scroll shifts them.", "music.lyrics", Settings.Lyrics);
+        var c = Set.Card(p);
+        Set.SwitchRow(c, "Synced lyrics in the notch", "The notch widens to each line. Lyrics come from lrclib.net, which gets the song's title, artist and length. Ctrl + scroll shifts them.", "music.lyrics", Settings.Lyrics);
         var sv = Set.Input("http://192.168.1.5:4533", Settings.Get("music.server", ""), 230); sv.Margin = new Thickness(0, 0, 8, 0); TextBlock told = null;
         var sr = (DockPanel)Set.Row(c, "Your own music server", "Navidrome or Jellyfin. The open notch gets a button for it while nothing plays.", Set.Side(sv, Set.Button("Save", () => { string v = Set.Box(sv).Text.Trim(); bool ok = v.Length == 0 || global::Notch.Server(v) != null; told.Text = ok ? "Saved." : "That is not a web address. It starts with http:// or https://."; if (ok) Settings.Set("music.server", v); }))); told = (TextBlock)((StackPanel)sr.Children[1]).Children[1];
-        p.Children.Add(Set.Head("The program that plays")); Set.SwitchRow(Set.Card(p), "Keep it light", "While a browser or music app plays in the background, it keeps to little memory: what does nothing hands back what it only holds. Nothing is closed, and when you go to it, it has everything again." + BrowserLight.Says, "browser.light", BrowserLight.On);
-        p.Children.Add(Set.Head("Chrome helper")); var card = Set.Card(p); string was = null;
+        Set.SwitchRow(Set.Card(p), "Keep the player light", "While a browser or music app plays in the background, it keeps to little memory: what does nothing hands back what it only holds. Nothing is closed, and when you go to it, it has everything again." + BrowserLight.Says, "browser.light", BrowserLight.On);
+        var card = Set.Card(p); string was = null;
         Action fill = () =>
         {
             string v = Liked.Version; bool old = v.Length > 0 && v != Liked.Newest; string now = v + Liked.Live + old; if (now == was) return; was = now; card.Children.Clear();

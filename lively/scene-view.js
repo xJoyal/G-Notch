@@ -211,6 +211,7 @@ const ICON = { prev: 'M6 5h2.5v14H6zM20 5v14L9.5 12z', play: 'M7 4.5v15L20 12z',
 const icon = (k, z) => '<svg viewBox="0 0 24 24"' + (z ? ' data-z="' + z + '"' : '') + '><path d="' + ICON[k] + '"/></svg>';
 let labelOf = '\0', lettered = false, noLetters = false, letterSong = '', letterAt = 0;
 let songAt = -1; const sc_ = t => scene.lettered && !noLetters && (t === 'desk' || t === 'cassette');   // the room drawn in letters (letters.js) instead of the pieces
+const NAME = k => '<div class="pname pl" data-p="' + k + '"><b class="t"></b><span class="a"></span></div>', opt = (k, d) => { const v = layout && layout.set && layout.set[k]; return v === undefined ? d : +v; };
 function buildTemplate() { songInk(false); songPic.bad = '';
   const t = scene.template || 'off';
   const meta = '<div class="meta"><b class="t"></b><span class="a"></span><div class="prog"><i></i></div></div>';
@@ -226,15 +227,15 @@ function buildTemplate() { songInk(false); songPic.bad = '';
       + '<div class="pl sck" data-p="clock"><span></span><b></b></div><div class="pl say" data-p="words"></div><div class="pl" data-p="list"><div class="glas list"></div></div><div class="pl cov" data-p="cover"></div>'
       + '<div class="pl glas bar" data-p="bar">' + icon('prev', 'prev') + icon('play', 'play') + icon('next', 'next') + '<div class="m"><b class="t"></b><small class="a"></small><div class="sk" data-z="seek"><i><em></em></i></div></div><div class="find" data-z="search">' + icon('find') + '<span>Search music</span></div></div>' :
     t === 'desk' ? germuRoom.html() : t === 'edge' ? meta : '';
-  box.innerHTML = (t === 'cascade' ? '<canvas class="cbg" width="64" height="36"></canvas><canvas class="dust" width="960" height="540"></canvas>' : '') + (inner ? '<div class="stage">' + inner + '</div>' : '') + (lettered ? '<canvas class="letters"></canvas><div class="lplay" data-z="play"></div><div class="llamp" data-z="lamp"></div><div class="lknob" data-z="prev"></div><div class="lknob" data-z="next"></div>' + (t === 'desk' ? '<div class="pl onwall say wallsay" data-p="wall"></div>' : '') : '');
+  box.innerHTML = (t === 'cascade' ? '<canvas class="cbg" width="64" height="36"></canvas><canvas class="dust" width="960" height="540"></canvas>' : '') + (inner ? '<div class="stage">' + inner + '</div>' : '') + (t === 'cascade' ? NAME('title') : '') + (lettered ? '<canvas class="letters"></canvas><div class="lplay" data-z="play"></div><div class="llamp" data-z="lamp"></div><div class="lknob" data-z="prev"></div><div class="lknob" data-z="next"></div>' + (t === 'desk' ? '<div class="pl onwall say wallsay" data-p="wall"></div>' : '') : '');
   if (!lettered) germuLetters.end(); else if (!germuLetters.start(box.querySelector('.letters'), t)) { noLetters = true; buildTemplate(); return; } else labelOf = letterSong = '\0';
-  if (t === 'planet') { box.innerHTML = '<canvas class="planet"></canvas><div class="pname"><b class="t"></b><span class="a"></span></div>'; if (!germuPlanet.start(box.querySelector('.planet'))) box.innerHTML = ''; letterSong = '\0'; } else germuPlanet.end();
+  if (t === 'planet') { box.innerHTML = '<canvas class="planet"></canvas>' + NAME('name'); if (!germuPlanet.start(box.querySelector('.planet'))) box.innerHTML = ''; letterSong = '\0'; } else germuPlanet.end();
   if (t === 'cascade' && scene.worlds) { const cv = document.createElement('canvas'); cv.className = 'isles'; box.insertBefore(cv, box.querySelector('.dust')); if (!germuIsleSheet.start(cv)) cv.remove(); letterSong = '\0'; } else germuIsleSheet.end();
   own = { line: -2, cur: -1, ws: [], ts: [], live: [] };
   const st = box.querySelector('.stage');
   if (st) { st.style.width = STAGE[t][0] + 'vw'; st.style.height = STAGE[t][1] + 'vw'; }
   dotsShown = ''; rim.still = false; silk.still = ''; loops = deck = null; endFilm(); fillMeta();
-  germuRoom.end(); if (lettered) { placeStage(); requestAnimationFrame(zones); setTimeout(zones, 1000); return; } if (t === 'desk') germuRoom.start(box, layout); if (t === 'stage' || t === 'desk') { tell('new'); placeStage(); recentSongs(); }
+  germuRoom.end(); if (t === 'planet' || t === 'cascade') placeStage(); if (lettered) { placeStage(); requestAnimationFrame(zones); setTimeout(zones, 1000); return; } if (t === 'desk') germuRoom.start(box, layout); if (t === 'stage' || t === 'desk') { tell('new'); placeStage(); recentSongs(); }
 }
 
 // Stage's own pieces; Germu clicks for the page, so it hears where the buttons went once a move is over
@@ -244,6 +245,7 @@ function placeStage() {
   const st = box.querySelector('.stage'), sv = st && !room && box.querySelector('.sv'), how = (layout.looks || {}).film || 'full'; if (sv && at.film) {   // the video: over the whole screen, or in a frame of its own
     st.dataset.film = how; const f = at.film, on = how !== 'full'; for (const [k, v] of [['left', f.x * 100 + 'vw'], ['top', f.y * 100 + 'vh'], ['width', 48 * f.s + 'vw'], ['height', (how === 'round' ? 48 : 27) * f.s + 'vw'], ['right', 'auto'], ['bottom', 'auto']]) sv.style[k] = on ? v : ''; sv.style.setProperty('--fs', f.s); }
   for (const e of box.querySelectorAll('.pl')) { const q = at[e.dataset.p]; if (!q) continue; e.style.left = q.x * 100 + 'vw'; e.style.top = q.y * 100 + 'vh'; e.style.transform = 'scale(' + q.s + ')'; const l = (layout.looks || {})[e.dataset.p] || ''; if (e.dataset.look !== l) { e.dataset.look = l; e.style.display = l === 'off' ? 'none' : ''; clockText = ''; if (e.classList.contains('say')) { own.line = -2; e.textContent = ''; e.drum = null; e.className = room ? 'pl onwall say wallsay' : 'pl say'; } else if (room) germuRoom.look(e); } }
+  const pn = box.querySelector('.pname'); if (pn) { pn.style.display = opt('name.on', 1) ? '' : 'none'; pn.classList.toggle('tuned', !!opt('name.tune', 0)); } const cb = box.querySelector('.cbg'), ci = box.querySelector('.isles'); if (cb) cb.style.opacity = opt('cascade.back', 1); if (ci) { ci.style.opacity = opt('cascade.light', 1); }
   if (room) germuRoom.place(layout);
   clearTimeout(zonesDue); if (!layout.editing) zonesDue = setTimeout(zones, 60);
 }
@@ -402,14 +404,14 @@ const glowIs = () => !scene || !music.on || scene.glow === 'off' ? '' : scene.gl
 const SW = 192, SH = 108, silk = { at: 0, to: 0, sea: 0, t: 0, still: '' };
 function silkInit() {
   silk.small = document.createElement('canvas'); silk.small.width = SW; silk.small.height = SH; silk.c = silk.small.getContext('2d'); silk.img = silk.c.createImageData(SW, SH); silk.f = new Float32Array(SW * SH);
-  const near = (n, far) => Float32Array.from({ length: n }, (_, e) => .62 * Math.exp(-e / 1.1) + .28 * Math.exp(-e / 5) + far * Math.exp(-e / 17)); silk.near = [0, .13].map(far => [near(SW, far), near(SH, far)]);
+  const near = (n, far) => Float32Array.from({ length: n }, (_, e) => .62 * Math.exp(-e / (1.1 * opt('glow.wide', 1))) + .28 * Math.exp(-e / (5 * opt('glow.wide', 1))) + far * Math.exp(-e / (17 * opt('glow.wide', 1)))); silk.wide = opt('glow.wide', 1); silk.near = [0, .13].map(far => [near(SW, far), near(SH, far)]);
 }
 // how bright the line is at u (0..1, clockwise from the top left)
 const lamp = (u, at) => .05 + Math.pow(.5 + .5 * Math.cos(6.2832 * (u - at)), 2.4) + .5 * Math.pow(.5 + .5 * Math.cos(6.2832 * (2 * u + at * 1.7)), 5);
 function silkFrame(t, b, threads) {
-  const ink = window.GERMU_TUNE, key = ink + threads; if (!music.playing && silk.still === key) return;   // paused: a calm glow, drawn once
-  silk.still = music.playing ? '' : key; if (!silk.f) silkInit();
-  const dt = Math.min(.1, (t - silk.t) / 1000); silk.t = t; silk.to += dt * .035; silk.at += (silk.to - silk.at) * Math.min(1, dt * 3.2); silk.sea += dt * (.2 + .8 * b);
+  const ink = window.GERMU_TUNE, key = ink + threads + opt('glow.wide', 1); if (!music.playing && silk.still === key) return;   // paused: a calm glow, drawn once
+  silk.still = music.playing ? '' : key; if (!silk.f || silk.wide !== opt('glow.wide', 1)) silkInit();
+  const dt = Math.min(.1, (t - silk.t) / 1000); silk.t = t; silk.to += dt * .035 * opt('glow.speed', 1); silk.at += (silk.to - silk.at) * Math.min(1, dt * 3.2); silk.sea += dt * (.2 + .8 * b) * opt('glow.speed', 1);
   [silk.x, silk.y] = silk.near[threads ? 1 : 0]; const F = silk.f, s = silk.sea, d = silk.img.data, [R, G, B] = String(ink).split(',').map(Number), power = music.playing ? .5 + .8 * b : .34, round = 2 * (SW + SH), side = (n, u0, dir) => Float32Array.from({ length: n }, (_, i) => power * lamp((u0 + dir * i) / round, silk.at));
   const T = side(SW, 0, 1), r = side(SH, SW, 1), D = side(SW, 2 * SW + SH, -1), L = side(SH, round, -1);
   if (threads) for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
@@ -430,8 +432,8 @@ function silkFrame(t, b, threads) {
 // middle around the screen. Drawn small and stretched, so it costs about 0.3 MB instead of four blurred strips.
 let spot = null, spotInk = '', edgeStill = '', runs = [];
 function softFrame(t, b) {
-  if (!music.playing && edgeStill === window.GERMU_TUNE) return;   // paused: a calm glow, drawn once
-  edgeStill = music.playing ? '' : window.GERMU_TUNE;
+  if (!music.playing && edgeStill === window.GERMU_TUNE + opt('glow.wide', 1)) return;   // paused: a calm glow, drawn once
+  edgeStill = music.playing ? '' : window.GERMU_TUNE + opt('glow.wide', 1); const wide = opt('glow.wide', 1);
   const W = edge.width, H = edge.height, ink = window.GERMU_TUNE, c = ectx;
   if (spotInk !== ink) {   // one soft round light, reused for everything
     spotInk = ink; spot = document.createElement('canvas'); spot.width = spot.height = 64;
@@ -441,7 +443,7 @@ function softFrame(t, b) {
   }
   const light = (x, y, r, a) => { c.globalAlpha = Math.min(1, a); c.drawImage(spot, x - r, y - r, 2 * r, 2 * r); };
   c.globalAlpha = 1; c.clearRect(0, 0, W, H);
-  const deep = 14 + 44 * b;
+  const deep = (14 + 44 * b) * wide;
   for (const [x0, y0, x1, y1, x, y, w, h] of [[0, 0, 0, deep, 0, 0, W, deep], [0, H, 0, H - deep, 0, H - deep, W, deep], [0, 0, deep, 0, 0, 0, deep, H], [W, 0, W - deep, 0, W - deep, 0, deep, H]]) {
     const g = c.createLinearGradient(x0, y0, x1, y1), a = 0.22 + 0.63 * b;
     g.addColorStop(0, 'rgba(' + ink + ',' + a + ')'); g.addColorStop(0.35, 'rgba(' + ink + ',' + a * 0.38 + ')'); g.addColorStop(1, 'rgba(' + ink + ',0)');
@@ -450,12 +452,12 @@ function softFrame(t, b) {
   if (!music.playing) return;
   for (let i = 0; i < 20; i++) {
     const real = band(t, i), v = real !== null ? real : 0.25 + 0.5 * Math.abs(Math.sin(t / (170 + i * 23) + i * 1.7)) * (0.5 + 0.5 * b);
-    for (const x of [W / 2 - (i + 0.5) * W / 40, W / 2 + (i + 0.5) * W / 40]) { light(x, H + 2, 8 + 50 * v, 0.5 * v); light(x, -2, 6 + 34 * v, 0.4 * v); }
+    for (const x of [W / 2 - (i + 0.5) * W / 40, W / 2 + (i + 0.5) * W / 40]) { light(x, H + 2, (8 + 50 * v) * wide, 0.5 * v); light(x, -2, (6 + 34 * v) * wide, 0.4 * v); }
   }
   runs = runs.filter(r => t - r.at < 1100);
   const half = W / 2;
   for (const r of runs) for (let n = 0; n < 6; n++) {   // a bright head with a fading tail
-    const q = Math.max(0, (t - r.at) / 1100 - n * 0.022), d = (1 - Math.pow(1 - q, 1.6)) * (W + H), side = Math.min(H, Math.max(0, d - half));
+    const q = Math.max(0, (t - r.at) / 1100 * opt('glow.speed', 1) - n * 0.022), d = (1 - Math.pow(1 - q, 1.6)) * (W + H), side = Math.min(H, Math.max(0, d - half));
     const x = d < half ? d : d < half + H ? half : W + H - d, y = H - side, a = r.s * (1 - q) * (1 - n / 6);
     light(half + x, y, 34 - n * 3, a); light(half - x, y, 34 - n * 3, a);
   }
@@ -478,22 +480,23 @@ let glowWas = '';
 function fresh(p) { const song = music.on ? music.title + '|' + music.artist : '', again = song && music.playing && p < 4 && songAt > p + 8; songAt = p; if (song === letterSong && !again) return false; letterSong = song; return true; }
 const heard = (t, b) => Array.from({ length: 20 }, (_, i) => { const r = band(t, i); return r !== null ? r : music.playing ? .22 + .3 * b + .22 * Math.abs(Math.sin(t / (260 + i * 31) + i * 1.7)) : 0; });
 const lot = () => music.on ? 1 + Math.floor(Math.random() * 2147483000) : 0;
-function planetFrame(t, b) { const p = songPos(), n = fresh(p); if (n) { germuPlanet.song(music.title + '|' + music.artist, ''); const e = box.querySelector('.pname'); if (e) { e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } } if (n || music.art !== planetArt) { planetArt = music.art; const m = t; setTimeout(() => { if (scene.template === 'planet') germuPlanet.ink(music.art ? window.GERMU_TUNE : ''); }, 700); } germuPlanet.frame(t, { playing: !!music.playing, beat: music.playing ? b : 0, bands: heard(t, b) }); }
+function planetFrame(t, b) { const p = songPos(), n = fresh(p); if (n) { germuPlanet.song(music.title + '|' + music.artist, ''); const e = box.querySelector('.pname'); if (e) { e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } } if (n || music.art !== planetArt) { planetArt = music.art; const m = t; setTimeout(() => { if (scene.template === 'planet') germuPlanet.ink(music.art ? window.GERMU_TUNE : ''); }, 700); } germuPlanet.frame(t, { playing: !!music.playing, beat: music.playing ? b : 0, bands: heard(t, b), set: layout && layout.set, at: layout && layout.stage && layout.stage.orb }); }
 let planetArt = '';
 // Which scene fits the song: the app tells it (its genre), otherwise nine seconds of listening do, otherwise a world is put together by chance
 let ear = null, kindWas = '';
 function hear(raw, r) { const m = (a, z) => { let q = 0; for (let i = a; i < z; i++) q += raw[i]; return q / (z - a); }; if (ear.last) for (let i = 0; i < 20; i++) ear.punch += Math.max(0, raw[i] - ear.last[i]); ear.last = raw; ear.n++; ear.ms += ear.at ? Math.min(200, bandsAt - ear.at) : 31; ear.at = bandsAt; ear.low += m(0, 4); ear.mid += m(5, 12); ear.high += m(14, 20); ear.bpm = r.period ? 60000 / r.period : 0; ear.sure = r.sure; }
+const growing = n => scene.template === 'cascade' ? germuIsleSheet.grow(n) : germuLetters.grow(n);
 function fitting(p, t, b) {
-  if (fresh(p)) { ear = scene.worlds && scene.kinds && music.on ? { from: t, was: t, secs: 0, n: 0, punch: 0, low: 0, mid: 0, high: 0, bpm: 0, sure: 0, last: null, ms: 0, at: 0 } : null; germuLetters.grow(ear ? 0 : scene.worlds ? lot() : 0); }
-  const kind = music.kind || '', other = kind !== kindWas; kindWas = kind; if (!ear && other && scene.kinds && music.on && germuGenres[kind]) germuLetters.grow([kind, lot()]);   // another scene was chosen in the settings
-  if (!ear) return; const grow = k => { ear = null; germuLetters.grow(k ? [k, lot()] : lot()); }; if (germuGenres[kind]) return grow(kind);
+  if (fresh(p)) { ear = scene.worlds && scene.kinds && music.on ? { from: t, was: t, secs: 0, n: 0, punch: 0, low: 0, mid: 0, high: 0, bpm: 0, sure: 0, last: null, ms: 0, at: 0 } : null; growing(ear ? 0 : scene.worlds ? lot() : 0); }
+  const kind = music.kind || '', other = kind !== kindWas; kindWas = kind; if (!ear && other && scene.kinds && music.on && germuGenres[kind]) growing([kind, lot()]);   // another scene was chosen in the settings
+  if (!ear) return; const grow = k => { ear = null; growing(k ? [k, lot()] : lot()); }; if (germuGenres[kind]) return grow(kind);
   const dt = Math.min(200, t - ear.was) / 1000; ear.was = t; if (!music.on) { ear = null; return; } if (!music.playing) { ear.from += dt * 1000; return; }
   if (!liveAudio(t)) { if (t - ear.from > 6000) grow(kind === 'pop' ? 'drive' : ''); return; }
   ear.secs += dt;
   if (ear.secs > 9) grow(germuGenres.ear(ear, kind));
 }
 // "new world": another one now, with or without a song. Answers whether there was anything to grow
-window.germuGrow = kind => { const t = scene && scene.template, n = 1 + Math.floor(Math.random() * 2147483000); if (lettered && t === 'desk') { ear = null; germuLetters.grow(kind ? [kind, n] : n); } else if (t === 'cascade' && scene.worlds && music.on) germuIsleSheet.grow(n); else if (t === 'planet' && music.on) germuPlanet.song('world ' + n, music.art ? window.GERMU_TUNE : ''); };
+window.germuGrow = kind => { const t = scene && scene.template, n = 1 + Math.floor(Math.random() * 2147483000); if (lettered && t === 'desk') { ear = null; germuLetters.grow(kind ? [kind, n] : n); } else if (t === 'cascade' && scene.worlds && music.on) { ear = null; germuIsleSheet.grow(kind ? [kind, n] : n); } else if (t === 'planet' && music.on) germuPlanet.song('world ' + n, music.art ? window.GERMU_TUNE : ''); };
 function letterFrame(t, b, tpl) {
   const p = songPos(), sung = music.on && (music.lines || []).length ? lineIndex(p) : -1; fitting(p, t, b); if (music.art + music.title !== labelOf) { labelOf = music.art + music.title; germuLetters.label(music); }
   germuLetters.say(sung >= 0 ? timing(sung).ws.join(' ') : music.on ? (music.title || '') + ' ' + (music.artist || '') : ''); germuLetters.frame(t, { playing: music.on && music.playing, part: music.dur > 0 ? Math.min(1, p / music.dur) : 0, dur: music.on ? music.dur : 0, beat: music.playing ? b : 0, tone: scene.tone || '', dark: !!(layout && layout.looks && layout.looks.dark), ink: music.on && music.art ? window.GERMU_TUNE : '', bands: heard(t, b) }); if (tpl === 'desk') sayFrame(p);
@@ -504,7 +507,7 @@ function musicFrame(t) {
   document.body.classList.toggle('playing', !!music.playing);
   document.body.classList.toggle('on-stage', show && tpl === 'stage');
   const b = beat(t); if (tpl === 'stage' || inkCv.parentNode !== vid.parentNode) songInk(show && tpl === 'stage' && !!scene.paint, t, b);
-  const glow = glowIs(); edge.style.display = glow ? 'block' : 'none'; if (glow !== glowWas) { glowWas = glow; edgeStill = silk.still = ''; } if (glow) { edge.style.opacity = scene.glowPower || 1; if (glow === 'soft') softFrame(t, b); else silkFrame(t, b, glow === 'full'); }
+  const glow = glowIs(); edge.style.display = glow ? 'block' : 'none'; if (glow !== glowWas) { glowWas = glow; edgeStill = silk.still = ''; } if (glow) { edge.style.opacity = opt('music.glow.power', scene.glowPower || 1); if (glow === 'soft') softFrame(t, b); else silkFrame(t, b, glow === 'full'); }
   window.GERMU_OVER = show && (lettered || tpl === 'planet'); if (!show) return;   // nothing behind it needs drawing
   if (lettered) { letterFrame(t, b, tpl); return; } if (tpl === 'planet') { planetFrame(t, b); return; }
   turn(t);
@@ -524,7 +527,7 @@ function musicFrame(t) {
   if (tpl === 'dots') dotsFrame(t, b);
   if (tpl === 'cassette') deckFrame(t, b, p);
   if (tpl === 'half') box.querySelector('.rec').style.setProperty('--hit', b.toFixed(2));
-  if (tpl === 'cascade') { dustFrame(t); if (scene.worlds) { if (fresh(p)) germuIsleSheet.grow(lot()); germuIsleSheet.frame(t, { playing: !!music.playing, beat: music.playing ? b : 0 }); } }
+  if (tpl === 'cascade') { const hot = hotNow(t, b); rainFrame(t, b, hot); if (scene.worlds) { fitting(p, t, b); germuIsleSheet.frame(t, { playing: !!music.playing, beat: music.playing ? b : 0, bands: heard(t, b), force: opt('cascade.dance', 1) * opt('cascade.force', 1), speed: opt('cascade.speed', 1), at: layout && layout.stage && layout.stage.world }); } else fresh(p); const ta = box.querySelector('.pname'); if (ta && titleOf !== letterSong) { titleOf = letterSong; ta.classList.remove('in'); void ta.offsetWidth; ta.classList.add('in'); } }
   if (tpl === 'stage') stageFrame(b, p); else if (tpl === 'desk') { germuRoom.frame(t, b, p, music, scene.sky); sayFrame(p); } else if (OWN[tpl]) ownWords(tpl, p);
 }
 // ---------- Cassette: a tape deck that really plays ----------
@@ -709,9 +712,9 @@ function sayWord(tpl, j) {
     if (j % 3 === 0) { const n = el('div', 'ws'), old = ws; old.after(n); old.classList.add('out'); setTimeout(() => old.remove(), 280); ws = n; }
     const w = el('span', 'sl ' + (word.length > 4 ? 'b' : 's'), word); w.append(el('u', '', word)); ws.append(w); return;
   }
-  const b = el('b', '', word); box.querySelector('.cw').append(b); own.live.unshift(b);
+  const b = el('b', '', word); box.querySelector('.cw').append(b); own.live.unshift(b); const wild = opt('cascade.words', 1) && !STILL.matches, k_ = opt('cascade.force', 1);
   own.live.forEach((x, k) => {
-    const to = SPOTS[Math.min(k, 3)], from = x.spot || [4, 6, 1.25, 0];
+    const to = SPOTS[Math.min(k, 3)], from = x.spot || [4, 6, 1.25, 0]; if (!k && wild) { land(b, j, k_); x.spot = to; return; } if (k === 3 && wild) { x.spot = to; shatter(x, k_); return; }
     x.animate([{ transform: spot_(from), opacity: from[3], filter: 'blur(' + (k ? 0 : 14) + 'px)' }, { filter: 'blur(' + (k ? 5 : 3) + 'px)', offset: .35 }, { transform: spot_(to), opacity: to[3], filter: 'blur(0)' }], { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' });
     x.spot = to;
   });
@@ -729,6 +732,58 @@ function ownWords(tpl, p) {
   if (cur <= own.cur) return;
   for (let j = Math.max(own.cur + 1, cur - 2); j <= cur; j++) sayWord(tpl, j);
   own.cur = cur;
+}
+// Words with force: five ways to arrive, the longer a note the wider it stretches, a loud one shakes everything around it
+const ARRIVE = [
+  k => [{ transform: 'translate(-50%,-50%) translateY(-34vw) rotate(' + -9 * k + 'deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) translateY(0) scale(1.12,.72)', opacity: 1, offset: .42, easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'translate(-50%,-50%) translateY(' + -3.4 * k + 'vw) scale(.95,1.08)', offset: .62, easing: 'cubic-bezier(.6,0,.8,.3)' }, { transform: 'translate(-50%,-50%) scale(1.05,.9)', offset: .82 }, { transform: spot_(SPOTS[0]), opacity: 1 }],   // falls and bounces
+  k => [{ transform: 'translate(-50%,-50%) scale(' + (1 + 6 * k) + ')', opacity: 0, filter: 'blur(26px)' }, { transform: 'translate(-50%,-50%) scale(.9)', opacity: 1, filter: 'blur(0)', offset: .55 }, { transform: spot_(SPOTS[0]), opacity: 1 }],   // slams down from in front of you
+  k => [{ transform: 'translate(-50%,-50%) perspective(60vw) translateZ(-150vw) rotateX(' + 70 * k + 'deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) perspective(60vw) translateZ(6vw) rotateX(' + -10 * k + 'deg)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) perspective(60vw) translateZ(0) rotateX(0deg)', opacity: 1 }],   // out of the depth
+  k => [{ transform: 'translate(-50%,-50%) translateX(-60vw) skewX(' + 38 * k + 'deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) translateX(1.6vw) skewX(' + -14 * k + 'deg)', opacity: 1, offset: .6 }, { transform: spot_(SPOTS[0]), opacity: 1 }],   // races in and brakes
+  k => [{ transform: 'translate(-50%,-50%) perspective(60vw) rotateY(' + 260 * k + 'deg) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) perspective(60vw) rotateY(' + -14 * k + 'deg) scale(1.1)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) perspective(60vw) rotateY(0deg) scale(1)', opacity: 1 }],   // spins in
+];
+let arrived = -1;
+function land(b, j, k) {
+  const long = (own.ts[j + 1] === undefined ? 1.2 : own.ts[j + 1] - own.ts[j]), loud = window.germuBeat(performance.now()); let n = Math.floor(Math.random() * ARRIVE.length); if (n === arrived) n = (n + 1) % ARRIVE.length; arrived = n;
+  b.animate(ARRIVE[n](Math.min(1.4, k)), { duration: Math.max(260, Math.min(620, long * 900)), easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' });
+  if (long > .8) b.animate([{ letterSpacing: '-.04em' }, { letterSpacing: Math.min(.22, .07 * long * k) + 'em' }], { duration: Math.min(2600, long * 1000), delay: 180, easing: 'ease-out', fill: 'forwards' });
+  if (loud > .55 && k > 0) { const a = loud * k * .55, st = box.querySelector('.stage'), w = []; for (let i = 0; i < 7; i++) w.push({ translate: (Math.random() - .5) * 2 * a * (1 - i / 7) + 'vw ' + (Math.random() - .5) * 2 * a * (1 - i / 7) + 'vw' }); w.push({ translate: '0 0' }); st.animate(w, { duration: 320 }); const wo = box.querySelector('.isles'); if (wo) wo.animate(w, { duration: 320 }); }
+}
+// the oldest word breaks into its letters, and they join the rain
+function shatter(x, k) {
+  const r = x.getBoundingClientRect(), n = [...x.textContent], cv = box.querySelector('.dust'); x.animate([{ opacity: 0 }], { duration: 120, fill: 'forwards' });
+  if (opt('cascade.rain', 1) && cv && r.width) n.forEach((c, i) => letterFall(c, (r.left + (i + .5) * r.width / n.length) / innerWidth * cv.width, (r.top + r.height / 2) / innerHeight * cv.height, (Math.random() - .5) * 260 * k, -60 - Math.random() * 190 * k, 15 + Math.random() * 9));
+}
+// ---------- letters that rain, pile up and are blown away by the beat; fireworks where the song gets loud ----------
+let titleOf = '', rain = [], heap = new Float32Array(64), bangs = [], rainAt = 0, rainDue = 0, loudFast = 0, loudSlow = 0, hotAt = -1e9, blown = 0;
+function letterFall(c, x, y, vx, vy, size) { if (rain.length > 170) { const i = rain.findIndex(q => q.rest); rain.splice(i < 0 ? 0 : i, 1); } rain.push({ c, x, y, vx, vy, size, a: Math.random() * 6.3, va: (Math.random() - .5) * 7, rest: false }); }
+function hotNow(t, b) { let s = 0; if (music.playing) for (const v of heard(t, b)) s += v / 20; loudFast += (s - loudFast) * .05; loudSlow += (s - loudSlow) * .004; if (loudFast > loudSlow * 1.3 + .05 && t - hotAt > 14000 && songPos() > 12) hotAt = t; return t - hotAt < 5200; }
+function firework(W, H, k) { const x = W * (.12 + .76 * Math.random()), y = H * (.10 + .34 * Math.random()), hue = Math.random() < .4 ? window.GERMU_TUNE : ['255,214,120', '255,120,170', '130,220,255', '190,150,255'][Math.floor(Math.random() * 4)], n = 34; for (let i = 0; i < n; i++) { const a = i / n * 6.283, v = (90 + 120 * Math.random()) * k; bangs.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue }); } }
+let rainBeat = 0, glyphs = {}, glyphInk = '', pile = null, pileWas = '';
+// each letter is painted once and then only turned and moved; what lies still is one picture, painted again when it changes
+function glyph(ch, ink) { if (glyphInk !== ink) { glyphInk = ink; glyphs = {}; pileWas = ''; } let g = glyphs[ch]; if (!g) { g = glyphs[ch] = document.createElement('canvas'); g.width = g.height = 40; const c = g.getContext('2d'); c.font = '700 26px "Segoe UI Variable Display","Segoe UI",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgb(' + ink + ')'; c.fillText(ch, 20, 20); } return g; }
+const stamp = (c, q, ink, dy) => { const co = Math.cos(q.a) * q.size / 26, si = Math.sin(q.a) * q.size / 26; c.setTransform(co, si, -si, co, q.x, q.y - dy); c.drawImage(glyph(q.c, ink), -20, -20); };
+function rainFrame(t, b, hot) {
+  const cv = box.querySelector('.dust'), c = cv.getContext('2d'), W = cv.width, H = cv.height, dt = Math.min(.06, rainAt ? (t - rainAt) / 1000 : .03), k = opt('cascade.force', 1), ink = window.GERMU_TUNE; rainAt = t; dustFrame(t);
+  const wet = opt('cascade.rain', 1), up = music.playing && b > .6 && rainBeat <= .6; rainBeat = b;
+  const floor = H * (scene.low ? .925 : .995), words = own.ws.join('') || music.title || '';
+  if (wet && music.playing && t > rainDue && words) { rainDue = t + 230 / (.4 + .6 * k + b); letterFall(words[Math.floor(Math.random() * words.length)], Math.random() * W, -20, (Math.random() - .5) * 30, 30 + 60 * Math.random(), 11 + Math.random() * 13); }
+  if (!wet && rain.length) rain.length = 0;
+  if (up && k > 0 && (t - blown > 2600 || hot && t - blown > 900)) { blown = t; const cx = Math.random() * W; for (const q of rain) { const d = Math.exp(-Math.pow((q.x - cx) / (W * .24), 2)); if (q.rest && d > .15) { q.rest = false; q.vy = -(170 + 330 * Math.random()) * d * k * b; q.vx = (q.x - cx) * 1.1 * d + (Math.random() - .5) * 150; q.va = (Math.random() - .5) * 14; } } }
+  if (rain.length) {
+    heap.fill(0); let still = 0, sum = 0;
+    for (const q of rain) if (q.rest) { const i = Math.max(0, Math.min(63, Math.floor(q.x / W * 64))); heap[i] = Math.max(heap[i], floor - q.y + q.size * .42); }
+    for (const q of rain) {
+      if (!q.rest) { q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; if (q.x < 8 || q.x > W - 8) { q.vx *= -.6; q.x = Math.max(8, Math.min(W - 8, q.x)); }
+        const i = Math.max(0, Math.min(63, Math.floor(q.x / W * 64))), g = floor - Math.min(H * .13, heap[i]) - q.size * .42; if (q.vy > 0 && q.y > g) { q.y = g; if (q.vy > 90) { q.vy *= -.32; q.vx *= .6; q.va *= .5; } else { q.rest = true; q.vy = q.vx = 0; } } }
+      if (q.rest) { still++; sum += q.x * 3 + q.y; } else { c.globalAlpha = .85; stamp(c, q, ink, 0); }
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0); const top = Math.floor(H * .7), key = still + ' ' + sum + ink; if (!pile) { pile = document.createElement('canvas'); pile.width = W; pile.height = H - top; }
+    if (key !== pileWas) { pileWas = key; const pc = pile.getContext('2d'); pc.setTransform(1, 0, 0, 1, 0, 0); pc.clearRect(0, 0, W, H - top); for (const q of rain) if (q.rest) stamp(pc, q, ink, top); pileWas = key; }
+    if (still) { c.globalAlpha = .55 + .4 * b; c.drawImage(pile, 0, top); }
+  }
+  if (hot && up && opt('cascade.dance', 1) && k > 0) firework(W, H, .6 + .4 * k);
+  if (bangs.length) { c.globalCompositeOperation = 'lighter'; c.lineWidth = 1.6; for (const s of bangs) { s.life -= dt * .75; s.vx *= 1 - 1.5 * dt; s.vy = s.vy * (1 - 1.5 * dt) + 70 * dt; const x = s.x, y = s.y; s.x += s.vx * dt; s.y += s.vy * dt; if (s.life <= 0) continue; c.globalAlpha = s.life; c.strokeStyle = 'rgb(' + s.hue + ')'; c.beginPath(); c.moveTo(x - s.vx * .05, y - s.vy * .05); c.lineTo(s.x, s.y); c.stroke(); } bangs = bangs.filter(s => s.life > 0); c.globalCompositeOperation = 'source-over'; }
+  c.globalAlpha = 1;
 }
 const motes = Array.from({ length: 46 }, () => [Math.random(), Math.random(), .3 + Math.random()]);
 function dustFrame(t) {
