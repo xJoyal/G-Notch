@@ -35,6 +35,8 @@ static class TimeMarks
         if (!Media.HasSession) { Osd.Show("\uE734", "Nothing is playing", -1); return; } if (Media.Duration <= TimeSpan.Zero) { Osd.Show("\uE734", "This player doesn't say where it is", -1); return; }
         if (at < 0) at = Math.Max(0, Media.LivePosition().TotalSeconds); begun = -1; All.Add(new Mark { At = at, Of = Key(Media.Title, Media.Artist), Text = Plain(text) }); if (All.Count > Most) All.RemoveAt(0); Osd.Show("\uE734", "Bookmark at " + SongLoop.Clock(at), -1); Save();
     }
+    // from this bookmark to the next one, or fifteen seconds after the last
+    internal static double Until(List<Mark> l, Mark m) { var next = l.Where(x => x.At >= m.At + 1).Select(x => x.At).DefaultIfEmpty(m.At + 15).Min(); return next; }
     public static void Remove(Mark m) { if (All.Remove(m)) Save(); }
 
     public static IEnumerable<Orders.Order> Say(string q)
@@ -45,6 +47,7 @@ static class TimeMarks
     internal static void Test(Action<string, bool> check)
     {
         var l = Read(new[] { "61.5\tA \u00B7 B\twhy the sign flips", "x\tA\tB", "5\tA", "", "-1\tA\tB", "2\tA \u00B7 B\t" }); check("bookmarks: kept and read back, broken lines skipped", l.Count == 2 && l[0].At == 61.5 && l[0].Text == "why the sign flips" && Read(Lines(l)).Count == 2 && Key(" A\tb ", "C\nd") == "A b \u00B7 C d");
+        var u = Sample(); check("bookmarks: repeats to the next one, or fifteen seconds", Until(u, u[0]) == 754 && Until(u, u[3]) == 3740);
         var d = new DateTime(2026, 12, 26); begun = -1; bool same = Begin(100, "a", d) == 100 && Begin(108, "a", d.AddSeconds(8)) == 100 && Begin(140, "a", d.AddSeconds(40)) == 140 && Begin(5, "b", d.AddSeconds(41)) == 5; begun = -1; check("bookmarks: the moment you began to type", same);
         Func<string, int> n = q => Say(q).Count(); check("bookmarks: the words for them", n("bookmark") == 1 && n("bookmark here") == 1 && n("bookmark why the sign flips") == 1 && n("bookmarks") == 1 && n("my bookmarks") == 1 && n("bookmarked") == 0 && n("book a flight") == 0);
     }
@@ -64,7 +67,7 @@ class MarksPanel : DropPanel
         foreach (var x in l)
         {
             var m = x; var time = UI.Text(SongLoop.Clock(m.At), 13.5, UI.Accent, FontWeights.SemiBold); time.Width = 62; time.VerticalAlignment = VerticalAlignment.Center; var say = UI.Text(m.Text.Length > 0 ? m.Text : "Bookmark", 13, m.Text.Length > 0 ? UI.White : UI.Grey, FontWeights.Normal); say.TextWrapping = TextWrapping.Wrap; say.TextTrimming = TextTrimming.None; say.VerticalAlignment = VerticalAlignment.Center;
-            var off = UI.IconButton("\uE711", 11, () => TimeMarks.Remove(m), "Remove"); DockPanel.SetDock(off, Dock.Right); DockPanel.SetDock(time, Dock.Left); var d = new DockPanel { Children = { off, time, say } };
+            var off = UI.IconButton("\uE711", 11, () => TimeMarks.Remove(m), "Remove"); DockPanel.SetDock(off, Dock.Right); DockPanel.SetDock(time, Dock.Left); var loop = UI.IconButton("\uE8ED", 12, () => SongLoop.Start(m.At, TimeMarks.Until(l, m)), "Repeat from here to the next one"); DockPanel.SetDock(loop, Dock.Right); var d = new DockPanel { Children = { off, loop, time, say } };
             var b = new Border { CornerRadius = new CornerRadius(14), Background = UI.Tile, Padding = new Thickness(14, 8, 6, 8), Margin = new Thickness(0, 0, 0, 6), Child = d, Cursor = Cursors.Hand }; b.MouseLeftButtonUp += (s, e) => { if (!e.Handled) Media.Seek(TimeSpan.FromSeconds(m.At)); }; rows.Children.Add(b);
         }
         if (l.Count == 0) { var none = UI.Text("While something plays, type \u201Cbookmark\u201D in the command bar, with a word or two if you like. A click here jumps back to it.", 12.5, UI.Grey, FontWeights.Normal); none.TextWrapping = TextWrapping.Wrap; none.TextTrimming = TextTrimming.None; none.Margin = new Thickness(2, 0, 2, 12); rows.Children.Add(none); }

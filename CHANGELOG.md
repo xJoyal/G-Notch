@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.9
+
+#### New
+
+- **Repeat between two bookmarks.** The arrows on a bookmark play from there to the next one, again and again, until `loop off`.
+
 ### v5.8
 
 #### New
