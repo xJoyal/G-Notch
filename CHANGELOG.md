@@ -8,7 +8,7 @@ All changes to G-Notch, newest first, grouped by date.
 
 #### Faster
 
-- **A video in letters costs the graphics chip half as much.** Colour and letter are worked out once for every cell instead of for every point of the screen; the picture is the same to the last dot.
+- **Drawing a video in letters is twice as fast.** Colour and letter are worked out once for every cell instead of for every point of the screen, and the picture stays the same. Playing the video itself still takes most of the work, so the graphics chip is relieved by about a tenth.
 
 ### v5.4
 
