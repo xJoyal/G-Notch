@@ -44,6 +44,9 @@ static class AppVolume
         if (path.Length == 0) return Tuple.Create("", "Windows sounds"); if (known.Count > 200) known.Clear();
         return known.GetOrAdd(pid + "|" + path, k => { string id = path.IndexOf(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) >= 0 ? AppId.OfProcess(pid) : null; return Tuple.Create(id != null ? AppId.Key(id) : path, BgApps.Describe(path, null, System.IO.Path.GetFileName(path))); });
     }
+    // the program is there but none of its sound streams runs: when it says that it plays, it is stuck. Not known yet, or on other speakers: no
+    internal static bool Still(IEnumerable<KeyValuePair<string, bool>> streams, string program) { var mine = streams.Where(s => string.Equals(System.IO.Path.GetFileNameWithoutExtension(s.Key), program, StringComparison.OrdinalIgnoreCase)).ToList(); return mine.Count > 0 && !mine.Any(s => s.Value); }
+    public static bool Still(string program) { try { return program.Length > 0 && Still(Read().Select(i => new KeyValuePair<string, bool>(i.Path, i.Playing)), program); } catch (Exception) { return false; } }
     public static List<Item> Read()
     {
         var all = new List<Item>(); IList list; int n; var m = (IManager)Audio.Speakers(typeof(IManager).GUID); if (m == null || m.GetSessionEnumerator(out list) != 0 || list.GetCount(out n) != 0) return all;

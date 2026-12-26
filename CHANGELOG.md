@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.29
+
+#### Fixed
+
+- **A stuck player is started again.** When you press play and the browser says it plays but gives no sound, G-Notch starts it once more by itself, and tells you if that does not help. It also takes no memory from a player that is stuck.
+
 ### v5.28
 
 #### New

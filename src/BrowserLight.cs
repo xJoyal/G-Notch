@@ -32,7 +32,8 @@ static class BrowserLight
     internal static void Now() { App.Log("music light: player '" + Media.App + "' " + Media.HasSession + " " + Media.Playing + ", program '" + Player() + "', in front " + Ahead() + ", on " + On); Look(); }
     static void Look()
     {
-        string b = Player(); if (App.Tracing && b.Length > 0) App.Log("music light: " + b + " plays, " + Ahead() + " is in front"); if (b.Length == 0) { before.Clear(); Release(); return; } if (busy) return; if (Ahead() == b) { before.Clear(); Release(); return; } busy = true; held = b; front.Start();
+        string b = Player(); if (App.Tracing && b.Length > 0) App.Log("music light: " + b + " plays, " + Ahead() + " is in front"); if (b.Length == 0) { before.Clear(); Release(); return; } if (busy) return; if (Ahead() == b || AppVolume.Still(b)) { before.Clear(); Release(); return; } busy = true;   // nothing is taken from one that is stuck
+        held = b; front.Start();
         Task.Run(() =>
         {
             var now = new Dictionary<int, double>(); double mb = 0; int me; using (var self = Process.GetCurrentProcess()) me = self.SessionId; foreach (var p in Process.GetProcessesByName(b)) using (p) try
