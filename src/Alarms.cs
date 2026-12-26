@@ -62,12 +62,17 @@ static class Alarms
     }
 
     // ---- the watch ----
-    static DateTime last; static readonly List<KeyValuePair<DateTime, Item>> later = new List<KeyValuePair<DateTime, Item>>(); static AlarmRing ring;
+    static DateTime last; static readonly List<KeyValuePair<DateTime, Item>> later = new List<KeyValuePair<DateTime, Item>>(); static AlarmRing ring; static Item rings;
     public static void Start()
     {
         last = DateTime.Now; foreach (var a in All.Where(a => a.On && a.Days == 0 && a.Date + a.At <= last).ToList()) { Missed(a); a.On = false; Settings.Set("alarms", Write(All)); }
-        Wake(); global::Notch.Second += () => { var now = DateTime.Now; if (now.Minute == last.Minute && now - last < TimeSpan.FromMinutes(1) && now >= last) return; Look(now); };
+        Back(Read(Settings.Get("alarms.later", "")), last); Wake(); global::Notch.Second += () => { var now = DateTime.Now; if (now.Minute == last.Minute && now - last < TimeSpan.FromMinutes(1) && now >= last) return; Look(now); };
     }
+    // What snoozes and what rings right now is written down too: after a restart of G-Notch or the PC it still rings
+    static void Note() { Settings.Set("alarms.later", Write(later.Select(l => new Item { At = l.Key.TimeOfDay, Date = l.Key.Date, Name = l.Value.Name }).Concat(rings == null ? new Item[0] : new[] { rings }))); }
+    internal static int Due(Item a, DateTime now) { var t = a.Date + a.At; return t > now ? 1 : now - t <= TimeSpan.FromMinutes(10) ? 0 : -1; }   // 1: later, 0: now, -1: too long ago
+    static void Back(List<Item> l, DateTime now) { foreach (var a in l) { int d = Due(a, now); if (d > 0) later.Add(new KeyValuePair<DateTime, Item>(a.Date + a.At, a)); else if (d == 0) Ring(a); else Missed(a); } if (l.Count > 0) Note(); }
+    internal static void Done() { rings = null; Note(); }
     static void Look(DateTime now)
     {
         var from = last; last = now; if (now < from) return;   // the clock was set back
@@ -75,8 +80,8 @@ static class Alarms
         foreach (var l in later.Where(l => l.Key <= now).ToList()) { later.Remove(l); Ring(l.Value); } if (kept) Keep(); else Wake();
     }
     static void Missed(Item a) { Notify.Own("germu.alarm", "Missed alarm at " + a.Clock, a.Name.Length > 0 ? a.Name : "The PC was asleep or off."); }
-    internal static void Ring(Item a, bool quiet = false) { if (ring != null) ring.End(); ring = new AlarmRing(a, quiet); ring.Closed += (s, e) => { if (ring == s) ring = null; }; ring.Show(); }
-    internal static void Again(Item a) { var t = DateTime.Now; later.Add(new KeyValuePair<DateTime, Item>(new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0).AddMinutes(Snooze), a)); Wake(); Osd.Show("\uEA8F", "Again in " + Snooze + " min", -1); }
+    internal static void Ring(Item a, bool quiet = false) { if (ring != null) ring.End(); ring = new AlarmRing(a, quiet); ring.Closed += (s, e) => { if (ring == s) ring = null; }; ring.Show(); if (!quiet) { var t = DateTime.Now; rings = new Item { At = new TimeSpan(t.Hour, t.Minute, 0), Date = t.Date, Name = a.Name }; Note(); } }
+    internal static void Again(Item a) { var t = DateTime.Now; later.Add(new KeyValuePair<DateTime, Item>(new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0).AddMinutes(Snooze), a)); Note(); Wake(); Osd.Show("\uEA8F", "Again in " + Snooze + " min", -1); }
 
     // Asks Windows to wake the PC for the next one. Whether it may is Windows' own setting (Allow wake timers), usually only while plugged in.
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr CreateWaitableTimer(IntPtr sec, bool manual, string name);
@@ -130,7 +135,7 @@ class AlarmRing : Window
         if (!quiet) try { player = new System.Media.SoundPlayer(Alarms.File_); player.PlayLooping(); } catch (Exception e) { App.Log("alarm sound: " + e.Message); System.Media.SystemSounds.Exclamation.Play(); }
         Closed += (s, e) => { run.Stop(); enough.Stop(); if (player != null) { player.Stop(); player.Dispose(); } };
     }
-    public void End() { if (leaving) return; leaving = true; if (player != null) player.Stop(); enough.Stop(); IsHitTestVisible = false; if (!Motions.Any) { Close(); return; } goal = -300; run.Go(); }
+    public void End() { if (!leaving) Alarms.Done(); if (leaving) return; leaving = true; if (player != null) player.Stop(); enough.Stop(); IsHitTestVisible = false; if (!Motions.Any) { Close(); return; } goal = -300; run.Go(); }
     bool Step(double dt)
     {
         t += dt; v += ((goal - y) * 150 - v * Motions.Brake(150, 15)) * dt; y += v * dt; at.Y = y; double s = Math.Max(.7, Math.Min(1.04, 1 + y / 900)); size.ScaleX = s; size.ScaleY = Math.Max(.7, Math.Min(1.12, s + (Motions.Full ? Math.Abs(v) / 9000 : 0)));

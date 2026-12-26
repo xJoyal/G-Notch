@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.22";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.23";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -776,6 +776,7 @@ static class SelfTest
         { var tn = new DateTime(2026, 12, 23, 13, 0, 0); Func<string, Alarms.Item> ap = s => Alarms.Parse(s, tn); var wk = ap("7:30 weekdays Gym bag"); var once = ap("6 pm"); var tue = ap("9 tue thu");
           check("alarms: read from words", wk.Days == 62 && wk.Name == "Gym bag" && once.Days == 0 && once.Next(tn) == tn.Date.AddHours(18) && ap("7 am").Next(tn) == tn.Date.AddDays(1).AddHours(7) && tue.Next(tn) == new DateTime(2026, 12, 24, 9, 0, 0) && ap("25:00") == null && ap("soon") == null && ap("8 every day").Days == 127);
           check("alarms: once means once, and weekdays skip the weekend", once.Next(tn.Date.AddHours(18)) == DateTime.MaxValue && wk.Next(new DateTime(2026, 12, 25, 8, 0, 0)) == new DateTime(2026, 12, 28, 7, 30, 0));
+          { var sn = Alarms.Read(Alarms.Write(new[] { new Alarms.Item { At = new TimeSpan(7, 39, 0), Date = new DateTime(2026, 12, 26), Name = "Physics" } })).Single(); check("alarms: a snoozed one survives a restart", sn.Name == "Physics" && Alarms.Due(sn, new DateTime(2026, 12, 26, 7, 33, 0)) == 1 && Alarms.Due(sn, new DateTime(2026, 12, 26, 7, 41, 0)) == 0 && Alarms.Due(sn, new DateTime(2026, 12, 26, 9, 0, 0)) == -1); }
           var abk = Alarms.Read(Alarms.Write(new[] { wk, once }) + ";broken|x"); check("alarms: kept and read back", abk.Count == 2 && abk[0].Name == "Gym bag" && abk[0].Days == 62 && abk[1].At.Hours == 18 && abk[1].Next(tn) == once.Next(tn));
           int mf; var trio = Zones.Parse("London|UK|GMT Standard Time;Kolkata|India|India Standard Time"); string msy = Zones.Meet(trio, tn, out mf); int mg; Zones.Meet(Zones.Parse("Beijing|China|China Standard Time;Los Angeles|US|Pacific Standard Time;London|UK|GMT Standard Time"), tn, out mg); check("clocks: hours that suit everyone", msy.StartsWith("Everyone is at work") && mf >= 0 && trio.All(x => { double mh = x.At(tn.Date.AddMinutes(mf).ToUniversalTime()).TimeOfDay.TotalHours; return mh >= 9 && mh < 18; }) && mg == -1);
           FocusTimer.StartStopwatch(); FocusTimer.Lap(); check("stopwatch: laps", FocusTimer.Laps.Count == 1 && FocusTimer.Exact(TimeSpan.FromMilliseconds(61230)) == "1:01.23"); FocusTimer.Reset(); }

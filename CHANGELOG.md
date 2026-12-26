@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.23
+
+#### Fixed
+
+- **A snoozed alarm always comes back.** It was only kept in memory: when G-Notch or the PC restarted within the nine minutes, it never rang again, and neither did an alarm that was just ringing. Both are written down now.
+
 ### v5.22
 
 #### New since the last download, v4.81
