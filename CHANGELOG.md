@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.12
+
+#### Fixed
+
+- **Start with Windows can be trusted.** Switched off in Task Manager, it shows as off here too, and switching it on again really does. When you move G-Notch's folder, the start follows after you open it once.
+
 ### v5.11
 
 #### Fixed

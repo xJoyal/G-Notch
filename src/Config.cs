@@ -221,10 +221,18 @@ class ConfigWindow : Window
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     static bool StartsWithWindows
     {
-        get { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("GermuNotch") != null; }
+        get { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) using (var m = Registry.CurrentUser.OpenSubKey(Marks)) return k != null && k.GetValue("GermuNotch") != null && StartupPanel.Allowed(m == null ? null : m.GetValue("GermuNotch") as byte[]); }   // switched off in Task Manager is off
+    }
+    const string Marks = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+    // the folder was moved: the entry names a program that is no longer there, so it gets the new place. A copy running beside the old one changes nothing
+    internal static bool Moved(string entry, string me, Func<string, bool> there) { if (string.IsNullOrEmpty(entry)) return false; string was = StartupPanel.Program(entry); return !was.Equals(me, StringComparison.OrdinalIgnoreCase) && Path.GetFileName(was).Equals(Path.GetFileName(me), StringComparison.OrdinalIgnoreCase) && !there(was); }
+    internal static void MendStartup()
+    {
+        string me = Process.GetCurrentProcess().MainModule.FileName; using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true)) { if (k == null || !Moved(k.GetValue("GermuNotch") as string, me, File.Exists)) return; k.SetValue("GermuNotch", "\"" + me + "\" --startup"); App.Log("start with Windows: moved to " + me); }
     }
     internal static void SetStartup(bool on)
     {
+        if (on) using (var m = Registry.CurrentUser.OpenSubKey(Marks, true)) if (m != null) m.DeleteValue("GermuNotch", false);   // Task Manager's "off" would win
         using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
         {
             if (on) k.SetValue("GermuNotch", "\"" + Process.GetCurrentProcess().MainModule.FileName + "\" --startup");
