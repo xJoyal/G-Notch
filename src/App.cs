@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.15";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.16";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -257,7 +257,7 @@ static class App
         then(Liked.Start); then(ClaudeCode.Start); then(Tiler.Start);
         then(Desk.Start);
         then(DeskWidgets.Start);
-        then(ScreenTime.Start); then(Recap.Start); then(Sounds.Start); then(Shield.Start); then(VoiceNote.Start); then(AutoStandby.Start); then(ScriptShow.Start); then(Corners.Start); then(PadControl.Start); then(AutoDark.Start); then(Looks.Start); then(BrowserLight.Start); then(BusyApp.Start); then(CopyShow.Start); then(PinTop.Start); then(LightMode.Start); then(Blackout.Start); then(Freezes.Start); then(ConfigWindow.MendStartup); then(Backup.Start); then(Zoomies.Start); then(PrayerTell.Start); then(RainSoon.Start); then(Candle.Start); then(Reopen.Start); then(Shake.Start); then(Desktops.Start);
+        then(ScreenTime.Start); then(Recap.Start); then(Sounds.Start); then(Shield.Start); then(VoiceNote.Start); then(AutoStandby.Start); then(ScriptShow.Start); then(Corners.Start); then(PadControl.Start); then(AutoDark.Start); then(Looks.Start); then(BrowserLight.Start); then(BusyApp.Start); then(CopyShow.Start); then(PinTop.Start); then(LightMode.Start); then(Blackout.Start); then(Freezes.Start); then(ConfigWindow.MendStartup); then(Backup.Start); then(SearchWarm.Start); then(Zoomies.Start); then(PrayerTell.Start); then(RainSoon.Start); then(Candle.Start); then(Reopen.Start); then(Shake.Start); then(Desktops.Start);
         then(Outside.Start); then(Paws.Start); then(EdgeLight.Start); then(Season.Start); then(Confetti.Start); then(Fireworks.Start); then(Toss.Start); then(CursorTrail.Start); then(TitleCard.Start); then(Scores.Start); then(Station.Start); then(Scene.Hand); then(Scene.Listen); then(Halo.Start); then(Walls.Start); if (Environment.GetCommandLineArgs().Contains("--bench")) then(Bench);
         if (Tracing) then(() => { string ask = Path.Combine(Path.GetTempPath(), "germu-open.txt"); var look = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; look.Tick += (s, e) => { if (!File.Exists(ask)) return; string w = File.ReadAllText(ask).Trim(); File.Delete(ask); Show_(w); }; look.Start(); });   // for tests: opens a panel by name
         then(() => Task.Delay(5000).ContinueWith(x => System.Runtime.ProfileOptimization.StartProfile(null)));   // saves it now: Windows only does so when the app closes, and a sign-out ends it before that

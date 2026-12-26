@@ -10,6 +10,17 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
+// The first look into the command bar after a start took a third of a second: 170 patterns of words and the window itself are made ready for the first time.
+// That happens here instead, in two quiet moments when nobody touches the PC.
+static class SearchWarm
+{
+    public static void Start()
+    {
+        int step = 0; var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+        t.Tick += (s, e) => { if (!Untouched.Now() || App.Shooting) return; if (step++ == 0) { t.Interval = TimeSpan.FromSeconds(2); Orders.Read("zzqq"); } else { t.Stop(); App.Drop(new SearchPanel()); } }; t.Start();
+    }
+}
+
 // The big search capsule in the middle of the screen: it widens as you type. Apps, recent files, sums of units, then the web.
 class SearchPanel : DropPanel
 {

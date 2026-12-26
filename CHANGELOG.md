@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.16
+
+#### Faster
+
+- **The command bar opens at once, the first time too.** Its first opening after a start stood still for four tenths of a second. Most of that work is done beforehand now, in a moment when nobody touches the PC.
+
 ### v5.15
 
 #### New
