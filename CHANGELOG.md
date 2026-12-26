@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.7
+
+#### Fixed
+
+- **A paused radio stands still.** With a stream that has no length, what rides in the record's groove went on while the music was paused.
+
 ### v5.6
 
 #### New
