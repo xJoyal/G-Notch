@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.25
+
+#### Fixed
+
+- **"Stay awake" holds.** When G-Notch restarted, the PC could fall asleep in the middle of a long download although it was told to stay awake. It goes on now, until its time is up, you stop it, or the PC itself restarts.
+
 ### v5.24
 
 #### Fixed

@@ -16,10 +16,14 @@ static class Awake
     [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
     static DateTime until = DateTime.MinValue; static DispatcherTimer end; public static event Action Changed;
     public static bool On { get { return until > DateTime.UtcNow; } }
+    // written down, so it holds when G-Notch starts again; not beyond a restart of the PC
+    [DllImport("kernel32.dll")] static extern ulong GetTickCount64(); static bool keeping; static DateTime Boot { get { return DateTime.UtcNow.AddMilliseconds(-(double)GetTickCount64()); } }
+    internal static double Still(string kept, DateTime now, DateTime boot) { var p = (kept ?? "").Split('|'); long u, b; if (p.Length != 2 || !long.TryParse(p[0], out u) || !long.TryParse(p[1], out b) || Math.Abs(boot.Ticks - b) > TimeSpan.TicksPerMinute * 5) return -1; if (u == long.MaxValue) return 0; double m = (u - now.Ticks) / (double)TimeSpan.TicksPerMinute; return m > .2 && m < 60 * 24 * 30 ? m : -1; }
+    public static void Back() { double m = Still(Settings.Get("awake.until", ""), DateTime.UtcNow, Boot); if (m >= 0) Set(m); keeping = true; }
     // minutes; 0: until stopped; less: stop
     public static void Set(double minutes)
     {
-        until = minutes < 0 ? DateTime.MinValue : minutes == 0 ? DateTime.MaxValue : DateTime.UtcNow.AddMinutes(minutes); SetThreadExecutionState(0x80000000 | (minutes < 0 ? 0u : 3u));   // from the UI thread: it lasts as long as that thread
+        until = minutes < 0 ? DateTime.MinValue : minutes == 0 ? DateTime.MaxValue : DateTime.UtcNow.AddMinutes(minutes); if (keeping) Settings.Set("awake.until", !On ? "" : (until == DateTime.MaxValue ? long.MaxValue : until.Ticks) + "|" + Boot.Ticks); SetThreadExecutionState(0x80000000 | (minutes < 0 ? 0u : 3u));   // from the UI thread: it lasts as long as that thread
         if (end == null) { end = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; end.Tick += (s, e) => { if (!On) Set(-1); }; } end.IsEnabled = On; Osd.Show("\uEC32", minutes < 0 ? "Sleeps as usual" : "Staying awake", -1); Changed.Each();
     }
     public static string Left { get { return !On ? "" : until == DateTime.MaxValue ? "On" : Says(until - DateTime.UtcNow); } }
