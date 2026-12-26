@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.8
+
+#### New
+
+- **`next scene`** in the command bar shows the eleven scenes of the Record room one after another.
+
 ### v5.7
 
 #### Fixed

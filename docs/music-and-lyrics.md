@@ -61,7 +61,7 @@ Both fill the desktop with a room at night, written in characters. The grooves f
 | Christmas village | Christmas songs | A sleigh, round the tree |
 | Chapel | Hymns, gospel, worship | A small procession, past candles to a choir |
 
-G-Notch goes by the words of the title and by nine seconds of listening: how fast the song is, how much bass, how loud. With **Look up the genre** on, it also asks Apple's free music search, once for every song. Songs it can't place get a world by chance, as before. `scene night drive`, `scene club` and so on in the command bar grow the one you name. To keep one for every song, choose it under **What grows out of the record** in the settings.
+G-Notch goes by the words of the title and by nine seconds of listening: how fast the song is, how much bass, how loud. With **Look up the genre** on, it also asks Apple's free music search, once for every song. Songs it can't place get a world by chance, as before. `scene night drive`, `scene club` and so on in the command bar grow the one you name, `next scene` shows them one after another. To keep one for every song, choose it under **What grows out of the record** in the settings.
 
 ![Six worlds, from a desert with a pagoda to a rainy beach](images/worlds.webp)
 
