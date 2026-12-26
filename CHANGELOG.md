@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.31
+
+#### New
+
+- **The living wallpapers come alive.** The Earth now: hold it and drag to turn it all the way round, the wheel brings it nearer, and by itself it goes round in three minutes. Neon drive is new: a cyberpunk car with Germu the mascot in her seat, a neon city, palms of light, signs, light gates, traffic and flying cars. Lofi room: a clock with your time, curtains, a book whose pages turn, books that tip over, a cactus that blooms, swirling coffee, a moth at the lamp. Coral reef: a manta, a seahorse, a clownfish in its anemone, a crab. Sea of sound: a whale of light and flowers that glow with their notes. Snowy village: a snowman who waves, a train, shadows behind the windows. And birds, boats, an airship, a comet or a dragonfly in the others. **Germu the mascot moves like a dog:** neck, shoulders, elbows and paws have joints, and she nods and taps on the beat of the song. Fixed: the koi no longer dash about with a quick cursor.
+
 ### v5.30
 
 #### Fixed

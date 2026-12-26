@@ -192,7 +192,7 @@ static class ClockDrag
 
     const int WH_MOUSE_LL = 14, WM_MOUSEMOVE = 0x200, WM_LBUTTONDOWN = 0x201, WM_LBUTTONUP = 0x202, WM_MOUSEWHEEL = 0x20A, WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205;
     static readonly Proc proc = Hook;   // kept alive: the hook calls it for as long as Germu runs
-    static bool rightHeld; static bool down, live, desk; static POINT start; static string piece, button; static double x0, y0;
+    static bool rightHeld; static bool down, live, desk, turning; static POINT start; static string piece, button; static double x0, y0;
 
     public static void Start()
     {
@@ -216,7 +216,7 @@ static class ClockDrag
     {
         Untouched.Heard(); if (n >= 0 && Settings.Enabled)
         {
-            int msg = (int)w; if (msg == WM_LBUTTONDOWN) Expander.Forget(); if (Pulse.On) Pulse.Mouse(msg, l); if (msg != WM_MOUSEMOVE && Paws.Live) Paws.Mouse(msg, msg == WM_MOUSEWHEEL ? (short)(Marshal.ReadInt32(l, 8) >> 16) : 0); if (msg == WM_MOUSEMOVE && !down && !Corners.On && !Shake.On && !AltDrag.On) return CallNextHookEx(IntPtr.Zero, n, w, l);   // hundreds a second: nobody wants them now
+            int msg = (int)w; if (msg == WM_LBUTTONDOWN) Expander.Forget(); if (Pulse.On) Pulse.Mouse(msg, l); if (msg != WM_MOUSEMOVE && Paws.Live) Paws.Mouse(msg, msg == WM_MOUSEWHEEL ? (short)(Marshal.ReadInt32(l, 8) >> 16) : 0); if (msg == WM_MOUSEMOVE && !down && !desk && !Corners.On && !Shake.On && !AltDrag.On) return CallNextHookEx(IntPtr.Zero, n, w, l);   // hundreds a second: nobody wants them now
             var m = (MSLL)Marshal.PtrToStructure(l, typeof(MSLL));
             var p = m.pt; if (Scr.Mixed) { var o = Scr.Ours(p.X, p.Y); p.X = o.X; p.Y = o.Y; }   // the hook speaks in real pixels; everything of ours but AltDrag in the ones Windows shows us
             var b = Scr.Px; Corners.Mouse(msg, p.X, p.Y, b); RecordShow.Mouse(msg, p.X, p.Y); Shake.Mouse(msg, p.X, p.Y, m.time); if (!down && !LayoutEditor.IsOpen && Season.Mouse(msg, p.X, p.Y, () => DesktopUnder(p), msg == WM_MOUSEWHEEL ? (short)(m.data >> 16) : 0)) return (IntPtr)1; if (AltDrag.On && AltDrag.Mouse(msg, m.pt.X, m.pt.Y)) return (IntPtr)1;
@@ -229,6 +229,9 @@ static class ClockDrag
                 down = piece != null; live = false; start = p; desk = (DeskClick.On || Scene.Answers) && piece == null && button == null && DesktopUnder(p);
                 if (down) { x0 = DeskLayout.X(piece); y0 = DeskLayout.Y(piece); }
             }
+            else if (msg == WM_MOUSEMOVE && desk && !down && !turning) { int hx = p.X - start.X, hy = p.Y - start.Y; if (hx * hx + hy * hy > 36 && Scene.Turns) { turning = true; double tx = (double)(start.X - b.X) / b.Width, ty = (double)(start.Y - b.Y) / b.Height; App.UI.BeginInvoke(new Action(() => Scene.Grab(tx, ty))); } }
+            else if (msg == WM_LBUTTONUP && turning) { turning = desk = false; App.UI.BeginInvoke(new Action(Scene.LetGo)); }
+            else if (msg == WM_MOUSEWHEEL && (GetAsyncKeyState(0x11) & 0x8000) == 0 && !LayoutEditor.IsOpen && Scene.Turns && DesktopUnder(p)) { int clicks = (short)(m.data >> 16); App.UI.BeginInvoke(new Action(() => Scene.Near(clicks / 120.0))); }
             else if (msg == WM_LBUTTONUP && desk && !down) { desk = false; int ux = p.X - start.X, uy = p.Y - start.Y; if (ux * ux + uy * uy < 20) { double tx = (double)(p.X - b.X) / b.Width, ty = (double)(p.Y - b.Y) / b.Height; App.UI.BeginInvoke(new Action(() => { Scene.Tap(tx, ty); if (DeskClick.On) DeskClick.Clicked(); })); } }
             else if (msg == WM_MOUSEMOVE && down)
             {

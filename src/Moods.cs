@@ -81,6 +81,9 @@ static class DeskClick
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string c, string t); [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr h, int m, IntPtr w, IntPtr l, int flags, int ms, out IntPtr got);
     public static bool On { get { return Settings.Bool("desk.click", false); } } static bool away; static DateTime last;
     static IntPtr Icons() { IntPtr v = FindWindowEx(FindWindow("Progman", null), IntPtr.Zero, "SHELLDLL_DefView", null); for (IntPtr w = IntPtr.Zero; v == IntPtr.Zero && (w = FindWindowEx(IntPtr.Zero, w, "WorkerW", null)) != IntPtr.Zero; ) v = FindWindowEx(w, IntPtr.Zero, "SHELLDLL_DefView", null); return v == IntPtr.Zero ? v : FindWindowEx(v, IntPtr.Zero, "SysListView32", null); }
+    // the mouse went down beside the icons: nothing is chosen. Then Windows' own selection frame is let go of too, so that it does not run over the picture
+    internal static bool Bare() { IntPtr n, l = Icons(); if (l == IntPtr.Zero) return true; if (SendMessageTimeout(l, 0x1032, IntPtr.Zero, IntPtr.Zero, 2, 200, out n) == IntPtr.Zero || n != IntPtr.Zero) return false; PostMessage(l, 0x0202, IntPtr.Zero, IntPtr.Zero); return true; }
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
     // after a click on the desktop: a click on an icon has chosen it by now, one beside them has chosen nothing
     public static async void Clicked()
     {

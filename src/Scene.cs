@@ -40,6 +40,16 @@ static class Scene
     internal static readonly string[] Tones = { "", "green", "amber", "ice", "accent" }, ToneNames = { "Night", "Green", "Amber", "Ice", "Your colour" };   // the room in letters, all in one colour
     internal static string Tone(string t, System.Windows.Media.Color a) { return t == "green" ? "70,255,130" : t == "amber" ? "255,176,46" : t == "ice" ? "140,214,255" : t == "accent" ? a.R + "," + a.G + "," + a.B : ""; }
     internal static bool Answers { get { return World.Length > 0 || Stage.Letters && Stage.Pieces || Settings.Get("music.tpl", "off") == "planet" && Media.HasSession || Season.OnDesk.Length > 0; } }
+    // The Earth now: hold it and turn it, the wheel brings it nearer. An icon you drag stays an icon you drag
+    static DispatcherTimer hand; static bool held;
+    internal static bool Turns { get { return World == "earth" && !(Settings.Get("music.tpl", "off") == "planet" && Media.HasSession); } }
+    static void Turn(int how, double x, double y) { Desk.Page(string.Format(System.Globalization.CultureInfo.InvariantCulture, "window.germuGrab&&germuGrab({0},{1:0.0000},{2:0.0000})", how, x, y)); }
+    internal static void Grab(double x, double y)
+    {
+        if (!DeskClick.Bare()) return; held = true; Turn(1, x, y); if (hand == null) { hand = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) }; hand.Tick += (s, e) => { if (!held) { hand.Stop(); return; } var p = System.Windows.Forms.Control.MousePosition; var r = Scr.Px; Turn(2, (p.X - r.X) / (double)r.Width, (p.Y - r.Y) / (double)r.Height); }; } hand.Start();
+    }
+    internal static void LetGo() { if (!held) return; held = false; Turn(0, 0, 0); }
+    internal static void Near(double clicks) { Desk.Page(string.Format(System.Globalization.CultureInfo.InvariantCulture, "window.germuZoom&&germuZoom({0:0.00})", clicks)); }
     // the scene answers your cursor while the desktop is open
     public static void Hand() { var last = new System.Drawing.Point(-1, -1); var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) }; t.Tick += (s, e) => { bool live = Settings.Enabled && Answers && Desk.Awake; t.Interval = TimeSpan.FromMilliseconds(live ? 45 : 600); if (!live) return; var p = System.Windows.Forms.Control.MousePosition; if (p == last) return; last = p; var r = Scr.Px; Desk.Page(string.Format(System.Globalization.CultureInfo.InvariantCulture, "window.germuHand&&germuHand({0:0.0000},{1:0.0000})", (p.X - r.X) / (double)r.Width, (p.Y - r.Y) / (double)r.Height)); }; t.Start(); }
     internal static string After(string w) { var l = Worlds.Skip(2).ToArray(); return l[(Array.IndexOf(l, w) + 1) % l.Length]; }
