@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.12";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.13";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -73,7 +73,7 @@ static class App
         else if (what == "shot") { var sb_ = new System.Windows.Media.Imaging.BitmapImage(new Uri(Directory.GetFiles(Path.Combine(Wallpaper.Root, "thumbs"))[0])); if (Shooting) Open(new ShotCard(sb_)); else Shots.Show(sb_); }
         else if (what.StartsWith("desk ")) { var dk = what.Split(new[] { ' ' }, 3); Open(new DeskWidget(new DeskWidgets.Spec { Kind = dk[1], Arg = dk.Length > 2 ? dk[2] : "" })); }   // only beside the screen: not kept
         else if (what == "ring edit") Open(new RingEdit()); else if (what.StartsWith("rings")) { if (Shooting) { Settings.Set("ring.items", string.Join("|", DockBar.Pins().Take(3).Select(a => "app:" + a).Concat(Ring.Items))); var rw = new RingWindow(); Open(rw); if (what.Length > 6) rw.Try(int.Parse(what.Substring(6))); } else Ring.Toggle(); } else if (what == "cursor") FindCursor.Show_();
-        else if (what == "timers demo") { Timers.All.Add(new Timers.One { Name = "Pasta", End = DateTime.Now.AddMinutes(7.4), Total = 600 }); Timers.All.Add(new Timers.One { Name = "Laundry", End = DateTime.Now.AddMinutes(41), Total = 3600 }); Open(new FocusPanel()); } else if (what == "wifi demo") Open(new WifiPanel("Harbour Guest", "sunny-day-42", "WIFI:T:WPA;S:Harbour Guest;P:sunny-day-42;;"));
+        else if (what == "timers demo") { Timers.All.Add(new Timers.One { Name = "Pasta", End = DateTime.UtcNow.AddMinutes(7.4), Total = 600 }); Timers.All.Add(new Timers.One { Name = "Laundry", End = DateTime.UtcNow.AddMinutes(41), Total = 3600 }); Open(new FocusPanel()); } else if (what == "wifi demo") Open(new WifiPanel("Harbour Guest", "sunny-day-42", "WIFI:T:WPA;S:Harbour Guest;P:sunny-day-42;;"));
         else if (what == "mood") Open(new MoodPanel()); else if (what == "mood demo") { var mr = new Random(8); for (var dd = new DateTime(DateTime.Today.Year, 1, 1); dd <= DateTime.Today; dd = dd.AddDays(1)) if (mr.Next(9) > 0) Moods.All[dd] = new Moods.Day { How = Math.Max(1, Math.Min(5, 3 + mr.Next(4) - 1 - (mr.Next(4) == 0 ? 2 : 0))) }; Open(new MoodPanel()); }
         else if (what == "sites") Open(new SitesPanel()); else if (what == "sites demo") { var sr = new Random(5); foreach (var su in new[] { "https://example.com/", "https://shop.example.org/", "http://my-server:8080/" }) { var so = new Sites.Site { Url = su, At = DateTime.Now }; for (int si = 0; si < 50; si++) Sites.Heard(so, su.Contains("shop") && (si > 47 || si == 20) ? -1 : 90 + sr.Next(120) + (sr.Next(9) == 0 ? 400 : 0), "error 502", DateTime.Now); Sites.All.Add(so); } Open(new SitesPanel()); }
         else if (what.StartsWith("tidy ")) Open(new TidyPanel(what.Substring(5))); else if (what.StartsWith("twins")) { var tw = new TwinsPanel(); Open(tw); if (what.Length > 6) tw.Look(what.Substring(6)); }

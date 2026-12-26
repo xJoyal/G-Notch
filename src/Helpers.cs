@@ -15,14 +15,14 @@ static class Awake
 {
     [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
     static DateTime until = DateTime.MinValue; static DispatcherTimer end; public static event Action Changed;
-    public static bool On { get { return until > DateTime.Now; } }
+    public static bool On { get { return until > DateTime.UtcNow; } }
     // minutes; 0: until stopped; less: stop
     public static void Set(double minutes)
     {
-        until = minutes < 0 ? DateTime.MinValue : minutes == 0 ? DateTime.MaxValue : DateTime.Now.AddMinutes(minutes); SetThreadExecutionState(0x80000000 | (minutes < 0 ? 0u : 3u));   // from the UI thread: it lasts as long as that thread
+        until = minutes < 0 ? DateTime.MinValue : minutes == 0 ? DateTime.MaxValue : DateTime.UtcNow.AddMinutes(minutes); SetThreadExecutionState(0x80000000 | (minutes < 0 ? 0u : 3u));   // from the UI thread: it lasts as long as that thread
         if (end == null) { end = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; end.Tick += (s, e) => { if (!On) Set(-1); }; } end.IsEnabled = On; Osd.Show("\uEC32", minutes < 0 ? "Sleeps as usual" : "Staying awake", -1); Changed.Each();
     }
-    public static string Left { get { return !On ? "" : until == DateTime.MaxValue ? "On" : Says(until - DateTime.Now); } }
+    public static string Left { get { return !On ? "" : until == DateTime.MaxValue ? "On" : Says(until - DateTime.UtcNow); } }
     internal static string Says(TimeSpan t) { int m = (int)Math.Ceiling(t.TotalMinutes); return m < 60 ? m + "m" : m / 60 + "h" + (m % 60 > 0 ? " " + m % 60 + "m" : ""); }
     public static void Menu()
     {

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.13
+
+#### Fixed
+
+- **Timers keep their length when the clocks change.** On the night of summer time, or when Windows corrects its clock, a kitchen timer or a focus round could end an hour too early or too late, and "stay awake" too.
+
 ### v5.12
 
 #### Fixed

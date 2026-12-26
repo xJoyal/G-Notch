@@ -41,11 +41,11 @@ static class FocusTimer
     public static void Reset() { Running = false; Laps.Clear(); tick.Stop(); Left = Elapsed = TimeSpan.Zero; OnBreak = false; Rounds = 0; Subjects.Clear(); Fire(); }
 
     public static bool InRound { get { return Running && Mode == Kind.Pomodoro && !OnBreak; } }
-    static void Go() { Running = true; last = DateTime.Now; tick.Start(); Fire(); }
+    static void Go() { Running = true; last = DateTime.UtcNow; tick.Start(); Fire(); }
 
     static void Tick()
     {
-        var now = DateTime.Now; var dt = now - last; last = now; bool skipped = Left <= TimeSpan.FromMilliseconds(1);   // Skip() leaves just that much
+        var now = DateTime.UtcNow; var dt = now - last; last = now; bool skipped = Left <= TimeSpan.FromMilliseconds(1);   // Skip() leaves just that much
         if (Mode == Kind.Stopwatch) { Elapsed += dt; Fire(); return; }
         Left -= dt;
         if (Left > TimeSpan.Zero) { Fire(); return; }
