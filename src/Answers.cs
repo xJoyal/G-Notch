@@ -44,7 +44,7 @@ static class Answers
         catch (Exception e) { App.Log("weather elsewhere: " + e.Message); s = "No answer. Are you online?"; }
         skies[city] = Tuple.Create(DateTime.Now, s); if (last == city) again();
     }
-    internal static string Line(string name, Dictionary<string, object> w) { var c = (Dictionary<string, object>)w["current"]; var d = (Dictionary<string, object>)w["daily"]; Func<string, double> day = k => Convert.ToDouble(((IEnumerable)d[k]).Cast<object>().First()); return name + ": " + Math.Round(Convert.ToDouble(c["temperature_2m"])) + "\u00B0, " + Weather.Describe(Convert.ToInt32(c["weather_code"])).ToLower() + ", " + Math.Round(day("temperature_2m_min")) + "\u00B0 to " + Math.Round(day("temperature_2m_max")) + "\u00B0 today, " + DateTime.UtcNow.AddSeconds(Convert.ToDouble(w["utc_offset_seconds"])).ToString("t") + " there"; }
+    internal static string Line(string name, Dictionary<string, object> w) { var c = (Dictionary<string, object>)w["current"]; var d = (Dictionary<string, object>)w["daily"]; Func<string, double> day = k => Convert.ToDouble(((IEnumerable)d[k]).Cast<object>().First()); return name + ": " + Math.Round(Convert.ToDouble(c["temperature_2m"])) + "\u00B0, " + Weather.Describe(Convert.ToInt32(c["weather_code"])).ToLowerInvariant() + ", " + Math.Round(day("temperature_2m_min")) + "\u00B0 to " + Math.Round(day("temperature_2m_max")) + "\u00B0 today, " + DateTime.UtcNow.AddSeconds(Convert.ToDouble(w["utc_offset_seconds"])).ToString("t") + " there"; }
 }
 
 // The network this PC is on, and its password as Windows keeps it for you. Asked only when you share it, never written anywhere.

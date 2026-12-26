@@ -11,7 +11,7 @@ static class Snippets
     const int Most = 100; const string Careful = "Plain text, not for passwords"; static readonly string File_ = Path.Combine(Settings.DataDir, "snippets.txt"); static List<KeyValuePair<string, string>> all;
     static List<KeyValuePair<string, string>> All { get { if (all != null) return all; try { return all = File.Exists(File_) ? Parse(File.ReadAllLines(File_)) : new List<KeyValuePair<string, string>>(); } catch (Exception e) { App.Log("saved texts: " + e.Message); return null; } } }   // null: busy, read again next time and never saved over
     internal static bool Demo;   // for the pictures
-    static bool Same(string a, string b) { return string.Equals(a, b, StringComparison.CurrentCultureIgnoreCase); }
+    static bool Same(string a, string b) { return string.Equals(a, b, StringComparison.InvariantCultureIgnoreCase); }
 
     public static List<Orders.Order> Read(string q)
     {
@@ -30,12 +30,12 @@ static class Snippets
             if (copied != null && copied.Length <= 5000 && (there || mine.Count < Most)) add("\uE77F", "Save \u201C" + MyKeys.Short(copied) + "\u201D as ;" + name, Careful, () => keep(name, copied)); if (there) add("\uE74D", "Forget ;" + name, "Saved text", () => keep(name, null)); return to;
         }
         string find = q.TrimStart(';', ' ');
-        foreach (var x in mine.Where(x => Has(x.Key, find) || find.Length > 2 && Has(x.Value, find)).OrderBy(x => Same(x.Key, find) ? 0 : x.Key.StartsWith(find, StringComparison.CurrentCultureIgnoreCase) ? 1 : Has(x.Key, find) ? 2 : 3).ThenBy(x => x.Key).Take(8)) { string t = x.Value; add("\uE77F", ";" + x.Key + "   " + MyKeys.Short(t), "Enter pastes it", () => MyKeys.PasteText(t)); }
+        foreach (var x in mine.Where(x => Has(x.Key, find) || find.Length > 2 && Has(x.Value, find)).OrderBy(x => Same(x.Key, find) ? 0 : x.Key.StartsWith(find, StringComparison.InvariantCultureIgnoreCase) ? 1 : Has(x.Key, find) ? 2 : 3).ThenBy(x => x.Key).Take(8)) { string t = x.Value; add("\uE77F", ";" + x.Key + "   " + MyKeys.Short(t), "Enter pastes it", () => MyKeys.PasteText(t)); }
         foreach (var i in keys.Where(i => Has(i.Arg, find)).Take(5)) { string t = i.Arg; add("\uE765", MyKeys.Short(t), i.Says, () => MyKeys.PasteText(t)); }
         if (to.Count == 0) add("\uE946", Regex.IsMatch(find, @"^[\w-]{1,24}$") ? "Type ;" + find + " = your text, and Enter saves it" : "Type ;name = your text, and Enter saves it", Careful, null);
         return to;
     }
-    static bool Has(string s, string part) { return s.IndexOf(part, StringComparison.CurrentCultureIgnoreCase) >= 0; }
+    static bool Has(string s, string part) { return s.IndexOf(part, StringComparison.InvariantCultureIgnoreCase) >= 0; }
     static void Keep(string name, string text)
     {
         var l = All; if (l == null) return; l.RemoveAll(x => Same(x.Key, name)); if (text != null) l.Add(new KeyValuePair<string, string>(name, text));

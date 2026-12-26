@@ -88,7 +88,7 @@ static class TypeSound
     public static IEnumerable<Orders.Order> Say(string q)
     {
         var m = Regex.Match(q, "^(?:typing sounds?|keyboard sounds?|key sounds?|mechanical keyboard|klack|thock)( off| on)?$", RegexOptions.IgnoreCase); if (!m.Success) yield break; string w = m.Groups[1].Value.Trim().ToLowerInvariant();
-        if (w.Length > 0) yield return new Orders.Order { Glyph = "\uE765", Text = "Typing sounds " + w, Kind = "Now " + State.ToLower(), Act = () => { Pick(w == "off" ? 0 : Math.Max(1, (int)Settings.Num("type.last", 1, 1, Names.Length))); Osd.Show("\uE765", "Typing sounds " + w, -1); } }; else yield return new Orders.Order { Glyph = "\uE765", Text = "Typing sounds", Kind = State, Act = () => App.Open(new TypeSoundPanel()) };
+        if (w.Length > 0) yield return new Orders.Order { Glyph = "\uE765", Text = "Typing sounds " + w, Kind = "Now " + State.ToLowerInvariant(), Act = () => { Pick(w == "off" ? 0 : Math.Max(1, (int)Settings.Num("type.last", 1, 1, Names.Length))); Osd.Show("\uE765", "Typing sounds " + w, -1); } }; else yield return new Orders.Order { Glyph = "\uE765", Text = "Typing sounds", Kind = State, Act = () => App.Open(new TypeSoundPanel()) };
     }
 }
 

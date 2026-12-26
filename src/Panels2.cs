@@ -315,7 +315,7 @@ class ToolsPanel : DropPanel
         g.Children.Add(Kit.Action("\uE787", "Big days", () => BigDays.Next.Length > 0 ? "Next " + BigDays.Next : "Count down", () => { Close(); App.Open(new DaysPanel("")); }));
         g.Children.Add(Kit.Action("\uE9D5", "Attendance", () => Attendance.State, () => { Close(); App.Open(new AttendancePanel()); }));
         g.Children.Add(Kit.Action("\uE8C7", "Spending", () => Money.Says(Money.Month(DateTime.Today)) + " this month", () => { Close(); App.Open(new MoneyPanel()); }));
-        g.Children.Add(Kit.Action("\uE76E", "Mood diary", () => { Moods.Day md; return Moods.All.TryGetValue(DateTime.Today, out md) ? "Today: " + Moods.Names[md.How - 1].ToLower() : "How was your day?"; }, () => { Close(); App.Open(new MoodPanel()); }));
+        g.Children.Add(Kit.Action("\uE76E", "Mood diary", () => { Moods.Day md; return Moods.All.TryGetValue(DateTime.Today, out md) ? "Today: " + Moods.Names[md.How - 1].ToLowerInvariant() : "How was your day?"; }, () => { Close(); App.Open(new MoodPanel()); }));
         g.Children.Add(Kit.Action("\uE92E", "Typing test", () => { double tb = Math.Max(Settings.Num("typing.best30", 0), Settings.Num("typing.best60", 0)); return tb > 0 ? "Best " + tb + " a minute" : "How fast are you?"; }, () => { Close(); App.Open(new TypingPanel()); }));
         g.Children.Add(Kit.Action("\uEC4F", "Metronome", () => "Keeps the beat", () => { Close(); App.Open(new MetronomePanel()); }));
         g.Children.Add(Kit.Action("\uE7BE", "Quiz cards", () => Cards.Waiting > 0 ? Cards.Waiting + " due" : "Learn your own", () => { Close(); App.Open(new CardsPanel()); }));

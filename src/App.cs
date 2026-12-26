@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.10";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.11";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -171,13 +171,21 @@ static class App
         System.Windows.Media.CompositionTarget.Rendering -= count; Log("bench: done");
     }
     static bool tracing; internal static bool Tracing { get { return tracing; } } internal static void Stamp(string what) { if (tracing) Log("trace: " + what + " " + (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds.ToString("0")); }
+    // Thailand counts this year as 2569 and Saudi Arabia in months of the moon. What G-Notch keeps is written with the year, so all of it counts the same; names of days and numbers stay those of the country
+    static void OneCalendar()
+    {
+        var c = System.Threading.Thread.CurrentThread.CurrentCulture; if (c.Calendar is System.Globalization.GregorianCalendar) { System.Globalization.CultureInfo.DefaultThreadCurrentCulture = c; return; }
+        try { c = (System.Globalization.CultureInfo)c.Clone(); c.DateTimeFormat.Calendar = c.OptionalCalendars.OfType<System.Globalization.GregorianCalendar>().FirstOrDefault() ?? new System.Globalization.GregorianCalendar(); } catch (ArgumentException) { c = System.Globalization.CultureInfo.InvariantCulture; }
+        System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.DefaultThreadCurrentCulture = c;
+    }
     [STAThread]
     static int Main(string[] args)
     {
         if (args.Length > 3 && args[0] == "--video") return VideoOut.Second(args);
         if (args.Contains("--show")) return ScriptShow.Send(args);   // a script says how far it is: goes to the running app, and that is all this start does
         System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;   // built without a target framework, .NET would only offer TLS 1.0, which GitHub and others refuse
-        if (args.Contains("--selftest")) return SelfTest.Run();
+        if (args.Contains("--selftest")) { string of = Environment.GetEnvironmentVariable("GNOTCH_CULTURE"); if (!string.IsNullOrEmpty(of)) System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo(of); }   // the tests as on a PC of another country
+        OneCalendar(); if (args.Contains("--selftest")) return SelfTest.Run();
         if (args.Length == 2 && args[0] == "--remove-files") { Remove.Files(args[1], 0).WaitForExit(); return 0; }   // for testing on a copy
         int old; if (args.Length == 3 && args[0] == "--install" && int.TryParse(args[1], out old))   // this is the new version, still in its download folder
         {
@@ -631,7 +639,7 @@ static class SelfTest
             && BgApps.CpuPercent(TimeSpan.FromSeconds(99), TimeSpan.FromSeconds(1)) == 100 && BgApps.CpuPercent(TimeSpan.Zero, TimeSpan.Zero) == 0);
         { var m = new BgApps.App_(); m.Procs.Add(new BgApps.Proc { Id = 5, Created = 1, Io = 3 << 20, Cpu = TimeSpan.FromSeconds(3), Mem = 7 }); m.Procs.Add(new BgApps.Proc { Id = 6, Created = 9, Io = 1L << 40, Mem = 1 });   // 6: a new program that got an old one's number
           BgApps.Measure(new List<BgApps.App_> { m }, new Dictionary<int, BgApps.Proc> { { 5, new BgApps.Proc { Id = 5, Created = 1, Io = 1 << 20, Cpu = TimeSpan.FromSeconds(2) } }, { 6, new BgApps.Proc { Id = 6, Created = 2 } } }, new Dictionary<int, long> { { 5, 3000 } }, new Dictionary<int, long> { { 5, 1000 } }, 2);
-          check("background apps: processor, memory, disk and network per second", m.Mem == 8 && m.Disk == 1 << 20 && m.Net == 1000 && Math.Abs(m.Cpu - 50.0 / Environment.ProcessorCount) < .01 && BgApps.Says(2, m.Disk) == "1.0 MB/s" && BgApps.Says(3, -1) == "\u2013"); }
+          check("background apps: processor, memory, disk and network per second", m.Mem == 8 && m.Disk == 1 << 20 && m.Net == 1000 && Math.Abs(m.Cpu - 50.0 / Environment.ProcessorCount) < .01 && BgApps.Says(2, m.Disk).Replace(',', '.') == "1.0 MB/s" && BgApps.Says(3, -1) == "\u2013"); }
         Func<int, int, string, string, long, BgApps.Proc> pr = (id, par, nm, folder, born) => new BgApps.Proc { Id = id, Parent = par, Session = 1, Name = nm, Path = folder + "\\" + nm, Created = born, Mem = 1 };
         var ea = new BgApps.App_ { Exe = "EADesktop.exe", Path = @"C:\EA\EADesktop.exe" }; var st2 = new BgApps.App_ { Exe = "steam.exe", Path = @"C:\Steam\steam.exe" };
         BgApps.Group(new List<BgApps.Proc> { pr(1, 0, "EADesktop.exe", @"C:\EA", 1), pr(2, 99, "EACefSubProcess.exe", @"C:\EA", 2), pr(3, 1, "helper.exe", @"C:\Other", 3), pr(4, 3, "deep.exe", @"C:\Other", 4),

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.11
+
+#### Fixed
+
+- **At home in every country.** With Windows set to Thailand, Saudi Arabia or Iran, where the years are counted differently, reminders, bills, big days and counters were kept under the wrong year; all of them count the same now. With Turkish settings, saved texts and files with an I in their name are found again.
+
 ### v5.10
 
 #### Better

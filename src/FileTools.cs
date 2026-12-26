@@ -40,7 +40,7 @@ static class FileTools
     internal static List<string> Names(List<string> old, string pattern, string find, string with)
     {
         pattern = pattern.Trim(); if (pattern.Length > 0 && !pattern.Contains("#") && old.Count > 1) pattern += " #"; int i = 0;
-        return old.Select(o => { i++; string ext = Path.GetExtension(o), name = Path.GetFileNameWithoutExtension(o); if (pattern.Length > 0) name = Regex.Replace(pattern, "#+", m => i.ToString(new string('0', m.Length))); else if (find.Length > 0) name = Regex.Replace(name, Regex.Escape(find), with.Replace("$", "$$"), RegexOptions.IgnoreCase); return name.Trim() + ext; }).ToList();
+        return old.Select(o => { i++; string ext = Path.GetExtension(o), name = Path.GetFileNameWithoutExtension(o); if (pattern.Length > 0) name = Regex.Replace(pattern, "#+", m => i.ToString(new string('0', m.Length))); else if (find.Length > 0) name = Regex.Replace(name, Regex.Escape(find), with.Replace("$", "$$"), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant); return name.Trim() + ext; }).ToList();
     }
     // why these names can't be used, or null
     internal static string Wrong(List<string> paths, List<string> to)

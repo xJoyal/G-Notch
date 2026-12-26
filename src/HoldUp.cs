@@ -31,7 +31,7 @@ class HoldUp : Big
     static readonly KeyValuePair<string, Color>[] Known = typeof(Colors).GetProperties(BindingFlags.Public | BindingFlags.Static).Where(p => p.Name != "Transparent").Select(p => new KeyValuePair<string, Color>(p.Name, (Color)p.GetValue(null, null))).ToArray();
     internal static string Called(Color c)
     {
-        string s = Known.OrderBy(x => { double r = (x.Value.R + c.R) / 2.0, dr = x.Value.R - c.R, dg = x.Value.G - c.G, db = x.Value.B - c.B; return (2 + r / 256) * dr * dr + 4 * dg * dg + (2 + (255 - r) / 256) * db * db; }).First().Key; s = Regex.Replace(s, "(?<=[a-z])(?=[A-Z])", " "); return s[0] + s.Substring(1).ToLower();
+        string s = Known.OrderBy(x => { double r = (x.Value.R + c.R) / 2.0, dr = x.Value.R - c.R, dg = x.Value.G - c.G, db = x.Value.B - c.B; return (2 + r / 256) * dr * dr + 4 * dg * dg + (2 + (255 - r) / 256) * db * db; }).First().Key; s = Regex.Replace(s, "(?<=[a-z])(?=[A-Z])", " "); return s[0] + s.Substring(1).ToLowerInvariant();
     }
 
     // ---- the window ----

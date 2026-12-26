@@ -55,7 +55,7 @@ static class News
         }
     }
     internal static string Ago(DateTime? at, DateTime now) { if (at == null) return ""; var t = now - at.Value; return t.TotalMinutes < 1 ? "now" : t.TotalMinutes < 60 ? (int)t.TotalMinutes + " min" : t.TotalHours < 24 ? (int)t.TotalHours + " h" : at.Value.ToString("d MMM"); }
-    internal static string Host(string url) { Uri u; if (!Uri.TryCreate(url, UriKind.Absolute, out u)) return url; if (u.Host.EndsWith("bbci.co.uk")) return "BBC"; var p = Regex.Replace(u.Host, @"^(www|feeds?|rss|api)\.", "").Split('.'); return p[0].Length < 4 && p.Length > 2 ? p[1].ToUpper() : p[0].Length <= 4 ? p[0].ToUpper() : char.ToUpper(p[0][0]) + p[0].Substring(1); }
+    internal static string Host(string url) { Uri u; if (!Uri.TryCreate(url, UriKind.Absolute, out u)) return url; if (u.Host.EndsWith("bbci.co.uk")) return "BBC"; var p = Regex.Replace(u.Host, @"^(www|feeds?|rss|api)\.", "").Split('.'); return p[0].Length < 4 && p.Length > 2 ? p[1].ToUpperInvariant() : p[0].Length <= 4 ? p[0].ToUpperInvariant() : char.ToUpper(p[0][0]) + p[0].Substring(1); }
 }
 
 class NewsPanel : DropPanel

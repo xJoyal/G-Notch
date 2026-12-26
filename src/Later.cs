@@ -58,5 +58,5 @@ class LaterPanel : DropPanel
             var t = UI.Text(k.Title.Length > 0 ? k.Title : Sites.Short(k.Url), 13.5, k.Read ? UI.Grey : UI.White, FontWeights.SemiBold); t.TextWrapping = TextWrapping.Wrap; t.MaxHeight = 38; t.TextTrimming = TextTrimming.CharacterEllipsis; d.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { t, UI.Text(host + (k.Min > 0 ? " \u00B7 " + k.Min + " min" : "") + " \u00B7 " + (k.At.Date == DateTime.Today ? "today" : k.At.ToString("d MMM")), 11.5, UI.Grey, FontWeights.Normal) } }); var card = UI.Clickable(d, 17, () => Go(k), k.Url); card.Background = UI.Tile; card.Margin = new Thickness(0, 0, 6, 7); list.Children.Add(card); if (Motions.Any && !IsLoaded && i < 8) Mat.Pop(card, 40 + i * 35); i++;
         }
     }
-    static TextBlock Letter(string host) { var t = UI.Text(host.Substring(0, 1).ToUpper(), 18, Brushes.White, FontWeights.Bold); t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; return t; }
+    static TextBlock Letter(string host) { var t = UI.Text(host.Substring(0, 1).ToUpperInvariant(), 18, Brushes.White, FontWeights.Bold); t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; return t; }
 }

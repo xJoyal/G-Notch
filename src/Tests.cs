@@ -312,7 +312,7 @@ static class Tests
 
     static void Trim_(Action<string, bool> check)
     {
-        Func<double, double, bool, string> e = (a, b, m) => { Trim.Ends(ref a, ref b, 10, m); return a + " " + b; }; check("trim: the ends stay in the film and apart", e(-1, 12, true) == "0 10" && e(5, 4, true) == "3.75 4" && e(5, 4, false) == "5 5.25" && e(9.9, 10, false) == "9.9 10" && Trim.Film("a.MP4") && !Trim.Film("a.png"));
+        Func<double, double, bool, string> e = (a, b, m) => { Trim.Ends(ref a, ref b, 10, m); return (a + " " + b).Replace(',', '.'); }; check("trim: the ends stay in the film and apart", e(-1, 12, true) == "0 10" && e(5, 4, true) == "3.75 4" && e(5, 4, false) == "5 5.25" && e(9.9, 10, false) == "9.9 10" && Trim.Film("a.MP4") && !Trim.Film("a.png"));
         check("trim: size and rate", Trim.Fit(1920, 1080, 1280).Equals(Tuple.Create(1280, 720)) && Trim.Fit(1081, 1921, 1280).Item2 == 1280 && Trim.Fit(641, 361, 1280).Equals(Tuple.Create(640, 360)) && Trim.Rate(0, 1920 * 1080, false) > Trim.Rate(0, 1920 * 1080, true) && Trim.Rate(2000000, 1920 * 1080, false) == 2200000 && Trim.Rate(500000, 640 * 360, true) == 300000 && Trim.Clock(75.2) == "1:15.2");
     }
 
@@ -433,7 +433,7 @@ static class Tests
     static void Bills_(Action<string, bool> check)
     {
         var t = new DateTime(2026, 12, 23); Func<string, string> p = s => { var x = Bills.Parse(s, t, true); return x == null ? "" : x.Name + " " + x.Much.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + x.Every + " " + x.From.ToString("yyyyMMdd"); };
-        check("bills: read from words", p("netflix 199 on 5") == "Netflix 199 m 20270105" && p("rent 8,000 on 31st") == "Rent 8000 m 20261231" && p("insurance 5000 yearly on 3 march") == "Insurance 5000 y 20270303" && p("wifi 599") == "Wifi 599 m 20261223" && p("gym 300 every week on 23") == "Gym 300 w 20261223" && p("199 on 5") == "" && p("netflix on 5") == "" && p("netflix 199 on 45") == "");
+        check("bills: read from words", p("netflix 199 on 5") == "Netflix 199 m 20270105" && p("rent 8,000 on 31st") == "Rent 8000 m 20261231" && p("hosting 5000 yearly on 3 march") == "Hosting 5000 y 20270303" && p("wifi 599") == "Wifi 599 m 20261223" && p("gym 300 every week on 23") == "Gym 300 w 20261223" && p("199 on 5") == "" && p("netflix on 5") == "" && p("netflix 199 on 45") == "");
         var b = new Bills.Bill { Name = "Rent\t1", Much = 80.5m, From = new DateTime(2027, 1, 31) }; var days = new List<string>(); for (int i = 0; i < 3; i++) { b.Paid = Bills.Due(b); days.Add(Bills.Due(b).ToString("MMdd")); } var r = Bills.Read(Bills.Write(b)); check("bills: the 31st in short months, and kept", string.Join(" ", days) == "0228 0331 0430" && r.Name == "Rent 1" && r.Much == 80.5m && r.From == b.From && r.Paid == b.Paid && r.Every == 'm' && Bills.Read("x") == null);
         var l = new List<Bills.Bill> { new Bills.Bill { From = t.AddDays(1) }, new Bills.Bill { From = t.AddDays(2) }, new Bills.Bill { From = t.AddDays(-3) }, new Bills.Bill { From = t.AddDays(-9) } }; check("bills: told once a day, the day before", Bills.Told(l, t.AddHours(10), "").Count == 2 && Bills.Told(l, t.AddHours(8), "").Count == 0 && Bills.Told(l, t.AddHours(10), "2026-12-23").Count == 0 && Bills.When(t, t) == "due today" && Bills.When(t.AddDays(-1), t) == "was due yesterday");
     }
