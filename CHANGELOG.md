@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.24
+
+#### Fixed
+
+- **A focus round survives a restart.** A round, a `timer 10 min` and the stopwatch were gone when G-Notch or the PC restarted in the middle. They go on now as if nothing had happened; a timer that ran out meanwhile says so.
+
 ### v5.23
 
 #### Fixed

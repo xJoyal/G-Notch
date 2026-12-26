@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.23";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.24";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -244,7 +244,7 @@ static class App
         then(() => { if (!File.Exists(DockOff) && Settings.Enabled) SetDock(true); });
         then(FadeBack.Start); then(() => { Media.Start(UI); });
         then(Today.Start);
-        then(Routines.Start); then(Alarms.Start); then(Agenda.Start); then(NetWatch.Start); then(BatteryCare.Start); then(Attendance.Start); then(Bills.Start); then(TypeSound.Start); then(Haze.Start); then(Pulse.Start); then(Expander.Start); then(Remap.Start); then(Timers.Start); then(Sites.Start); then(Evening.Start);
+        then(Routines.Start); then(Alarms.Start); then(FocusTimer.Back); then(Agenda.Start); then(NetWatch.Start); then(BatteryCare.Start); then(Attendance.Start); then(Bills.Start); then(TypeSound.Start); then(Haze.Start); then(Pulse.Start); then(Expander.Start); then(Remap.Start); then(Timers.Start); then(Sites.Start); then(Evening.Start);
         then(Services.Start);
         then(ClockDrag.Start);
         then(Notify.Start);
@@ -777,6 +777,7 @@ static class SelfTest
           check("alarms: read from words", wk.Days == 62 && wk.Name == "Gym bag" && once.Days == 0 && once.Next(tn) == tn.Date.AddHours(18) && ap("7 am").Next(tn) == tn.Date.AddDays(1).AddHours(7) && tue.Next(tn) == new DateTime(2026, 12, 24, 9, 0, 0) && ap("25:00") == null && ap("soon") == null && ap("8 every day").Days == 127);
           check("alarms: once means once, and weekdays skip the weekend", once.Next(tn.Date.AddHours(18)) == DateTime.MaxValue && wk.Next(new DateTime(2026, 12, 25, 8, 0, 0)) == new DateTime(2026, 12, 28, 7, 30, 0));
           { var sn = Alarms.Read(Alarms.Write(new[] { new Alarms.Item { At = new TimeSpan(7, 39, 0), Date = new DateTime(2026, 12, 26), Name = "Physics" } })).Single(); check("alarms: a snoozed one survives a restart", sn.Name == "Physics" && Alarms.Due(sn, new DateTime(2026, 12, 26, 7, 33, 0)) == 1 && Alarms.Due(sn, new DateTime(2026, 12, 26, 7, 41, 0)) == 0 && Alarms.Due(sn, new DateTime(2026, 12, 26, 9, 0, 0)) == -1); }
+          { var t0 = new DateTime(2026, 12, 26, 10, 0, 0, DateTimeKind.Utc); Func<FocusTimer.Kind, bool, FocusTimer.Kept> fk = (m9, on9) => FocusTimer.Read(FocusTimer.Write(new FocusTimer.Kept { Mode = m9, Running = on9, Left = TimeSpan.FromMinutes(20), Elapsed = TimeSpan.FromMinutes(3), Total = TimeSpan.FromMinutes(25), Rounds = 2, At = t0 })); check("focus: a round, a timer and a stopwatch go on after a restart", FocusTimer.Then(fk(FocusTimer.Kind.Pomodoro, true), t0.AddMinutes(5)).Left.TotalMinutes == 15 && FocusTimer.Then(fk(FocusTimer.Kind.Timer, false), t0.AddMinutes(5)).Left.TotalMinutes == 20 && FocusTimer.Then(fk(FocusTimer.Kind.Timer, true), t0.AddMinutes(25)).Left.TotalMinutes == -5 && FocusTimer.Then(fk(FocusTimer.Kind.Stopwatch, true), t0.AddMinutes(5)).Elapsed.TotalMinutes == 8 && fk(FocusTimer.Kind.Pomodoro, true).Rounds == 2 && FocusTimer.Read("") == null && FocusTimer.Read("1|1|0|-5|0|0|0|1") == null && FocusTimer.Read("9|1|0|5|0|0|0|1") == null); }
           var abk = Alarms.Read(Alarms.Write(new[] { wk, once }) + ";broken|x"); check("alarms: kept and read back", abk.Count == 2 && abk[0].Name == "Gym bag" && abk[0].Days == 62 && abk[1].At.Hours == 18 && abk[1].Next(tn) == once.Next(tn));
           int mf; var trio = Zones.Parse("London|UK|GMT Standard Time;Kolkata|India|India Standard Time"); string msy = Zones.Meet(trio, tn, out mf); int mg; Zones.Meet(Zones.Parse("Beijing|China|China Standard Time;Los Angeles|US|Pacific Standard Time;London|UK|GMT Standard Time"), tn, out mg); check("clocks: hours that suit everyone", msy.StartsWith("Everyone is at work") && mf >= 0 && trio.All(x => { double mh = x.At(tn.Date.AddMinutes(mf).ToUniversalTime()).TimeOfDay.TotalHours; return mh >= 9 && mh < 18; }) && mg == -1);
           FocusTimer.StartStopwatch(); FocusTimer.Lap(); check("stopwatch: laps", FocusTimer.Laps.Count == 1 && FocusTimer.Exact(TimeSpan.FromMilliseconds(61230)) == "1:01.23"); FocusTimer.Reset(); }

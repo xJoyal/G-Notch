@@ -36,12 +36,31 @@ static class FocusTimer
     public static readonly List<TimeSpan> Laps = new List<TimeSpan>();   // when each was taken, oldest first
     public static void Lap() { if (Mode != Kind.Stopwatch || !Running || Laps.Count >= 200) return; Laps.Add(Elapsed); Fire(); }
     public static void StartStopwatch() { Mode = Kind.Stopwatch; Elapsed = TimeSpan.Zero; Laps.Clear(); Go(); }
-    public static void Pause() { Running = false; tick.Stop(); Fire(); }
+    public static void Pause() { Running = false; tick.Stop(); Keep(); Fire(); }
     public static void Resume() { if (Active) Go(); }
-    public static void Reset() { Running = false; Laps.Clear(); tick.Stop(); Left = Elapsed = TimeSpan.Zero; OnBreak = false; Rounds = 0; Subjects.Clear(); Fire(); }
+    public static void Reset() { Running = false; Laps.Clear(); tick.Stop(); Left = Elapsed = TimeSpan.Zero; OnBreak = false; Rounds = 0; Subjects.Clear(); Keep(); Fire(); }
 
     public static bool InRound { get { return Running && Mode == Kind.Pomodoro && !OnBreak; } }
-    static void Go() { Running = true; last = DateTime.UtcNow; tick.Start(); Fire(); }
+    static void Go() { Running = true; last = DateTime.UtcNow; tick.Start(); Keep(); Fire(); }
+
+    // What runs is written down whenever it starts, stops or changes, with the moment: after a restart it goes on as if nothing had been
+    internal class Kept { public Kind Mode; public bool Running, OnBreak; public TimeSpan Left, Elapsed, Total; public int Rounds; public DateTime At; }
+    static bool keeping;
+    static void Keep() { if (keeping) Settings.Set("focus.run", Active ? Write(new Kept { Mode = Mode, Running = Running, OnBreak = OnBreak, Left = Left, Elapsed = Elapsed, Total = Total, Rounds = Rounds, At = DateTime.UtcNow }) : ""); }
+    internal static string Write(Kept k) { return string.Join("|", new long[] { (int)k.Mode, k.Running ? 1 : 0, k.OnBreak ? 1 : 0, k.Left.Ticks, k.Elapsed.Ticks, k.Total.Ticks, k.Rounds, k.At.Ticks }); }
+    internal static Kept Read(string s)
+    {
+        var p = (s ?? "").Split('|'); var n = new long[8]; if (p.Length != 8) return null; const long day = TimeSpan.TicksPerDay; for (int i = 0; i < 8; i++) if (!long.TryParse(p[i], out n[i]) || n[i] < 0) return null;
+        return n[0] > 2 || n[3] > 30 * day || n[4] > 300 * day || n[5] > 30 * day || n[6] > 999 || n[7] > DateTime.MaxValue.Ticks ? null : new Kept { Mode = (Kind)n[0], Running = n[1] == 1, OnBreak = n[2] == 1, Left = new TimeSpan(n[3]), Elapsed = new TimeSpan(n[4]), Total = new TimeSpan(n[5]), Rounds = (int)n[6], At = new DateTime(n[7], DateTimeKind.Utc) };
+    }
+    // the same at a later moment. Below zero in Left: it ran out that long ago
+    internal static Kept Then(Kept k, DateTime now) { if (k.Running && now > k.At) { if (k.Mode == Kind.Stopwatch) k.Elapsed += now - k.At; else k.Left -= now - k.At; k.At = now; } return k; }
+    public static void Back()
+    {
+        var k = Read(Settings.Get("focus.run", "")); keeping = true; if (k == null || Active) return; bool timer = k.Mode == Kind.Timer; k = Then(k, DateTime.UtcNow);
+        if (k.Mode != Kind.Stopwatch && k.Left <= TimeSpan.Zero) { Keep(); if (timer) { if (k.Left > TimeSpan.FromMinutes(-10)) { System.Media.SystemSounds.Asterisk.Play(); Osd.Show("\uE916", "Timer done", -1); } else Notify.Own("germu.alarm", "Your timer was done at " + (DateTime.Now + k.Left).ToString("t"), "G-Notch was not running."); } return; }
+        Mode = k.Mode; OnBreak = k.OnBreak; Left = k.Left; Elapsed = k.Elapsed; Total = k.Total; Rounds = k.Rounds; if (k.Running) Go(); else Fire();
+    }
 
     static void Tick()
     {
@@ -58,7 +77,7 @@ static class FocusTimer
             Osd.Show("\uE916", OnBreak ? "Break time · " + Settings.PomodoroBreak + " min" : "Focus · round " + (Rounds + 1), -1);
         }
         else { Left = TimeSpan.Zero; Running = false; tick.Stop(); Osd.Show("\uE916", "Timer done", -1); }
-        Fire();
+        Keep(); Fire();
     }
 
     public static string Label()
