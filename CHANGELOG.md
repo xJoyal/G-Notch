@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.6
+
+#### New
+
+- **Two more scenes for the Record room.** Christmas songs grow a village in the snow, with a sleigh in the groove and a tree in the middle; hymns, gospel and worship a chapel with bells, coloured windows and a choir with candles.
+
 ### v5.5
 
 #### Faster

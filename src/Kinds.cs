@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 // search, asked once per song and only when you allowed it (music.kinds.ask). "pop" and "?" leave it to the ears of the page.
 static class Kinds
 {
-    public static readonly string[] Ids = { "drive", "club", "stage", "street", "cafe", "opera", "love", "beach", "mela" }, Names = { "Night drive", "Club", "Rock concert", "Hip-hop street", "Rain cafe", "Orchestra", "Love garden", "Beach island", "Festival" };
+    public static readonly string[] Ids = { "drive", "club", "stage", "street", "cafe", "opera", "love", "beach", "mela", "xmas", "chapel" }, Names = { "Night drive", "Club", "Rock concert", "Hip-hop street", "Rain cafe", "Orchestra", "Love garden", "Beach island", "Festival", "Christmas village", "Chapel" };
     static readonly Dictionary<string, string> known = new Dictionary<string, string>(); static bool read; static string asking = ""; static DateTime quiet; static HttpClient http;
     static string FilePath { get { return Path.Combine(Settings.DataDir, "kinds.txt"); } } const int Most = 600;
 
@@ -21,12 +21,13 @@ static class Kinds
     {
         g = (g ?? "").ToLowerInvariant(); Func<string, bool> has = w => Regex.IsMatch(g, @"\b(" + w + ")");
         if (g.Length == 0) return "?";
+        if (has("holiday|christmas")) return "xmas"; if (has("christian|gospel|worship|praise|ccm|hymn")) return "chapel";
         if (has("bollywood|indian|tamil|telugu|malayalam|hindi|punjabi|kannada|bengali|marathi|devotional|sufi|ghazal|desi|bhangra|carnatic|hindustani")) return "mela";
         if (has("lo-?fi|jazz|blues|bossa|easy listening|lounge|vocal|coffee|r&b|soul")) return "cafe";
         if (has("hip-?hop|rap|trap|drill|grime")) return "street";
         if (has("rock|metal|punk|grunge|hardcore")) return "stage";
         if (has("reggae|dancehall|ska|latin|latino|afro|caribbean|samba|salsa|hawaii|surf|africa|m.sica|tropical")) return "beach";
-        if (has("classical|soundtrack|orchestra|opera|score|instrumental|christian|gospel|worship|anime|new age|choral|piano|video game")) return "opera";
+        if (has("classical|soundtrack|orchestra|opera|score|instrumental|anime|new age|choral|piano|video game")) return "opera";
         if (has("dance|house|techno|trance|edm|dubstep|drum|disco|k-?pop|j-?pop|electro house|hyperpop")) return "club";
         if (has("electronic|synth|phonk|vaporwave|alternative|indie|country|americana|ambient|downtempo")) return "drive";
         if (has("singer|folk|acoustic|romance|ballad")) return "love";
@@ -36,9 +37,11 @@ static class Kinds
     internal static string OfTitle(string title, string genre)
     {
         Func<string, bool> has = w => Regex.IsMatch(title ?? "", @"\b(" + w + @")\b", I); bool open = genre == "?" || genre == "pop" || genre == "drive" || genre == "";
+        if (has("christmas|xmas|x-mas|jingle bells?|silent night|santa( claus)?|feliz navidad|noel|carols?|let it snow|winter wonderland")) return "xmas";
         if (has("lo-?fi|jazz|rainy (day|night|mood)|coffee ?shop|chillhop")) return "cafe"; if (has("phonk|synth-?wave|night ?drive|nightcall|retrowave")) return "drive";
         if (!open) return genre;
-        if (has("orchestra|symphony|sonata|nocturne|concerto|hymn|worship|soundtrack|theme")) return "opera"; if (has("rap|freestyle|cypher|hip-?hop")) return "street"; if (has("house|techno|trance|remix|club mix|party|dance ?floor|edm")) return "club";
+        if (has("hymns?|worship|gospel|psalms?|praise|hosanna|hallelujah|amazing grace|ave maria|jesus|holy")) return "chapel";
+        if (has("orchestra|symphony|sonata|nocturne|concerto|soundtrack|theme")) return "opera"; if (has("rap|freestyle|cypher|hip-?hop")) return "street"; if (has("house|techno|trance|remix|club mix|party|dance ?floor|edm")) return "club";
         if (has("rock|metal|guitar solo")) return "stage"; if (has("beach|summer|island|ocean|tropical|reggae")) return "beach"; if (has("midnight|highway|driving|drive|car|road|city|neon|night")) return "drive"; if (has("love|heart|kiss|darling|valentine|marry|lover")) return "love";
         return genre.Length > 0 ? genre : "?";
     }
@@ -105,8 +108,8 @@ static class Kinds
 
     internal static void Test(Action<string, bool> check)
     {
-        check("genres: Apple's names lead to a scene", new[] { "Bollywood|mela", "Hip-Hop/Rap|street", "Hard Rock|stage", "Dance|club", "Electronic|drive", "Jazz|cafe", "R&B/Soul|cafe", "Reggae|beach", "Soundtrack|opera", "Classical|opera", "Singer/Songwriter|love", "Pop|pop", "K-Pop|club", "Holiday|?", "|?" }.All(p => OfGenre(p.Split('|')[0]) == p.Split('|')[1]));
-        check("genres: a title says more than pop, and less than a clear genre", OfTitle("Midnight City", "pop") == "drive" && OfTitle("Lofi beats to study to", "pop") == "cafe" && OfTitle("Endless Love", "?") == "love" && OfTitle("Love me", "stage") == "stage" && OfTitle("Glove", "pop") == "pop" && OfTitle("Clubhouse", "?") == "?" && OfTitle("", "") == "?");
+        check("genres: Apple's names lead to a scene", new[] { "Bollywood|mela", "Hip-Hop/Rap|street", "Hard Rock|stage", "Dance|club", "Electronic|drive", "Jazz|cafe", "R&B/Soul|cafe", "Reggae|beach", "Soundtrack|opera", "Classical|opera", "Singer/Songwriter|love", "Pop|pop", "K-Pop|club", "Holiday|xmas", "Christian & Gospel|chapel", "Comedy|?", "|?" }.All(p => OfGenre(p.Split('|')[0]) == p.Split('|')[1]));
+        check("genres: a title says more than pop, and less than a clear genre", OfTitle("Midnight City", "pop") == "drive" && OfTitle("Lofi beats to study to", "pop") == "cafe" && OfTitle("Endless Love", "?") == "love" && OfTitle("Love me", "stage") == "stage" && OfTitle("Silent Night", "stage") == "xmas" && OfTitle("Amazing Grace", "pop") == "chapel" && OfTitle("Glove", "pop") == "pop" && OfTitle("Clubhouse", "?") == "?" && OfTitle("", "") == "?");
         string js = "{\"resultCount\":3,\"results\":[{\"artistName\":\"Someone\",\"trackName\":\"Harbour Lights\",\"primaryGenreName\":\"Rock\"},{\"artistName\":\"The Tides\",\"trackName\":\"Other\",\"primaryGenreName\":\"Pop\"},{\"artistName\":\"The Tides & Mara\",\"trackName\":\"Harbour Lights (Live)\",\"primaryGenreName\":\"Jazz\"}]}";
         check("genres: the song itself, then the artist, never somebody else", Genre(js, "Harbour Lights", "The Tides") == "Jazz" && Genre(js, "New one", "The Tides") == "Pop" && Genre(js, "Harbour Lights", "Nobody") == "" && Genre("{}", "a", "b") == "" && Genre("[]", "a", "b") == "");
         check("genres: advertisements and posts are no music, songs are", Sure("Any film", "Someone", "Spotify.exe", 20) == true && Sure("Harbour Lights", "The Tides - Topic", "Chrome", 200) == true && Sure("The Tides - Harbour Lights (Official Video)", "North", "Chrome", 200) == true && Sure("New chocolate, milky and soft", "Sweets", "Chrome", 20) == false && Sure("Look at this https://t.co/abc", "Someone", "Chrome", 90) == false && Sure("Slides, sorted", "Office", "MSEdge", 300) == null && Genre(js, "The Tides Harbour Lights full song", "North Label") == "Pop");

@@ -45,7 +45,7 @@ Both fill the desktop with a room at night, written in characters. The grooves f
 
 **The scene fits the music:** in the Record room the song decides what grows out of the grooves. Something rides in the groove, from the rim to the middle, for as long as the song lasts, and in the last seconds the lights in the windows go out.
 
-![The nine scenes of the Record room](images/record-scenes.webp)
+![Nine of the eleven scenes of the Record room](images/record-scenes.webp)
 
 | Scene | For | In the groove |
 |---|---|---|
@@ -54,10 +54,12 @@ Both fill the desktop with a room at night, written in characters. The grooves f
 | Rock concert | Rock, metal, punk | The tour van, past fire, lightning and a band |
 | Hip-hop street | Hip-hop, rap | A lowrider, round a boombox as large as a house |
 | Rain cafe | Lo-fi, jazz, soul | An old tram in the rain |
-| Orchestra | Classical, film music, hymns | A coach with a white horse |
+| Orchestra | Classical, film music | A coach with a white horse |
 | Love garden | Love songs, singer-songwriters | A swan under blossom |
 | Beach island | Reggae, Latin, summer songs | A small sailing boat |
 | Festival | Indian film and folk music | An autorickshaw, between elephants and lamps |
+| Christmas village | Christmas songs | A sleigh, round the tree |
+| Chapel | Hymns, gospel, worship | A small procession, past candles to a choir |
 
 G-Notch goes by the words of the title and by nine seconds of listening: how fast the song is, how much bass, how loud. With **Look up the genre** on, it also asks Apple's free music search, once for every song. Songs it can't place get a world by chance, as before. `scene night drive`, `scene club` and so on in the command bar grow the one you name. To keep one for every song, choose it under **What grows out of the record** in the settings.
 
