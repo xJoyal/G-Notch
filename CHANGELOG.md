@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.20
+
+#### Better
+
+- **What happened speaks plainly about helpers too.** Instead of "FileCoAuth ended by itself" it says "A part of Microsoft OneDrive", and that it starts again when it is needed. Programs are called by their proper names.
+
 ### v5.19
 
 #### Fixed
