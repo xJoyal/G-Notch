@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.27
+
+#### New
+
+- **Heavy memory leaves a note.** When G-Notch uses unusually much, the log says how much of it is its own data and how fast new data arises, so the cause can be found.
+
 ### v5.26
 
 #### New since the last download, v4.81

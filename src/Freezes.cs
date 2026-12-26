@@ -10,7 +10,16 @@ static class Freezes
     const double Long = 500; static readonly Stack<long> at = new Stack<long>(); static bool pumped; static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> told = new System.Collections.Concurrent.ConcurrentDictionary<string, DateTime>(); static DateTime quiet;
     const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic; static readonly FieldInfo method = typeof(DispatcherOperation).GetField("_method", Any);
     internal static event Action<string> Found;
-    public static void Start() { quiet = DateTime.UtcNow.AddSeconds(20); Watch(Dispatcher.CurrentDispatcher); }   // the start has a trace of its own
+    public static void Start() { quiet = DateTime.UtcNow.AddSeconds(20); Watch(Dispatcher.CurrentDispatcher); AppDomain.MonitoringIsEnabled = true; heap = new System.Threading.Timer(x => { try { Heap(); } catch (Exception) { } }, null, 60000, 30000); }   // the start has a trace of its own
+    // and what is unusual in memory: how much of it is .NET's, and how much new data arises in a second, at most every ten minutes
+    static System.Threading.Timer heap; static long made; static DateTime madeAt, heavy;
+    internal static string Weighs(double all, double net, double perSecond) { return all < 350 ? null : "memory: " + Math.Round(all) + " MB, of it .NET " + Math.Round(net) + " MB, new " + perSecond.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " MB a second"; }
+    static void Heap()
+    {
+        long now = AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize; var at = DateTime.UtcNow; double per = madeAt == DateTime.MinValue ? 0 : (now - made) / 1048576.0 / Math.Max(1, (at - madeAt).TotalSeconds); bool first = madeAt == DateTime.MinValue; made = now; madeAt = at; if (first || at - heavy < TimeSpan.FromMinutes(10)) return;
+        double all; using (var me = Process.GetCurrentProcess()) all = me.PrivateMemorySize64 / 1048576.0; string say = Weighs(all, GC.GetTotalMemory(false) / 1048576.0, per); if (say == null) return; heavy = at;
+        App.Log(say + "; music " + (Media.Playing ? Settings.Get("music.tpl", "off") : "none") + ", windows " + App.UI.Invoke(new Func<int>(() => System.Windows.Application.Current.Windows.Count)));
+    }
     static void Watch(Dispatcher ui)
     {
         ui.Hooks.OperationStarted += (s, e) => { at.Push(Stopwatch.GetTimestamp()); pumped = false; };
@@ -36,6 +45,7 @@ static class Freezes
     internal static void Test(Action<string, bool> check)
     {
         var ui = Dispatcher.CurrentDispatcher; Watch(ui); string heard = ""; Action<string> on = s => heard += s; Found += on; ui.BeginInvoke(new Action(Slowly)); Soak.Pump(700); string first = heard; ui.BeginInvoke(new Action(() => Soak.Pump(600))); Soak.Pump(800); Found -= on;
+        check("memory: only what is unusual is written down", Weighs(150, 40, 1) == null && Weighs(600, 410, 18.25) == "memory: 600 MB, of it .NET 410 MB, new 18.3 MB a second");
         check("freezes: work that blocks is written down with its name, waiting is not (" + first + ")", first.Contains("Freezes.Slowly") && heard == first);
     }
     static void Slowly() { System.Threading.Thread.Sleep(560); }
