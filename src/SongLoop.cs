@@ -88,7 +88,7 @@ class LoopMark : FrameworkElement
     protected override void OnRender(DrawingContext g)
     {
         double y = ActualHeight / 2; var r = SongLoop.Part(ActualWidth, 4); if (r.IsEmpty) return; r.Y = y - 2;
-        foreach (var k in new[] { 5.0, 3, 1 }) { var o = r; o.Inflate(k, k); g.PushOpacity(.16); g.DrawRoundedRectangle(UI.Accent, null, o, 2 + k, 2 + k); g.Pop(); } g.DrawRoundedRectangle(UI.Accent, null, r, 2, 2);
+        foreach (var k in new[] { 5.0, 3, 1 }) { var o = r; o.Inflate(k, k); g.PushOpacity(.16); g.DrawRoundedRectangle(UI.Accent, null, o, 2 + k, 2 + k); g.Pop(); } g.PushOpacity(.30); g.DrawRoundedRectangle(UI.Accent, null, r, 2, 2); g.Pop();   // seen through: where the song is stays in sight, also in a white accent
         foreach (double x in new[] { r.Left, r.Right }) g.DrawRoundedRectangle(Brushes.White, null, new Rect(x - 1.25, y - 6, 2.5, 12), 1.25, 1.25);
     }
 }

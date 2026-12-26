@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.21
+
+#### Better
+
+- **The repeated part is see-through.** With a white accent the played wave and its dot vanished inside the glowing part of the song's line; now you always see where the song is.
+
 ### v5.20
 
 #### Better
