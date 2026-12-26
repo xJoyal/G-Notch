@@ -6,6 +6,21 @@ All changes to G-Notch, newest first, grouped by date.
 
 ### v5.22
 
+#### New since the last download, v4.81
+
+- **No more closing by itself.** While music played, G-Notch ended about twice a week and came back some seconds later. The cause, a song position that Windows hands out broken when it is asked at the wrong moment, is found and avoided.
+- **No more black screen under the snow.** A leftover window of the seasons could turn black over everything after a graphics driver was reset.
+- **The Record room grows what fits the song:** a night drive with a car in the groove, a club, a rock concert, a hip-hop street, a cafe in the rain, an orchestra, a garden for love songs, a beach, a festival, a Christmas village or a chapel, all in letters. When the song ends, the city goes to sleep.
+- **Repeat a part of a song or video:** `loop 1:20 to 1:45`, or hold Shift and drag along the song's line in the notch.
+- **Bookmark a lecture:** `bookmark why the sign flips` keeps the moment with your words, `bookmarks` lists them, and a click jumps back.
+- **What happened?** Type it after a black screen or a crash, and a card says in plain words what went wrong in the last seven days.
+- **Tell me when it's done:** type it while a render or an export works, and a card says when it has finished. `shut down when it's done` switches the PC off afterwards, with a minute to say no.
+- **A copy of your data every day:** settings, notes, tasks and lists, the last seven on your PC. Damaged settings come back by themselves.
+- **Your month in music counts music only,** not the advertisements and lessons a browser plays.
+- **At home in every country:** with Windows set to Thailand, Saudi Arabia, Iran or Turkey, reminders, bills and saved texts work as they should, and the command bar understands the digits of Arabic and Hindi keyboards.
+- **Nothing stops silently any more:** a clock, a reminder or the weather could stand still until the next start after one small failure.
+- **Lighter:** nothing plays behind a full screen, the desktop rests when nobody is there, G-Notch steps aside while other programs need the processor, and on battery you choose between full animation and less. The Start menu opens at once.
+
 #### Fixed
 
 - **Marks on a light notch.** The ends of a repeated part and the dots of your bookmarks were always white, so they vanished on a light surface and on Horizon's glass over a bright window. They take the notch's ink now.
@@ -119,18 +134,6 @@ All changes to G-Notch, newest first, grouped by date.
 - **Bookmarks in time.** `bookmark why the sign flips` keeps this moment of the lecture, video or song that plays, with your words, from when you began to type. `bookmarks` lists them, a click jumps there, and they are dots on the song's line. **Copy as text** makes notes with times out of them.
 
 ### v5.3
-
-#### New since the last download, v4.81
-
-- **No more closing by itself.** While music played, G-Notch ended about twice a week and came back some seconds later. The cause, a song position that Windows hands out broken when it is asked at the wrong moment, is found and avoided.
-- **No more black screen under the snow.** A leftover window of the seasons could turn black over everything after a graphics driver was reset.
-- **The Record room grows what fits the song:** a night drive with a car in the groove, a club, a rock concert, a hip-hop street, a cafe in the rain, an orchestra, a garden for love songs, a beach or a festival, all in letters. When the song ends, the city goes to sleep.
-- **Repeat a part of a song or video:** `loop 1:20 to 1:45`, or hold Shift and drag along the song's line in the notch.
-- **What happened?** Type it after a black screen or a crash, and a card says in plain words what went wrong in the last seven days.
-- **Tell me when it's done:** type it while a render or an export works, and a card says when it has finished. `shut down when it's done` switches the PC off afterwards, with a minute to say no.
-- **Your month in music counts music only,** not the advertisements and lessons a browser plays.
-- **Nothing stops silently any more:** a clock, a reminder or the weather could stand still until the next start after one small failure.
-- **Lighter:** nothing plays behind a full screen, the desktop rests when nobody is there, G-Notch steps aside while other programs need the processor, and on battery you choose between full animation and less. The Start menu opens at once.
 
 #### Better
 
