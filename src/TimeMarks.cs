@@ -90,6 +90,6 @@ class MarksPanel : DropPanel
 class MarkDots : FrameworkElement
 {
     string shown = "";
-    public MarkDots() { IsHitTestVisible = false; TimeMarks.Changed += InvalidateVisual; Media.Changed += () => { string k = Media.Title + "\n" + Media.Artist + Media.Duration.Ticks; if (k != shown) { shown = k; InvalidateVisual(); } }; }
-    protected override void OnRender(DrawingContext g) { double all = Media.Duration.TotalSeconds; if (all <= 0 || ActualWidth <= 0) return; foreach (var m in TimeMarks.Now) if (m.At <= all) g.DrawEllipse(Brushes.White, new Pen(UI.Accent, 1.5), new Point(ActualWidth * m.At / all, ActualHeight / 2 - 8), 2.4, 2.4); }
+    public MarkDots() { IsHitTestVisible = false; LoopMark.WhenDyed(this); TimeMarks.Changed += InvalidateVisual; Media.Changed += () => { string k = Media.Title + "\n" + Media.Artist + Media.Duration.Ticks; if (k != shown) { shown = k; InvalidateVisual(); } }; }
+    protected override void OnRender(DrawingContext g) { double all = Media.Duration.TotalSeconds; if (all <= 0 || ActualWidth <= 0) return; foreach (var m in TimeMarks.Now) if (m.At <= all) g.DrawEllipse(LoopMark.Ink, new Pen(LoopMark.Tint ?? UI.Accent, 1.5), new Point(ActualWidth * m.At / all, ActualHeight / 2 - 8), 2.4, 2.4); }
 }

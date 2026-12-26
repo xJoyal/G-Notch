@@ -79,7 +79,10 @@ static class SongLoop
 // The repeated part on the song's line: a glowing band that breathes while it repeats
 class LoopMark : FrameworkElement
 {
-    public LoopMark() { IsHitTestVisible = false; SongLoop.Changed += Show; Visibility = Visibility.Collapsed; }
+    public LoopMark() { IsHitTestVisible = false; SongLoop.Changed += Show; Visibility = Visibility.Collapsed; WhenDyed(this); }
+    // the notch's ink and accent of the moment: dark on a light surface, and on glass over a bright window
+    internal static Brush Ink = Brushes.White, Tint; static event Action Dyed; internal static void Dye(Brush ink, Brush tint) { if (Ink == ink && Tint == tint) return; Ink = ink; Tint = tint; Dyed.Each(); }
+    internal static void WhenDyed(FrameworkElement e) { Dyed += e.InvalidateVisual; }
     void Show()
     {
         bool on = SongLoop.On || SongLoop.Marking; Visibility = on ? Visibility.Visible : Visibility.Collapsed; InvalidateVisual(); if (SongLoop.Marking) { BeginAnimation(OpacityProperty, null); return; }
@@ -88,7 +91,7 @@ class LoopMark : FrameworkElement
     protected override void OnRender(DrawingContext g)
     {
         double y = ActualHeight / 2; var r = SongLoop.Part(ActualWidth, 4); if (r.IsEmpty) return; r.Y = y - 2;
-        foreach (var k in new[] { 5.0, 3, 1 }) { var o = r; o.Inflate(k, k); g.PushOpacity(.16); g.DrawRoundedRectangle(UI.Accent, null, o, 2 + k, 2 + k); g.Pop(); } g.PushOpacity(.30); g.DrawRoundedRectangle(UI.Accent, null, r, 2, 2); g.Pop();   // seen through: where the song is stays in sight, also in a white accent
-        foreach (double x in new[] { r.Left, r.Right }) g.DrawRoundedRectangle(Brushes.White, null, new Rect(x - 1.25, y - 6, 2.5, 12), 1.25, 1.25);
+        foreach (var k in new[] { 5.0, 3, 1 }) { var o = r; o.Inflate(k, k); g.PushOpacity(.16); g.DrawRoundedRectangle(Tint ?? UI.Accent, null, o, 2 + k, 2 + k); g.Pop(); } g.PushOpacity(.30); g.DrawRoundedRectangle(Tint ?? UI.Accent, null, r, 2, 2); g.Pop();   // seen through: where the song is stays in sight, also in a white accent
+        foreach (double x in new[] { r.Left, r.Right }) g.DrawRoundedRectangle(Ink, null, new Rect(x - 1.25, y - 6, 2.5, 12), 1.25, 1.25);
     }
 }

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.22
+
+#### Fixed
+
+- **Marks on a light notch.** The ends of a repeated part and the dots of your bookmarks were always white, so they vanished on a light surface and on Horizon's glass over a bright window. They take the notch's ink now.
+
 ### v5.21
 
 #### Better

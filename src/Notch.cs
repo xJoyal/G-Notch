@@ -245,7 +245,7 @@ partial class Notch : Window
     // every white or grey text in the notch takes the surface's text colours; accent and tiles only change on Horizon's glass (see Frost)
     // shortcut: text whose colour code sets later (e.g. a note title) stays white on light surfaces until the next settings change; route those through fg if it shows
     static readonly Brush PaleTile = UI.B(0x17000000); Brush fgA = UI.Accent, tileB = UI.Tile;
-    void Wear(Brush nf, Brush nf2, Brush na, Brush nt) { Recolor(pill, nf, nf2, na, nt); fg = nf; fg2 = nf2; fgA = na; tileB = nt; osdFill.Background = progressFill.Background = na; waveAll.Stroke = nt == UI.Tile ? UI.B(0x40FFFFFF) : UI.B(0x30000000); }
+    void Wear(Brush nf, Brush nf2, Brush na, Brush nt) { LoopMark.Dye(nf, na); Recolor(pill, nf, nf2, na, nt); fg = nf; fg2 = nf2; fgA = na; tileB = nt; osdFill.Background = progressFill.Background = na; waveAll.Stroke = nt == UI.Tile ? UI.B(0x40FFFFFF) : UI.B(0x30000000); }
     void Recolor(DependencyObject d, Brush nf, Brush nf2, Brush na, Brush nt)
     {
         var t = d as TextBlock;
