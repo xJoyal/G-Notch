@@ -10,8 +10,9 @@ using System.Windows.Media;
 static class Card
 {
     static readonly System.Collections.Generic.HashSet<Window> open = new System.Collections.Generic.HashSet<Window>(); internal static bool Soft;   // Soft: this start draws with the processor
-    public static void For(Window w) { w.SourceInitialized += (s, e) => { open.Add(w); Look(); }; w.Closed += (s, e) => { open.Remove(w); Look(); }; }
-    static void Look() { if (!Soft) return; var m = open.Count > 0 ? RenderMode.Default : RenderMode.SoftwareOnly; if (RenderOptions.ProcessRenderMode != m) RenderOptions.ProcessRenderMode = m; }
+    public static void For(Window w) { w.SourceInitialized += (s, e) => { open.Add(w); Look(); }; w.Closed += (s, e) => { open.Remove(w); Look(); }; w.StateChanged += (s, e) => Look(); }
+    static void Look() { if (!Soft) return; bool seen = false; foreach (var w in open) seen |= w.WindowState != WindowState.Minimized;   // a minimized one kept the card on, with 200 MB, until it was closed
+        var m = seen ? RenderMode.Default : RenderMode.SoftwareOnly; if (RenderOptions.ProcessRenderMode != m) RenderOptions.ProcessRenderMode = m; }
 }
 
 // A window over the whole screen that fades in and out. It is opaque inside, so the graphics card draws it all and large movements stay smooth.

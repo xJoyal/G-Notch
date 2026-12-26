@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.30
+
+#### Fixed
+
+- **Minimized settings cost nothing.** While the settings window was minimized, G-Notch went on drawing with the graphics card and held about 200 MB more memory. Now it lets go of it until you open the window again.
+
 ### v5.29
 
 #### Fixed
