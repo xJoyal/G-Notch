@@ -34,7 +34,7 @@ static class FocusTimer
     public static double Fraction { get { return Mode == Kind.Stopwatch ? Elapsed.Seconds / 60.0 : Total > TimeSpan.Zero ? Math.Max(0, Math.Min(1, Left.TotalSeconds / Total.TotalSeconds)) : 0; } }
     public static string Phase { get { return Mode == Kind.Stopwatch ? "Stopwatch" : Mode == Kind.Timer ? "Timer" : OnBreak ? "Break" : "Focus"; } }
     public static readonly List<TimeSpan> Laps = new List<TimeSpan>();   // when each was taken, oldest first
-    public static void Lap() { if (Mode != Kind.Stopwatch || !Running || Laps.Count >= 200) return; Laps.Add(Elapsed); Fire(); }
+    public static void Lap() { if (Mode != Kind.Stopwatch || !Running || Laps.Count >= 200) return; Laps.Add(Elapsed); Keep(); Fire(); }
     public static void StartStopwatch() { Mode = Kind.Stopwatch; Elapsed = TimeSpan.Zero; Laps.Clear(); Go(); }
     public static void Pause() { Running = false; tick.Stop(); Keep(); Fire(); }
     public static void Resume() { if (Active) Go(); }
@@ -46,7 +46,9 @@ static class FocusTimer
     // What runs is written down whenever it starts, stops or changes, with the moment: after a restart it goes on as if nothing had been
     internal class Kept { public Kind Mode; public bool Running, OnBreak; public TimeSpan Left, Elapsed, Total; public int Rounds; public DateTime At; }
     static bool keeping;
-    static void Keep() { if (keeping) Settings.Set("focus.run", Active ? Write(new Kept { Mode = Mode, Running = Running, OnBreak = OnBreak, Left = Left, Elapsed = Elapsed, Total = Total, Rounds = Rounds, At = DateTime.UtcNow }) : ""); }
+    static void Keep() { if (keeping) Settings.Set("focus.run", Active ? Write(new Kept { Mode = Mode, Running = Running, OnBreak = OnBreak, Left = Left, Elapsed = Elapsed, Total = Total, Rounds = Rounds, At = DateTime.UtcNow }) : "", "focus.laps", WriteLaps(Laps)); }
+    internal static string WriteLaps(List<TimeSpan> l) { return string.Join(",", l.Select(t => t.Ticks / 10000)); }
+    internal static List<TimeSpan> ReadLaps(string s, TimeSpan most) { long ms; return (s ?? "").Split(',').Where(x => long.TryParse(x, out ms) && ms >= 0 && ms <= most.TotalMilliseconds).Select(x => TimeSpan.FromMilliseconds(long.Parse(x))).OrderBy(t => t).Take(200).ToList(); }
     internal static string Write(Kept k) { return string.Join("|", new long[] { (int)k.Mode, k.Running ? 1 : 0, k.OnBreak ? 1 : 0, k.Left.Ticks, k.Elapsed.Ticks, k.Total.Ticks, k.Rounds, k.At.Ticks }); }
     internal static Kept Read(string s)
     {
@@ -59,7 +61,7 @@ static class FocusTimer
     {
         var k = Read(Settings.Get("focus.run", "")); keeping = true; if (k == null || Active) return; bool timer = k.Mode == Kind.Timer; k = Then(k, DateTime.UtcNow);
         if (k.Mode != Kind.Stopwatch && k.Left <= TimeSpan.Zero) { Keep(); if (timer) { if (k.Left > TimeSpan.FromMinutes(-10)) { System.Media.SystemSounds.Asterisk.Play(); Osd.Show("\uE916", "Timer done", -1); } else Notify.Own("germu.alarm", "Your timer was done at " + (DateTime.Now + k.Left).ToString("t"), "G-Notch was not running."); } return; }
-        Mode = k.Mode; OnBreak = k.OnBreak; Left = k.Left; Elapsed = k.Elapsed; Total = k.Total; Rounds = k.Rounds; if (k.Running) Go(); else Fire();
+        Mode = k.Mode; OnBreak = k.OnBreak; Left = k.Left; Elapsed = k.Elapsed; Total = k.Total; Rounds = k.Rounds; if (Mode == Kind.Stopwatch) Laps.AddRange(ReadLaps(Settings.Get("focus.laps", ""), Elapsed)); if (k.Running) Go(); else Fire();
     }
 
     static void Tick()

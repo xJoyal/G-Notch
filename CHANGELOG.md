@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.26
+
+#### Fixed
+
+- **The stopwatch keeps its laps** over a restart too.
+
 ### v5.25
 
 #### Fixed
