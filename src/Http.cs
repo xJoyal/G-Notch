@@ -74,10 +74,11 @@ class Http
         }
     }
 
-    internal static Req Read(Stream s)
+    // most: milliseconds from the first letter to the end of the head. Someone who sends one letter now and then would keep a line busy for ever
+    internal static Req Read(Stream s, int most = 10000)
     {
-        var sb = new StringBuilder(); int b;
-        while ((b = s.ReadByte()) >= 0) { sb.Append((char)b); if (sb.Length > 16384) return null; if (b == '\n' && sb.Length >= 4 && sb[sb.Length - 3] == '\n') break; }
+        var sb = new StringBuilder(); int b; long began = 0;
+        while ((b = s.ReadByte()) >= 0) { if (sb.Length == 0) began = System.Diagnostics.Stopwatch.GetTimestamp(); sb.Append((char)b); if (sb.Length > 16384 || (System.Diagnostics.Stopwatch.GetTimestamp() - began) * 1000 / System.Diagnostics.Stopwatch.Frequency > most) return null; if (b == '\n' && sb.Length >= 4 && sb[sb.Length - 3] == '\n') break; }
         if (b < 0) return null;
         var lines = sb.ToString().Split(new[] { "\r\n" }, StringSplitOptions.None); var first = lines[0].Split(' '); if (first.Length < 3) return null;
         var q = new Req { Method = first[0], In = s }; int m = first[1].IndexOf('?'); q.Path = m < 0 ? first[1] : first[1].Substring(0, m); if (m >= 0) q.Query = first[1].Substring(m + 1);
@@ -90,4 +91,8 @@ class Http
     // compares two secrets without showing through timing how much of them matched
     public static bool Same(string a, string b) { if (a == null || a.Length != b.Length) return false; int d = 0; for (int i = 0; i < b.Length; i++) d |= a[i] ^ b[i]; return d == 0; }
     public static string Secret() { var b = new byte[10]; using (var r = System.Security.Cryptography.RandomNumberGenerator.Create()) r.GetBytes(b); return BitConverter.ToString(b).Replace("-", "").ToLowerInvariant(); }
+
+    // a visitor who takes his time, for the test
+    class Slow : MemoryStream { readonly int wait; public Slow(string s, int wait) : base(Encoding.ASCII.GetBytes(s)) { this.wait = wait; } public override int ReadByte() { Thread.Sleep(wait); return base.ReadByte(); } }
+    internal static void Test(Action<string, bool> check) { const string head = "GET /a?b=1 HTTP/1.1\r\nHost: x\r\n\r\n"; var q = Read(new Slow(head, 0)); check("phone: one who sends letter by letter is not waited for", q != null && q.Path == "/a" && q.Query == "b=1" && Read(new Slow(head, 12), 100) == null); }
 }

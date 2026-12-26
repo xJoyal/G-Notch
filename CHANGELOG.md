@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.17
+
+#### Fixed
+
+- **Phone sharing can't be kept busy.** A device in the same Wi-Fi that sends its request letter by letter is no longer waited for, so your phone always gets through.
+
 ### v5.16
 
 #### Faster
