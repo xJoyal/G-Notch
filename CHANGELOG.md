@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.35
+
+#### Faster
+
+- **The coral reef needs a quarter less of the graphics chip**: a spot far from every school no longer asks all 33 fish whether they are there.
+
 ### v5.34
 
 #### Faster
