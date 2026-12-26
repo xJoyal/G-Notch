@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.34
+
+#### Faster
+
+- **The snowy village needs almost a third less of the graphics chip**: what snow, houses and mountains cover is no longer worked out.
+
 ### v5.33
 
 #### Faster
