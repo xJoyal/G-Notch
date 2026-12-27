@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.45
+
+#### Faster
+
+- **Cascade asks less of the graphics chip.** Its flying words were drawn at the screen's full 144 pictures a second; now they move with the rest of the scene, a sixth to a third less load.
+
 ### v5.44
 
 #### Faster

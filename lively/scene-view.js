@@ -528,7 +528,7 @@ function musicFrame(t) {
   if (tpl === 'dots') dotsFrame(t, b);
   if (tpl === 'cassette') deckFrame(t, b, p);
   if (tpl === 'half') box.querySelector('.rec').style.setProperty('--hit', b.toFixed(2));
-  if (tpl === 'cascade') { const hot = hotNow(t, b); rainFrame(t, b, hot); if (scene.worlds) { fitting(p, t, b); germuIsleSheet.frame(t, { playing: !!music.playing, beat: music.playing ? b : 0, bands: heard(t, b), force: opt('cascade.dance', 1) * opt('cascade.force', 1), speed: opt('cascade.speed', 1), at: layout && layout.stage && layout.stage.world }); } else fresh(p); const ta = box.querySelector('.pname'); if (ta && titleOf !== letterSong) { titleOf = letterSong; ta.classList.remove('in'); void ta.offsetWidth; ta.classList.add('in'); } }
+  if (tpl === 'cascade') { flyOn(t); const hot = hotNow(t, b); rainFrame(t, b, hot); if (scene.worlds) { fitting(p, t, b); germuIsleSheet.frame(t, { playing: !!music.playing, beat: music.playing ? b : 0, bands: heard(t, b), force: opt('cascade.dance', 1) * opt('cascade.force', 1), speed: opt('cascade.speed', 1), at: layout && layout.stage && layout.stage.world }); } else fresh(p); const ta = box.querySelector('.pname'); if (ta && titleOf !== letterSong) { titleOf = letterSong; ta.classList.remove('in'); void ta.offsetWidth; ta.classList.add('in'); } }
   if (tpl === 'stage') stageFrame(b, p); else if (tpl === 'desk') { germuRoom.frame(t, b, p, music, scene.sky); sayFrame(p); } else if (OWN[tpl]) ownWords(tpl, p);
 }
 // ---------- Cassette: a tape deck that really plays ----------
@@ -706,6 +706,10 @@ let own = { line: -2, cur: -1, ws: [], ts: [], live: [] };
 const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text || ''; return e; };
 const SPOTS = [[0, 0, 1, 1], [-10, -8.4, .58, .92], [9.5, -14.4, .36, .55], [1.5, -18.5, .24, 0]];   // Cascade: where the newest word and the three before it sit (vw), their size and strength
 const spot_ = q => 'translate(-50%,-50%) translate(' + q[0] + 'vw,' + q[1] + 'vw) scale(' + q[2] + ')';
+// Cascade's words move with G-Notch's own pictures, not with every one of the screen (144 a second drew the whole desktop anew each time)
+const flying = new Set(); let flownAt = 0;
+function fly(e, keys, how) { const a = e.animate(keys, how); a.pause(); flying.add(a); }
+function flyOn(t) { const d = Math.max(0, t - flownAt); flownAt = t; for (const a of flying) { const n = (a.currentTime || 0) + d; if (n < a.effect.getComputedTiming().endTime) a.currentTime = n; else { a.finish(); flying.delete(a); } } }
 function sayWord(tpl, j) {
   const word = own.ws[j];
   if (tpl === 'half') {   // big outlined words cut open in three slices, small ones in italics between them; three to a group
@@ -716,7 +720,7 @@ function sayWord(tpl, j) {
   const b = el('b', '', word); box.querySelector('.cw').append(b); own.live.unshift(b); const wild = opt('cascade.words', 1) && !STILL.matches, k_ = opt('cascade.force', 1);
   own.live.forEach((x, k) => {
     const to = SPOTS[Math.min(k, 3)], from = x.spot || [4, 6, 1.25, 0]; if (!k && wild) { land(b, j, k_); x.spot = to; return; } if (k === 3 && wild) { x.spot = to; shatter(x, k_); return; }
-    x.animate([{ transform: spot_(from), opacity: from[3]}, { transform: spot_(to), opacity: to[3] }], { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' });
+    fly(x, [{ transform: spot_(from), opacity: from[3]}, { transform: spot_(to), opacity: to[3] }], { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' });
     x.spot = to;
   });
   while (own.live.length > 4) own.live.pop().remove();
@@ -746,13 +750,13 @@ const ARRIVE = [
 let arrived = -1;
 function land(b, j, k) {
   const long = (own.ts[j + 1] === undefined ? 1.2 : own.ts[j + 1] - own.ts[j]), loud = window.germuBeat(performance.now()); let n = Math.floor(Math.random() * ARRIVE.length); if (n === arrived) n = (n + 1) % ARRIVE.length; arrived = n;
-  b.animate(ARRIVE[n](Math.min(1.4, k)), { duration: Math.max(260, Math.min(620, long * 900)), easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' });
-  if (long > .8) b.animate([{ letterSpacing: '-.04em' }, { letterSpacing: Math.min(.22, .07 * long * k) + 'em' }], { duration: Math.min(2600, long * 1000), delay: 180, easing: 'ease-out', fill: 'forwards' });
-  if (loud > .55 && k > 0) { const a = loud * k * .55, st = box.querySelector('.stage'), w = []; for (let i = 0; i < 7; i++) w.push({ translate: (Math.random() - .5) * 2 * a * (1 - i / 7) + 'vw ' + (Math.random() - .5) * 2 * a * (1 - i / 7) + 'vw' }); w.push({ translate: '0 0' }); st.animate(w, { duration: 320 }); const wo = box.querySelector('.isles'); if (wo) wo.animate(w, { duration: 320 }); }
+  fly(b, ARRIVE[n](Math.min(1.4, k)), { duration: Math.max(260, Math.min(620, long * 900)), easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' });
+  if (long > .8) fly(b, [{ letterSpacing: '-.04em' }, { letterSpacing: Math.min(.22, .07 * long * k) + 'em' }], { duration: Math.min(2600, long * 1000), delay: 180, easing: 'ease-out', fill: 'forwards' });
+  if (loud > .55 && k > 0) { const a = loud * k * .55, st = box.querySelector('.stage'), w = []; for (let i = 0; i < 7; i++) w.push({ translate: (Math.random() - .5) * 2 * a * (1 - i / 7) + 'vw ' + (Math.random() - .5) * 2 * a * (1 - i / 7) + 'vw' }); w.push({ translate: '0 0' }); fly(st, w, { duration: 320 }); const wo = box.querySelector('.isles'); if (wo) fly(wo, w, { duration: 320 }); }
 }
 // the oldest word breaks into its letters, and they join the rain
 function shatter(x, k) {
-  const r = x.getBoundingClientRect(), n = [...x.textContent], cv = box.querySelector('.dust'); x.animate([{ opacity: 0 }], { duration: 120, fill: 'forwards' });
+  const r = x.getBoundingClientRect(), n = [...x.textContent], cv = box.querySelector('.dust'); fly(x, [{ opacity: 0 }], { duration: 120, fill: 'forwards' });
   if (opt('cascade.rain', 1) && cv && r.width) n.forEach((c, i) => letterFall(c, (r.left + (i + .5) * r.width / n.length) / innerWidth * cv.width, (r.top + r.height / 2) / innerHeight * cv.height, (Math.random() - .5) * 260 * k, -60 - Math.random() * 190 * k, 15 + Math.random() * 9));
 }
 // ---------- letters that rain, pile up and are blown away by the beat; fireworks where the song gets loud ----------
