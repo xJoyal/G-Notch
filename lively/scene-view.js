@@ -716,7 +716,7 @@ function sayWord(tpl, j) {
   const b = el('b', '', word); box.querySelector('.cw').append(b); own.live.unshift(b); const wild = opt('cascade.words', 1) && !STILL.matches, k_ = opt('cascade.force', 1);
   own.live.forEach((x, k) => {
     const to = SPOTS[Math.min(k, 3)], from = x.spot || [4, 6, 1.25, 0]; if (!k && wild) { land(b, j, k_); x.spot = to; return; } if (k === 3 && wild) { x.spot = to; shatter(x, k_); return; }
-    x.animate([{ transform: spot_(from), opacity: from[3], filter: 'blur(' + (k ? 0 : 14) + 'px)' }, { filter: 'blur(' + (k ? 5 : 3) + 'px)', offset: .35 }, { transform: spot_(to), opacity: to[3], filter: 'blur(0)' }], { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' });
+    x.animate([{ transform: spot_(from), opacity: from[3]}, { transform: spot_(to), opacity: to[3] }], { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' });
     x.spot = to;
   });
   while (own.live.length > 4) own.live.pop().remove();
@@ -735,9 +735,10 @@ function ownWords(tpl, p) {
   own.cur = cur;
 }
 // Words with force: five ways to arrive, the longer a note the wider it stretches, a loud one shakes everything around it
+// No blur, no wide glow and no start at many times their size: the web engine kept a large picture for each of these, 150 MB together
 const ARRIVE = [
   k => [{ transform: 'translate(-50%,-50%) translateY(-34vw) rotate(' + -9 * k + 'deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) translateY(0) scale(1.12,.72)', opacity: 1, offset: .42, easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'translate(-50%,-50%) translateY(' + -3.4 * k + 'vw) scale(.95,1.08)', offset: .62, easing: 'cubic-bezier(.6,0,.8,.3)' }, { transform: 'translate(-50%,-50%) scale(1.05,.9)', offset: .82 }, { transform: spot_(SPOTS[0]), opacity: 1 }],   // falls and bounces
-  k => [{ transform: 'translate(-50%,-50%) scale(' + (1 + 6 * k) + ')', opacity: 0, filter: 'blur(26px)' }, { transform: 'translate(-50%,-50%) scale(.9)', opacity: 1, filter: 'blur(0)', offset: .55 }, { transform: spot_(SPOTS[0]), opacity: 1 }],   // slams down from in front of you
+  k => [{ transform: 'translate(-50%,-50%) scale(' + (1 + 1.6 * k) + ')', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9)', opacity: 1, offset: .55 }, { transform: spot_(SPOTS[0]), opacity: 1 }],   // slams down from in front of you
   k => [{ transform: 'translate(-50%,-50%) perspective(60vw) translateZ(-150vw) rotateX(' + 70 * k + 'deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) perspective(60vw) translateZ(6vw) rotateX(' + -10 * k + 'deg)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) perspective(60vw) translateZ(0) rotateX(0deg)', opacity: 1 }],   // out of the depth
   k => [{ transform: 'translate(-50%,-50%) translateX(-60vw) skewX(' + 38 * k + 'deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) translateX(1.6vw) skewX(' + -14 * k + 'deg)', opacity: 1, offset: .6 }, { transform: spot_(SPOTS[0]), opacity: 1 }],   // races in and brakes
   k => [{ transform: 'translate(-50%,-50%) perspective(60vw) rotateY(' + 260 * k + 'deg) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) perspective(60vw) rotateY(' + -14 * k + 'deg) scale(1.1)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) perspective(60vw) rotateY(0deg) scale(1)', opacity: 1 }],   // spins in

@@ -4,6 +4,24 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.44
+
+#### Faster
+
+- **Pictures in the wallpaper browser arrive sooner, and all of them.** They share a few open connections instead of sixty new ones at once, which had left up to a third of the tiles empty. The preview under the cursor starts in two to three seconds.
+
+### v5.43
+
+#### Faster
+
+- **Cascade takes less than half the graphics memory.** The glow around its flying words and an edge smoothing nobody could see held over 200 MB; the desktop's engine had to start afresh in the middle of a song.
+
+### v5.42
+
+#### New
+
+- **Live wallpapers move under the cursor.** In the wallpaper browser, rest the cursor on a live video and it plays right there in its tile, without sound; leave it and it stops. A line at the bottom shows that it is loading. Every film goes through Microsoft Defender first.
+
 ### v5.41
 
 #### Fixed

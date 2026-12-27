@@ -127,7 +127,7 @@
   /* Cascade: each sung word lands large in front while the ones before it fall back; the cover, out of focus, fills the screen */
   #music .cbg { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; animation: drift 18s linear infinite alternate; } #music .dust { position: absolute; inset: 0; width: 100%; height: 100%; }
   @keyframes drift { from { transform: rotate(-3deg) scale(1.08); } to { transform: rotate(4deg) scale(1.2) translateX(3%); } }
-  #music .cw b { position: absolute; left: 50%; top: 78%; font-weight: 800; font-size: 8vw; line-height: 1; letter-spacing: -.04em; white-space: nowrap; will-change: transform; text-shadow: 0 0 .4em color-mix(in srgb, var(--accent) 35%, transparent); }
+  #music .cw b { position: absolute; left: 50%; top: 78%; font-weight: 800; font-size: 8vw; line-height: 1; letter-spacing: -.04em; white-space: nowrap; will-change: transform; text-shadow: 0 0 .13em color-mix(in srgb, var(--accent) 55%, transparent); }
 
   /* Word-by-word lyrics: placed by layout.js (centre x, top y, size); every style keeps that spot */
   #lyric { position: absolute; left: calc(var(--lx) * 100vw); top: calc(var(--ly) * 100vh); transform: translateX(-50%) scale(var(--ls)); transform-origin: 50% 0; width: 64vw; text-align: center; font-size: 2.3vw; font-weight: 700; pointer-events: none;
