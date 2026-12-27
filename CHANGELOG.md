@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.46
+
+#### Faster
+
+- **Cascade keeps to 30 pictures a second on strong PCs too.** It fills the whole screen, and at twice the rate it needed about a third of the graphics chip more. Everything else on the desktop stays as smooth as before.
+
 ### v5.45
 
 #### Faster

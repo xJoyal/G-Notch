@@ -509,7 +509,7 @@ function musicFrame(t) {
   document.body.classList.toggle('on-stage', show && tpl === 'stage');
   const b = beat(t); if (tpl === 'stage' || inkCv.parentNode !== vid.parentNode) songInk(show && tpl === 'stage' && !!scene.paint, t, b);
   const glow = glowIs(); edge.style.display = glow ? 'block' : 'none'; if (glow !== glowWas) { glowWas = glow; edgeStill = silk.still = ''; } if (glow) { edge.style.opacity = opt('music.glow.power', scene.glowPower || 1); if (glow === 'soft') softFrame(t, b); else silkFrame(t, b, glow === 'full'); }
-  window.GERMU_OVER = show && (lettered || tpl === 'planet'); if (!show) return;   // nothing behind it needs drawing
+  window.GERMU_OVER = show && (lettered || tpl === 'planet'); window.GERMU_EASY = show && tpl === 'cascade'; if (!show) return;   // OVER: nothing behind it needs drawing. EASY: Cascade fills the whole screen, so 30 a second on a strong PC too, a third less load
   if (lettered) { letterFrame(t, b, tpl); return; } if (tpl === 'planet') { planetFrame(t, b); return; }
   turn(t);
   const p = songPos(), bar = box.querySelector('.prog i');
@@ -1074,7 +1074,7 @@ function frame(t) {
   if (scene) { asciiFrame(t); musicFrame(t); lyricFrame(); }
   const quiet = !grid && !music.on, room = quiet && lettered && scene.template === 'desk';   // the room in letters is there without music too, and answers the mouse
   if (quiet && !room) return;   // no ASCII picture, no music: nothing moves until the scene or the music changes
-  turning = true; setTimeout(() => requestAnimationFrame(frame), room && !germuLetters.busy ? 120 : scene && tired === scene.template ? Math.max(26, window.GERMU_PACE) : window.GERMU_PACE || 26);   // about 30 a second, 60 on a strong PC, and none while the page is hidden
+  turning = true; setTimeout(() => requestAnimationFrame(frame), room && !germuLetters.busy ? 120 : window.GERMU_EASY || scene && tired === scene.template ? Math.max(26, window.GERMU_PACE) : window.GERMU_PACE || 26);   // about 30 a second, 60 on a strong PC, and none while the page is hidden
 }
 function pollScene() { if (!window.GERMU_RESTING) load('scene.js', applyScene); }
 window.germuScene = pollScene;   // Germu calls this when a setting changed
