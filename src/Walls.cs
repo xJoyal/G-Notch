@@ -134,26 +134,24 @@ class WallsPanel : DropPanel
         var card = UI.Clickable(g, 16, async () => { if (busy) return; busy = true; veil.Visibility = Visibility.Visible; word.Text = "Loading\u2026"; fill.Width = 0; string wrong = await Walls.Take(i, p => { fill.Width = Wide * p; word.Text = p >= 1 ? "Checking\u2026" : Math.Round(p * 100) + "%"; }); busy = false; fill.Width = 0; word.Text = wrong ?? "On your desktop"; says.Text = wrong == null ? i.Film ? "It pauses while windows cover the desktop" : "It stays until you choose another" : ""; Mark(); await Task.Delay(wrong == null ? 1800 : 3200); veil.Visibility = Visibility.Collapsed; }, null); System.Windows.Automation.AutomationProperties.SetName(card, i.Title.Length > 0 ? i.Title : "Wallpaper " + (grid.Children.Count + 1)); card.Margin = new Thickness(0, 0, 8, 8); card.MouseRightButtonUp += (s, e) => { e.Handled = true; Close(); AppId.Launch(i.Page); }; card.ToolTip = "Click to use it. Right-click for its page"; if (i.Film) ToolTipService.SetInitialShowDelay(card, 3000); grid.Children.Add(card); int k = grid.Children.Count; if (Motions.Any && k <= 24) Mat.Pop(card, 30 + k * 22);
     }
     // the moving one under the cursor plays in its tile: a small film of about 1.5 MB, fetched only when you stay on it
-    int glimpse; Grid seenIn; MediaElement seen; Border loads;
+    int glimpse; Grid seenIn; Border loads;
     async void Glimpse(Grid g, Walls.Item i, Transform zoom)
     {
         Unsee(); int my = ++glimpse; await Task.Delay(260); if (my != glimpse) return;
         var line = new Border { Height = 3, Width = 0, CornerRadius = new CornerRadius(1.5), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Background = UI.Accent, IsHitTestVisible = false }; loads = line; seenIn = g; g.Children.Add(line); UI.Animate(line, WidthProperty, Wide * .9, 2600);
         string f = await Walls.See(i, false); g.Children.Remove(line); if (f == null || my != glimpse || !IsLoaded) return;
-        var m = seen = new MediaElement { LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, IsMuted = true, Volume = 0, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = new Point(.5, .5), RenderTransform = zoom, Opacity = 0, IsHitTestVisible = false, Source = new Uri(f) };
-        m.MediaOpened += (s, e) => UI.Animate(m, OpacityProperty, 1, 260); m.MediaEnded += (s, e) => { m.Position = TimeSpan.FromMilliseconds(1); m.Play(); }; m.MediaFailed += (s, e) => { App.Log("wallpaper preview: " + e.ErrorException.Message); g.Children.Remove(m); };
-        g.Children.Insert(1, m); m.Play();
+        Peek.Play(g, 1, f, zoom);
     }
-    void Unsee() { glimpse++; if (loads != null) seenIn.Children.Remove(loads); loads = null; if (seen == null) return; seen.Close(); seenIn.Children.Remove(seen); seen = null; }
+    void Unsee() { glimpse++; if (loads != null) seenIn.Children.Remove(loads); loads = null; Peek.Stop(seenIn); }
     // from the trace commands: as if the cursor lay on the first four, one after the other
     internal async void TryGlimpse(string to)
     {
         for (int n = 0; n < 130 && grid.Children.Count == 0; n++) await Task.Delay(200); if (grid.Children.Count == 0) { App.Log("glimpse: no tiles"); return; }
         for (int n = 0; n < 4 && n < grid.Children.Count; n++)
         {
-            var g = (Grid)((Border)grid.Children[n]).Child; var w = System.Diagnostics.Stopwatch.StartNew(); g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent }); while ((seen == null || seen.Position.Ticks == 0) && w.ElapsedMilliseconds < 15000) await Task.Delay(30); long ms = w.ElapsedMilliseconds; await Task.Delay(1200);
-            App.Log("glimpse " + n + ": " + (seen == null ? "nothing" : "plays after " + ms + " ms, at " + seen.Position.TotalSeconds.ToString("0.0") + " s") + ", pictures " + grid.Children.OfType<Border>().Count(b => ((Image)((Grid)b.Child).Children[0]).Source != null) + " of " + grid.Children.Count);
-            var all = (FrameworkElement)Content; var r = new RenderTargetBitmap((int)all.ActualWidth, (int)all.ActualHeight, 96, 96, PixelFormats.Pbgra32); r.Render(all); var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(r)); using (var o = System.IO.File.Create(to + n + ".png")) enc.Save(o); g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseLeaveEvent }); if (seen != null) App.Log("glimpse: still plays");
+            var g = (Grid)((Border)grid.Children[n]).Child; var w = System.Diagnostics.Stopwatch.StartNew(); g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent }); while ((Peek.Now == null || Peek.Now.Position.Ticks == 0) && w.ElapsedMilliseconds < 15000) await Task.Delay(30); long ms = w.ElapsedMilliseconds; await Task.Delay(1200);
+            App.Log("glimpse " + n + ": " + (Peek.Now == null ? "nothing" : "plays after " + ms + " ms, at " + Peek.Now.Position.TotalSeconds.ToString("0.0") + " s") + ", pictures " + grid.Children.OfType<Border>().Count(b => ((Image)((Grid)b.Child).Children[0]).Source != null) + " of " + grid.Children.Count);
+            var all = (FrameworkElement)Content; var r = new RenderTargetBitmap((int)all.ActualWidth, (int)all.ActualHeight, 96, 96, PixelFormats.Pbgra32); r.Render(all); var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(r)); using (var o = System.IO.File.Create(to + n + ".png")) enc.Save(o); g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseLeaveEvent }); if (Peek.Now != null) App.Log("glimpse: still plays");
         }
         if (!App.Shooting) Close();
     }

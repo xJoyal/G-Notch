@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.47
+
+#### New
+
+- **Living scenes move under the cursor too.** In the settings, rest the cursor on a scene and it comes alive in its picture: the koi swim, the train rolls, the lanterns rise. Seventeen small films, 1.9 MB together.
+
 ### v5.46
 
 #### Faster

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -205,7 +206,8 @@ static class Set
     public static UIElement Thumb(string name)
     {
         string f = Path.Combine(Thumbs, name + ".jpg"); if (!File.Exists(f)) return Off(name);
-        return new Image { Source = Load(f, 360), Stretch = Stretch.UniformToFill };
+        var g = new Grid { Background = Brushes.Transparent, Children = { new Image { Source = Load(f, 360), Stretch = Stretch.UniformToFill } } }; string film = Path.ChangeExtension(f, ".mp4"); if (!File.Exists(film)) return g;
+        int over = 0; g.MouseEnter += async (s, e) => { int my = ++over; await Task.Delay(180); if (my == over && g.IsLoaded) Peek.Play(g, 1, film, null); }; g.MouseLeave += (s, e) => { over++; Peek.Stop(g); }; g.Unloaded += (s, e) => Peek.Stop(g); return g;
     }
     public static UIElement Off(string text) { var g = UI.Glyph("\uE711", 18, Skin.Soft); return new Grid { Background = Skin.Line, Children = { g }, ToolTip = text }; }
     public static BitmapImage Load(string file, int width)
@@ -218,6 +220,27 @@ static class Set
         var g = new Grid { Background = Dusk }; foreach (var e in on) g.Children.Add(e); return g;
     }
     static readonly Brush Dusk = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromRgb(40, 42, 102), 0), new GradientStop(Color.FromRgb(150, 82, 142), .55), new GradientStop(Color.FromRgb(244, 164, 128), 1) }, 12);
+}
+
+// The picture under the cursor comes alive: one small film at a time, without sound, in a loop, over the still one
+static class Peek
+{
+    static Grid at; public static MediaElement Now;
+    public static void Play(Grid g, int layer, string file, Transform zoom)
+    {
+        Stop(at); at = g; var m = Now = new MediaElement { LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, IsMuted = true, Volume = 0, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = new Point(.5, .5), Opacity = 0, IsHitTestVisible = false, Source = new Uri(file) }; if (zoom != null) m.RenderTransform = zoom;
+        m.MediaOpened += (s, e) => UI.Animate(m, UIElement.OpacityProperty, 1, 260); m.MediaEnded += (s, e) => { m.Position = TimeSpan.FromMilliseconds(1); m.Play(); }; m.MediaFailed += (s, e) => { App.Log("preview: " + e.ErrorException.Message); Stop(g); };
+        g.Children.Insert(layer, m); m.Play();
+    }
+    // from the trace commands: every scene with a film, as if the cursor went over them
+    internal static async void Try()
+    {
+        var p = new StackPanel(); var w = new Window { Content = p, Width = 480, Height = 300, ShowActivated = false, ShowInTaskbar = false, WindowStyle = WindowStyle.None, WindowStartupLocation = WindowStartupLocation.Manual, Left = -6000 }; w.Show();
+        foreach (string n in Scene.Worlds.Skip(1)) { var g = (Grid)Set.Thumb("world-" + n); g.Height = 270; p.Children.Clear(); p.Children.Add(g); w.UpdateLayout(); g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent }); await Task.Delay(1100); string says = Now == null ? "still" : "plays, at " + Now.Position.TotalSeconds.ToString("0.0") + " s"; g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseLeaveEvent }); App.Log("peek " + n + ": " + says + (Now == null ? "" : ", and does not stop")); }
+        w.Close();
+    }
+    // only when it plays in this one: the next picture may have begun already
+    public static void Stop(Grid g) { if (Now == null || at != g) return; Now.Close(); at.Children.Remove(Now); Now = null; at = null; }
 }
 
 // As wide as there is room, and that times Ratio high, whatever is inside.
