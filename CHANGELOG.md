@@ -6,6 +6,29 @@ All changes to G-Notch, newest first, grouped by date.
 
 ### v5.35
 
+#### New since the last download, v4.81
+
+- **No more closing by itself.** While music played, G-Notch ended about twice a week and came back some seconds later. The cause, a song position that Windows hands out broken when it is asked at the wrong moment, is found and avoided.
+- **No more black screen under the snow.** A leftover window of the seasons could turn black over everything after a graphics driver was reset.
+- **The Record room grows what fits the song:** a night drive with a car in the groove, a club, a rock concert, a hip-hop street, a cafe in the rain, an orchestra, a garden for love songs, a beach, a festival, a Christmas village or a chapel, all in letters. When the song ends, the city goes to sleep.
+- **The living wallpapers come alive:** hold the Earth and turn it all the way round, the wheel brings you down to the city lights. A new cyberpunk drive through a neon city. A lofi room with a clock that shows your time and a book whose pages turn. A manta in the reef, a whale of light over the sea of sound, a snowman who waves in the village, and visitors in all the others.
+- **Germu the mascot moves like a dog:** her neck, shoulders and paws have joints, and she nods and taps on the beat of your song.
+- **Planet bursts with the beat** and pulls itself together again, melts into a galaxy, a heart or a tunnel, with moons, comets and lightning.
+- **Cascade throws the words at you:** they fall, slam and spin, break into letters that pile up, and are blown away by the beat.
+- **Everything can be adjusted:** size, place, speed and brightness of the planet, the words, the song's name, the lyrics and the glow, by sliders or right on the desktop. All music settings are on one page now.
+- **Repeat a part of a song or video:** `loop 1:20 to 1:45`, or hold Shift and drag along the song's line in the notch.
+- **Bookmark a lecture:** `bookmark why the sign flips` keeps the moment with your words, `bookmarks` lists them, and a click jumps back.
+- **What happened?** Type it after a black screen or a crash, and a card says in plain words what went wrong in the last seven days.
+- **Tell me when it's done:** type it while a render or an export works, and a card says when it has finished. `shut down when it's done` switches the PC off afterwards, with a minute to say no.
+- **A copy of your data every day:** settings, notes, tasks and lists, the last seven on your PC. Damaged settings come back by themselves.
+- **Your month in music counts music only,** not the advertisements and lessons a browser plays.
+- **At home in every country:** with Windows set to Thailand, Saudi Arabia, Iran or Turkey, reminders, bills and saved texts work as they should, and the command bar understands the digits of Arabic and Hindi keyboards.
+- **A restart loses nothing:** snoozed alarms, focus rounds, timers, the stopwatch and "stay awake" go on where they were.
+- **Record your screen with the music on it:** a screen recorder no longer switches the desktop's music off.
+- **A player that hangs is started again** when it says it plays but gives no sound.
+- **Nothing stops silently any more:** a clock, a reminder or the weather could stand still until the next start after one small failure.
+- **Lighter:** nothing plays behind a full screen, the desktop rests when nobody is there, G-Notch steps aside while other programs need the processor, and on battery you choose between full animation and less. The Start menu opens at once. The heaviest wallpapers need a quarter to a third less of the graphics chip.
+
 #### Faster
 
 - **The coral reef needs a quarter less of the graphics chip**: a spot far from every school no longer asks all 33 fish whether they are there.
@@ -59,22 +82,6 @@ All changes to G-Notch, newest first, grouped by date.
 - **Heavy memory leaves a note.** When G-Notch uses unusually much, the log says how much of it is its own data and how fast new data arises, so the cause can be found.
 
 ### v5.26
-
-#### New since the last download, v4.81
-
-- **No more closing by itself.** While music played, G-Notch ended about twice a week and came back some seconds later. The cause, a song position that Windows hands out broken when it is asked at the wrong moment, is found and avoided.
-- **No more black screen under the snow.** A leftover window of the seasons could turn black over everything after a graphics driver was reset.
-- **The Record room grows what fits the song:** a night drive with a car in the groove, a club, a rock concert, a hip-hop street, a cafe in the rain, an orchestra, a garden for love songs, a beach, a festival, a Christmas village or a chapel, all in letters. When the song ends, the city goes to sleep.
-- **Repeat a part of a song or video:** `loop 1:20 to 1:45`, or hold Shift and drag along the song's line in the notch.
-- **Bookmark a lecture:** `bookmark why the sign flips` keeps the moment with your words, `bookmarks` lists them, and a click jumps back.
-- **What happened?** Type it after a black screen or a crash, and a card says in plain words what went wrong in the last seven days.
-- **Tell me when it's done:** type it while a render or an export works, and a card says when it has finished. `shut down when it's done` switches the PC off afterwards, with a minute to say no.
-- **A copy of your data every day:** settings, notes, tasks and lists, the last seven on your PC. Damaged settings come back by themselves.
-- **Your month in music counts music only,** not the advertisements and lessons a browser plays.
-- **At home in every country:** with Windows set to Thailand, Saudi Arabia, Iran or Turkey, reminders, bills and saved texts work as they should, and the command bar understands the digits of Arabic and Hindi keyboards.
-- **A restart loses nothing:** snoozed alarms, focus rounds, timers, the stopwatch and "stay awake" go on where they were.
-- **Nothing stops silently any more:** a clock, a reminder or the weather could stand still until the next start after one small failure.
-- **Lighter:** nothing plays behind a full screen, the desktop rests when nobody is there, G-Notch steps aside while other programs need the processor, and on battery you choose between full animation and less. The Start menu opens at once.
 
 #### Fixed
 
