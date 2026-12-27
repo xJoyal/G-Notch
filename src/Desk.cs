@@ -29,7 +29,7 @@ static class Desk
         internal Bitmap Still; internal string Time = "";
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (Still == null) { base.OnPaint(e); return; } var g = e.Graphics; g.DrawImage(Still, e.ClipRectangle, e.ClipRectangle, GraphicsUnit.Pixel); if (Time.Length == 0) return;
+            if (Still == null) { base.OnPaint(e); return; } var g = e.Graphics; g.DrawImage(Still, e.ClipRectangle, e.ClipRectangle, GraphicsUnit.Pixel); if (Time.Length == 0 || !Settings.Bool("clock.on", true)) return;
             float s = (float)Settings.Num("clock.s", 1, .2, 4), big = Width * .05f * s, x = Width * (float)Settings.Num("clock.x", .5, 0, 1), y = Height * (float)Settings.Num("clock.y", .205, 0, 1); g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
             using (var f = new Font("Segoe UI Semibold", big, GraphicsUnit.Pixel)) using (var d = new Font("Segoe UI Semibold", big * .3f, GraphicsUnit.Pixel)) using (var mid = new StringFormat { Alignment = StringAlignment.Center }) using (var dark = new SolidBrush(Color.FromArgb(110, 0, 0, 0)))
             { string day = DateTime.Now.ToString("dddd, d MMMM"); foreach (var b in new[] { (Brush)dark, Brushes.White }) { float o = b == Brushes.White ? 0 : Math.Max(1, big * .03f); g.DrawString(Time, f, b, x, y + o, mid); g.DrawString(day, d, b, x, y + o + big * 1.25f, mid); } }

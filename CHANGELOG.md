@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.49
+
+#### New
+
+- **The settings show only what is on.** Living wallpaper, the clock, music, lyrics and the glow round the screen each have one switch. Off, that is all you see; on, the pictures and options open below it, with your last choice.
+- **The desktop clock can be switched off.** Wallpaper and clock, then Clock on the desktop.
+- **Lyric styles and Edge glow move under the cursor too**, as the music templates do. Ten more small films, 0.3 MB together.
+
 ### v5.48
 
 #### New

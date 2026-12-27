@@ -360,11 +360,20 @@ class ConfigWindow : Window
         Set.Row(c, name + ": left or right", null, Set.Slide(DeskLayout.X(piece), low, .97, .01, Percent, v => to(v, DeskLayout.Y(piece), DeskLayout.S(piece), false), v => to(v, DeskLayout.Y(piece), DeskLayout.S(piece), true)));
         Set.Row(c, name + ": up or down", null, Set.Slide(DeskLayout.Y(piece), low, .95, .01, Percent, v => to(DeskLayout.X(piece), v, DeskLayout.S(piece), false), v => to(DeskLayout.X(piece), v, DeskLayout.S(piece), true)));
     }
+    // A whole section behind one switch: off, this row is all of it; on, everything below, with what was chosen last
+    static bool Part(StackPanel p, string title, string says, string key, string off, string first, Func<string> now, Action<string> put, Action again)
+    {
+        bool on = now() != off; Set.Row(Set.Card(p), title, says, Set.Switch(on, v => { Flip(v, key, off, first, now, put); again(); })); return on;
+    }
+    internal static void Flip(bool on, string key, string off, string first, Func<string> now, Action<string> put)
+    {
+        if (!on) Settings.Set(key + ".last", now()); string had = Settings.Get(key + ".last", ""); put(!on ? off : string.IsNullOrEmpty(had) ? first : had);
+    }
     // Only what belongs to the template that is on: its own things, the song's name, the lyrics, the glow
     void TplOptions(StackPanel p)
     {
         p.Children.Clear(); string t = Settings.Get("music.tpl", "off"); int at = Math.Max(0, Array.IndexOf(Scene.Templates, t)); bool letters = Settings.Bool("music.letters", true), worlds = Settings.Bool("music.worlds", true); StackPanel c; Action again = () => Dispatcher.BeginInvoke(new Action(() => TplOptions(p)));
-        if (at > 0) p.Children.Add(Set.Head(TplNames[at]));
+        if (new[] { "planet", "cascade", "stage", "desk", "cassette" }.Contains(t)) p.Children.Add(Set.Head(TplNames[at]));   // the others have nothing of their own
         if (t == "planet")
         {
             c = Set.Card(p); Turn(c, "planet.burst", "Beat explosions", "Strong beats blow the planet apart into its sixty thousand grains; it pulls itself together again."); Turn(c, "planet.shapes", "Shape changes", "It melts into a galaxy, a heart, a spiral or a tunnel, at the chorus or every half minute."); Turn(c, "planet.moons", "Moons, comets and lightning", null); Turn(c, "planet.flight", "Camera flight", "The view flies round it, closer when the song gets loud.");
@@ -398,29 +407,34 @@ class ConfigWindow : Window
             if (DeskLayout.Option("name.on") > 0) { Turn(c, "name.tune", "In the song's colour", "Otherwise it is white."); Place(c, t == "planet" ? "pl.name" : "ca.title", "Name"); }
             Set.Row(Set.Card(p), "As it came", "Puts everything of " + TplNames[at] + " back. On the desktop you can also drag each piece, and Ctrl + scroll changes its size.", Set.Button("Reset", () => { DeskLayout.Fresh(t); again(); }));
         }
-        p.Children.Add(Set.Head("Lyrics on the desktop, word by word"));
+        p.Children.Add(Set.Head("Lyrics on the desktop, word by word")); Func<string> style = () => Settings.Get("music.style", "off"); Action<string> sing = v => { Settings.Set("music.style", v); if (v != "off") Settings.Set("music.lyrics", true); }; bool words = false;
         if (Scene.OwnWords) p.Children.Add(Set.Note(TplNames[at] + " sings the words itself, so there is no other lyric style beside it."));
-        else
+        else if (words = Part(p, "Lyrics on the desktop", "The words as they are sung, in nine styles.", "music.style", "off", "kinetic", style, sing, again))
         {
-            Set.Gallery(p, 4, StyleNames, i => i == 0 ? Set.Off("Off") : Set.Thumb("lyric-" + Scene.Styles[i]), Math.Max(0, Array.IndexOf(Scene.Styles, Settings.Get("music.style", "off"))), n => { Settings.Set("music.style", Scene.Styles[n]); if (n > 0) Settings.Set("music.lyrics", true); again(); });
+            Set.Gallery(p, 4, StyleNames.Skip(1).ToArray(), i => Set.Thumb("lyric-" + Scene.Styles[i + 1]), Array.IndexOf(Scene.Styles, style()) - 1, n => { sing(Scene.Styles[n + 1]); again(); });
             if (DeskLayout.Used("lyric")) Place(Set.Card(p), "lyric", "Lyrics");
         }
+        // "" is by the template: soft edges for Edge glow, none for the others
+        Func<string> glow = () => Scene.Glow == "" ? t == "edge" ? "soft" : "off" : Scene.Glow; bool glows = glow() != "off"; if (at == 0 && !words && !glows) { Glow_(p, t, glow, again); return; }
         var own = Set.Card(p); Action<string, string, string, string[], string[]> pick = (n_, says, key, of, names) => Set.Row(own, n_, says, Set.Choice(names, Math.Max(0, Array.IndexOf(of, Scene.One(key, of))), n => Settings.Set(key, of[n])));
         pick("Colour", "Of every template and lyric style, also of the glow. The clock keeps yours.", "music.tint", Scene.Tints, Scene.TintNames); pick("Letters", "The lettering of the sung words and the song's name.", "words.font", Scene.Fonts, Scene.FontNames); pick("Light behind the words", null, "words.halo", Scene.Halos, Scene.HaloNames);
         LayoutRow(own);
-        p.Children.Add(Set.Head("Glow round the screen")); Set.Gallery(p, 4, Scene.GlowNames, GlowPicture, Array.IndexOf(Scene.Glows, Scene.Glow), n => { Settings.Set("music.glow", Scene.Glows[n]); again(); });
-        if (Scene.Glow == "" && t != "edge") p.Children.Add(Set.Note("By the template means soft edges for Edge glow and none for the others."));
-        else if (Scene.Glow != "off") { c = Set.Card(p); Tune(c, "music.glow.power", "Strength", null); Tune(c, "glow.wide", "Width", null); Tune(c, "glow.speed", "Speed", null); }
+        Glow_(p, t, glow, again);
+    }
+    void Glow_(StackPanel p, string t, Func<string> glow, Action again)
+    {
+        p.Children.Add(Set.Head("Glow round the screen")); if (!Part(p, "Glow round the screen", "Light along the edges, moving with the music.", "music.glow", "off", "soft", glow, v => Settings.Set("music.glow", v == "off" && t != "edge" ? "" : v), again)) return;
+        Set.Gallery(p, 3, Scene.GlowNames.Skip(2).ToArray(), i => GlowPicture(i + 2), Array.IndexOf(Scene.Glows, glow()) - 2, n => { Settings.Set("music.glow", Scene.Glows[n + 2]); again(); });
+        var c = Set.Card(p); Tune(c, "music.glow.power", "Strength", null); Tune(c, "glow.wide", "Width", null); Tune(c, "glow.speed", "Speed", null);
     }
     void MusicPage(StackPanel p)
     {
         if (!Wallpaper.On) p.Children.Add(Set.Note("Music and lyrics on the desktop need Wallpaper from G-Notch, on the page Wallpaper and clock."));
         else if (LightMode.Still) p.Children.Add(Set.Note("Light mode shows a still desktop. For music on it, switch on Living desktop in light mode, on the page Appearance."));
         global::Looks.Card(p, Again); p.Children.Add(Set.Head("On the desktop")); var mine = new StackPanel();
-        Set.Gallery(p, 4, TplNames, i => i == 0 ? Set.Off("Off") : Set.Thumb("music-" + Scene.Templates[i]), Math.Max(0, Array.IndexOf(Scene.Templates, Settings.Get("music.tpl", "off"))), n =>
-        {
-            Settings.Set("music.tpl", Scene.Templates[n]); if (Scene.OwnWords) Settings.Set("music.lyrics", true); TplOptions(mine);
-        });
+        Func<string> tpl = () => Settings.Get("music.tpl", "off"); Action<string> play = v => { Settings.Set("music.tpl", v); if (Scene.OwnWords) Settings.Set("music.lyrics", true); };
+        if (Part(p, "Music on the desktop", "Your song as a scene behind your windows: a record, a planet, a world that grows, and more.", "music.tpl", "off", "vinyl", tpl, play, Again))
+            Set.Gallery(p, 4, TplNames.Skip(1).ToArray(), i => Set.Thumb("music-" + Scene.Templates[i + 1]), Array.IndexOf(Scene.Templates, tpl()) - 1, n => { play(Scene.Templates[n + 1]); TplOptions(mine); });
         p.Children.Add(mine); TplOptions(mine);
         p.Children.Add(Set.Head("More: player, notch and Chrome helper")); var pl = Set.Card(p); var ids = new List<string> { "" }; ids.AddRange(Media.Players()); string chosen = Media.Follow;
         Action<string> line = id => Set.Row(pl, id == "" ? "Whichever plays" : Sources.Name(id), id == "" ? "Windows picks the one you used last." : "The notch stays with it while it is open." , id == chosen ? (UIElement)Set.T("Followed", 12.5, true, Skin.Pick) : Set.Button("Follow", () => { Media.Choose(id); Again(); }));
@@ -773,16 +787,23 @@ class ConfigWindow : Window
                 string pic = files.FirstOrDefault(x => Array.IndexOf(new[] { ".jpg", ".jpeg", ".png", ".bmp" }, Path.GetExtension(x).ToLowerInvariant()) >= 0); if (pic != null) useArt(pic);
             };
         }
-        Seasons(p); p.Children.Add(Set.Head("Date and time"));
+        Seasons(p); p.Children.Add(Set.Head("Date and time")); bool clock = Settings.Bool("clock.on", true);
+        Set.Row(Set.Card(p), "Clock on the desktop", "The time and the date, in eight styles.", Set.Switch(clock, v => { Settings.Set("clock.on", v); Again(); })); if (!clock) return;
         Set.Gallery(p, 4, new[] { "Crystal", "Flip cards", "Analog", "Stacked", "In words", "Seconds ring", "Neon outline", "Month card" }, i => Set.Thumb("clock-" + Scene.Clocks[i]), Math.Max(0, Array.IndexOf(Scene.Clocks, Settings.Get("clock.style", "glass"))), n => Settings.Set("clock.style", Scene.Clocks[n]));
         LayoutRow(Set.Card(p));
         p.Children.Add(Set.Note("The clock is white, or your colour once you pick one in Appearance."));
     }
     void Seasons(StackPanel p)
     {
-        p.Children.Add(Set.Head("Living wallpaper")); Set.Gallery(p, 4, Scene.WorldNames, i => i == 0 ? Set.Off("Off") : Set.Thumb("world-" + Scene.Worlds[i]), Array.IndexOf(Scene.Worlds, Scene.Chosen), n => Scene.Pick(Scene.Worlds[n]), .56); p.Children.Add(Set.Note("The Earth now: hold it and drag to turn it, the wheel brings it nearer. Drawn live behind your desktop, and at rest while windows cover it. Automatic follows your weather and the hour: another scene every day and every night, a rainy one when it rains, the village when it snows and around Christmas, and the sea of sound while your music plays. Click the open desktop and the scene answers: rockets, shooting stars, petals, fireflies, or food for the koi.")); Set.SwitchRow(Set.Card(p), "Move smoothly", "The living scenes and the seasons, up to 30 pictures a second. Off, it is 15, and your graphics chip has less to do.", "world.smooth", Settings.Bool("world.smooth", true)); Set.SwitchRow(Set.Card(p), "With its sound", "Rain at the window, waves by the sea, a fire in the village, and a sound for each click; also the rain and the summer night of the seasons. Only while you see the desktop, and never over your music.", "world.sound", Settings.Bool("world.sound", false)); Set.SwitchRow(Set.Card(p), "One for each desktop", "Every virtual desktop keeps the scene you chose there, and they fade as you switch (Win + Ctrl + arrow).", "world.each", Settings.Bool("world.each", false));
+        p.Children.Add(Set.Head("Living wallpaper")); bool lives = Part(p, "Living wallpaper", "A scene drawn live behind your windows: a forest, the sea, a night train, the Earth as it is now.", "wallpaper.world", "", "auto", () => Scene.Chosen, Scene.Pick, Again);
+        Action both = () => { Set.SwitchRow(Set.Card(p), "Move smoothly", "The living scenes and the seasons, up to 30 pictures a second. Off, it is 15, and your graphics chip has less to do.", "world.smooth", Settings.Bool("world.smooth", true)); Set.SwitchRow(Set.Card(p), "With its sound", "Rain at the window, waves by the sea, a fire in the village, and a sound for each click; also the rain and the summer night of the seasons. Only while you see the desktop, and never over your music.", "world.sound", Settings.Bool("world.sound", false)); };
+        if (lives)
+        {
+        Set.Gallery(p, 4, Scene.WorldNames.Skip(1).ToArray(), i => Set.Thumb("world-" + Scene.Worlds[i + 1]), Array.IndexOf(Scene.Worlds, Scene.Chosen) - 1, n => Scene.Pick(Scene.Worlds[n + 1]), .56); p.Children.Add(Set.Note("The Earth now: hold it and drag to turn it, the wheel brings it nearer. Drawn live behind your desktop, and at rest while windows cover it. Automatic follows your weather and the hour: another scene every day and every night, a rainy one when it rains, the village when it snows and around Christmas, and the sea of sound while your music plays. Click the open desktop and the scene answers: rockets, shooting stars, petals, fireflies, or food for the koi.")); both();
+        }
+        if (lives || Settings.Bool("world.each", false)) Set.SwitchRow(Set.Card(p), "One for each desktop", "Every virtual desktop keeps the scene you chose there, and they fade as you switch (Win + Ctrl + arrow).", "world.each", Settings.Bool("world.each", false));
         p.Children.Add(Set.Head("Season")); var c = Set.Card(p); string mode = Season.Mode; int now = Season.Of(DateTime.Now); Set.Row(c, "Seasonal effects", mode == "Off" ? "Snow that settles on your windows; petals, rain, fireflies, leaves, hearts and festival lamps on the desktop, behind them. Each in its time of the year." : "By itself the calendar decides: now it is time for " + Season.Names[now].ToLowerInvariant() + ". Your weather shows rain or snow only while it falls where you are. Only snow lies on your windows, everything else stays on the desktop behind them" + (Wallpaper.On ? "" : ", and needs the G-Notch wallpaper") + ".", Set.Switch(mode != "Off", on => { Settings.Set("season.mode", on ? "Automatic" : "Off"); Again(); })); if (mode == "Off") return;
-        var kinds = new[] { "Automatic", "Weather" }.Concat(Season.Names).ToArray(); Set.Gallery(p, 4, kinds.Select(k => k == "Weather" ? "Your weather" : k).ToArray(), i => Set.Thumb("season-" + (i == 0 ? Season.Names[now] : i == 1 ? "rain" : kinds[i]).ToLowerInvariant()), Array.IndexOf(kinds, mode), n => Settings.Set("season.mode", kinds[n]), .56); c = Set.Card(p);
+        var kinds = new[] { "Automatic", "Weather" }.Concat(Season.Names).ToArray(); Set.Gallery(p, 4, kinds.Select(k => k == "Weather" ? "Your weather" : k).ToArray(), i => Set.Thumb("season-" + (i == 0 ? Season.Names[now] : i == 1 ? "rain" : kinds[i]).ToLowerInvariant()), Array.IndexOf(kinds, mode), n => Settings.Set("season.mode", kinds[n]), .56); if (!lives) both(); c = Set.Card(p);
         Set.Row(c, "How much", null, Set.Choice(new[] { "Little", "Normal", "Lots" }, Season.Much, v => Settings.Set("season.much", v)));
         p.Children.Add(Set.Head("Christmas tree")); c = Set.Card(p); Set.Row(c, "The tree", "In the snow season, on your desktop. Grab it, throw it, scroll on it to size it, right-click it for more.", Set.Switch(Season.World.TreeOn, v => { if (v != Season.World.TreeOn) Season.Tree(); Again(); })); if (!Season.World.TreeOn) return;
         Set.SlideRow(c, "Size", null, "tree.size", Season.TreeSize, Season.Smallest, Season.Largest, .05, v => Math.Round(v * 100) + "%", null);

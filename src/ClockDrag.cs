@@ -77,7 +77,7 @@ static class DeskLayout
         if (Stage.Letters && (p == "music" || p[0] == 'r' && p != "rm.wall")) return false;   // one whole picture: only the words can be moved
         if (p.StartsWith("pl.") || p.StartsWith("ca.")) return Settings.Get("music.tpl", "off") == (p[0] == 'p' ? "planet" : "cascade") && (p == "pl.orb" || (p == "ca.world" ? Settings.Bool("music.worlds", true) : Option("name.on") > 0));
         if (OnStage.ContainsKey(p)) return (p[0] == 'r' ? Stage.Room : Stage.On) && !StageMenu.Hidden(p) && (p != "st.film" || StageMenu.Framed);
-        if (p == "clock") return !Stage.Shown;   // Stage brings its own
+        if (p == "clock") return !Stage.Shown && Settings.Bool("clock.on", true);   // Stage brings its own
         if (p == "music") return Settings.Get("music.tpl", "off") != "off" && Settings.Get("music.tpl", "off") != "planet" && !Stage.On && !Stage.Room;   // Stage and Record room fill the screen: nothing to place
         string sty = Settings.Get("music.style", "off");
         return sty != "off" && sty != "clock" && !Scene.OwnWords;   // "clock line" lyrics ride under the clock
