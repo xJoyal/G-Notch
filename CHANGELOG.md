@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.37
+
+#### Faster
+
+- **The koi pond needs an eighth less of the graphics chip**: where the fish swim is worked out once a picture, not for every dot of it.
+
 ### v5.36
 
 #### Fixed
