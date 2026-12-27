@@ -379,7 +379,7 @@ function listen(url) {
   feed = new EventSource(url);   // reconnects by itself
   feed.onmessage = e => {
     bandsAt = performance.now();
-    const raw = JSON.parse(e.data).map(v => v / 99), r = detect(raw, bandsAt); if (ear) hear(raw, r);
+    const raw = JSON.parse(e.data).map(v => v / 99), r = detect(raw, bandsAt); if (ear) hear(raw, r); tempo = r.sure ? r.period : 0;
     bands = r.level;
     if (r.hit) hitBeat(r.hit, bandsAt);
   };
@@ -463,7 +463,8 @@ function softFrame(t, b) {
   }
 }
 const band = (t, i) => liveAudio(t) ? bands[i] : null;   // 0..1 level of band i of 20, from the real sound when there is some
-window.germuBeat = t => music.on && music.playing || liveAudio(t) ? beat(t) : 0; window.germuBand = band;   // for the living wallpapers, which live outside of here
+window.germuBeat = t => music.playing ? beat(t) : liveAudio(t) ? kick * Math.exp(-Math.max(0, t - kickAt) / 190) : 0;   // without a music template nobody tells the page that a song plays: then what is heard counts
+let tempo = 0; window.germuTempo = () => tempo; window.germuBand = band;   // for the living wallpapers, which live outside of here
 // The endless CSS animations (turning covers and rings) are stepped from here, 30 times a second.
 // Left to the browser they redraw at the screen's own rate, 144 times a second on this laptop.
 let loops = null, turnedAt = 0;

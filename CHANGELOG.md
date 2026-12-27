@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.38
+
+#### Fixed
+
+- **The living wallpapers hear your music again when no music template is on.** Until now they and Germu the mascot stood still to it. She also takes the tempo from G-Notch's own beat detection now, and nods within a fiftieth of a second of the beat, in slow songs and fast ones.
+
 ### v5.37
 
 #### Faster

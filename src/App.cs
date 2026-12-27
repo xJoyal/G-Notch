@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.37";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.38";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -782,6 +782,7 @@ static class SelfTest
           check("desktop: a screen recorder in front does not switch the desktop's music off, a player does", Desk.Filming("SnippingTool") && Desk.Filming("GameBar") && !Desk.Filming("vlc") && !Desk.Filming("chrome") && !Desk.Filming(null));
           { string t9 = Settings.Get("music.tpl", "off"); Settings.Hold("music.tpl", "planet"); bool o9 = DeskLayout.Used("pl.orb") && DeskLayout.Used("pl.name") && !DeskLayout.Used("ca.world"); Settings.Hold("name.on", "0"); o9 &= !DeskLayout.Used("pl.name"); Settings.Hold("name.on", "1"); Settings.Hold("music.tpl", "cascade"); o9 &= !DeskLayout.Used("pl.orb") && DeskLayout.Used("ca.title"); Settings.Hold("planet.speed", "99"); o9 &= DeskLayout.Option("planet.speed") == 2.5; Settings.Hold("planet.speed", "x"); o9 &= DeskLayout.Option("planet.speed") == 1; Settings.Hold("planet.speed", "1"); Settings.Hold("music.tpl", t9); var bo = DeskLayout.Box("pl.orb", 1920, 1080); check("planet and cascade: pieces and options", o9 && bo.Width >= 1920 * .4 * .5 && Looks.Ours("planet.burst") && Looks.Ours("ca.world.x") && Looks.Ours("glow.wide")); }
           { Func<string, bool, KeyValuePair<string, bool>> st9 = (n9, o9) => new KeyValuePair<string, bool>(n9, o9); check("music: a player that says it plays but gives no sound is noticed", AppVolume.Still(new[] { st9(@"C:\x\chrome.exe", false), st9("y.exe", true) }, "chrome") && !AppVolume.Still(new[] { st9(@"C:\x\Chrome.exe", true), st9(@"C:\x\chrome.exe", false) }, "chrome") && !AppVolume.Still(new[] { st9("y.exe", false) }, "chrome")); }
+          { string sv9 = File.ReadAllText(Path.Combine(Wallpaper.Live, "scene-view.js")); check("living wallpaper: hears the beat also without a music template", sv9.Contains("window.germuBeat = t => music.playing ? beat(t) : liveAudio(t) ?") && sv9.Contains("window.germuTempo =")); }
           { string we = File.ReadAllText(Path.Combine(Wallpaper.Live, "worlds.js")); check("the Earth: can be held, turned and brought nearer; koi follow a slow lure, not the cursor", we.Contains("window.germuGrab =") && we.Contains("window.germuZoom =") && we.Contains("uniform vec3 TURN") && we.Contains("function worldLure") && we.Contains("uniform vec4 FISH[9]") && !we.Contains("vec2 d=M-q;")); }
           { var fr = new DateTime(2026, 12, 27, 6, 27, 17); check("graphics driver: an old entry that Windows hands out again is no news", Blackout.Fresh(fr.AddSeconds(-2), fr) && !Blackout.Fresh(new DateTime(2026, 12, 25, 17, 56, 42), fr)); }
           var abk = Alarms.Read(Alarms.Write(new[] { wk, once }) + ";broken|x"); check("alarms: kept and read back", abk.Count == 2 && abk[0].Name == "Gym bag" && abk[0].Days == 62 && abk[1].At.Hours == 18 && abk[1].Next(tn) == once.Next(tn));
