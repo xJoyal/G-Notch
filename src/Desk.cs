@@ -146,18 +146,20 @@ static class Desk
     // back; if that isn't enough for half a minute, the web engine starts afresh (the photo shows for about a second).
     // Counted like Task Manager's Memory column: what only these programs hold.
     static int high; static DateTime freshAt;
+    // only when the web engine is what is heavy: with the notch itself at 140 MB (films in the settings) a fresh desktop would flicker and win nothing
+    internal static bool Afresh(double all, double web) { return all > 190 && web > all / 2; }
     static void KeepSmall()
     {
         if (DeskLayout.Moving || Theme.Trying || Stage.Streaming) return;   // handing memory back makes everything stutter for a moment: not in the middle of a drag
         var ids = new List<int> { System.Diagnostics.Process.GetCurrentProcess().Id };
         if (view != null) try { foreach (var p in env.GetProcessInfos()) ids.Add(p.ProcessId); } catch (Exception) { }
-        double mb = ids.Sum(id => Ram.Private(id));
+        double own = Ram.Private(ids[0]), mb = own + ids.Skip(1).Sum(id => Ram.Private(id));
         OwnCost.Heard(ids, mb); if (mb < 170) { high = 0; return; }
         GC.Collect();
         foreach (int id in ids) Ram.HandBack(id);
-        high = mb > 190 ? high + 1 : 0;
+        high = Afresh(mb, mb - own) ? high + 1 : 0;
         if (high < 3 || view == null || building || DateTime.Now - freshAt < TimeSpan.FromMinutes(5)) return;
-        high = 0; freshAt = DateTime.Now; App.Log("desk: " + mb.ToString("0") + " MB, starting the web engine afresh"); Nap();
+        high = 0; freshAt = DateTime.Now; App.Log("desk: " + mb.ToString("0") + " MB, " + (mb - own).ToString("0") + " of it the web engine, starting that afresh"); Nap();
     }
     // Light mode: the page opens for some seconds, one picture of it is kept, and the web engine closes with all its memory. True: there is nothing more to do
     static bool Still(bool rest)

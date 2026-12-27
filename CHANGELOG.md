@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.51
+
+#### Fixed
+
+- **The desktop no longer starts anew when the notch is the heavy one.** While you looked through the films in the settings, the wallpaper could blink once and win nothing by it.
+
 ### v5.50
 
 #### Fixed
