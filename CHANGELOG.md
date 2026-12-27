@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.52
+
+#### New
+
+- **Seasons move under the cursor.** Petals over the hills, rain and fireworks over the city, fireflies in the forest: rest the cursor on one in the settings. Seven small films, 0.7 MB together.
+
 ### v5.51
 
 #### Fixed
