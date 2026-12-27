@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.49";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.50";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -476,7 +476,7 @@ static class App
     internal static bool Shooting;
     static void Shoot(Application app, string dir, Queue<string> todo)
     {
-        Shooting = true; app.DispatcherUnhandledException += (s, e) => { File.AppendAllText(Path.Combine(dir, "errors.txt"), e.Exception + "\r\n"); e.Handled = true; }; int n = 0; Action next = null; next = () =>
+        Shooting = true; System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly; app.DispatcherUnhandledException += (s, e) => { File.AppendAllText(Path.Combine(dir, "errors.txt"), e.Exception + "\r\n"); e.Handled = true; }; int n = 0; Action next = null; next = () =>
         {
             if (todo.Count == 0) { app.Shutdown(); return; } var p = todo.Dequeue().Split('|'); try { Show_(string.Join("|", p.Take(p.Length - 1))); } catch (Exception e) { Log("shoot: " + e); next(); return; }
             var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(double.Parse(p[p.Length - 1], System.Globalization.CultureInfo.InvariantCulture)) }; t.Tick += (s, e) =>

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.50
+
+#### Fixed
+
+- **Preview films keep to little memory.** Going over many pictures in the settings or the wallpaper browser started a new player for each film, and the old ones lingered: up to 480 MB for a moment. Now one player shows them all, also in the full-screen wallpaper show.
+
 ### v5.49
 
 #### New

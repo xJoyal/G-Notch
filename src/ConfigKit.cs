@@ -225,12 +225,16 @@ static class Set
 // The picture under the cursor comes alive: one small film at a time, without sound, in a loop, over the still one
 static class Peek
 {
-    static Grid at; public static MediaElement Now;
+    // One player for all of them: a closed one keeps its threads and up to 40 MB until .NET cleans up, and ten in a row came to 480 MB
+    static Grid at; static MediaElement one; public static MediaElement Now { get { return at == null ? null : one; } }
     public static void Play(Grid g, int layer, string file, Transform zoom)
     {
-        Stop(at); at = g; var m = Now = new MediaElement { LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, IsMuted = true, Volume = 0, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = new Point(.5, .5), Opacity = 0, IsHitTestVisible = false, Source = new Uri(file) }; if (zoom != null) m.RenderTransform = zoom;
-        m.MediaOpened += (s, e) => UI.Animate(m, UIElement.OpacityProperty, 1, 260); m.MediaEnded += (s, e) => { m.Position = TimeSpan.FromMilliseconds(1); m.Play(); }; m.MediaFailed += (s, e) => { App.Log("preview: " + e.ErrorException.Message); Stop(g); };
-        g.Children.Insert(layer, m); m.Play();
+        Stop(at); if (one == null) one = Make(); at = g; one.BeginAnimation(UIElement.OpacityProperty, null); one.Opacity = 0; one.RenderTransform = zoom ?? Transform.Identity; one.Source = new Uri(file); g.Children.Insert(layer, one); one.Play();
+    }
+    static MediaElement Make()
+    {
+        var m = new MediaElement { LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Manual, IsMuted = true, Volume = 0, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = new Point(.5, .5), IsHitTestVisible = false };
+        m.MediaOpened += (s, e) => UI.Animate(m, UIElement.OpacityProperty, 1, 260); m.MediaEnded += (s, e) => { m.Position = TimeSpan.FromMilliseconds(1); m.Play(); }; m.MediaFailed += (s, e) => { App.Log("preview: " + e.ErrorException.Message); Stop(at); }; return m;
     }
     // from the trace commands: every scene and music template, as if the cursor went over them
     internal static async void Try()
@@ -240,7 +244,7 @@ static class Peek
         w.Close();
     }
     // only when it plays in this one: the next picture may have begun already
-    public static void Stop(Grid g) { if (Now == null || at != g) return; Now.Close(); at.Children.Remove(Now); Now = null; at = null; }
+    public static void Stop(Grid g) { if (at == null || at != g) return; one.Close(); one.Source = null; at.Children.Remove(one); at = null; }
 }
 
 // As wide as there is room, and that times Ratio high, whatever is inside.

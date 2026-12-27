@@ -59,10 +59,14 @@ class Stage_ : FrameworkElement
     public readonly List<Tile> Tiles = new List<Tile>(); public int Style; public double Pos, Goal, Speed; public Action<int> Rested; int rested = -1; double turn = 9, grow = -1, back = 1; bool gone; BitmapSource under, over; readonly SpringRun run; static readonly Brush Empty = Mat.S(Color.FromArgb(0x38, 255, 255, 255));
     public Stage_() { ClipToBounds = true; RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.Linear); run = new SpringRun(Step); SizeChanged += (s, e) => Go(); }
     // a moving wallpaper plays behind everything once its film is here, and in its own tile
-    MediaPlayer film; int filmOf = -1; double filmIn; VideoDrawing screen; DrawingBrush filmBrush;
+    MediaPlayer film, one; /* one for all films, see Peek */ int filmOf = -1; double filmIn; VideoDrawing screen; DrawingBrush filmBrush;
     public void Film(string file, int of)
     {
-        Still(); var p = new MediaPlayer { Volume = 0, IsMuted = true }; film = p; filmOf = of; filmIn = 0; p.MediaOpened += (s, e) => { if (film != p) return; screen = new VideoDrawing { Player = p, Rect = new Rect(0, 0, Math.Max(1, p.NaturalVideoWidth), Math.Max(1, p.NaturalVideoHeight)) }; filmBrush = new DrawingBrush(screen) { Stretch = Stretch.UniformToFill, ViewportUnits = BrushMappingMode.Absolute }; Go(); }; p.MediaEnded += (s, e) => { p.Position = TimeSpan.Zero; p.Play(); }; p.Open(new Uri(file)); p.Play();
+        Still(); if (one == null) one = Make(); film = one; filmOf = of; filmIn = 0; one.Open(new Uri(file)); one.Play();
+    }
+    MediaPlayer Make()
+    {
+        var p = new MediaPlayer { Volume = 0, IsMuted = true }; p.MediaOpened += (s, e) => { if (film != p) return; screen = new VideoDrawing { Player = p, Rect = new Rect(0, 0, Math.Max(1, p.NaturalVideoWidth), Math.Max(1, p.NaturalVideoHeight)) }; filmBrush = new DrawingBrush(screen) { Stretch = Stretch.UniformToFill, ViewportUnits = BrushMappingMode.Absolute }; Go(); }; p.MediaEnded += (s, e) => { p.Position = TimeSpan.Zero; p.Play(); }; return p;
     }
     public void Still() { if (film != null) film.Close(); film = null; screen = null; filmBrush = null; filmOf = -1; }
     public int Sel { get { return Tiles.Count == 0 ? -1 : Math.Max(0, Math.Min(Tiles.Count - 1, (int)Math.Round(Goal))); } }
