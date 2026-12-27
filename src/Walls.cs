@@ -153,6 +153,8 @@ class WallsPanel : DropPanel
             App.Log("glimpse " + n + ": " + (Peek.Now == null ? "nothing" : "plays after " + ms + " ms, at " + Peek.Now.Position.TotalSeconds.ToString("0.0") + " s") + ", pictures " + grid.Children.OfType<Border>().Count(b => ((Image)((Grid)b.Child).Children[0]).Source != null) + " of " + grid.Children.Count);
             var all = (FrameworkElement)Content; var r = new RenderTargetBitmap((int)all.ActualWidth, (int)all.ActualHeight, 96, 96, PixelFormats.Pbgra32); r.Render(all); var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(r)); using (var o = System.IO.File.Create(to + n + ".png")) enc.Save(o); g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseLeaveEvent }); if (Peek.Now != null) App.Log("glimpse: still plays");
         }
+        // and the whole films, as the full-screen show takes them
+        var l = await Walls.Ask(true, 1, "", 1); foreach (var i in l == null ? new List<Walls.Item>() : l.Items.Take(4).ToList()) { var w = System.Diagnostics.Stopwatch.StartNew(); string f = await Walls.See(i); App.Log("whole film: " + (f == null ? "none" : new System.IO.FileInfo(f).Length + " bytes") + " after " + w.ElapsedMilliseconds + " ms " + Walls.Glimpse(i)); }
         if (!App.Shooting) Close();
     }
     async void Show(Image im, string url) { int my = turn; var b = await Walls.Small(url, (int)(Wide * Scr.K * 1.15)); if (b == null || my != turn) return; im.Source = b; UI.Animate(im, OpacityProperty, 1, 260); }
