@@ -232,11 +232,11 @@ static class Peek
         m.MediaOpened += (s, e) => UI.Animate(m, UIElement.OpacityProperty, 1, 260); m.MediaEnded += (s, e) => { m.Position = TimeSpan.FromMilliseconds(1); m.Play(); }; m.MediaFailed += (s, e) => { App.Log("preview: " + e.ErrorException.Message); Stop(g); };
         g.Children.Insert(layer, m); m.Play();
     }
-    // from the trace commands: every scene with a film, as if the cursor went over them
+    // from the trace commands: every scene and music template, as if the cursor went over them
     internal static async void Try()
     {
         var p = new StackPanel(); var w = new Window { Content = p, Width = 480, Height = 300, ShowActivated = false, ShowInTaskbar = false, WindowStyle = WindowStyle.None, WindowStartupLocation = WindowStartupLocation.Manual, Left = -6000 }; w.Show();
-        foreach (string n in Scene.Worlds.Skip(1)) { var g = (Grid)Set.Thumb("world-" + n); g.Height = 270; p.Children.Clear(); p.Children.Add(g); w.UpdateLayout(); g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent }); await Task.Delay(1100); string says = Now == null ? "still" : "plays, at " + Now.Position.TotalSeconds.ToString("0.0") + " s"; g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseLeaveEvent }); App.Log("peek " + n + ": " + says + (Now == null ? "" : ", and does not stop")); }
+        foreach (string n in Scene.Worlds.Skip(1).Select(k => "world-" + k).Concat(Scene.Templates.Skip(1).Select(k => "music-" + k)).Concat(new[] { "music-letters" })) { var g = Set.Thumb(n) as Grid; if (g == null) { App.Log("peek " + n + ": no picture"); continue; } g.Height = 270; p.Children.Clear(); p.Children.Add(g); w.UpdateLayout(); g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent }); await Task.Delay(1100); string says = Now == null ? "still" : "plays, at " + Now.Position.TotalSeconds.ToString("0.0") + " s"; g.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseLeaveEvent }); App.Log("peek " + n + ": " + says + (Now == null ? "" : ", and does not stop")); }
         w.Close();
     }
     // only when it plays in this one: the next picture may have begun already

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.48
+
+#### New
+
+- **Music templates move under the cursor.** In the settings, rest the cursor on a template and it plays in its picture: the record turns, the words fly in, the planet breathes. Ten small films, 1.3 MB together. Edge glow keeps its still picture.
+
 ### v5.47
 
 #### New
