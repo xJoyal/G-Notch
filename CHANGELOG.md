@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.41
+
+#### Fixed
+
+- **The still desktop of light mode** comes back when you switch the wallpaper off and on again right away, and is taken anew when the screen's resolution changes.
+
 ### v5.40
 
 #### New

@@ -165,6 +165,7 @@ static class Desk
         if (!LightMode.Still || Stage.Streaming || DeskLayout.Moving) { if (form.Still != null) { var had = form.Still; form.Still = null; had.Dispose(); stale = true; if (view == null) SetLayeredWindowAttributes(hwnd, 0, 0, 2); form.Invalidate(); } return false; }
         int now = DateTime.Now.DayOfYear * 8 + DateTime.Now.Hour / 3; if (now != part) { part = now; stale = true; }   // a living wallpaper has its own light in the morning and at night
         if (form.Still != null) { string t = DateTime.Now.ToString("t"); if (t != form.Time) { form.Time = t; form.Invalidate(); } }
+        if (form.Still != null && form.Still.Size != form.Size) stale = true;   // another resolution
         if (view == null) return form.Still != null && !stale;
         if (rest) { CloseView(); if (form.Still == null) SetLayeredWindowAttributes(hwnd, 0, 0, 2); return true; }
         if (DateTime.UtcNow - shownAt > TimeSpan.FromSeconds(4)) TakeStill(); return true;
@@ -227,7 +228,7 @@ static class Desk
     {
         if (building) return;
         if (!Wallpaper.On) { photo = false; if (form == null) return; if (hidden == null) { hidden = DateTime.UtcNow; SetLayeredWindowAttributes(hwnd, 0, 0, 2); if (App.Tracing) App.Log("switch: page hidden " + Environment.TickCount); } else if ((DateTime.UtcNow - hidden.Value).TotalSeconds > 20) { hidden = null; Drop(); } return; }   // your own wallpaper is in sight at once; the page waits a little in case you change your mind
-        if (hidden != null) { hidden = null; if (form != null && view != null) { SetLayeredWindowAttributes(hwnd, 0, 255, 2); if (App.Tracing) App.Log("switch: page back " + Environment.TickCount); } }
+        if (hidden != null) { hidden = null; if (form != null && (view != null || form.Still != null)) { SetLayeredWindowAttributes(hwnd, 0, 255, 2); if (App.Tracing) App.Log("switch: page back " + Environment.TickCount); } }
         if (form != null && !IsWindow(hwnd)) Drop();                 // Explorer restarted and took the window with it
         if (form == null) { if (retry++ % (2 << Math.Min(failures, 5)) == 0) Build(); return; }
         var root = Native.FindWindow("Progman", null);
