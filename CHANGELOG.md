@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.53
+
+#### Fixed
+
+- **Quick look keeps to less memory.** Stepping through films left every player behind: 940 MB after sixteen of them. Now one player shows them all.
+
 ### v5.52
 
 #### New
