@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.36
+
+#### Fixed
+
+- **No false alarms.** Windows sometimes hands out log entries again that are days old; G-Notch took them for a new error of the graphics driver and redrew its windows. And a tab that you muted yourself is left alone when you press play.
+
 ### v5.35
 
 #### New since the last download, v4.81

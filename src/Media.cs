@@ -184,9 +184,9 @@ static class Media
         catch (Exception) { return null; }
     }
 
-    public static void PlayPause() { if (session == null) return; bool starts = !Playing; presses++; session.TryTogglePlayPauseAsync(); if (starts) Heard(presses, session); }
+    public static void PlayPause() { if (session == null) return; bool starts = !Playing; presses++; if (!starts) mute = AppVolume.Still(BrowserLight.Program(App)); session.TryTogglePlayPauseAsync(); if (starts && !mute) Heard(presses, session); }
     // A web page can say "I play" and stay silent (seen on 2026-12-27, over half a minute). Four seconds after your click it is paused and started once more, then you are told
-    static int presses;
+    static int presses; static bool mute;   // mute: it gave no sound when you paused it either, a tab you muted: that is how you want it
     static async void Heard(int press, Session s)
     {
         try
@@ -194,7 +194,7 @@ static class Media
             for (int n = 0; n < 2; n++)
             {
                 await Task.Delay(4000); if (press != presses || s != session || !Playing || !AppVolume.Still(BrowserLight.Program(App))) return;
-                if (n > 0) { global::App.Log("music: still no sound from the player"); Osd.Show("\uE74F", "It says it plays, but no sound comes. Reload its page", -1); return; }
+                if (n > 0) { global::App.Log("music: still no sound from the player"); Osd.Show("\uE74F", "It says it plays, but no sound comes. Reload its page", -1); mute = true; return; }
                 global::App.Log("music: the player says it plays, but no sound comes; started once more"); await WinRt.Run(s.TryPauseAsync()); await Task.Delay(500); if (press != presses) return; await WinRt.Run(s.TryPlayAsync());
             }
         }

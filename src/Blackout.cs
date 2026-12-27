@@ -16,8 +16,10 @@ static class Blackout
     public static void Start()
     {
         look = new System.Threading.Timer(x => { try { Look(); } catch (Exception e) { App.Log("black screen: " + e.Message); } }, null, 20000, 20000);
-        System.Threading.Tasks.Task.Run(() => { try { system = new EventLog("System"); system.EntryWritten += (s, e) => { if (Driver(e.Entry.Source)) Reset(e.Entry); }; system.EnableRaisingEvents = true; } catch (Exception e) { App.Log("black screen: no word from Windows, " + e.Message); } });
+        System.Threading.Tasks.Task.Run(() => { try { system = new EventLog("System"); system.EntryWritten += (s, e) => { if (Driver(e.Entry.Source) && Fresh(e.Entry.TimeGenerated, DateTime.Now)) Reset(e.Entry); }; system.EnableRaisingEvents = true; } catch (Exception e) { App.Log("black screen: no word from Windows, " + e.Message); } });
     }
+    // Windows now and then hands out entries again that are days old
+    internal static bool Fresh(DateTime made, DateTime now) { return Math.Abs((now - made).TotalMinutes) < 3; }
     internal static bool Driver(string source) { return Regex.IsMatch(source ?? "", "^(nvlddmkm|Display|amdkmdag|amdwddmg|igfx.*|igdkmd.*|dxgkrnl)$", RegexOptions.IgnoreCase); }
     static void Reset(EventLogEntry e) { lock (one) { if (DateTime.UtcNow - told < TimeSpan.FromMinutes(1)) return; told = DateTime.UtcNow; } App.Log("graphics driver: " + e.Source + " " + (e.InstanceId & 0xFFFF) + " at " + e.TimeGenerated.ToString("HH:mm:ss") + Lying()); System.Threading.Thread.Sleep(4000); Renew(); }
     static void Renew() { App.UI.BeginInvoke(new Action(Season.Renew)); }
