@@ -755,9 +755,9 @@ function shatter(x, k) {
   if (opt('cascade.rain', 1) && cv && r.width) n.forEach((c, i) => letterFall(c, (r.left + (i + .5) * r.width / n.length) / innerWidth * cv.width, (r.top + r.height / 2) / innerHeight * cv.height, (Math.random() - .5) * 260 * k, -60 - Math.random() * 190 * k, 15 + Math.random() * 9));
 }
 // ---------- letters that rain, pile up and are blown away by the beat; fireworks where the song gets loud ----------
-let titleOf = '', rain = [], heap = new Float32Array(64), bangs = [], rainAt = 0, rainDue = 0, loudFast = 0, loudSlow = 0, hotAt = -1e9, blown = 0;
+let titleOf = '', rain = [], heap = new Float32Array(64), bangs = [], rainAt = 0, rainDue = 0, loudFast = 0, loudSlow = 0, hotAt = -1e9, blown = 0, hotWas = 0;
 function letterFall(c, x, y, vx, vy, size) { if (rain.length > 170) { const i = rain.findIndex(q => q.rest); rain.splice(i < 0 ? 0 : i, 1); } rain.push({ c, x, y, vx, vy, size, a: Math.random() * 6.3, va: (Math.random() - .5) * 7, rest: false }); }
-function hotNow(t, b) { let s = 0; if (music.playing) for (const v of heard(t, b)) s += v / 20; loudFast += (s - loudFast) * .05; loudSlow += (s - loudSlow) * .004; if (loudFast > loudSlow * 1.3 + .05 && t - hotAt > 14000 && songPos() > 12) hotAt = t; return t - hotAt < 5200; }
+function hotNow(t, b) { let s = 0; if (music.playing) for (const v of heard(t, b)) s += v / 20; const k = Math.min(4, (t - hotWas) / 33); hotWas = t; loudFast += (s - loudFast) * (1 - Math.pow(.95, k)); loudSlow += (s - loudSlow) * (1 - Math.pow(.996, k)); if (loudFast > loudSlow * 1.3 + .05 && t - hotAt > 14000 && songPos() > 12) hotAt = t; return t - hotAt < 5200; }
 function firework(W, H, k) { const x = W * (.12 + .76 * Math.random()), y = H * (.10 + .34 * Math.random()), hue = Math.random() < .4 ? window.GERMU_TUNE : ['255,214,120', '255,120,170', '130,220,255', '190,150,255'][Math.floor(Math.random() * 4)], n = 34; for (let i = 0; i < n; i++) { const a = i / n * 6.283, v = (90 + 120 * Math.random()) * k; bangs.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue }); } }
 let rainBeat = 0, glyphs = {}, glyphInk = '', pile = null, pileWas = '';
 // each letter is painted once and then only turned and moved; what lies still is one picture, painted again when it changes
@@ -1060,15 +1060,16 @@ window.germuRest = on => {
   if (vid.src && vid.style.display !== 'none') vid.play().catch(() => {});
   pollScene(); pollMusic(); tick(); go();
 };
-let turning = false;
+let turning = false, turnAt = 0, turnGap = 16, tired = '';   // tired: the template this PC can't draw 60 times a second, so it gets an even 30
 function go() { if (!turning) { turning = true; requestAnimationFrame(frame); } }
 function frame(t) {
+  if (window.GERMU_PACE < 26 && turnAt && t - turnAt < 100 && scene) { turnGap += (t - turnAt - turnGap) * .03; if (turnGap > 23 && tired !== scene.template) { tired = scene.template; turnGap = 16; } } turnAt = t;
   turning = false;   // first: a drawing error then stops this one frame, not every later start
   if (window.GERMU_RESTING) return;
   if (scene) { asciiFrame(t); musicFrame(t); lyricFrame(); }
   const quiet = !grid && !music.on, room = quiet && lettered && scene.template === 'desk';   // the room in letters is there without music too, and answers the mouse
   if (quiet && !room) return;   // no ASCII picture, no music: nothing moves until the scene or the music changes
-  turning = true; setTimeout(() => requestAnimationFrame(frame), room && !germuLetters.busy ? 120 : window.GERMU_PACE || 26);   // about 30 a second, and none while the page is hidden
+  turning = true; setTimeout(() => requestAnimationFrame(frame), room && !germuLetters.busy ? 120 : scene && tired === scene.template ? Math.max(26, window.GERMU_PACE) : window.GERMU_PACE || 26);   // about 30 a second, 60 on a strong PC, and none while the page is hidden
 }
 function pollScene() { if (!window.GERMU_RESTING) load('scene.js', applyScene); }
 window.germuScene = pollScene;   // Germu calls this when a setting changed

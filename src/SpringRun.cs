@@ -15,7 +15,7 @@ sealed class SpringRun
     public void Stop() { if (!on) return; on = false; CompositionTarget.Rendering -= Frame; }
     void Frame(object s, EventArgs e)
     {
-        var now = ((RenderingEventArgs)e).RenderingTime; if (last != TimeSpan.Zero && (now - last).TotalSeconds < .011) return;   // at most about 90 steps a second
+        var now = ((RenderingEventArgs)e).RenderingTime; if (last != TimeSpan.Zero && (now - last).TotalSeconds < (LightMode.Strong && !LightMode.Aside ? .006 : .011)) return;   // at most about 90 steps a second; on a strong PC every picture of a 144 Hz screen
         double dt = last == TimeSpan.Zero ? .008 : Math.Min(.05, (now - last).TotalSeconds); last = now; if (!step(dt)) Stop();
     }
 }

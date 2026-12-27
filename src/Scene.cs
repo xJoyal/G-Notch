@@ -189,7 +189,7 @@ static class Scene
             lastScene = js;
             File.WriteAllText(Path.Combine(Dir, "scene.js"), js);
             DeskLayout.Write();   // the player stands higher over a dock at the bottom
-            Desk.Page("window.germuScene && germuScene()");   // now, not at the page's next look (every 2 s)
+            Desk.Stale(); Desk.Page("window.germuScene && germuScene()");   // now, not at the page's next look (every 2 s)
         }
         catch (Exception e) { App.Log("scene: " + e.Message); }
     }

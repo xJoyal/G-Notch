@@ -24,7 +24,17 @@ static class Desk
 
     class Surface : Form
     {
-        public Surface() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = Color.FromArgb(5, 7, 10); }
+        public Surface() { DoubleBuffered = true; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = Color.FromArgb(5, 7, 10); }
+        // light mode: the one picture instead of the page, with the time on it
+        internal Bitmap Still; internal string Time = "";
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Still == null) { base.OnPaint(e); return; } var g = e.Graphics; g.DrawImage(Still, e.ClipRectangle, e.ClipRectangle, GraphicsUnit.Pixel); if (Time.Length == 0) return;
+            float s = (float)Settings.Num("clock.s", 1, .2, 4), big = Width * .05f * s, x = Width * (float)Settings.Num("clock.x", .5, 0, 1), y = Height * (float)Settings.Num("clock.y", .205, 0, 1); g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            using (var f = new Font("Segoe UI Semibold", big, GraphicsUnit.Pixel)) using (var d = new Font("Segoe UI Semibold", big * .3f, GraphicsUnit.Pixel)) using (var mid = new StringFormat { Alignment = StringAlignment.Center }) using (var dark = new SolidBrush(Color.FromArgb(110, 0, 0, 0)))
+            { string day = DateTime.Now.ToString("dddd, d MMMM"); foreach (var b in new[] { (Brush)dark, Brushes.White }) { float o = b == Brushes.White ? 0 : Math.Max(1, big * .03f); g.DrawString(Time, f, b, x, y + o, mid); g.DrawString(day, d, b, x, y + o + big * 1.25f, mid); } }
+        }
+        protected override void Dispose(bool all) { if (all && Still != null) { Still.Dispose(); Still = null; } base.Dispose(all); }
         protected override bool ShowWithoutActivation { get { return true; } }
         protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x08000000 | 0x80 | 0x80000; return p; } }   // no activation, no Alt+Tab, layered (Windows 11's desktop needs it)
     }
@@ -62,7 +72,9 @@ static class Desk
     public static bool Awake { get { return view != null && !paused && !building; } }   // the page is open and you can see it
 
     // Something changed: the page looks right away instead of at its next look.
-    public static void PhotoChanged() { photo = true; Page("checkWallpaper()"); }
+    static volatile bool stale = true; static DateTime shownAt; static int part;   // stale: the picture on show is of something else
+    internal static void Stale() { stale = true; }
+    public static void PhotoChanged() { photo = stale = true; Page("checkWallpaper()"); }
     public static void Page(string js) { if (post != null) post.BeginInvoke(new Action(async () => { try { if (view == null) return; string said = await view.CoreWebView2.ExecuteScriptAsync(js); if (App.Tracing && said != "null") App.Log("page: " + said); } catch (Exception e) { App.Log("desk: " + e.Message); } })); }
 
     // For things that change many times a second (a drag, a colour under the cursor): only the newest of each kind is sent,
@@ -114,13 +126,13 @@ static class Desk
             var loaded = new System.Threading.Tasks.TaskCompletionSource<bool>();
             c.NavigationCompleted += (s, e) => loaded.TrySetResult(e.IsSuccess);
             c.SetVirtualHostNameToFolderMapping("desk.g-notch", Wallpaper.Live, CoreWebView2HostResourceAccessKind.Allow);   // only inside this engine: so the page can read the colours of the video it draws in letters
-            c.Navigate(page);
+            c.Navigate(page); if (form.Still != null) v.IsVisible = false;   // the last picture stays until the new one can be taken
             view = v;
             await System.Threading.Tasks.Task.WhenAny(loaded.Task, System.Threading.Tasks.Task.Delay(10000));
             await System.Threading.Tasks.Task.Delay(300);            // the song, its cover and the clock arrive just after the page
             if (view != v) return;                                   // stopped meanwhile
-            for (int a = 25; a <= 255 && view == v; a += 23) { SetLayeredWindowAttributes(hwnd, 0, (byte)a, 2); await System.Threading.Tasks.Task.Delay(25); }   // fades in
-            paused = false; failures = 0;
+            v.IsVisible = true; if (form.Still == null) for (int a = 25; a <= 255 && view == v; a += 23) { SetLayeredWindowAttributes(hwnd, 0, (byte)a, 2); await System.Threading.Tasks.Task.Delay(25); }   // fades in
+            paused = false; failures = 0; shownAt = DateTime.UtcNow;
         }
         catch (WebView2RuntimeNotFoundException e)   // trying again is no use until something changes
         {
@@ -146,6 +158,28 @@ static class Desk
         high = mb > 190 ? high + 1 : 0;
         if (high < 3 || view == null || building || DateTime.Now - freshAt < TimeSpan.FromMinutes(5)) return;
         high = 0; freshAt = DateTime.Now; App.Log("desk: " + mb.ToString("0") + " MB, starting the web engine afresh"); Nap();
+    }
+    // Light mode: the page opens for some seconds, one picture of it is kept, and the web engine closes with all its memory. True: there is nothing more to do
+    static bool Still(bool rest)
+    {
+        if (!LightMode.Still || Stage.Streaming || DeskLayout.Moving) { if (form.Still != null) { var had = form.Still; form.Still = null; had.Dispose(); stale = true; if (view == null) SetLayeredWindowAttributes(hwnd, 0, 0, 2); form.Invalidate(); } return false; }
+        int now = DateTime.Now.DayOfYear * 8 + DateTime.Now.Hour / 3; if (now != part) { part = now; stale = true; }   // a living wallpaper has its own light in the morning and at night
+        if (form.Still != null) { string t = DateTime.Now.ToString("t"); if (t != form.Time) { form.Time = t; form.Invalidate(); } }
+        if (view == null) return form.Still != null && !stale;
+        if (rest) { CloseView(); if (form.Still == null) SetLayeredWindowAttributes(hwnd, 0, 0, 2); return true; }
+        if (DateTime.UtcNow - shownAt > TimeSpan.FromSeconds(4)) TakeStill(); return true;
+    }
+    static async void TakeStill()
+    {
+        building = true; stale = false;
+        try
+        {
+            var v = view.CoreWebView2; await v.ExecuteScriptAsync("document.body.classList.add('still')"); await System.Threading.Tasks.Task.Delay(300);
+            using (var m = new MemoryStream()) { await v.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Jpeg, m); m.Position = 0; using (var p = new Bitmap(m)) { var b = new Bitmap(form.Width, form.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb); using (var g = Graphics.FromImage(b)) g.DrawImage(p, 0, 0, b.Width, b.Height); var had = form.Still; form.Still = b; if (had != null) had.Dispose(); } }
+            form.Time = DateTime.Now.ToString("t"); CloseView(); form.Invalidate(); if (App.Tracing) using (var see = new Bitmap(form.Width, form.Height)) { form.DrawToBitmap(see, new Rectangle(0, 0, see.Width, see.Height)); see.Save(Path.Combine(Path.GetTempPath(), "germu-still.jpg"), System.Drawing.Imaging.ImageFormat.Jpeg); } App.Log("desk: a still picture, the web engine is closed");
+        }
+        catch (Exception e) { App.Log("desk: still picture: " + e.Message); CloseView(); if (form != null && form.Still == null) SetLayeredWindowAttributes(hwnd, 0, 0, 2); }   // Windows' own wallpaper shows instead
+        finally { building = false; }
     }
     static void Drop()
     {
@@ -202,6 +236,7 @@ static class Desk
         if (icons != IntPtr.Zero && FindWindowEx(root, IntPtr.Zero, "WorkerW", null) == IntPtr.Zero) { Layer(root); Attach(hwnd); }   // a new Windows wallpaper rebuilds the layers
         if (form.Size != size || at != Scr.Px || (icons != IntPtr.Zero && Native.GetWindow(icons, 2) != hwnd)) { Attach(hwnd); if (view != null) view.Bounds = new Rectangle(Point.Empty, size); }   // 2 = the window right below
         bool full = Full(), rest = full || Covered() || OnBatteryRest();
+        if (Still(rest)) return;
         if (view == null) { if (!rest) Build(); return; }            // napping
         if (rest != paused) Rest(rest);
         else if (rest && DateTime.Now - restAt > TimeSpan.FromSeconds(full ? NapFull : NapAfter)) { Nap(); if (full) App.Log("desk: closed behind a full-screen window"); }

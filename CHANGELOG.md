@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.40
+
+#### New
+
+- **G-Notch measures itself against your PC.** On a slow PC, or one without a graphics chip, light mode now shows your wallpaper as one still picture with the time on it and closes the web engine, which gives back most of the memory; **Living desktop in light mode** (Settings > Appearance > Movement) brings the movement back. On a PC with a graphics chip, eight processor threads and 12 GB, the living wallpapers, Planet and Cascade run at 60 pictures a second instead of 30 while it is plugged in, the springs follow a 144 Hz screen, and the panels you use most are made ready so that the first click is as quick as the second. Together it still stays under 200 MB.
+
 ### v5.39
 
 #### Faster

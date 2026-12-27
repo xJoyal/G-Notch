@@ -29,11 +29,16 @@ static class LightMode
     internal static void Pretend(bool? battery) { Read(); if (battery == null) Cell(); else cell = battery.Value; }
     static void Cell() { cell = System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline; }
     // the milliseconds between two pictures on the desktop
-    internal static int Pace(bool light, bool saving) { return light ? 59 : saving ? 42 : 26; } public static int Now { get { return Pace(On || gone, Saving); } }
+    internal static int Pace(bool light, bool saving, bool strong) { return light ? 59 : saving ? 42 : strong ? 11 : 26; } public static int Now { get { return Pace(On || gone, Saving, Strong && !cell); } }   // 11: every picture of a 60 Hz screen, every second one of 144 Hz, plugged in only
     // drawn: Windows has no driver for a graphics chip, so the processor paints the whole screen
     internal static bool Weak(int cores, double gb, bool drawn) { return cores <= 4 || gb > 0 && gb < 7 || drawn; }
+    // a graphics chip with its driver, processor and memory to spare: more pictures, and the panels you use wait ready
+    internal static bool Able(int cores, double gb, bool drawn) { return cores >= 8 && gb >= 12 && !drawn; } static readonly bool able = Able(Environment.ProcessorCount, gb, drawn) && !plain;
+    public static bool Strong { get { return able && !on; } }
+    // the desktop shows one picture of the wallpaper you chose, and the web engine that drew it is closed. Not for light mode on battery: that comes and goes
+    public static bool Still { get { return on && !Settings.Bool("light.moves", false); } }
     static bool Drawn() { bool any = false, real = false; for (uint i = 0; i < 16; i++) { var d = new DISPLAY(); d.Size = Marshal.SizeOf(typeof(DISPLAY)); if (!EnumDisplayDevices(null, i, ref d, 0)) break; if ((d.Flags & 1) == 0) continue; any = true; real |= !Basic(d.Says); } return any && !real; }
     internal static bool Basic(string name) { return Regex.IsMatch(name ?? "", "Basic (Display|Render)|Standard VGA", RegexOptions.IgnoreCase); }
-    public static string Says { get { return "This PC has " + Environment.ProcessorCount + " processor threads and " + gb + " GB" + (drawn ? ", and no driver for a graphics chip" : "") + (weak ? ". Lighter is better here." : ". It doesn't need this."); } }
+    public static string Says { get { return "This PC has " + Environment.ProcessorCount + " processor threads and " + gb + " GB" + (drawn ? ", and no driver for a graphics chip" : "") + (weak ? ". Lighter is better here." : Strong ? ". It has room for the smoothest pictures." : ". It doesn't need this."); } }
     public static IEnumerable<Orders.Order> Say(string q) { if (Regex.IsMatch(q, "^((less|full) animations? on battery|battery (animations?|effects|mode)|animations? on battery)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE83F", Text = Less ? "Full animation on battery" : "Less animation on battery", Kind = Less ? "No restrictions without the charger" : "Plain fades and no snow without the charger", Act = () => { bool to = !Less; Settings.Set("battery.less", to); Osd.Show("\uE83F", to ? "Less animation on battery" : "Full animation on battery", -1); } }; if (Regex.IsMatch(q, "^(light mode|lite mode|low spec|slow pc|performance mode)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uEC0A", Text = On ? "Everything moving again" : "Less going on, for a slow PC", Kind = "Light mode", Act = () => { bool to = !On; Settings.Set("light.mode", to ? 1 : 2); Osd.Show("\uEC0A", to ? "Light mode on" : "Light mode off", -1); } }; }
 }

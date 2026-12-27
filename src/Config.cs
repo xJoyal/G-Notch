@@ -317,6 +317,7 @@ class ConfigWindow : Window
         Set.Row(c, "How things move", Motions.Any ? "Full has springs. Calm has short, plain fades." : "Windows' animation effects are off, so nothing moves.", Set.Side(tile, Set.Choice(new[] { "Full", "Calm" }, Motions.Chosen ? 1 : 0, n => { Settings.Set("motion.calm", n == 1); sample(n == 1); })));
 
         OwnCost.Row(c); Set.Row(c, "Light mode", "For slow PCs: plain fades, the desktop's music moves half as often, no snow or leaves unless you pick them. " + LightMode.Says, Set.Choice(LightMode.Names, LightMode.Choice, n => Settings.Set("light.mode", n)));
+        Set.SwitchRow(c, "Living desktop in light mode", "Off: your wallpaper is one still picture with the time on it, and the desktop's music rests. That saves most of the memory. On: everything moves, with fewer pictures.", "light.moves", Settings.Bool("light.moves", false));
         Set.SwitchRow(c, "Steps aside when the PC is busy", "While other programs need nearly the whole processor, it draws fewer pictures too, and more again when there is room.", "light.crowd", Settings.Bool("light.crowd", true));
         Set.SwitchRow(c, "Greeting like a film", "Bars slide in and glowing letters fly together, the first time you unlock the PC each day. Festivals and your own big days get their own greeting.", "title.hello", Settings.Bool("title.hello", true));
         Set.SwitchRow(c, "Title card for each new song", "Its name flies in at the bottom, away from the dock.", "title.song", Settings.Bool("title.song", false));
@@ -414,6 +415,7 @@ class ConfigWindow : Window
     void MusicPage(StackPanel p)
     {
         if (!Wallpaper.On) p.Children.Add(Set.Note("Music and lyrics on the desktop need Wallpaper from G-Notch, on the page Wallpaper and clock."));
+        else if (LightMode.Still) p.Children.Add(Set.Note("Light mode shows a still desktop. For music on it, switch on Living desktop in light mode, on the page Appearance."));
         global::Looks.Card(p, Again); p.Children.Add(Set.Head("On the desktop")); var mine = new StackPanel();
         Set.Gallery(p, 4, TplNames, i => i == 0 ? Set.Off("Off") : Set.Thumb("music-" + Scene.Templates[i]), Math.Max(0, Array.IndexOf(Scene.Templates, Settings.Get("music.tpl", "off"))), n =>
         {

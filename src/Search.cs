@@ -14,10 +14,11 @@ using System.Windows.Threading;
 // That happens here instead, in two quiet moments when nobody touches the PC.
 static class SearchWarm
 {
+    static readonly Func<Window>[] Used = { () => new ToolsPanel(), () => new TodayPanel(), () => new ClipboardPanel(), () => new MixerPanel(), () => new FocusPanel() };   // made once where there is memory for it: the first click then takes half as long
     public static void Start()
     {
         int step = 0; var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
-        t.Tick += (s, e) => { if (!Untouched.Now() || App.Shooting) return; if (step++ == 0) { t.Interval = TimeSpan.FromSeconds(2); Orders.Read("zzqq"); } else { t.Stop(); App.Drop(new SearchPanel()); } }; t.Start();
+        t.Tick += (s, e) => { if (!Untouched.Now() || App.Shooting) return; if (step++ == 0) { t.Interval = TimeSpan.FromSeconds(2); Orders.Read("zzqq"); } else if (step == 2) App.Drop(new SearchPanel()); else if (LightMode.Strong && step - 3 < Used.Length) App.Drop(Used[step - 3]()); else t.Stop(); }; t.Start();
     }
 }
 
