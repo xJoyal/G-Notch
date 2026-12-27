@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-26
 
+### v5.39
+
+#### Faster
+
+- **The settings window gives its memory back when you leave it open.** After a minute without use it looks the same, but the graphics card no longer keeps anything for it; click it and it is quick again at once.
+
 ### v5.38
 
 #### Fixed

@@ -10,8 +10,15 @@ using System.Windows.Media;
 static class Card
 {
     static readonly System.Collections.Generic.HashSet<Window> open = new System.Collections.Generic.HashSet<Window>(); internal static bool Soft;   // Soft: this start draws with the processor
-    public static void For(Window w) { w.SourceInitialized += (s, e) => { open.Add(w); Look(); }; w.Closed += (s, e) => { open.Remove(w); Look(); }; object aside = null; w.StateChanged += (s, e) => { if (Soft && w.WindowState == WindowState.Minimized) { if (w.Content != null) { aside = w.Content; w.Content = null; } } else if (aside != null) { w.Content = aside; aside = null; } Look(); }; }   // a minimized window is not drawn again and would hold on to what the card keeps for it, over 100 MB: its content waits beside it
-    static void Look() { if (!Soft) return; bool seen = false; foreach (var w in open) seen |= w.WindowState != WindowState.Minimized;   // a minimized one kept the card on, with 200 MB, until it was closed
+    public static void For(Window w, bool rests = false) { if (rests) Rests(w); w.SourceInitialized += (s, e) => { open.Add(w); Look(); }; w.Closed += (s, e) => { open.Remove(w); Look(); }; object aside = null; w.StateChanged += (s, e) => { if (Soft && w.WindowState == WindowState.Minimized) { if (w.Content != null) { aside = w.Content; w.Content = null; } } else if (aside != null) { w.Content = aside; aside = null; } Look(); }; }   // a minimized window is not drawn again and would hold on to what the card keeps for it, over 100 MB: its content waits beside it
+    // left open but not used for a minute: it stands there as before, drawn by the processor, and the card's memory is free until you click it
+    static readonly System.Collections.Generic.HashSet<Window> resting = new System.Collections.Generic.HashSet<Window>();
+    static void Rests(Window w)
+    {
+        var wait = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(1) }; wait.Tick += (s, e) => { wait.Stop(); resting.Add(w); Look(); };
+        w.Deactivated += (s, e) => wait.Start(); w.Activated += (s, e) => { wait.Stop(); if (resting.Remove(w)) Look(); }; w.Closed += (s, e) => { wait.Stop(); resting.Remove(w); };
+    }
+    static void Look() { if (!Soft) return; bool seen = false; foreach (var w in open) seen |= w.WindowState != WindowState.Minimized && !resting.Contains(w);   // a minimized one kept the card on, with 200 MB, until it was closed
         var m = seen ? RenderMode.Default : RenderMode.SoftwareOnly; if (RenderOptions.ProcessRenderMode != m) RenderOptions.ProcessRenderMode = m; }
 }
 

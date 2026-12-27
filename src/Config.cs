@@ -55,7 +55,7 @@ class ConfigWindow : Window
     {
         Title = App.Name + " " + App.Version; Width = 960; Height = 680; MinWidth = 760; MinHeight = 480;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        Card.For(this); Skin.Refresh(); Background = Skin.Back; Foreground = Skin.Text; FontFamily = UI.Font;
+        Card.For(this, true); Skin.Refresh(); Background = Skin.Back; Foreground = Skin.Text; FontFamily = UI.Font;
         try { Icon = BitmapFrame.Create(new Uri(Path.Combine(Wallpaper.Root, "germu.ico"))); } catch (Exception) { }
 
         // light or dark with Windows, and your colour while the window is open
