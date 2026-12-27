@@ -8,7 +8,7 @@ All changes to G-Notch, newest first, grouped by date.
 
 #### Faster
 
-- **Cascade asks less of the graphics chip.** Its flying words were drawn at the screen's full 144 pictures a second; now they move with the rest of the scene, a sixth to a third less load.
+- **Cascade asks less of the graphics chip.** Its flying words were drawn at the screen's full 144 pictures a second; now they move with the rest of the scene. At 30 pictures a second that is about a quarter less load; at the higher rate of strong PCs it stays the same.
 
 ### v5.44
 
