@@ -461,7 +461,7 @@ partial class Notch
     {
         if (!Show(pDog, Settings.MascotOn) && !Settings.MascotOn) return; var now = DateTime.Now; bool here = Phone.Connected;
         var m = now - patted < TimeSpan.FromSeconds(3) ? Mood.Love : now - PhoneFx.Landed < TimeSpan.FromSeconds(12) ? Mood.Treat : !Phone.On ? Mood.Sleep : now.Second % 5 == 0 ? Mood.Blink : here ? now.Second % 20 < 12 ? Mood.Happy : Mood.Love : now.Second % 16 < 6 ? Mood.Tilt : Mood.Idle;
-        pDog.Source = Mascot.Get(m, m == Mood.Idle ? -2 : 0); bool glad = m != pMood && (m == Mood.Treat || m == Mood.Love || m == Mood.Happy && pMood == Mood.Tilt); pMood = m;   // looking at the code
+        pDog.Source = Mascot.Get(m, m == Mood.Idle ? -2 : 0, Ground); bool glad = m != pMood && (m == Mood.Treat || m == Mood.Love || m == Mood.Happy && pMood == Mood.Tilt); pMood = m;   // looking at the code
         if (glad && Motions.Full) pHop.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimationUsingKeyFrames { KeyFrames = { new SplineDoubleKeyFrame(-13, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(130))), new SplineDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(270))), new SplineDoubleKeyFrame(-7, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(380))), new SplineDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(500))) } });
     }
     void PaintPhone()
@@ -469,7 +469,7 @@ partial class Notch
         if (!Mini || !expanded || tab != Tab.Phone) return;
         bool ready = Phone.Url.Length > 0; Show(qr, ready); Show(pOn, !Phone.On); if (ready) Code(qr);
         pHead.Text = !Phone.On ? "Phone sharing is off" : !ready ? "Not ready" : Phone.Connected ? "Phone connected" : "Scan with your phone";
-        pSay.Text = !Phone.On ? "Send photos and files from an iPhone or Android over your own Wi-Fi." : !ready ? Phone.Problem : "On the same Wi-Fi. Files land in Downloads, From phone.";
+        pSay.Text = !Phone.On ? "Send photos and files from any phone over your own Wi-Fi." : !ready ? Phone.Problem : "On the same Wi-Fi. Files land in Downloads, From phone.";
         int n = Phone.Devices.Length; Show(pList, n > 0); Show(pSay, n == 0); if (n > 0) pHead.Text = n == 1 ? "Phone connected" : n + " phones connected";
         string now = PhoneKey(); if (now != pHad) { pHad = now; PhoneRows(pList, 4); Ink(pList); }
         PaintDog();

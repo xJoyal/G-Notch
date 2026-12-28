@@ -48,7 +48,7 @@ partial class Notch
         foreach (var b in l.Take(4))
         {
             var row = new DockPanel { Height = 24, Opacity = b.On ? 1 : .5, ToolTip = b.Name + (b.On ? ", connected" : ", not connected") }; var i = UI.Glyph(b.Glyph, 13, b.On ? lit : soft); i.Width = 22; i.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(i);
-            var r = UI.Text(!b.On ? "Off" : b.Battery >= 0 ? b.Battery + "%" : "On", 11, b.On && b.Battery >= 0 && b.Battery <= 20 ? UI.B(0xFFFF6B5E) : soft, FontWeights.SemiBold); r.VerticalAlignment = VerticalAlignment.Center; r.Margin = new Thickness(6, 0, 4, 0); DockPanel.SetDock(r, Dock.Right); row.Children.Add(r);
+            var r = UI.Text(!b.On ? "Off" : b.Battery >= 0 ? b.Battery + "%" : "On", 11, b.On && b.Battery >= 0 && b.Battery <= 20 ? UI.B(LoopMark.Ink == UI.White ? 0xFFFF6B5E : 0xFFB3261E) : soft, FontWeights.SemiBold); r.VerticalAlignment = VerticalAlignment.Center; r.Margin = new Thickness(6, 0, 4, 0); DockPanel.SetDock(r, Dock.Right); row.Children.Add(r);
             var n = UI.Text(b.Name, 12, ink, b.On ? FontWeights.SemiBold : FontWeights.Normal); n.TextTrimming = TextTrimming.CharacterEllipsis; n.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(n); if (!b.Audio) { to.Children.Add(row); continue; }
             var one = b; var hit = UI.Clickable(row, 8, () => Join(one, r), b.On ? "Disconnect" : "Connect"); hit.Padding = new Thickness(0); hit.MouseLeftButtonDown += (s, e) => e.Handled = true; hit.MouseEnter += (s, e) => { if (r.Text != "\u2026") r.Text = one.On ? "Disconnect" : "Connect"; }; string was = r.Text; hit.MouseLeave += (s, e) => { if (r.Text != "\u2026") r.Text = was; }; to.Children.Add(hit);
         }

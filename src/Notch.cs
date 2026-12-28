@@ -373,7 +373,7 @@ partial class Notch : Window
         noteTitle.Text = it.Title; noteBody.Text = it.Body;
         noteBody.Visibility = it.Body.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         bool own = it.AppId != null && it.AppId.StartsWith("germu.");   // Germu's own cards: a glyph, no app icon
-        ImageSource icon = own && it.AppId.StartsWith("germu.phone") && Settings.MascotOn ? (ImageSource)Mascot.Get(it.AppId == "germu.phone" ? Mood.Treat : Mood.Happy, 0) : string.IsNullOrEmpty(it.AppId) || own ? null : ShellIcon.Get(AppId.Key(it.AppId), 60);   // Germu brings what your phone sends
+        ImageSource icon = own && it.AppId.StartsWith("germu.phone") && Settings.MascotOn ? (ImageSource)Mascot.Get(it.AppId == "germu.phone" ? Mood.Treat : Mood.Happy, 0, Ground) : string.IsNullOrEmpty(it.AppId) || own ? null : ShellIcon.Get(AppId.Key(it.AppId), 60);   // Germu brings what your phone sends
         noteIcon.Source = icon; noteGlyph.Visibility = icon == null && it.Art == null ? Visibility.Visible : Visibility.Collapsed;
         bool nudge = it.AppId == WaterNudge, mine = it.AppId == "germu.task"; taskButtons.Visibility = mine ? Visibility.Visible : Visibility.Collapsed;
         actButtons.Children.Clear(); foreach (var a in it.Acts) { var act = a.Item2; var b = Kit.Pill(a.Item1, () => { NextNote(true); act(); }); b.Margin = new Thickness(0, 0, 6, 0); actButtons.Children.Add(b); } Ink(actButtons);

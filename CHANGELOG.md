@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.69
+
+#### Fixed
+
+- Light notches: Germu on the phone page and on a phone's notifications is drawn in dark lines, as beside the clock, and a nearly empty Bluetooth device shows its percent in a red you can read.
+
 ### v5.68
 
 #### Fixed
