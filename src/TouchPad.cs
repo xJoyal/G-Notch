@@ -70,13 +70,13 @@ static class PadControl
     {
         string s = Of(zone); if (string.IsNullOrEmpty(s) || moved < .02) return; bool flat = zone == "bottom"; double by = flat ? (p.X - first.X) / .8 : (first.Y - p.Y) / .75, to = Math.Max(0, Math.Min(1, start + by));
         if (s == "volume") { if (Audio.Muted && by > 0) Audio.Muted = false; Audio.Volume = to; Osd.Show("\uE767", "Volume", to); }
-        else if (s == "brightness") { if (bright < 0) return; bright = to; Osd.Show("\uE706", "Brightness", to); if ((DateTime.UtcNow - sent).TotalMilliseconds > 60) { sent = DateTime.UtcNow; int v = (int)Math.Round(to * 100); System.Threading.Tasks.Task.Run(() => Brightness.Set(v)); } }
+        else if (s == "brightness") { if (bright < 0) return; bright = to; Osd.Show("\uE706", "Brightness", to); if ((DateTime.UtcNow - sent).TotalMilliseconds > 60) { sent = DateTime.UtcNow; int v = (int)Math.Round(to * 100); Brightness.Soon(v); } }
         else if (s == "scrub" && lit) { var at = song + TimeSpan.FromSeconds(by * 90); if (at < TimeSpan.Zero) at = TimeSpan.Zero; if (Media.Duration > TimeSpan.Zero && at > Media.Duration) at = Media.Duration; double part = Media.Duration > TimeSpan.Zero ? at.TotalSeconds / Media.Duration.TotalSeconds : -1; Osd.Show("\uE916", (by < 0 ? "\u2212" : "+") + Math.Abs(by * 90).ToString("0") + " s", part); if ((DateTime.UtcNow - sent).TotalMilliseconds > 180) { sent = DateTime.UtcNow; Media.Seek(at); } }
     }
     static void Lift()
     {
         string z = zone, s = Of(zone); zone = null; if (glow != null) glow.At(null, last, null); if (z == null) return;
-        if (s == "brightness" && bright >= 0 && moved >= .02) { int v = (int)Math.Round(bright * 100); System.Threading.Tasks.Task.Run(() => Brightness.Set(v)); } if (s == "scrub" && lit && moved >= .02) Media.Seek(song + TimeSpan.FromSeconds((last.X - first.X) / .8 * 90));
+        if (s == "brightness" && bright >= 0 && moved >= .02) { int v = (int)Math.Round(bright * 100); Brightness.Soon(v); } if (s == "scrub" && lit && moved >= .02) Media.Seek(song + TimeSpan.FromSeconds((last.X - first.X) / .8 * 90));
         if (z == "top" && moved < .09 && (DateTime.UtcNow - down).TotalSeconds < .8) { int i = Math.Max(0, Math.Min(3, (int)((first.X - .04) / .92 * 4))); if (glow != null) glow.Press(i); Run(Top[i]); }
         else if (z == "middle" && Round(path)) { if (glow != null) glow.Press(4); Run(Circle); }
         else if (z == "middle" && Ticked(path)) { if (glow != null) glow.Press(5); Run(Tick); }

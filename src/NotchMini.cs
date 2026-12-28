@@ -365,7 +365,7 @@ partial class Notch
         }
         d.Children.Add(g); return d;
     }
-    static void Light(double v) { System.Threading.Tasks.Task.Run(() => Brightness.Set((int)Math.Round(v * 100))); }
+    static void Light(double v) { Brightness.Soon((int)Math.Round(v * 100)); }
     async void Flip(bool isWifi)
     {
         try { var r = isWifi ? wifi : blue; if (r == null) return; await Radios.Set(r, r.State != RadioState.On); SyncQuick(); }

@@ -28,7 +28,7 @@ static class Orders
         var m = Regex.Match(low, @"^(volume|vol|sound|brightness|bright)\s+(\d{1,3})\s*%?$"); int n;
         if (m.Success && int.TryParse(m.Groups[2].Value, out n) && n <= 100)
         {
-            if (m.Groups[1].Value[0] == 'b') add("\uE706", "Set the brightness to " + n + "%", "Display", () => System.Threading.Tasks.Task.Run(() => Brightness.Set(n)));
+            if (m.Groups[1].Value[0] == 'b') add("\uE706", "Set the brightness to " + n + "%", "Display", () => Brightness.Soon(n));
             else add("\uE767", "Set the volume to " + n + "%", "Sound", () => Audio.Volume = n / 100.0);
         }
         m = Regex.Match(q, @"^(?:task|todo|remind me to|remind)\s+(.+)$", RegexOptions.IgnoreCase); if (m.Success) { string what = m.Groups[1].Value; var t = Today.Parse(what, DateTime.Now); add("\uE73E", "Add the task \u201C" + t.Text + "\u201D" + (t.At.HasValue ? " for " + t.At.Value.ToString("H:mm") : ""), "Tasks", () => { Today.Add(what); Osd.Show("\uE73E", "Task added", -1); }); }

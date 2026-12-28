@@ -97,6 +97,14 @@ static class Audio
     }
 }
 
+// Hands values to slow work on another thread, one at a time; of those that come meanwhile only the last is done.
+class Latest
+{
+    readonly Action<int> work; readonly object gate = new object(); int? next; bool busy;
+    public Latest(Action<int> work) { this.work = work; }
+    public void Give(int v) { lock (gate) { next = v; if (busy) return; busy = true; } Task.Run(() => { for (;;) { int now; lock (gate) { if (next == null) { busy = false; return; } now = next.Value; next = null; } try { work(now); } catch (Exception e) { App.Log("latest: " + e.Message); } } }); }
+}
+
 static class Brightness
 {
     // Laptop panels only; external monitors don't expose WmiMonitorBrightness (returns -1 then).
@@ -111,7 +119,11 @@ static class Brightness
         return -1;
     }
 
-    public static void Set(int percent)
+    // Beside the UI thread, one at a time: while the screen is still busy with one value only the newest waits, so a drag ends where you let go.
+    static readonly Latest line = new Latest(Set);
+    public static void Soon(int percent) { line.Give(percent); }
+
+    static void Set(int percent)
     {
         try
         {

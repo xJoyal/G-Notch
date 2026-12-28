@@ -55,7 +55,7 @@ static class PhoneDeck
         what = (what ?? "").Trim(); if (Array.IndexOf(keys, what) >= 0) { App.UI.BeginInvoke(new Action(() => { if (what == "mute") Audio.Muted = !Audio.Muted; else if (what == "lock") SessionCmd.Lock(); else Native.PressKeys(0x5B, 0x44); })); return new Http.Res(); }
         int min = Minutes(what); if (min >= 0) { App.UI.BeginInvoke(new Action(() => { if (min > 0) FocusTimer.StartTimer(min); else if (!FocusTimer.Active) return; else if (what == "timer off") FocusTimer.Reset(); else if (FocusTimer.Running) FocusTimer.Pause(); else FocusTimer.Resume(); })); return new Http.Res(); }
         double? v = Slide(what, "vol"), b = Slide(what, "bright"); if (v.HasValue) { App.UI.BeginInvoke(new Action(() => { Audio.Volume = v.Value; if (Audio.Muted && v.Value > 0) Audio.Muted = false; })); return new Http.Res(); }
-        if (b.HasValue) { bright = (int)Math.Round(b.Value * 100); brightAt = DateTime.UtcNow; int to = bright; System.Threading.Tasks.Task.Run(() => Brightness.Set(to)); return new Http.Res(); }
+        if (b.HasValue) { bright = (int)Math.Round(b.Value * 100); brightAt = DateTime.UtcNow; int to = bright; Brightness.Soon(to); return new Http.Res(); }
         string i = On(() => Find(what, Ring.Items)); if (i == null) return Http.Res.No(404); App.UI.BeginInvoke(new Action(() => { if (App.Tracing) App.Log("phone key: " + Ring.Name(i)); Ring.Go(i); })); return new Http.Res();
     }
 }

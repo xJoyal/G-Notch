@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.67
+
+#### Fixed
+
+- Brightness: the Control Center reads and sets it beside the notch now, so the slider no longer stutters, and after a quick drag the screen always ends at the value where you let go.
+
 ### v5.66
 
 #### Fixed

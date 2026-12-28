@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.66";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.67";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -701,6 +701,7 @@ static class SelfTest
         bool stopped = false; var never = new Window(); never.Closed += (s, e) => stopped = true; App.Drop(never); check("a panel that never opened is closed too", stopped);
         check("your own wallpaper is told from ours", Wallpaper.Yours(@"C:\me\cat.jpg", @"C:\G") && Wallpaper.Yours(@"C:\Games\cat.jpg", @"C:\G") && !Wallpaper.Yours(@"c:\g\lively\wp-1.jpg", @"C:\G") && !Wallpaper.Yours(@"C:\u\Themes\TranscodedWallpaper", @"C:\G") && !Wallpaper.Yours("", @"C:\G"));
         check("your own wallpaper: a plain colour is kept as one, Windows' copy only while ours can't be on", Wallpaper.Keep("", "C:\\G", false) == "none" && Wallpaper.Keep(null, "C:\\G", true) == null && Wallpaper.Keep(@"C:\u\TranscodedWallpaper", "C:\\G", true) != null && Wallpaper.Keep(@"C:\u\TranscodedWallpaper", "C:\\G", false) == null && Wallpaper.Keep(@"C:\G\lively\wp-1.jpg", "C:\\G", true) == null && Wallpaper.Keep(@"C:\me\cat.jpg", "C:\\G", false) == @"C:\me\cat.jpg");
+        { var did = new System.Collections.Generic.List<int>(); var l68 = new Latest(v => { System.Threading.Thread.Sleep(40); lock (did) did.Add(v); }); for (int i68 = 1; i68 <= 50; i68++) { l68.Give(i68); System.Threading.Thread.Sleep(2); } for (int i68 = 0; i68 < 60; i68++) { System.Threading.Thread.Sleep(50); lock (did) if (did.Count > 0 && did[did.Count - 1] == 50) break; } System.Threading.Thread.Sleep(100); lock (did) check("brightness: a drag ends at its last value (" + did.Count + " of 50 sent)", did[did.Count - 1] == 50 && did.Count < 25 && did.SequenceEqual(did.OrderBy(x => x))); }
         { var w67 = Stopwatch.StartNew(); var cm67 = new CpuMeter(); double? v67 = cm67.Now(); long took67 = w67.ElapsedMilliseconds; for (int i67 = 0; i67 < 80 && v67 == null; i67++) { System.Threading.Thread.Sleep(250); v67 = cm67.Now(); } check("processor counter starts beside the notch (" + took67 + " ms, then " + CpuMeter.Says(v67) + " after " + w67.ElapsedMilliseconds + " ms)", took67 < 25 && (v67 == null || v67 >= 0 && v67 <= 100) && CpuMeter.Says(null) == "\u2013"); }
         { var ns66 = new NetSpeed(); var w66 = Stopwatch.StartNew(); ns66.Look(); long took66 = w66.ElapsedMilliseconds; for (int i66 = 0; i66 < 60 && ns66.Down == "\u2013"; i66++) { System.Threading.Thread.Sleep(250); ns66.Look(); } check("network speed is read beside the notch (" + took66 + " ms, " + ns66.Down + ")", took66 < 25 && ns66.Down.EndsWith("B/s")); }
         check("network speed in words", NetSpeed.Says(2048) == "2 KB/s" && NetSpeed.Says(1572864) == "1.5 MB/s");

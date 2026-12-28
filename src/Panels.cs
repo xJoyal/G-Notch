@@ -85,7 +85,7 @@ class DropPanel : Window
 
 class ControlCenter : DropPanel
 {
-    DateTime lastBright;
+    static int light = -2;   // the brightness last seen: -2 not asked yet, -1 this screen has none
 
     // Every block of the Control Center, in its default order. Small ones sit two to a row; wide ones take a full row.
     static readonly string[] DefaultOrder = { "wifi", "bt", "dark", "power", "airplane", "mic", "night", "focus", "display", "sound", "media", "gear" };
@@ -159,12 +159,11 @@ class ControlCenter : DropPanel
             case "night": return Kit.Action("\uE793", "Night light", () => "Open settings", () => { Close(); Process.Start(new ProcessStartInfo("ms-settings:nightlight") { UseShellExecute = true }); });
             case "focus": return Kit.Action("\uE7F6", "Focus", () => "Open settings", () => { Close(); Process.Start(new ProcessStartInfo("ms-settings:focus") { UseShellExecute = true }); });
             case "display":
-                int b = Brightness.Get();
-                if (b < 0) return null;
-                var bright = new BarSlider("\uE706") { Value = b / 100.0 };
-                bright.Changed += v => { if (DateTime.Now - lastBright > TimeSpan.FromMilliseconds(90)) { lastBright = DateTime.Now; Brightness.Set((int)Math.Round(v * 100)); } };
-                bright.MouseLeftButtonUp += (s, e) => Brightness.Set((int)Math.Round(bright.Value * 100));
-                return Labeled("Display", bright);
+                if (light == -1) return null;
+                var bright = new BarSlider("\uE706") { Value = Math.Max(0, light) / 100.0 }; var lit = Labeled("Display", bright); lit.Visibility = light < 0 ? Visibility.Collapsed : Visibility.Visible;
+                System.Threading.Tasks.Task.Run(() => { int b = Brightness.Get(); Dispatcher.BeginInvoke(new Action(() => { light = b; lit.Visibility = b < 0 ? Visibility.Collapsed : Visibility.Visible; if (b >= 0 && !bright.IsMouseCaptureWithin) bright.Value = b / 100.0; })); });
+                bright.Changed += v => Brightness.Soon((int)Math.Round(v * 100));
+                return lit;
             case "sound":
                 var volume = new BarSlider("\uE767") { Value = Audio.Muted ? 0 : Audio.Volume };
                 volume.Icon = Audio.Muted ? "\uE74F" : "\uE767";
