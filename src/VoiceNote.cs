@@ -75,7 +75,7 @@ static class VoiceNote
     }
     static long Free(string file) { try { return new DriveInfo(System.IO.Path.GetPathRoot(file)).AvailableFreeSpace; } catch (Exception) { return long.MaxValue; } }   // a network folder doesn't say
     // Windows' switches for the microphone: for everybody, for you, and for desktop apps
-    static bool Denied
+    internal static bool Denied
     {
         get
         {

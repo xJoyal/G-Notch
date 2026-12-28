@@ -52,13 +52,15 @@ class MirrorPanel : DropPanel
 class PrompterPanel : DropPanel
 {
     static readonly string File_ = Path.Combine(Settings.DataDir, "prompter.txt");
+    static bool Voice { get { return Settings.Bool("prompter.voice", false); } }
     public PrompterPanel() : base(480)
     {
-        Body.Children.Add(Kit.Title("Teleprompter")); var hint = UI.Text("Paste or type what you want to say", 14, UI.Grey, FontWeights.Normal); hint.Margin = new Thickness(13, 8, 0, 0); hint.IsHitTestVisible = false; var box = Kit.Input("Paste or type what you want to say"); box.AcceptsReturn = true; box.TextWrapping = TextWrapping.Wrap; box.Height = 200; box.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; box.VerticalContentAlignment = VerticalAlignment.Top; box.FontSize = 14; if (File.Exists(File_)) box.Text = File.ReadAllText(File_);
+        Body.Children.Add(Kit.Title("Teleprompter")); var hint = UI.Text("Paste or type what you want to say", 14, UI.Grey, FontWeights.Normal); hint.Margin = new Thickness(13, 8, 0, 0); hint.VerticalAlignment = VerticalAlignment.Top; hint.IsHitTestVisible = false; var box = Kit.Input("Paste or type what you want to say"); box.AcceptsReturn = true; box.TextWrapping = TextWrapping.Wrap; box.Height = 200; box.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; box.VerticalContentAlignment = VerticalAlignment.Top; box.FontSize = 14; if (File.Exists(File_)) box.Text = File.ReadAllText(File_);
         Body.Children.Add(new Border { CornerRadius = new CornerRadius(14), Background = UI.Tile, Padding = new Thickness(4), Child = new Grid { Children = { hint, box } }, Margin = new Thickness(0, 0, 0, 12) }); box.TextChanged += (s, e) => hint.Visibility = box.Text.Length > 0 ? Visibility.Collapsed : Visibility.Visible; hint.Visibility = box.Text.Length > 0 ? Visibility.Collapsed : Visibility.Visible; box.Background = Brushes.Transparent;
         Action keep = () => { try { File.WriteAllText(File_, box.Text); } catch (Exception e) { App.Log("prompter: " + e.Message); } }; Closed += (s, e) => keep();
-        var foot = new DockPanel(); var go = Kit.Pill("Start", () => { string t = box.Text.Trim(); if (t.Length == 0) { box.Focus(); return; } Close(); Prompter.Begin(t); }); go.Background = UI.Accent; ((TextBlock)go.Child).Foreground = UI.OnAccent; go.Margin = new Thickness(0); DockPanel.SetDock(go, Dock.Right); foot.Children.Add(go);
-        var tip = UI.Text("Rest the cursor on it to pause. Scroll to go back.", 12, UI.Grey, FontWeights.Normal); foot.Children.Add(tip); Body.Children.Add(foot); Loaded += (s, e) => { Activate(); box.Focus(); box.CaretIndex = box.Text.Length; };
+        var foot = new DockPanel(); var go = Kit.Pill("Start", () => { string t = box.Text.Trim(); if (t.Length == 0) { box.Focus(); return; } Close(); if (Voice) VoicePrompter.Begin(t); else Prompter.Begin(t); }); go.Background = UI.Accent; ((TextBlock)go.Child).Foreground = UI.OnAccent; go.Margin = new Thickness(0); DockPanel.SetDock(go, Dock.Right); foot.Children.Add(go);
+        var tip = UI.Text("", 12, UI.Grey, FontWeights.Normal); tip.TextWrapping = TextWrapping.Wrap; tip.Margin = new Thickness(2, 0, 12, 10); tip.MinHeight = 32; Action say = () => tip.Text = Voice ? "Shows one line and moves on as you read it aloud, in " + (Ear.Any == null ? "English" : Ear.Any.Culture.EnglishName.Split(' ')[0]) + ". The microphone is on only while it is open; nothing is recorded or sent." : "Rolls by itself. Rest the cursor on it to pause. Scroll to go back."; Body.Children.Add(tip);
+        var ways = new StackPanel { Orientation = Orientation.Horizontal }; Action paint = () => { for (int i = 0; i < 2; i++) { var b = (Border)ways.Children[i]; bool on = Voice == (i == 1); b.Background = on ? UI.Accent : UI.Tile; ((TextBlock)b.Child).Foreground = on ? UI.OnAccent : UI.White; } say(); }; foreach (string way in new[] { "Scroll", "Voice" }) { bool v = way == "Voice"; ways.Children.Add(Kit.Pill(way, () => { Settings.Set("prompter.voice", v); paint(); })); } paint(); foot.Children.Add(ways); Body.Children.Add(foot); Loaded += (s, e) => { Activate(); box.Focus(); box.CaretIndex = box.Text.Length; };
     }
 }
 class Prompter : Window
@@ -68,6 +70,7 @@ class Prompter : Window
     readonly TextBlock text = new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Foreground = UI.White, FontFamily = UI.Font, FontWeight = FontWeights.SemiBold, Width = W - 60 }; readonly TranslateTransform roll = new TranslateTransform(); readonly StackPanel tools = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 6), Opacity = 0 };
     double y = 0, speed = Settings.Num("prompter.speed", 34), size = Settings.Num("prompter.size", 24), flow; bool stopped; TimeSpan last;
     public static void Begin(string words) { if (open != null) open.Close(); open = new Prompter(words); open.Show(); }
+    internal static void Unseen(Window w) { if (!SetWindowDisplayAffinity(new WindowInteropHelper(w).Handle, 0x11)) App.Log("prompter: shows in screen shares"); }   // WDA_EXCLUDEFROMCAPTURE
 
     internal Prompter(string words)
     {
@@ -78,7 +81,7 @@ class Prompter : Window
         Content = new Border { Background = UI.Black, CornerRadius = new CornerRadius(0, 0, 26, 26), Child = new Grid { Children = { view, new Border { VerticalAlignment = VerticalAlignment.Bottom, Height = 44, CornerRadius = new CornerRadius(0, 0, 26, 26), Background = UI.B(0xE00B0B0F), Child = tools, Tag = "foot", Opacity = 0 } } } }; var foot = (Border)((Grid)((Border)Content).Child).Children[1]; tools.Opacity = 1;
         y = Head; MouseEnter += (s, e) => { stopped = true; UI.Animate(foot, OpacityProperty, 1, 140); }; MouseLeave += (s, e) => { stopped = false; UI.Animate(foot, OpacityProperty, 0, 220); }; MouseWheel += (s, e) => { y += e.Delta / 3.0; };
         EventHandler tick = (s, e) => Step(((RenderingEventArgs)e).RenderingTime); CompositionTarget.Rendering += tick; Closed += (s, e) => { CompositionTarget.Rendering -= tick; if (open == this) open = null; };
-        SourceInitialized += (s, e) => { if (!SetWindowDisplayAffinity(new WindowInteropHelper(this).Handle, 0x11)) App.Log("prompter: shows in screen shares"); };   // WDA_EXCLUDEFROMCAPTURE
+        SourceInitialized += (s, e) => Unseen(this);
         Loaded += (s, e) => { if (SystemParameters.ClientAreaAnimation) { var t = new TranslateTransform(0, -H); ((Border)Content).RenderTransform = t; t.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(420)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } }); } };
     }
     double Head { get { return H * .42; } }   // the first line starts in the middle, so there is time to look up

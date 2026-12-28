@@ -43,7 +43,7 @@ Lyrics that were found are kept in `data\lyrics` on your PC: one small file for 
 
 **Germu types along** only hears that a key went down on the left or the right side. It never learns which key, and keeps nothing.
 
-Colours from the camera are read on your PC. The camera is on only while that tab, **What colour is it?** or the **Letters mirror** is open, and no picture is saved unless you press **Keep this picture**. The guitar tuner listens with the microphone only while it is open; the sound is worked out on your PC and never kept.
+Colours from the camera are read on your PC. The camera is on only while that tab, **What colour is it?** or the **Letters mirror** is open, and no picture is saved unless you press **Keep this picture**. The teleprompter listens only when you choose **Voice** and only while it is open; Windows understands the words on your PC, and nothing is recorded or sent. The guitar tuner listens with the microphone only while it is open; the sound is worked out on your PC and never kept.
 
 The weather services get your place rounded to two decimals, about a kilometre. Every service sees your IP address, as with any web page. Read aloud, reading text from the screen and prayer times work on your PC.
 

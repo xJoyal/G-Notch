@@ -20,7 +20,7 @@ static class Theme
             var b = BitConverter.GetBytes((int)v); return WColor.FromRgb(b[0], b[1], b[2]);
         }
     }
-    public static event Action Changed;
+    public static event Action Changed; internal static IEnumerable<string> Costs() { return Settings.Costs(Changed, "colour "); }
 
     static string lastPath;
     // Your own accent colour (Appearance page) wins over the wallpaper's; empty = follow the wallpaper.

@@ -2,6 +2,14 @@
 
 All changes to G-Notch, newest first, grouped by date.
 
+## 2026-12-29
+
+### v5.78
+
+#### Added
+
+- **The teleprompter follows your voice:** choose Voice, press Start and read aloud. The notch shows the line to say now and the next one, and moves on with you, with neon light that moves while you speak. It works on your PC, without the internet.
+
 ## 2026-12-28
 
 ### v5.77

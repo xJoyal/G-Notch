@@ -12,10 +12,11 @@ static class Settings
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> values = new System.Collections.Concurrent.ConcurrentDictionary<string, string>();   // read from every thread
     public static event Action Changed;
     // for the stress run: what each listener costs at a save that changes nothing for it, the slowest first
-    internal static IEnumerable<string> Costs()
+    internal static IEnumerable<string> Costs() { return Costs(Changed, "save "); }
+    internal static IEnumerable<string> Costs(Action all, string word)
     {
-        return Changed.GetInvocationList().Cast<Action>().Select(a => { var t = new double[7]; for (int i = 0; i < 7; i++) { var w = System.Diagnostics.Stopwatch.StartNew(); a(); t[i] = w.Elapsed.TotalMilliseconds; } Array.Sort(t); return Tuple.Create(t[3], a.Method.DeclaringType.FullName + "." + a.Method.Name); })
-            .OrderByDescending(x => x.Item1).Take(8).Select(x => "save " + x.Item1.ToString("0.00", CultureInfo.InvariantCulture) + " ms " + x.Item2).ToList();
+        return all.GetInvocationList().Cast<Action>().Select(a => { var t = new double[7]; for (int i = 0; i < 7; i++) { var w = System.Diagnostics.Stopwatch.StartNew(); a(); t[i] = w.Elapsed.TotalMilliseconds; } Array.Sort(t); return Tuple.Create(t[3], a.Method.DeclaringType.FullName + "." + a.Method.Name); })
+            .OrderByDescending(x => x.Item1).Take(8).Select(x => word + x.Item1.ToString("0.00", CultureInfo.InvariantCulture) + " ms " + x.Item2).ToList();
     }
 
     static readonly HashSet<string> unread = new HashSet<string>();   // files that are there but could not be read: Write leaves them alone

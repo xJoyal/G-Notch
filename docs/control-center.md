@@ -193,6 +193,8 @@ After Win+Shift+S or PrtSc a small picture waits in the lower left corner. Click
 
 Paste your text and press **Start**. Rest the cursor on it to pause and to see its buttons: back to the start, speed, size, edit and close. Scroll to go back or ahead. It is left out of screen shares, screenshots and recordings.
 
+Choose **Voice** instead of **Scroll** and it walks along with you: the notch shows the line to say now and the next one below it, and moves on as you read aloud. Pause, talk about something else or skip a sentence; it waits or finds you again. The light around it moves while you speak. It uses the speech recognition that comes with Windows, in the language that one knows (usually English), and works without the internet.
+
 ## Good to know
 
 - **Sound outputs** can also be chosen with a right-click on the volume in Horizon's dock, or with a shortcut of your own ("Next sound output").
