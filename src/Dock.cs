@@ -405,7 +405,7 @@ partial class DockBar : Window
     internal static void Bench(Action<string, int, Action> time)
     {
         var d = new DockBar(); d.watch.Stop(); d.poll.Stop();   // never shown, so the taskbar is left alone
-        time("open windows", 500, () => OpenWindows()); d.active = false; time("dock look, without sound", 300, d.Poll); d.active = true; time("dock cursor", 20000, d.AutoHide);
+        time("open windows", 500, () => OpenWindows()); time("background apps", 60, () => BgApps.Read()); d.active = false; time("dock look, without sound", 300, d.Poll); d.active = true; time("dock cursor", 20000, d.AutoHide);
     }
 
     // ---- folders and the Recycle Bin, at the end of the dock ----

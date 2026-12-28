@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.59
+
+#### Fixed
+
+- The window with the background apps no longer holds up the notch while it is open: it read every app's details from the disk each 1.5 seconds, on the thread that draws. Now it reads them once, and the list is made beside it.
+
 ### v5.58
 
 #### Fixed

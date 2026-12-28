@@ -47,8 +47,8 @@ class BgApps : DropPanel
         for (int i = 0; i < 4; i++) { int n = i; tabs[i] = UI.Text(Pages[i], 12.5, UI.Grey, FontWeights.SemiBold); tabs[i].HorizontalAlignment = HorizontalAlignment.Center; var b = new Tap { Child = tabs[i], Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand, Height = 32 }; b.MouseLeftButtonUp += (s, e) => Turn(n); b.Hands.Press = () => Turn(n); b.Hands.On = () => page == n; b.Hands.Give(b, 10, UI.Accent); names.Children.Add(b); }
         Body.Children.Add(new Border { Background = UI.B(0x16FFFFFF), CornerRadius = new CornerRadius(12), Padding = new Thickness(2), Margin = new Thickness(0, 0, 0, 10), Child = new Grid { Children = { mark, names } } });
         Body.Children.Add(ask); Body.Children.Add(new ScrollViewer { Content = rows, MaxHeight = RowH * 9, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden });
-        Paint(); Refresh(); tick.Tick += (s, e) => Refresh(); tick.Start(); var soon = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) }; soon.Tick += (s, e) => { soon.Stop(); Refresh(); }; soon.Start();   // the first real figures come at once, not after a whole tick
-        bool came = false; Loaded += (s, e) => { came = true; if (page == 3) NetApps.Start(); }; Closed += (s, e) => { tick.Stop(); soon.Stop(); if (came) NetApps.Stop(); };   // one that never came up leaves the counting to the one that is open
+        Paint(); Refresh(); tick.Tick += (s, e) => Later(); tick.Start(); var soon = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) }; soon.Tick += (s, e) => { soon.Stop(); Later(); }; soon.Start();   // the first real figures come at once, not after a whole tick
+        bool came = false; Loaded += (s, e) => { came = true; if (page == 3) NetApps.Start(); }; Closed += (s, e) => { over = true; tick.Stop(); soon.Stop(); if (came) NetApps.Stop(); };   // one that never came up leaves the counting to the one that is open
         PreviewKeyDown += (s, e) => { int go = e.Key == System.Windows.Input.Key.Right ? 1 : e.Key == System.Windows.Input.Key.Left ? 3 : 0; if (go > 0) { Turn((page + go) % 4); e.Handled = true; } };
     }
     internal void Turn(int n) { if (n == page) return; page = n; Settings.Set("apps.by", n); To(markAt, TranslateTransform.XProperty, n * Wide / 4, 260); if (n == 3) NetApps.Start(); Paint(); Show(last); }
@@ -64,7 +64,10 @@ class BgApps : DropPanel
     }
 
     // Tray apps Windows knows of, joined to running processes by program file name
-    public static List<App_> Read()
+    public static List<App_> Read() { return Read(Windowed()); }
+    // programs with a window of their own. On the UI thread: the list of windows is the dock's
+    static HashSet<int> Windowed() { var l = new HashSet<int>(); foreach (var h in DockBar.OpenWindows().Keys) { uint pid; Native.GetWindowThreadProcessId(h, out pid); l.Add((int)pid); } return l; }
+    static List<App_> Read(HashSet<int> windowed)
     {
         var res = new Dictionary<string, App_>(StringComparer.OrdinalIgnoreCase);
         using (var root = Registry.CurrentUser.OpenSubKey(@"Control Panel\NotifyIconSettings"))
@@ -78,10 +81,8 @@ class BgApps : DropPanel
                         if (path.StartsWith("{")) path = KnownFolder(path);   // e.g. {6D809377-...}\app.exe = Program Files
                         string exe = System.IO.Path.GetFileName(path);
                         if (Protected.Contains(exe.ToLowerInvariant()) || res.ContainsKey(exe)) continue;
-                        res[exe] = new App_ { Exe = exe, Path = path, Snapshot = k.GetValue("IconSnapshot") as byte[], Name = Describe(path, k.GetValue("InitialTooltip") as string, exe) };
+                        res[exe] = new App_ { Exe = exe, Path = path, Snapshot = k.GetValue("IconSnapshot") as byte[], Name = named.GetOrAdd(path + "|" + k.GetValue("InitialTooltip"), x => Describe(path, k.GetValue("InitialTooltip") as string, exe)) };
                     }
-        var windowed = new HashSet<int>();
-        foreach (var h in DockBar.OpenWindows().Keys) { uint pid; Native.GetWindowThreadProcessId(h, out pid); windowed.Add((int)pid); }
         var all = Proc.All();
         foreach (var p in all) p.Path = p.Session == 0 ? null : Native.ProcessPath((uint)p.Id);
         Group(all, res.Values.ToList(), windowed);
@@ -168,6 +169,7 @@ class BgApps : DropPanel
         return System.IO.Path.Combine(dir, rest);
     }
 
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> named = new System.Collections.Concurrent.ConcurrentDictionary<string, string>();   // the name is read from the program's file: once is enough
     internal static string Describe(string path, string tip, string exe)
     {
         try { if (File.Exists(path)) { var d = FileVersionInfo.GetVersionInfo(path).FileDescription; if (!string.IsNullOrWhiteSpace(d) && d.Length < 40) return d.Trim(); } }
@@ -194,9 +196,22 @@ class BgApps : DropPanel
         }
     }
     List<App_> last = new List<App_>();
-    internal void Refresh()
+    internal void Refresh() { Take(Read(), DateTime.UtcNow); }
+    // the list is read beside the UI thread: on a busy PC it takes long enough to be felt
+    bool reading, over;
+    void Later()
     {
-        var apps = Read(); var now = DateTime.UtcNow; var net = page == 3 && Fps.Ready && !NetApps.Failed ? NetApps.Now() : null; Measure(apps, before, net, netBefore, (now - lastAt).TotalSeconds);
+        if (reading) return; reading = true; var windowed = Windowed();
+        System.Threading.Tasks.Task.Run(() => Tuple.Create(Read(windowed), DateTime.UtcNow)).ContinueWith(t => Dispatcher.BeginInvoke(new Action(() => { reading = false; if (t.Exception != null) App.Log("background apps: " + t.Exception.GetBaseException().Message); else if (!over) Take(t.Result.Item1, t.Result.Item2); })));
+    }
+    // for the self-test: the list arrives from beside the UI thread, and not in a window that has closed
+    internal static bool Arrives()
+    {
+        var b = new BgApps(); var was = b.last; b.Later(); for (int i = 0; i < 100 && b.reading; i++) CalmTest.Live(.05); bool came = !b.reading && b.last != was; was = b.last; b.Later(); b.Close(); b.over = true; for (int i = 0; i < 100 && b.reading; i++) CalmTest.Live(.05); return came && !b.reading && b.last == was;
+    }
+    void Take(List<App_> apps, DateTime now)
+    {
+        var net = page == 3 && Fps.Ready && !NetApps.Failed ? NetApps.Now() : null; Measure(apps, before, net, netBefore, (now - lastAt).TotalSeconds);
         bool real = before != null; before = apps.SelectMany(a => a.Procs).GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First()); netBefore = net; lastAt = now;
         if (real) for (int i = 0; i < 4; i++) { past[i].Add(apps.Sum(a => Math.Max(0, a.By(i)))); if (past[i].Count > Kept) past[i].RemoveAt(0); }
         Show(apps);
