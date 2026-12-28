@@ -132,7 +132,7 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 | `remap keys`, `make caps lock act as esc` | Let one key do the work of another |
 | `wallpapers`, `wallpaper of samurai`, `live wallpaper naruto` | Find a wallpaper on the web |
 | `what colour is it` | Hold a thing up to the camera, and the screen takes on its colour |
-| `wallpaper show` | Wallpapers over the whole screen, in eleven styles |
+| `wallpaper show` | Wallpapers over the whole screen, in eleven styles. **Preview** shows one on your real desktop first |
 | `ascii me` | The letters mirror: your camera as moving text art |
 | `reel` | Records the strip around the notch as a 1080 × 1920 video for Reels, Shorts or TikTok |
 | `demo`, `demo reel` | The notch shows what it can do, or films that as a reel |

@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.83
+
+#### Added
+
+- **Preview a wallpaper on your real desktop:** in the full-screen view, **Preview** steps aside and shows it behind your own clock, icons, widgets and dock. **Use this** keeps it, **Back** changes nothing.
+- **Less AI:** a switch for photos, in both wallpaper windows. It shows only pictures added before July 2022, before AI picture makers.
+- **A loading circle** beside the name while a live wallpaper or a search loads.
+
 ### v5.82
 
 #### Changed

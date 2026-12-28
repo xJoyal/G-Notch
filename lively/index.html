@@ -288,7 +288,7 @@ function checkWallpaper() {
 // The photo is only decoded while you can see it: behind the live video or the ASCII theme it would hold memory for nothing.
 let shownPhoto = '';
 function showPhoto() {
-  const want = window.GERMU_COVERED ? '' : current;
+  const want = window.GERMU_COVERED ? '' : window.GERMU_TRY && window.GERMU_TRY.photo || current;
   if (want === shownPhoto) return;
   shownPhoto = want; photo = null;
   document.body.style.backgroundImage = want ? 'url("' + want + '")' : 'none';

@@ -32,7 +32,8 @@ vid.addEventListener('ended', () => { vid.currentTime = vStart; vid.play().catch
 
 // ---------- scene ----------
 function applyScene() {
-  const sc = window.GERMU_SCENE || {};
+  const own = window.GERMU_SCENE || {}, trial = window.GERMU_TRY;   // trial: another wallpaper behind everything, only for a look
+  const sc = trial ? { ...own, video: trial.video || '', world: '', ascii: '', trial: trial.photo || '' } : own;
   if (scene && JSON.stringify(sc) === JSON.stringify(scene)) return;
   const rest = s => JSON.stringify({ ...s, ink: 0, accent: 0, tone: 0 });
   if (scene && rest(sc) === rest(scene)) { scene.tone = sc.tone; setInk(sc.ink, sc.accent); return; }   // only the colour changed: nothing to rebuild
@@ -1079,6 +1080,7 @@ function frame(t) {
   turning = true; setTimeout(() => requestAnimationFrame(frame), room && !germuLetters.busy ? 120 : window.GERMU_EASY || scene && tired === scene.template ? Math.max(26, window.GERMU_PACE) : window.GERMU_PACE || 26);   // about 30 a second, 60 on a strong PC, and none while the page is hidden
 }
 function pollScene() { if (!window.GERMU_RESTING) load('scene.js', applyScene); }
+window.germuTry = t => { if (JSON.stringify(t) === JSON.stringify(window.GERMU_TRY || null)) return; window.GERMU_TRY = t; applyScene(); };
 window.germuScene = pollScene;   // Germu calls this when a setting changed
 function pollMusic() { if (window.GERMU_RESTING) return; if (scene && (scene.template !== 'off' || scene.style !== 'off' || scene.glow && scene.glow !== 'off')) load('music.js', applyMusic); else if (music.on) music = { on: false }; }
 pollScene(); setInterval(pollMusic, 1000);

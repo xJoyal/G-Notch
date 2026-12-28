@@ -238,7 +238,7 @@ static class Desk
         var size = Scr.Px.Size;   // of the screen G-Notch is on
         if (icons != IntPtr.Zero && FindWindowEx(root, IntPtr.Zero, "WorkerW", null) == IntPtr.Zero) { Layer(root); Attach(hwnd); }   // a new Windows wallpaper rebuilds the layers
         if (form.Size != size || at != Scr.Px || (icons != IntPtr.Zero && Native.GetWindow(icons, 2) != hwnd)) { Attach(hwnd); if (view != null) view.Bounds = new Rectangle(Point.Empty, size); }   // 2 = the window right below
-        bool full = Full(), rest = full || Covered() || OnBatteryRest();
+        bool full = Full(), rest = full || Covered() || OnBatteryRest() && !Trying;
         if (Still(rest)) return;
         if (view == null) { if (!rest) Build(); return; }            // napping
         if (rest != paused) Rest(rest);
@@ -255,6 +255,7 @@ static class Desk
         }
         catch (Exception e) { App.Log("desk: " + e.Message); }
     }
+    internal static volatile bool Trying;   // you look at another wallpaper: also on battery
     static bool OnBatteryRest()
     {
         if (Settings.Bool("desk.keep", true)) return false;
