@@ -19,6 +19,9 @@ class NoteCard : System.Windows.Window
 
     public static void Show(Notify.Item it, System.Windows.Media.ImageSource icon) { new NoteCard(it, icon).Place(); }
 
+    // the card in neon at one moment, for the pictures --render makes
+    internal static NoteCard Posed(int kind) { var c = new NoteCard(new Notify.Item { App = "Messages", AppId = "", Title = "Aurora", Body = "The train leaves at nine from platform four. Bring the tickets, the blue bag and something to read, and call me when you are in." }, null); c.neon.Pose(kind, kind, .6, true, LoopMark.Ink != UI.White); return c; }
+    NeonNote neon;
     NoteCard(Notify.Item it, System.Windows.Media.ImageSource icon)
     {
         UI.Overlay(this, true);
@@ -39,7 +42,7 @@ class NoteCard : System.Windows.Window
         card = new System.Windows.Controls.Border { Background = UI.Black, CornerRadius = new System.Windows.CornerRadius(12), Padding = new System.Windows.Thickness(16, 12, 10, 16), Child = body, Cursor = System.Windows.Input.Cursors.Hand };
         card.MouseLeftButtonUp += (s, e) => { if (e.OriginalSource is System.Windows.DependencyObject && (IsInside(x, (System.Windows.DependencyObject)e.OriginalSource) || IsInside(keep, (System.Windows.DependencyObject)e.OriginalSource) || acts != null && IsInside(acts, (System.Windows.DependencyObject)e.OriginalSource))) return; Close(); Notify.Open(it); };
         if (it.Art != null) { var art = it.Art(); art.Margin = new System.Windows.Thickness(0, 0, 14, 0); art.VerticalAlignment = System.Windows.VerticalAlignment.Top; System.Windows.Controls.DockPanel.SetDock(art, System.Windows.Controls.Dock.Left); card.Child = null; card.ClipToBounds = true; card.Child = new System.Windows.Controls.DockPanel { Children = { art, body } }; }
-        var neon = new NeonNote(card, title, (System.Windows.FrameworkElement)ic); Content = NeonNote.On ? (object)new System.Windows.Controls.Grid { Children = { card, neon } } : card; if (NeonNote.On) { neon.Opacity = 1; Loaded += (s, e) => neon.Play(true, LoopMark.Ink != UI.White); }
+        neon = new NeonNote(card, title, (System.Windows.FrameworkElement)ic); Content = NeonNote.On ? (object)new System.Windows.Controls.Grid { Children = { card, neon } } : card; if (NeonNote.On) { neon.Opacity = 1; Loaded += (s, e) => neon.Play(true, LoopMark.Ink != UI.White); }
         var until = DateTime.Now.AddSeconds(Math.Min(15, 5 + (it.Title.Length + it.Body.Length) / 60));
         var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         t.Tick += (s, e) => { if (IsMouseOver) until = DateTime.Now.AddSeconds(2); else if (DateTime.Now >= until) { t.Stop(); Close(); } };

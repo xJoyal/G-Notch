@@ -370,7 +370,7 @@ partial class Notch : Window
         if (notes.Count == 0) { noteShown = null; noteUntil = DateTime.MinValue; Layout(); return; }
         var it = notes.Dequeue();
         noteShown = it;
-        noteTitle.Text = it.Title; noteBody.Text = it.Body; NeonSound.Play(NeonNote.Draw());
+        noteTitle.Text = it.Title; noteBody.Text = it.Body; NeonNote.Draw(); NeonSound.Play();
         noteBody.Visibility = it.Body.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         bool own = it.AppId != null && it.AppId.StartsWith("germu.");   // Germu's own cards: a glyph, no app icon
         ImageSource icon = own && it.AppId.StartsWith("germu.phone") && Settings.MascotOn ? (ImageSource)Mascot.Get(it.AppId == "germu.phone" ? Mood.Treat : Mood.Happy, 0, Ground) : string.IsNullOrEmpty(it.AppId) || own ? null : ShellIcon.Get(AppId.Key(it.AppId), 60);   // Germu brings what your phone sends

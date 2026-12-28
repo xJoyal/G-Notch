@@ -22,8 +22,7 @@ class NeonNote : FrameworkElement
         this.pill = pill; this.title = title; this.icon = icon; IsHitTestVisible = false; HorizontalAlignment = HorizontalAlignment.Center; VerticalAlignment = VerticalAlignment.Top; Opacity = 0;
         run = new SpringRun(dt => { t += Math.Min(.05, dt); InvalidateVisual(); return t < Long; }); pill.SizeChanged += (s, e) => { if (Opacity > 0) InvalidateVisual(); }; Unloaded += (s, e) => run.Stop();
     }
-    // returns the colours' number, for the sound
-    public static int Draw() { kind = Next(kind, Kinds); return pair = Next(pair, Pairs.Length); }
+    public static void Draw() { kind = Next(kind, Kinds); pair = Next(pair, Pairs.Length); }
     public void Play(bool floating, bool light) { k = kind; p = pair; floats = floating; pale = light; bool moves = Motions.Any && !Motions.Chosen; t = moves ? 0 : Long; InvalidateVisual(); if (moves) run.Go(); }
     internal void Pose(int kind_, int pair_, double at, bool floating, bool light) { k = kind_; p = pair_; t = at; floats = floating; pale = light; Opacity = 1; InvalidateVisual(); }   // for pictures
     protected override Size MeasureOverride(Size s) { return new Size(0, 0); }   // it only draws; the notch's own size stays what it is
@@ -49,7 +48,7 @@ class NeonNote : FrameworkElement
     }
     static Geometry Run(double w, double h, double r, bool floats, double a, double b, bool right)
     {
-        var s = new StreamGeometry(); using (var o = s.Open()) for (int i = 0; i <= 48; i++) { var e = Edge(w, h, r, floats, a + (b - a) * i / 48); if (right) e.X = w - e.X; if (i == 0) o.BeginFigure(e, false, false); else o.LineTo(e, true, true); } s.Freeze(); return s;
+        var s = new StreamGeometry(); using (var o = s.Open()) for (int i = 0; i <= 140; i++) { var e = Edge(w, h, r, floats, a + (b - a) * i / 140); if (right) e.X = w - e.X; if (i == 0) o.BeginFigure(e, false, false); else o.LineTo(e, true, true); } s.Freeze(); return s;
     }
     static void Glow(DrawingContext g, Geometry s, Color c, double a, double fat = 1) { if (a <= .01) return; g.DrawGeometry(null, Pe(c, a * .10, 15 * fat), s); g.DrawGeometry(null, Pe(c, a * .20, 8 * fat), s); g.DrawGeometry(null, Pe(c, a * .45, 4 * fat), s); g.DrawGeometry(null, Pe(c, a, 1.8), s); }
 

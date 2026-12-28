@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.75
+
+#### Changed
+
+- The message sound is a short synth tone of one second. On long messages the neon now goes round the corners smoothly.
+
 ### v5.74
 
 #### Changed
