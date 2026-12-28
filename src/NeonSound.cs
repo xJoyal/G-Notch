@@ -6,7 +6,10 @@ static class NeonSound
 {
     const int Rate = 44100; static float[] wave; internal static readonly double[] Louds = { 0, .22, .45, .8 };
     public static int Level { get { return (int)Settings.Num("note.sound", 2, 0, 3); } }
-    public static void Play() { double loud = Louds[Level]; if (loud == 0 || Notch.Force != null) return; Task.Run(() => { if (wave == null) wave = Make(); TypeSound.Note(wave, 1, loud, .5); }); }
+    static int last = Environment.TickCount - 5000;
+    // several messages in the same second: one sound, not a pile of them
+    internal static bool Free(int now) { if (unchecked(now - last) < 1000) return false; last = now; return true; }
+    public static void Play() { double loud = Louds[Level]; if (loud == 0 || Notch.Force != null || !Free(Environment.TickCount)) return; Task.Run(() => { if (wave == null) wave = Make(); TypeSound.Note(wave, 1, loud, .5); }); }
 
     static double Saw(double p) { p -= Math.Floor(p); return 2 * p - 1; }
     internal static float[] Make()

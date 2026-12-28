@@ -383,7 +383,7 @@ partial class Notch : Window
         noteArt.Content = it.Art == null ? null : it.Art(); Show(noteTile, it.Art == null);
         noteUntil = DateTime.Now.AddSeconds(nudge || mine || it.Acts.Length > 1 ? 20 : (it.Acts.Length > 0 ? 9 : 5) * Settings.Num("note.stay", 1));   // a nudge or reminder waits longer: it asks for a tap
         if (hidden) { hidden = false; Visibility = Visibility.Visible; }
-        if (NeonNote.On) neon.Play(Floats, SurfaceLight[Surface()]);
+        neon.Take(); if (NeonNote.On) neon.Play(Floats, SurfaceLight[Surface()]);
         Layout();
     }
 

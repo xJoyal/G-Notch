@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.77
+
+#### Fixed
+
+- Several long messages at once: one sound instead of a loud pile of them, and each card has its own colours.
+
 ### v5.76
 
 #### Added

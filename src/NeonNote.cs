@@ -19,11 +19,12 @@ class NeonNote : FrameworkElement
     readonly Border pill; readonly TextBlock title; readonly FrameworkElement icon; readonly SpringRun run; double t = 9; bool floats, pale; int k, p;
     public NeonNote(Border pill, TextBlock title, FrameworkElement icon)
     {
-        this.pill = pill; this.title = title; this.icon = icon; IsHitTestVisible = false; HorizontalAlignment = HorizontalAlignment.Center; VerticalAlignment = VerticalAlignment.Top; Opacity = 0;
+        this.pill = pill; this.title = title; this.icon = icon; Take(); IsHitTestVisible = false; HorizontalAlignment = HorizontalAlignment.Center; VerticalAlignment = VerticalAlignment.Top; Opacity = 0;
         run = new SpringRun(dt => { t += Math.Min(.05, dt); InvalidateVisual(); return t < Long; }); pill.SizeChanged += (s, e) => { if (Opacity > 0) InvalidateVisual(); }; Unloaded += (s, e) => run.Stop();
     }
+    public void Take() { k = Math.Max(0, kind); p = Math.Max(0, pair); }   // at once: cards of a burst are shown later, when the next ones have been drawn
     public static void Draw() { kind = Next(kind, Kinds); pair = Next(pair, Pairs.Length); }
-    public void Play(bool floating, bool light) { k = kind; p = pair; floats = floating; pale = light; bool moves = Motions.Any && !Motions.Chosen; t = moves ? 0 : Long; InvalidateVisual(); if (moves) run.Go(); }
+    public void Play(bool floating, bool light) { floats = floating; pale = light; bool moves = Motions.Any && !Motions.Chosen; t = moves ? 0 : Long; InvalidateVisual(); if (moves) run.Go(); }
     internal void Pose(int kind_, int pair_, double at, bool floating, bool light) { k = kind_; p = pair_; t = at; floats = floating; pale = light; Opacity = 1; InvalidateVisual(); }   // for pictures
     protected override Size MeasureOverride(Size s) { return new Size(0, 0); }   // it only draws; the notch's own size stays what it is
     protected override void OnRender(DrawingContext g)
