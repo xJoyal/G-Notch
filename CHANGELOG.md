@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.55
+
+#### New
+
+- **Thirteen more ways for lyrics to move.** Wake, Elastic, Arc, Recoil, Iris, Spiral, Typeset, Cuttings, Silver, Portal, Frames, Handwritten and Cutscene: from words cut out of newspapers to words written by hand. That makes 36 styles.
+
 ### v5.54
 
 #### New
