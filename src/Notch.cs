@@ -77,7 +77,7 @@ partial class Notch : Window
     DateTime osdUntil;
     bool osdHasBar;
     // Windows notification moment: app icon, title and message; click opens the app
-    readonly Grid note = new Grid(); readonly ContentControl noteArt = new ContentControl { Focusable = false }; readonly Border noteTile = new Border { Background = UI.Tile, CornerRadius = new CornerRadius(8), Width = 30, Height = 30 };
+    readonly Grid note = new Grid(); NeonNote neon; readonly ContentControl noteArt = new ContentControl { Focusable = false }; readonly Border noteTile = new Border { Background = UI.Tile, CornerRadius = new CornerRadius(8), Width = 30, Height = 30 };
     readonly Image noteIcon = new Image { Width = 30, Height = 30 };
     readonly TextBlock noteGlyph = UI.Glyph("\uEA8F", 18, UI.White), noteTitle = UI.Text("", 13.5, UI.White, FontWeights.SemiBold), noteBody = UI.Text("", 12, UI.Grey, FontWeights.Normal);
     readonly Queue<Notify.Item> notes = new Queue<Notify.Item>();
@@ -119,7 +119,7 @@ partial class Notch : Window
         pill.MouseEnter += (s, e) => { collapseTimer.Stop(); if (expanded) return; openTimer.Interval = TimeSpan.FromSeconds(Settings.RevealDelay); openTimer.Start(); };
         pill.MouseLeave += (s, e) => { openTimer.Stop(); if (expanded) collapseTimer.Start(); };
         pill.MouseLeftButtonUp += (s, e) => { openTimer.Stop(); if (NoteShowing) { var it = noteShown; NextNote(true); Notify.Open(it); return; } if (!expanded) Expand(true); };
-        BuildFlick(); BuildCord(); shrink.Tick += (s, e) => { shrink.Stop(); if (!expanded && !Caring && !dragOver) Height = SmallH; };
+        BuildFlick(); BuildCord(); shrink.Tick += (s, e) => { shrink.Stop(); if (!expanded && !Caring && !dragOver && !NoteShowing) Height = SmallH; };
         pill.MouseRightButtonUp += (s, e) =>
         {
             e.Handled = true; openTimer.Stop(); var at = pill.PointToScreen(new Point(pill.ActualWidth / 2, pill.ActualHeight)); double k = Scr.K; bool off = Settings.Bool("notch.hide", false);
@@ -357,7 +357,7 @@ partial class Notch : Window
         noteTitle.TextTrimming = noteBody.TextTrimming = TextTrimming.CharacterEllipsis;
         noteTexts.Children.Add(noteTitle); noteTexts.Children.Add(noteBody);
         d.Children.Add(noteTexts);
-        note.Children.Add(d);
+        note.Children.Add(d); ((Grid)Content).Children.Add(neon = new NeonNote(pill, noteTitle, iconBox));
     }
 
     static double ActsWidth(Notify.Item it) { return it.Acts.Sum(a => 34 + 7.4 * a.Item1.Length); }
@@ -370,7 +370,7 @@ partial class Notch : Window
         if (notes.Count == 0) { noteShown = null; noteUntil = DateTime.MinValue; Layout(); return; }
         var it = notes.Dequeue();
         noteShown = it;
-        noteTitle.Text = it.Title; noteBody.Text = it.Body;
+        noteTitle.Text = it.Title; noteBody.Text = it.Body; NeonSound.Play(NeonNote.Draw());
         noteBody.Visibility = it.Body.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         bool own = it.AppId != null && it.AppId.StartsWith("germu.");   // Germu's own cards: a glyph, no app icon
         ImageSource icon = own && it.AppId.StartsWith("germu.phone") && Settings.MascotOn ? (ImageSource)Mascot.Get(it.AppId == "germu.phone" ? Mood.Treat : Mood.Happy, 0, Ground) : string.IsNullOrEmpty(it.AppId) || own ? null : ShellIcon.Get(AppId.Key(it.AppId), 60);   // Germu brings what your phone sends
@@ -383,6 +383,7 @@ partial class Notch : Window
         noteArt.Content = it.Art == null ? null : it.Art(); Show(noteTile, it.Art == null);
         noteUntil = DateTime.Now.AddSeconds(nudge || mine || it.Acts.Length > 1 ? 20 : (it.Acts.Length > 0 ? 9 : 5) * Settings.Num("note.stay", 1));   // a nudge or reminder waits longer: it asks for a tap
         if (hidden) { hidden = false; Visibility = Visibility.Visible; }
+        if (NeonNote.On) neon.Play(Floats, SurfaceLight[Surface()]);
         Layout();
     }
 
@@ -884,7 +885,7 @@ partial class Notch : Window
         // Every redraw copies the whole transparent window, so it is only tall while the notch is open or closing
         shrink.Stop();
         bool springs = mini && SystemParameters.ClientAreaAnimation;   // the spring shortens the window itself once it has settled
-        if (caring || dragOver) Height = Math.Max(Height, h * 1.1 * zoom.ScaleY + 10); else if (expanded) Height = mini ? Math.Max(Height, h * 1.1 * zoom.ScaleY + 10) : WinH; else if (Height > SmallH && !springs) shrink.Start();
+        if (showNote && !caring) Height = Math.Max(Height, h * 1.1 * zoom.ScaleY + 44); else if (caring || dragOver) Height = Math.Max(Height, h * 1.1 * zoom.ScaleY + 10); else if (expanded) Height = mini ? Math.Max(Height, h * 1.1 * zoom.ScaleY + 10) : WinH; else if (Height > SmallH && !springs) shrink.Start();
         Move(w, h);
         double r = expanded || caring || dragOver ? 30 : h / 2;
         if (!mini) pill.CornerRadius = paper.CornerRadius = paperShade.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); else if (!springing) Round(h);
@@ -898,7 +899,7 @@ partial class Notch : Window
         if (dragOver) { NoKeys(); NoAct(); showOsd = true; }
         Fade(collapsed, !expanded && !showOsd && !showNote && !minimal && !play);
         Fade(strip, play); strip.IsHitTestVisible = false; Fade(open, expanded && mini && !dragOver);
-        Fade(note, showNote && !caring); Fade(careBox, caring);
+        Fade(note, showNote && !caring); Fade(neon, showNote && !caring && NeonNote.On); neon.IsHitTestVisible = false; Fade(careBox, caring);
         DeskOrLine(showOsd); Fade(osd, showOsd && !expanded && !dragOver);
         Fade(expandedMedia, expanded && !mini && Media.HasSession && !dragOver);
         Fade(expandedIdle, expanded && !mini && !Media.HasSession && !dragOver);

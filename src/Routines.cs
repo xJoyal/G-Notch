@@ -46,7 +46,7 @@ static class Routines
         looked = now;
         foreach (var l in later.Where(l => l.Item1 <= now).ToList()) { later.Remove(l); Say(l.Item2); }
     }
-    static void Say(string text) { System.Media.SystemSounds.Asterisk.Play(); Notify.Own("germu.task", text, ""); }
+    static void Say(string text) { if (NeonSound.Level == 0) System.Media.SystemSounds.Asterisk.Play(); Notify.Own("germu.task", text, ""); }
 
     // Did one of its times pass after the last look? After sleep only the latest one counts, so they never pile up.
     internal static bool Due(Item i, DateTime after, DateTime now)

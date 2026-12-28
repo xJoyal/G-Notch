@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.73
+
+#### Added
+
+- Neon messages: each message arrives with one of five cyberpunk animations in one of six pairs of colours, never the same twice in a row, and with a synth sound of its own. Both can be changed or turned off in the settings, next to how long messages stay.
+
 ### v5.72
 
 #### Fixed

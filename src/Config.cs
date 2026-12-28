@@ -602,6 +602,8 @@ class ConfigWindow : Window
         Set.Chips(c, null, tell, chips); c.Children.Add(tell);
         var hours = Set.Input("22:00-7:00", Quiet.Hours, 120); hours.Margin = new Thickness(0, 0, 10, 0); var hb = Set.Box(hours); TimeSpan qa, qb; hb.LostFocus += (s, e) => { if (Quiet.Read(hb.Text, out qa, out qb)) Settings.Set("quiet.hours", hb.Text.Trim()); else hb.Text = Quiet.Hours; }; Set.Row(c, "Quiet hours", "No cards between these hours; they wait in the notch's list. Alarms and what you planned still come.", Set.Side(hours, Set.Switch(Settings.Bool("quiet.on", false), v => Settings.Set("quiet.on", v))));
         double[] stays = { .6, 1, 2 }; Set.Row(c, "Messages stay", null, Set.Choice(new[] { "Short", "Normal", "Long" }, Math.Max(0, Array.IndexOf(stays, Settings.Num("note.stay", 1))), n => Settings.Set("note.stay", stays[n])));
+        Set.SwitchRow(c, "Neon messages", "A cyberpunk light show around each new message, never the same twice in a row.", "note.neon", true);
+        Set.Row(c, "Message sound", "Each pair of neon colours has its own key.", Set.Choice(new[] { "Off", "Soft", "Normal", "Loud" }, NeonSound.Level, n => { Settings.Set("note.sound", n); Notify.Own("germu.neon", "This is how a message comes in", ""); }));
         var ics = Set.Input("https://\u2026 .ics", Settings.Get("meet.ics", ""), 250); Border save = null; TextBlock done = null;
         save = Set.Button("Save", () =>
         {

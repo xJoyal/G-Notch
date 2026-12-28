@@ -39,7 +39,7 @@ class NoteCard : System.Windows.Window
         card = new System.Windows.Controls.Border { Background = UI.Black, CornerRadius = new System.Windows.CornerRadius(12), Padding = new System.Windows.Thickness(16, 12, 10, 16), Child = body, Cursor = System.Windows.Input.Cursors.Hand };
         card.MouseLeftButtonUp += (s, e) => { if (e.OriginalSource is System.Windows.DependencyObject && (IsInside(x, (System.Windows.DependencyObject)e.OriginalSource) || IsInside(keep, (System.Windows.DependencyObject)e.OriginalSource) || acts != null && IsInside(acts, (System.Windows.DependencyObject)e.OriginalSource))) return; Close(); Notify.Open(it); };
         if (it.Art != null) { var art = it.Art(); art.Margin = new System.Windows.Thickness(0, 0, 14, 0); art.VerticalAlignment = System.Windows.VerticalAlignment.Top; System.Windows.Controls.DockPanel.SetDock(art, System.Windows.Controls.Dock.Left); card.Child = null; card.ClipToBounds = true; card.Child = new System.Windows.Controls.DockPanel { Children = { art, body } }; }
-        Content = card;
+        var neon = new NeonNote(card, title, (System.Windows.FrameworkElement)ic); Content = NeonNote.On ? (object)new System.Windows.Controls.Grid { Children = { card, neon } } : card; if (NeonNote.On) { neon.Opacity = 1; Loaded += (s, e) => neon.Play(true, LoopMark.Ink != UI.White); }
         var until = DateTime.Now.AddSeconds(Math.Min(15, 5 + (it.Title.Length + it.Body.Length) / 60));
         var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         t.Tick += (s, e) => { if (IsMouseOver) until = DateTime.Now.AddSeconds(2); else if (DateTime.Now >= until) { t.Stop(); Close(); } };

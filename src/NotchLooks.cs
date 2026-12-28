@@ -305,6 +305,20 @@ partial class Notch
         wideVol.Changed += v => { Audio.Volume = v; if (Audio.Muted) Audio.Muted = false; }; wideVol.IconClick = () => { Audio.Muted = !Audio.Muted; wideVol.Value = Audio.Muted ? 0 : Audio.Volume; };
     }
 
+    // a message in neon in every style, dark and light, and at the largest size
+    internal static void Neon(string dir, Action<Window, double, string> snap)
+    {
+        for (int i = 0; i < Styles.Length; i++) foreach (string face in new[] { "Graphite", "Pure white" })
+        {
+            Force = Styles[i]; Settings.Hold("notch.surface", face); var n = new Notch(); n.noteTitle.Text = "Aurora"; n.noteBody.Text = "The train leaves at nine, see you there"; n.noteShown = new Notify.Item { AppId = "germu.neon", Title = "Aurora", Body = n.noteBody.Text }; n.noteUntil = DateTime.Now.AddMinutes(1);
+            n.noteIcon.Source = null; foreach (var b in new UIElement[] { n.nudgeButtons, n.taskButtons, n.actButtons }) b.Visibility = Visibility.Collapsed; n.pill.BeginAnimation(OpacityProperty, null); n.Layout(); if (n.springing) { CompositionTarget.Rendering -= n.Spring; n.springing = false; }
+            n.pill.BeginAnimation(WidthProperty, null); n.pill.BeginAnimation(HeightProperty, null); n.pill.Width = n.goalW; n.pill.Height = n.goalH; n.Round(n.goalH); n.shape.Fit(n.goalW, n.goalH); ((Grid)n.Content).UpdateLayout();
+            foreach (var e in new UIElement[] { n.collapsed, n.open, n.strip, n.osd, n.note, n.expandedMedia, n.expandedIdle, n.neon }) { e.BeginAnimation(OpacityProperty, null); e.Opacity = e == n.note || e == n.neon ? 1 : 0; }
+            n.neon.Pose(i % NeonNote.Kinds, i % NeonNote.Pairs.Length, .6, Floats, SurfaceLight[Surface()]); snap(n, 720, System.IO.Path.Combine(dir, "note-" + Styles[i] + (face == "Graphite" ? "" : "-light") + ".png")); n.clock.Stop(); n.Close();
+        }
+        Force = null;
+    }
+
     // the notch, closed and on every page, as pictures
     public static void Pictures(string dir, Action<Window, double, string> snap)
     {
