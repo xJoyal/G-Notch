@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.62
+
+#### Fixed
+
+- The dock no longer holds up the notch when an app starts: the new app's icon and name are read beside it, and the app joins the dock as soon as they are there.
+
 ### v5.61
 
 #### Fixed

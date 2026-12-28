@@ -371,6 +371,14 @@ partial class DockBar : Window
     }
 
     // Running dots + the right half (recently used apps). Rebuilds the right half only when its list changes.
+    // An app that just started: its icon and name are read beside the UI thread, for the disk is busy with the app itself. True while they are on their way; each is tried once.
+    static readonly HashSet<string> asked = new HashSet<string>(StringComparer.OrdinalIgnoreCase); static volatile bool fetching;
+    internal static bool Cold(IEnumerable<string> exes, int px, Action then)
+    {
+        if (fetching) return true; var cold = exes.Where(e => !string.Equals(e, SelfExe, StringComparison.OrdinalIgnoreCase) && ShellIcon.Ready(e, px) == null && asked.Add(px + "|" + e)).ToList(); if (cold.Count == 0) return false;
+        fetching = true; JumpList.Sta("dock icons", () => { try { foreach (var e in cold) { ShellIcon.Get(e, px); NameOf(e); } } finally { fetching = false; then(); } }); return true;
+    }
+
     // shortcut: use is sampled every 1.5 s, so an app in front for less than that may not count; a foreground WinEvent hook would catch it.
     void Poll()
     {
@@ -386,15 +394,12 @@ partial class DockBar : Window
         tail = Steady(shownTail, tail);
         divider.Visibility = tail.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (shownTail != null && tail.SequenceEqual(shownTail, StringComparer.OrdinalIgnoreCase)) return;
+        if (shownTail != null && Cold(tail, (int)Math.Ceiling(MaxIcon * Scr.K), () => Dispatcher.BeginInvoke(new Action(() => { if (IsLoaded) Poll(); })))) return;
         shownTail = tail;
         foreach (var it in items.Where(i => !i.Pinned).ToList()) { row.Children.Remove(it.View); items.Remove(it); }
         foreach (var exe in tail)
         {
-            string name = exe;
-            if (AppId.IsKey(exe)) name = ShellIcon.Name(exe);
-            else try { name = FileVersionInfo.GetVersionInfo(exe).FileDescription; } catch (Exception) { }
-            if (string.IsNullOrWhiteSpace(name)) name = System.IO.Path.GetFileNameWithoutExtension(exe);
-            Add(new Item { Name = name, Exe = exe });
+            Add(new Item { Name = NameOf(exe), Exe = exe });
             items[items.Count - 1].Dot.Visibility = running.Contains(exe) ? Visibility.Visible : Visibility.Hidden;
         }
         foreach (var f in Folders()) if (Directory.Exists(f)) Add(new Item { Name = ShellIcon.Name(f), Place = f });
