@@ -20,7 +20,7 @@ static class Shown
     // glyphs and words, the same in both places
     public static string BatteryGlyph(double part, bool charging) { return ((char)((charging ? 0xEBAB : 0xEBA0) + Math.Max(0, Math.Min(10, (int)(part * 100) / 10)))).ToString(); }
     public static bool HasBattery { get { var p = WF.SystemInformation.PowerStatus; return !p.BatteryChargeStatus.HasFlag(WF.BatteryChargeStatus.NoSystemBattery) && p.BatteryLifePercent <= 1; } }
-    static DateTime asked; static bool online = true;
-    public static string NetGlyph { get { if (DateTime.UtcNow - asked > TimeSpan.FromSeconds(5)) { asked = DateTime.UtcNow; online = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable(); } return online ? "\uE701" : "\uF384"; } }
+    static DateTime asked; static volatile bool online = true;   // asked beside the UI thread (8 to 16 ms), shown at the next look
+    public static string NetGlyph { get { if (DateTime.UtcNow - asked > TimeSpan.FromSeconds(5)) { asked = DateTime.UtcNow; System.Threading.Tasks.Task.Run(() => online = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable()); } return online ? "\uE701" : "\uF384"; } }
     public static string SoundGlyph(double v, bool muted) { return muted ? "\uE74F" : v < .34 ? "\uE993" : v < .67 ? "\uE994" : "\uE995"; }
 }

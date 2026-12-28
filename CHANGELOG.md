@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.72
+
+#### Fixed
+
+- The Wi-Fi sign beside the clock and in the Horizon dock asked Windows for the network every five seconds on the thread that draws, 8 to 16 ms each time. It now asks beside it.
+
 ### v5.71
 
 #### Fixed
