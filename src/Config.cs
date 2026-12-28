@@ -73,7 +73,7 @@ class ConfigWindow : Window
         Action<string, string, string, bool, string, Action<StackPanel>> add = (g, t, sub, screen, words, build) => sections.Add(new Section { Glyph = g, Title = t, Sub = sub, Screen = screen, Words = words, Build = build });
         add("\uE80F", "General", "", false, "screen monitor display second startup battery charger standby idle on off guide data update version download new release", General);
         add("\uE790", "Appearance", "Your colour and the notch's surface.", false, "theme surface glass acrylic white black graphite rose lavender peach sakura candy colour color accent wheel cursor trail comet stardust ribbon bubbles brightness dark light mode night sunset movement motion animation calm spring", Appearance);
-        add("\uE8D6", "Music and lyrics", "What plays along on your desktop and in the notch.", false, "template planet world visualizer orbit edge glow microdots vinyl cassette tape half record cascade stage video youtube lyrics kinetic fisheye code messages ascii letters stream constellation clock highlighter poster liked favourite songs spotify chrome helper extension layout player source hidden never show", MusicPage);
+        add("\uE8D6", "Music and lyrics", "What plays along on your desktop and in the notch.", false, "template planet world visualizer orbit edge glow microdots vinyl cassette tape half record cascade stage video youtube lyrics kinetic fisheye code messages lens marker corner echoes tilt thrown prism focus hinge stamp rush tiles glide ascii letters stream constellation clock highlighter poster liked favourite songs spotify chrome helper extension layout player source hidden never show", MusicPage);
         add("\uE8EA", "Phone sharing", "Send photos and files from your phone, or use it as a remote.", false, "iphone android wifi qr code remote trackpad effects rainbow aurora portal meteor volcano wave goal plane germu fetch dig balloons firewall", PhonePage);
         add("\uE737", "Notch", "The island at the top of your screen.", true, "park parked windows breaks eyes rest stand virtual desktops shake files shelf private screen share sharing record hide typing language script progress classic minimal style germu mascot size floating thin alerts volume notifications privacy camera microphone meeting calendar downloads headphones call game", Notch);
         add("\uE71D", "Dock", "The app bar on the edge of your screen.", true, "taskbar glass zoom icon size position recent autohide start menu drawer search", Dock);
@@ -347,7 +347,7 @@ class ConfigWindow : Window
     }
 
     static readonly string[] TplNames = { "Off", "Orbit", "Edge glow", "Microdots", "Vinyl", "Cassette", "Half record", "Cascade", "Stage", "Record room", "Planet" };
-    static readonly string[] StyleNames = { "Off", "Kinetic", "Fisheye", "Code", "Messages", "Constellation", "Clock line", "Highlighter", "Poster", "Barrel" };
+    internal static readonly string[] LyricNames = { "Off", "Kinetic", "Fisheye", "Code", "Messages", "Constellation", "Clock line", "Highlighter", "Poster", "Barrel", "Lens", "Marker", "Corner", "Echoes", "Full width", "Tilt", "Thrown", "Prism", "Focus", "Hinge", "Stamp", "Rush", "Tiles", "Glide" };
     // One slider or switch of a template; the desktop follows while you drag
     static string Percent(double x) { return Math.Round(x * 100) + "%"; }
     static void Tune(StackPanel c, string key, string title, string says) { var o = DeskLayout.Options[key]; Set.Row(c, title, says, Set.Slide(DeskLayout.Option(key), o[1], o[2], .05, Percent, x => DeskLayout.Try(key, x), x => DeskLayout.Keep(key, x))); }
@@ -409,9 +409,9 @@ class ConfigWindow : Window
         }
         p.Children.Add(Set.Head("Lyrics on the desktop, word by word")); Func<string> style = () => Settings.Get("music.style", "off"); Action<string> sing = v => { Settings.Set("music.style", v); if (v != "off") Settings.Set("music.lyrics", true); }; bool words = false;
         if (Scene.OwnWords) p.Children.Add(Set.Note(TplNames[at] + " sings the words itself, so there is no other lyric style beside it."));
-        else if (words = Part(p, "Lyrics on the desktop", "The words as they are sung, in nine styles.", "music.style", "off", "kinetic", style, sing, again))
+        else if (words = Part(p, "Lyrics on the desktop", "The words as they are sung, in " + (Scene.Styles.Length - 1) + " styles.", "music.style", "off", "kinetic", style, sing, again))
         {
-            Set.Gallery(p, 4, StyleNames.Skip(1).ToArray(), i => Set.Thumb("lyric-" + Scene.Styles[i + 1]), Array.IndexOf(Scene.Styles, style()) - 1, n => { sing(Scene.Styles[n + 1]); again(); });
+            Set.Gallery(p, 4, LyricNames.Skip(1).ToArray(), i => Set.Thumb("lyric-" + Scene.Styles[i + 1]), Array.IndexOf(Scene.Styles, style()) - 1, n => { sing(Scene.Styles[n + 1]); again(); });
             if (DeskLayout.Used("lyric")) Place(Set.Card(p), "lyric", "Lyrics");
         }
         // "" is by the template: soft edges for Edge glow, none for the others

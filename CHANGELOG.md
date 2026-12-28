@@ -2,6 +2,14 @@
 
 All changes to G-Notch, newest first, grouped by date.
 
+## 2026-12-28
+
+### v5.54
+
+#### New
+
+- **Fourteen new ways for lyrics to move.** Lens, Marker, Corner, Echoes, Full width, Tilt, Thrown, Prism, Focus, Hinge, Stamp, Rush, Tiles and Glide: the words of your song swing, turn, stack up and fly across the desktop. Settings, Music and lyrics; rest the cursor on one to see it move.
+
 ## 2026-12-26
 
 ### v5.53

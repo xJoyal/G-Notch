@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.53";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.54";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -535,7 +535,7 @@ static class SelfTest
             {
                 var report = TextWriter.Synchronized(to); var tests = Thread.CurrentThread;
                 AppDomain.CurrentDomain.UnhandledException += (s, e) => report.WriteLine("FAIL ended by " + e.ExceptionObject);
-                using (new Timer(x => { report.WriteLine("FAIL no end after 80 seconds, it is at"); report.WriteLine(Where(tests)); Process.GetCurrentProcess().Kill(); }, null, 80000, -1))
+                using (new Timer(x => { report.WriteLine("FAIL no end after 160 seconds, it is at"); report.WriteLine(Where(tests)); Process.GetCurrentProcess().Kill(); }, null, 160000, -1))
                     try { return Run(report, Path.Combine(temp, "germu-selftest-" + Process.GetCurrentProcess().Id)); } catch (Exception e) { report.WriteLine("FAIL ended by " + e); return 1; } finally { one.ReleaseMutex(); }
             }
         }

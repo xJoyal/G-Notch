@@ -979,6 +979,7 @@ function buildLine(i) {
     for (let k = i + 1; k < Math.min(L.length, i + 4); k++) h += safe(L[k][1]) + ' ';
     lyr.innerHTML = '<div class="pg">' + h + '</div>';
   } else if (sty === 'poster') lyr.innerHTML = '<div class="big"></div><div class="small">' + words.map(span).join(' ') + '</div>';
+  else if (germuVerse.looks[sty]) germuVerse.line(lyr, sty, words);
   else if (sty !== 'roll') lyr.innerHTML = words.map(span).join(' ');
 }
 
@@ -1002,6 +1003,7 @@ function lyricFrame() {
   lastCur = cur;
   if (sty === 'roll') { rollTo(lyr, i, words, times, cur); return; }
   if (sty === 'stars') { starTo(i, cur); return; }
+  if (germuVerse.looks[sty]) { germuVerse.word(cur); return; }
   for (const el of lyr.querySelectorAll('[data-j]')) {
     const j = +el.dataset.j;
     el.classList.toggle('on', j <= cur); el.classList.toggle('cur', j === cur);

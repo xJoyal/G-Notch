@@ -83,7 +83,7 @@ static class Scene
     public static string Paint { get { string p = Settings.Get("music.paint", ""); return p == "colour" || p == "accent" ? p : ""; } }
     public static bool OwnWords { get { string t = Settings.Get("music.tpl", "off"); return t == "half" || t == "cascade" || t == "stage" || t == "desk"; } }
     public static readonly string[] Clocks = { "glass", "flip", "analog", "stack", "words", "ring", "neon", "month" };
-    public static readonly string[] Styles = { "off", "kinetic", "fisheye", "code", "chat", "stars", "clock", "page", "poster", "roll" };
+    public static readonly string[] Styles = { "off", "kinetic", "fisheye", "code", "chat", "stars", "clock", "page", "poster", "roll", "lens", "wheel", "corner", "echoes", "fill", "tilt", "thrown", "prism", "focus", "hinge", "stamp", "rush", "tiles", "glide" };
     static string lastScene = "", lastMusic = "", artFile = "";
     static int artHash;
     static string artDots = "", artColor = "";
