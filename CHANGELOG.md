@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.81
+
+#### Added
+
+- **Browse wallpapers has an X:** the full-screen view and the small window can now be closed with a button. Esc and a right-click still leave the full screen too.
+
 ### v5.80
 
 #### Fixed
