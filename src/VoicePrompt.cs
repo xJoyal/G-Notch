@@ -44,15 +44,23 @@ class Follow
 // The microphone, through the speech recognition that comes with Windows: on this PC only, nothing is recorded or sent. It listens for the words of the text; anything else you say goes to a second, open ear, so it isn't taken for them.
 class Ear : IDisposable
 {
-    readonly SpeechRecognitionEngine e; public event Action<string[], bool> Heard; public event Action<int> Level;
+    readonly SpeechRecognitionEngine e; public event Action<string[], bool> Heard; public event Action<int> Level; public event Action Lost;   // Lost: the microphone is gone
     public static RecognizerInfo Any { get { return SpeechRecognitionEngine.InstalledRecognizers().OrderByDescending(r => r.Culture.Equals(CultureInfo.CurrentUICulture)).ThenByDescending(r => r.Culture.TwoLetterISOLanguageName == "en").FirstOrDefault(); } }
     public Ear(string text, Action<SpeechRecognitionEngine> from)
     {
-        var info = Any; if (info == null) throw new InvalidOperationException("no speech recognition in this Windows"); e = new SpeechRecognitionEngine(info);
-        var say = new Choices(); foreach (var p in Phrases(Follow.Split(text))) say.Add(new GrammarBuilder(p, SubsetMatchingMode.Subsequence)); e.LoadGrammar(new Grammar(new GrammarBuilder(say) { Culture = info.Culture }) { Name = "text", Weight = 1 });
+        var info = Any; e = new SpeechRecognitionEngine(info);
+        var say = new Choices(); foreach (var p in Phrases(Spoken(text))) say.Add(new GrammarBuilder(p, SubsetMatchingMode.Subsequence)); e.LoadGrammar(new Grammar(new GrammarBuilder(say) { Culture = info.Culture }) { Name = "text", Weight = 1 });
         e.LoadGrammar(new DictationGrammar { Name = "open", Weight = .3f });
         e.EndSilenceTimeout = TimeSpan.FromMilliseconds(250); e.EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(350); e.BabbleTimeout = TimeSpan.Zero; e.InitialSilenceTimeout = TimeSpan.Zero;
-        e.SpeechHypothesized += (s, a) => Tell(a.Result, .15, false); e.SpeechRecognized += (s, a) => Tell(a.Result, .25, true); e.AudioLevelUpdated += (s, a) => { if (Level != null) Level(a.AudioLevel); }; from(e);
+        e.SpeechHypothesized += (s, a) => Tell(a.Result, .15, false); e.SpeechRecognized += (s, a) => Tell(a.Result, .25, true); e.AudioLevelUpdated += (s, a) => { if (Level != null) Level(a.AudioLevel); }; e.RecognizeCompleted += (s, a) => { if (!a.Cancelled && Lost != null) Lost(); }; try { from(e); } catch (Exception) { e.Dispose(); throw; }
+    }
+    // with their apostrophes: "I'll" is said differently from "ill"
+    static string[] Spoken(string s) { return Regex.Matches(s.Replace('\u2019', '\''), @"[\p{L}\p{Nd}]+(?:'\p{L}+)*").Cast<Match>().Select(m => m.Value).ToArray(); }
+    // why this text can't be followed, or null
+    internal static string Deaf(string text, RecognizerInfo by)
+    {
+        if (by == null) return "This Windows has no speech recognition. Scroll to move on"; var l = text.Where(char.IsLetter).ToArray(); if (Spoken(text).Length == 0) return "No words to listen for. Scroll to move on";
+        string two = by.Culture.TwoLetterISOLanguageName; return two != "ja" && two != "zh" && l.Count(c => c > '\u024F') * 2 > l.Length ? "Voice understands only " + by.Culture.EnglishName.Split(' ')[0] + " here. Scroll to move on" : null;
     }
     static IEnumerable<string> Phrases(string[] w) { for (int i = 0; i == 0 || i < w.Length - 7; i += 7) yield return string.Join(" ", w.Skip(i).Take(14)); }   // each word stands in two of them
     void Tell(RecognitionResult r, double least, bool sure) { if (Heard != null && r != null && r.Confidence >= least) Heard(Follow.Split(r.Text), sure); }
@@ -81,7 +89,7 @@ class VoicePrompter : Window
         card = new Border { Background = UI.Black, CornerRadius = new CornerRadius(0, 0, 26, 26), Width = W, VerticalAlignment = VerticalAlignment.Top, ClipToBounds = true, Child = new Grid { Children = { both, mic, count, tools } } };
         Content = new Grid { Children = { light, card } }; Size(0);
         MouseEnter += (s, e) => Hover(true); MouseLeave += (s, e) => Hover(false); MouseWheel += (s, e) => Turn(e.Delta > 0 ? -1 : 1);
-        beat.Tick += (s, e) => { loud *= .93; light.Step(.033, loud); double t = clock.Elapsed.TotalSeconds; if (t - heardAt > 6 && !over && Ended) { Close(); return; } if (loud < .02 && !Ended) beat.Stop(); };   // still while nobody speaks
+        beat.Tick += (s, e) => { loud *= .93; light.Step(.033, loud); double t = clock.Elapsed.TotalSeconds; if (t - heardAt > (loud > .2 ? 15 : 6) && !over && Ended) { Close(); return; } if (loud < .02 && !Ended) beat.Stop(); };   // still while nobody speaks
         SourceInitialized += (s, e) => Prompter.Unseen(this); Closed += (s, e) => { closed = true; beat.Stop(); if (open == this) open = null; var old = ear; ear = null; if (old != null) Task.Run(() => old.Dispose()); };
         Loaded += (s, e) => { if (!Motions.Any) return; var t = new TranslateTransform(0, -Height); ((Grid)Content).RenderTransform = t; t.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(420)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } }); };
     }
@@ -90,11 +98,12 @@ class VoicePrompter : Window
     {
         Show_(); Task.Run(() =>
         {
-            Ear e = null; string why = null; try { if (VoiceNote.Denied) why = "Windows keeps the microphone closed: Settings, Privacy, Microphone"; else { e = new Ear(words, x => x.SetInputToDefaultAudioDevice()); } } catch (Exception x) { App.Log("prompter: " + x.Message); why = Ear.Any == null ? "This Windows has no speech recognition. Scroll to move on" : "No microphone found. Scroll to move on"; }
+            Ear e = null; string why = null; bool muted = false; try { why = Ear.Deaf(words, Ear.Any) ?? (VoiceNote.Denied ? "Windows keeps the microphone closed: Settings, Privacy, Microphone" : null); if (why == null) { e = new Ear(words, x => x.SetInputToDefaultAudioDevice()); muted = Audio.CaptureMuted; } } catch (Exception x) { App.Log("prompter: " + x.Message); if (e == null) why = "No microphone found. Scroll to move on"; }
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (closed) { if (e != null) e.Dispose(); return; } if (e == null) { trouble = why; Show_(); return; }
-                ear = e; e.Heard += (h, sure) => Dispatcher.BeginInvoke(new Action(() => { if (!closed && follow.Hear(h, clock.Elapsed.TotalSeconds, sure)) { heardAt = clock.Elapsed.TotalSeconds; Show_(); } })); e.Level += v => Dispatcher.BeginInvoke(new Action(() => Loud(v / 100.0)));
+                if (muted) trouble = "Your microphone is muted"; ear = e; e.Lost += () => Dispatcher.BeginInvoke(new Action(() => { if (closed) return; trouble = "The microphone is gone. Scroll to move on"; Show_(); }));
+                e.Heard += (h, sure) => Dispatcher.BeginInvoke(new Action(() => { if (closed) return; if (muted && trouble != null) { muted = false; trouble = null; Show_(); } if ( follow.Hear(h, clock.Elapsed.TotalSeconds, sure)) { heardAt = clock.Elapsed.TotalSeconds; Show_(); } })); e.Level += v => Dispatcher.BeginInvoke(new Action(() => Loud(v / 100.0)));
                 try { e.Start(); ready = true; } catch (Exception x) { App.Log("prompter: " + x.Message); trouble = "The microphone doesn't answer. Scroll to move on"; } Show_();
             }));
         });
@@ -147,6 +156,7 @@ class VoicePrompter : Window
         const string text = "Good morning everyone, and thank you for coming. Last year we had a small idea on a rainy afternoon.\n\nWe wanted a computer that feels like a friend, not like a machine. So we sat down and drew the first window on paper.";
         { var f = new Follow(text); f.Hear(new[] { "good", "morning", "everyone" }, 1, false); bool walks = f.At == 3; f.Hear(Follow.Split("coming last year we had a small idea on a rainy afternoon"), 1.2, false); bool guess = f.At < 9; f.Hear(Follow.Split("pass me the salt please"), 9, true); bool other = f.At < 9; f.Hear(Follow.Split("computer that feels like a friend"), 12, true); bool skips = f.At == 28; f.Hear(Follow.Split("last year we had a small idea"), 15, true); check("prompter: it walks with the words, waits for guesses and other talk, and follows you ahead and back", walks && guess && other && skips && f.At == 15); }
         { var l = Lines(text + " -", 40, s => s.Length); var all = Follow.Split(text); check("prompter: lines fit, lose no word and end with the sentence", l.All(x => string.Join(" ", x.Words).Length <= 42) && l[0].From == 0 && l[l.Count - 1].To == all.Length && Enumerable.Range(1, l.Count - 1).All(i => l[i].From == l[i - 1].To && l[i].To > l[i].From) && l.Any(x => x.Words[x.Words.Length - 1] == "machine.") && On(l, 0) == 0 && On(l, all.Length) == l.Count - 1); check("prompter: a text without words doesn't stop it", Lines("- !", 40, s => s.Length).Count == 1); }
+        if (Ear.Any != null) { var by = Ear.Any; bool en = by.Culture.TwoLetterISOLanguageName == "en"; check("prompter: it says why it can't follow a text", Ear.Deaf("- !", by) != null && Ear.Deaf("one", null) != null && Ear.Deaf("Caf\u00E9, isn't it?", by) == null && (!en || Ear.Deaf("\u0D28\u0D2E\u0D38\u0D4D\u0D15\u0D3E\u0D30\u0D02 all", by) != null)); }
         string file = Path.Combine(dir, "prompter.wav"); bool can; using (var v = new SpeechSynthesizer()) { can = Ear.Any != null && Ear.Any.Culture.TwoLetterISOLanguageName == "en" && v.GetInstalledVoices().Any(x => x.Enabled && x.VoiceInfo.Culture.TwoLetterISOLanguageName == "en"); if (can) { v.SelectVoiceByHints(VoiceGender.NotSet, VoiceAge.NotSet, 0, new CultureInfo("en-US")); v.SetOutputToWaveFile(file); v.Speak(text); } }
         if (!can) return; { var f = new Follow(text); int moves = 0; var done = new ManualResetEvent(false); var w = Stopwatch.StartNew(); using (var e = new Ear(text, x => x.SetInputToWaveFile(file))) { double at = 0; e.Heard += (h, sure) => { try { at = Math.Max(at, e.Engine.RecognizerAudioPosition.TotalSeconds); } catch (Exception) { } if (f.Hear(h, at, sure)) moves++; }; e.Engine.RecognizeCompleted += (s, a) => done.Set(); e.Start(); done.WaitOne(30000); } File.Delete(file); check("prompter: a voice reads it aloud and it comes along to the end (" + f.At + " of " + f.Said.Length + " words, " + moves + " steps, " + w.Elapsed.TotalSeconds.ToString("0") + " s)", f.At >= f.Said.Length - 5 && moves > 10); }
     }

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.79
+
+#### Fixed
+
+- The teleprompter's voice mode hears short forms like "I'll" and "we're" much better, and says so when the microphone is muted or unplugged, or when the text is in a language it doesn't know.
+
 ### v5.78
 
 #### Added
