@@ -202,7 +202,7 @@ static class Earbuds
             for (uint i = 0; SetupDiEnumDeviceInfo(set, i, ref d); i++)
             {
                 byte[] b = Prop(set, ref d, BatteryKey);
-                if (b == null || b.Length < 1) continue;
+                if (b == null || b.Length < 1 || b[0] > 100) continue;   // 255: it does not know
                 byte[] c = Prop(set, ref d, ConnectedKey), n = Prop(set, ref d, NameKey);
                 string name = n == null ? "Headphones" : Encoding.Unicode.GetString(n).TrimEnd('\0');
                 foreach (var tail in new[] { " Hands-Free AG", " Hands-Free", " Stereo" }) if (name.EndsWith(tail)) name = name.Substring(0, name.Length - tail.Length);

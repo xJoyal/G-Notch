@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.60
+
+#### Fixed
+
+- Headphones that do not know their battery yet could show as 255%. They now show nothing until they tell.
+
 ### v5.59
 
 #### Fixed

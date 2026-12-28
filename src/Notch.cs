@@ -258,6 +258,13 @@ partial class Notch : Window
         foreach (var c in LogicalTreeHelper.GetChildren(d)) { var o = c as DependencyObject; if (o != null) Recolor(o, nf, nf2, na, nt); }
     }
 
+    // for the stress run: headphones and other devices come and go; the row of the closed notch must have room
+    internal void Fits(System.Collections.Generic.List<Earbuds.Device> ears, System.Collections.Generic.List<Earbuds.Device> others)
+    {
+        Buds(ears, others); Layout(); double l, m, r, all = Widths(out l, out m, out r);
+        if (expanded || dragOver || game || thin || Settings.NotchMinimal || Caring || NoteShowing || shownLyric.Length > 0 || DateTime.Now < osdUntil) return;
+        if (all > goalW + 1) throw new Exception("the closed notch is " + Math.Round(goalW) + " wide for " + Math.Round(l) + " + " + Math.Round(m) + " + " + Math.Round(r));
+    }
     // for what is made later than the surface was put on
     void Ink(DependencyObject d) { Recolor(d, fg, fg2, fgA, tileB); }
 
