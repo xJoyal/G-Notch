@@ -207,7 +207,7 @@ partial class Notch
         tray.MouseLeftButtonUp += (s, e) => { e.Handled = true; App.Open(new ShelfPanel()); };
         Shelf.Changed += () => { if (Is("nook") && expanded) PaintTray(); };
     }
-    void Glow_(bool on) { trayEdge.Stroke = on ? (Brush)UI.Accent : UI.B(0x44FFFFFF); trayEdge.StrokeThickness = on ? 2.4 : 1.4; }
+    void Glow_(bool on) { trayEdge.Stroke = on ? (Brush)UI.Accent : tileB == PaleTile ? UI.B(0x44000000) : UI.B(0x44FFFFFF); trayEdge.StrokeThickness = on ? 2.4 : 1.4; }
     void PaintTray()
     {
         string now = string.Join("|", Shelf.Items); if (now == trayHad) return; trayHad = now; trayFiles.Children.Clear();

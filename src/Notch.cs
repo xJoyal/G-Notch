@@ -242,7 +242,7 @@ partial class Notch : Window
         bool glassy = (SurfaceFill[i] >> 24) < 0xFF;
         rim = Is("horizon") ? null : glassy ? UI.B(0x40FFFFFF) : SurfaceLight[i] ? UI.B(0x22000000) : null;   // see-through surfaces get a thin light edge
         Brush nf = SurfaceLight[i] ? UI.B(0xFF1E1A22) : UI.White, nf2 = SurfaceLight[i] ? UI.B(0xFF5A5560) : Is("horizon") ? UI.B(0xFFD2D4DC) : UI.Grey;   // brighter on clear glass
-        Wear(nf, nf2, SurfaceLight[i] ? UI.AccentInk : UI.Accent, SurfaceLight[i] ? PaleTile : UI.Tile);
+        Wear(nf, nf2, SurfaceLight[i] ? UI.AccentInk : UI.Accent, SurfaceLight[i] ? PaleTile : UI.Tile); Glow_(false);
     }
 
     // every white or grey text in the notch takes the surface's text colours; accent and tiles only change on Horizon's glass (see Frost)
@@ -257,6 +257,9 @@ partial class Notch : Window
         var l = d as Shape; if (l != null) { if (l.Stroke == fgA || l.Stroke == UI.Accent) l.Stroke = na; if (l.Fill == fgA || l.Fill == UI.Accent) l.Fill = na; }
         foreach (var c in LogicalTreeHelper.GetChildren(d)) { var o = c as DependencyObject; if (o != null) Recolor(o, nf, nf2, na, nt); }
     }
+
+    // for what is made later than the surface was put on
+    void Ink(DependencyObject d) { Recolor(d, fg, fg2, fgA, tileB); }
 
     string styled = "";   // what the glass was made for: another setting, saved while the notch is open, leaves it as it is
     void ApplyStyle()
@@ -366,7 +369,7 @@ partial class Notch : Window
         ImageSource icon = own && it.AppId.StartsWith("germu.phone") && Settings.MascotOn ? (ImageSource)Mascot.Get(it.AppId == "germu.phone" ? Mood.Treat : Mood.Happy, 0) : string.IsNullOrEmpty(it.AppId) || own ? null : ShellIcon.Get(AppId.Key(it.AppId), 60);   // Germu brings what your phone sends
         noteIcon.Source = icon; noteGlyph.Visibility = icon == null && it.Art == null ? Visibility.Visible : Visibility.Collapsed;
         bool nudge = it.AppId == WaterNudge, mine = it.AppId == "germu.task"; taskButtons.Visibility = mine ? Visibility.Visible : Visibility.Collapsed;
-        actButtons.Children.Clear(); foreach (var a in it.Acts) { var act = a.Item2; var b = Kit.Pill(a.Item1, () => { NextNote(true); act(); }); b.Margin = new Thickness(0, 0, 6, 0); actButtons.Children.Add(b); }
+        actButtons.Children.Clear(); foreach (var a in it.Acts) { var act = a.Item2; var b = Kit.Pill(a.Item1, () => { NextNote(true); act(); }); b.Margin = new Thickness(0, 0, 6, 0); actButtons.Children.Add(b); } Ink(actButtons);
         noteGlyph.Text = OwnGlyph(it.AppId); nudgeButtons.Visibility = nudge ? Visibility.Visible : Visibility.Collapsed;
         // one line fits the notch; anything longer shows in full in a card at the bottom right, where Windows puts its own
         if (TextWidth(noteTitle) > (mine ? 260 : 420 - ActsWidth(it)) || (it.Body.Length > 0 && TextWidth(noteBody) > 420 - ActsWidth(it))) { NoteCard.Show(it, icon); NextNote(true); return; }
@@ -416,7 +419,7 @@ partial class Notch : Window
 
         // Phones that are connected, each with its own Disconnect
         var phones = new StackPanel(); all.Children.Add(phones); string had = "";
-        tileUpdaters.Add(() => { string now = PhoneKey(); if (now == had) return; had = now; PhoneRows(phones, 8); });
+        tileUpdaters.Add(() => { string now = PhoneKey(); if (now == had) return; had = now; PhoneRows(phones, 8); Ink(phones); });
 
         // module buttons, spread evenly across the whole width of the open notch
         var t = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Margin = new Thickness(0, 8, 0, 0) };

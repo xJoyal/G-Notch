@@ -99,8 +99,8 @@ class HeatCell : FrameworkElement
     protected override void OnRender(DrawingContext g)
     {
         var m = new Point(D / 2, D / 2 + 3); const double R = 16; Func<double, double, Point> p = (u, r) => { double q = Math.PI * (-1.2 + 1.4 * u); return new Point(m.X + r * Math.Cos(q), m.Y + r * Math.Sin(q)); }; double now = Math.Max(0, Math.Min(1.04, a)); const int N = 22;
-        for (int i = 0; i < N; i++) { double u = (i + .5) / N; bool lit = u <= now; var c = At(u); if (lit) g.DrawLine(new Pen(Mat.S(Color.FromArgb(60, c.R, c.G, c.B)), 7), p((double)i / N, R), p((i + 1.0) / N, R)); g.DrawLine(new Pen(lit ? Mat.S(c) : UI.B(0x2AFFFFFF), 3.4), p((double)i / N, R), p((i + 1.0) / N, R)); }
-        double shake = t < 9 && t > .8 ? .012 * Math.Sin(t * 46) * now : 0; g.DrawLine(new Pen(Brushes.White, 2.2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, m, p(now + shake, R - 5)); var h = At(Math.Min(1, now)); g.DrawEllipse(Mat.S(h), null, m, 3.4, 3.4); g.DrawEllipse(Brushes.White, null, m, 1.5, 1.5);
+        for (int i = 0; i < N; i++) { double u = (i + .5) / N; bool lit = u <= now; var c = At(u); if (lit) g.DrawLine(new Pen(Mat.S(Color.FromArgb(60, c.R, c.G, c.B)), 7), p((double)i / N, R), p((i + 1.0) / N, R)); g.DrawLine(new Pen(lit ? Mat.S(c) : UI.B(LoopMark.Ink == Brushes.White ? 0x2AFFFFFFu : 0x24000000u), 3.4), p((double)i / N, R), p((i + 1.0) / N, R)); }
+        double shake = t < 9 && t > .8 ? .012 * Math.Sin(t * 46) * now : 0; g.DrawLine(new Pen(LoopMark.Ink, 2.2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, m, p(now + shake, R - 5)); var h = At(Math.Min(1, now)); g.DrawEllipse(Mat.S(h), null, m, 3.4, 3.4); g.DrawEllipse(Brushes.White, null, m, 1.5, 1.5);
         if (t > 4) return; for (int i = 0; i < 6; i++) { double u = (t - .7 - i * .27) / 1.1; if (u <= 0 || u >= 1) continue; var from = p(now, R); g.DrawEllipse(Mat.S(Color.FromArgb((byte)(230 * (1 - u)), h.R, (byte)Math.Min(255, h.G + 90), h.B)), null, new Point(from.X + Math.Sin(u * 7 + i * 2) * 3.5, from.Y - 13 * u), 1.7 * (1 - u * .6), 1.7 * (1 - u * .6)); }
     }
 }

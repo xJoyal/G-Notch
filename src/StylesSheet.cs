@@ -44,6 +44,8 @@ partial class Notch
         e.Width = w; e.Height = h; var back = new Border { Background = App.Dusk_, Child = e }; var pic = Mat.Picture(back, w, h, 1.5); back.Child = null;
         var t = UI.Text(says, 10, UI.White, FontWeights.Normal); t.VerticalAlignment = VerticalAlignment.Bottom; t.Margin = new Thickness(6, 0, 0, 2); return new Grid { Width = w, Height = h, Margin = new Thickness(2), Children = { new Image { Source = pic, Width = w, Height = h }, t } };
     }
+    // the buttons of a card on a light surface take its dark ink
+    internal static bool CardReads() { int was = Face; Face = 2; try { var n = Made("busy app", null); var l = n.actButtons.Children.OfType<Border>().Select(b => ((TextBlock)b.Child).Foreground).ToList(); bool ok = l.Count > 0 && l.All(b => b == n.fg) && n.fg != UI.White; n.Close(); return ok; } finally { Face = was; World("rest"); } }
     static Notch Made(string state, Tab? at)
     {
         World(state); var n = new Notch(); n.weatherText.Text = "24\u00B0"; n.pill.BeginAnimation(OpacityProperty, null); if (at.HasValue || state == "big day") { n.home.Stop(); n.tab = at ?? Tab.Quick; n.tabChosen = true; n.Expand(true); n.home.Stop(); } n.Meet(DateTime.Now); n.Moon(); if (States.ContainsKey(state)) States[state](n); n.Layout();

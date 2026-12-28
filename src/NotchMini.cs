@@ -294,7 +294,7 @@ partial class Notch
             {
                 var say = UI.Text(Settings.Lyrics ? "No lyrics for this song" : "Lyrics are off. To find them, the song's title and artist are sent to lrclib.net.", 13, fg2, FontWeights.Normal);
                 say.TextWrapping = TextWrapping.Wrap; say.TextAlignment = TextAlignment.Center; lyricLines.Children.Add(say);
-                if (!Settings.Lyrics) { var b = Kit.Pill("Turn on lyrics", () => { Settings.Set("music.lyrics", true); lyricsShown = null; }); b.HorizontalAlignment = HorizontalAlignment.Center; b.Margin = new Thickness(0, 12, 0, 0); lyricLines.Children.Add(b); }
+                if (!Settings.Lyrics) { var b = Kit.Pill("Turn on lyrics", () => { Settings.Set("music.lyrics", true); lyricsShown = null; }); b.HorizontalAlignment = HorizontalAlignment.Center; b.Margin = new Thickness(0, 12, 0, 0); lyricLines.Children.Add(b); Ink(b); }
                 return;
             }
             foreach (var l in lines)
@@ -421,7 +421,7 @@ partial class Notch
             var b = UI.Clickable(row, 12, () => { Notify.Open(it); Expand(false); }, null); b.Margin = new Thickness(0, 0, 0, 4); noteList.Children.Add(b);
         }
         var clear = UI.Clickable(UI.Text("Clear all", 12, fg2, FontWeights.SemiBold), 10, () => { history.Clear(); PaintNotes(); Layout(); }, null);
-        clear.HorizontalAlignment = HorizontalAlignment.Center; clear.Padding = new Thickness(12, 3, 12, 4); noteList.Children.Add(clear);
+        clear.HorizontalAlignment = HorizontalAlignment.Center; clear.Padding = new Thickness(12, 3, 12, 4); noteList.Children.Add(clear); Ink(noteList);
     }
 
     // ---- call: an app has been using the microphone for a few seconds ----
@@ -471,7 +471,7 @@ partial class Notch
         pHead.Text = !Phone.On ? "Phone sharing is off" : !ready ? "Not ready" : Phone.Connected ? "Phone connected" : "Scan with your phone";
         pSay.Text = !Phone.On ? "Send photos and files from an iPhone or Android over your own Wi-Fi." : !ready ? Phone.Problem : "On the same Wi-Fi. Files land in Downloads, From phone.";
         int n = Phone.Devices.Length; Show(pList, n > 0); Show(pSay, n == 0); if (n > 0) pHead.Text = n == 1 ? "Phone connected" : n + " phones connected";
-        string now = PhoneKey(); if (now != pHad) { pHad = now; PhoneRows(pList, 4); }
+        string now = PhoneKey(); if (now != pHad) { pHad = now; PhoneRows(pList, 4); Ink(pList); }
         PaintDog();
     }
     // One row per phone, used by both styles: its name, whether its page is open right now, and Disconnect.

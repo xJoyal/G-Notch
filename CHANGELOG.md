@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.58
+
+#### Fixed
+
+- On the light notches the buttons of a card (Calm it, Copy, Allow), Turn on lyrics, the phones and the notification icons were white on white and could not be read. The headphones card and Nook's tray show up there too.
+
 ### v5.57
 
 #### Changed
