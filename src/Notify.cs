@@ -232,8 +232,8 @@ static class Notify
             for (int i = 0; i < 40 && btn == null; i++)
             {
                 System.Threading.Thread.Sleep(50);
-                var f = System.Windows.Automation.AutomationElement.FocusedElement;
-                if (f != null && f.Current.AutomationId == "DoNotDisturbButton") btn = f;
+                try { var f = System.Windows.Automation.AutomationElement.FocusedElement; if (f != null && f.Current.AutomationId == "DoNotDisturbButton") btn = f; }
+                catch (Exception e) { if (i == 39) App.Log("do not disturb: " + e.Message); }   // Windows fails this now and then while the panel opens: the next try finds it
             }
             if (btn == null) { App.Log("do not disturb: button not found"); Native.PressKeys(0x1B); return; }
             var t = (System.Windows.Automation.TogglePattern)btn.GetCurrentPattern(System.Windows.Automation.TogglePattern.Pattern);

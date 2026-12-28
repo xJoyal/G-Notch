@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.68
+
+#### Fixed
+
+- Do not disturb: when Windows failed to answer once while the notch looked for the button, it gave up and left the setting as it was. It now tries again.
+
 ### v5.67
 
 #### Fixed
