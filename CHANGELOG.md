@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.74
+
+#### Changed
+
+- The message sound is a robot now: a servo winds up, a machine voice says three syllables, and two beeps confirm.
+
 ### v5.73
 
 #### Added

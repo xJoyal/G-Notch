@@ -1,33 +1,34 @@
 using System;
 using System.Threading.Tasks;
 
-// What a message sounds like: a riser, a hit with a deep drop, a chopped synth chord and five glass notes with an echo. Made here the first time it is needed; each pair of colours has its own key.
+// What a message sounds like: a robot. A servo winds up, a machine voice says three syllables in stepped notes, and two beeps confirm. Made here the first time it is needed; each pair of colours has its own key.
 static class NeonSound
 {
     const int Rate = 44100; static float[] wave; static readonly int[] Keys = { 0, 3, 5, -2, 7, -4 }; internal static readonly double[] Louds = { 0, .22, .45, .8 };
     public static int Level { get { return (int)Settings.Num("note.sound", 2, 0, 3); } }
     public static void Play(int pair) { double loud = Louds[Level]; if (loud == 0 || Notch.Force != null) return; double step = Math.Pow(2, Keys[Math.Max(0, pair) % Keys.Length] / 12.0); Task.Run(() => { if (wave == null) wave = Make(); TypeSound.Note(wave, step, loud, .5); }); }
 
-    static double Saw(double p) { p -= Math.Floor(p); return 2 * p - 1; }
+    // one syllable: when, how long, which note, and the vowel's three resonances at its start and its end
+    static readonly double[][] Says = { new[] { .15, .15, 146.8, 270, 2290, 3010, 570, 840, 2410 }, new[] { .34, .13, 220, 730, 1090, 2440, 730, 1090, 2440 }, new[] { .50, .34, 174.6, 300, 870, 2240, 270, 2290, 3010 } };
     internal static float[] Make()
     {
-        const double Hit = .15, Tau = 6.28318530718; int n = (int)(1.7 * Rate); var o = new double[n]; var r = new Random(7); double lo = 0, band = 0, a = 0, b = 0, sub = 0, rise = 0;
-        double[] chord = { 110, 110.7, 164.8, 220, 221.3, 261.6 }, glass = { 880, 1318.5, 1046.5, 1760, 2093 };
-        for (int i = 0; i < n; i++)
+        const double Tau = 6.28318530718; int n = (int)(1.45 * Rate); var o = new double[n]; Func<double, double, double, double> env = (t, len, soft) => t < 0 || t > len ? 0 : Math.Min(1, Math.Min(t, len - t) / soft);
+        double servo = 0; for (int i = 0; i < n && i < .15 * Rate; i++) { double t = i / (double)Rate, hz = 260 * Math.Pow(2, Math.Floor(t / .0185) * 4 / 12.0); servo += hz / Rate; o[i] += .15 * env(t, .148, .004) * (servo % 1 < .5 ? 1 : -1); }   // climbs in steps, as a motor does
+        foreach (var y in Says)
         {
-            double t = i / (double)Rate, h = t - Hit, s = 0;
-            if (h < 0) { double k = t / Hit; lo += (.05 + .5 * k * k) * (r.NextDouble() * 2 - 1 - lo); rise += 180 * Math.Pow(9, k) / Rate; s += k * k * (.55 * lo + .16 * Saw(rise)); }
-            else
+            double p = 0; var a = new double[3]; var b = new double[3]; int from = (int)(y[0] * Rate), len = (int)(y[1] * Rate);
+            for (int i = 0; i < len + 2000 && from + i < n; i++)
             {
-                sub += (46 + 120 * Math.Exp(-h * 22)) / Rate; s += .60 * Math.Exp(-h * 5.5) * Math.Sin(Tau * sub);                       // the deep drop
-                band += .6 * (r.NextDouble() * 2 - 1 - band); s += .5 * Math.Exp(-h * 90) * band;                                          // its edge
-                double c = 0; foreach (double f in chord) c += Saw(f * h); double cut = .03 + .5 * Math.Exp(-h * 7), gate = h < .09 || (int)(h / .0625) % 2 == 0 ? 1 : .18; a += cut * (c / 6 - a); b += cut * (a - b); s += .95 * b * gate * Math.Exp(-h * 3.4);   // the chord, closing and chopped
+                double t = i / (double)Rate, k = Math.Min(1, t / y[1]), v = 0; p += y[2] / Rate; double buzz = i < len ? (p % 1 < .22 ? .78 : -.22) + .5 * (2 * (p * 1.007 % 1) - 1) : 0;   // no vibrato, no glide: that makes it a machine
+                for (int f = 0; f < 3; f++) { double hz = y[3 + f] + (y[6 + f] - y[3 + f]) * k, r = Math.Exp(-Math.PI * (70 + 45 * f) / Rate), x = (1 - r) * 2 * Math.Sin(Tau * hz / Rate) * buzz + 2 * r * Math.Cos(Tau * hz / Rate) * a[f] - r * r * b[f]; b[f] = a[f]; a[f] = x; v += x * (f == 0 ? 1 : f == 1 ? 1.7 : 2); }
+                o[from + i] += 2.5 * v * env(t, y[1] + .04, .006) * (.45 + .55 * Math.Sin(Tau * 62 * t));   // the ring of metal
             }
-            for (int j = 0; j < glass.Length; j++) { double g = h - .07 - j * .068; if (g < 0) continue; double m = Math.Sin(Tau * glass[j] * 2.01 * g) * 2.2 * Math.Exp(-g * 16); s += .36 * Math.Min(1, g * 900) * Math.Exp(-g * (j == 4 ? 5 : 9)) * Math.Sin(Tau * glass[j] * g + m); }
-            o[i] = s;
+            for (int i = from; i < n && i < from + .12 * Rate; i++) { double t = (i - from) / (double)Rate; o[i] += .45 * Math.Exp(-t * 40) * Math.Sin(Tau * (70 * t + 2.2 * (1 - Math.Exp(-t * 45)))); }   // a relay behind each syllable
         }
-        int late = (int)(.17 * Rate); for (int i = late; i < n; i++) o[i] += .30 * o[i - late];   // echo
-        double top = 0; for (int i = 0; i < n; i++) { o[i] = Math.Tanh(1.3 * o[i]) * Math.Min(1, (n - i) / (.25 * Rate)); top = Math.Max(top, Math.Abs(o[i])); }
+        foreach (var e in new[] { new[] { .88, 1760 }, new[] { .965, 2637 } }) for (int i = (int)(e[0] * Rate); i < n && i < (e[0] + .07) * Rate; i++) { double t = i / (double)Rate - e[0]; o[i] += .27 * env(t, .065, .003) * (Math.Sin(Tau * e[1] * t) + .3 * Math.Sin(Tau * 3 * e[1] * t)); }
+        double held = 0, mild = 0; for (int i = 0; i < n; i++) { if (i % 4 == 0) held = Math.Round(o[i] * 24) / 24; mild += .62 * (held - mild); o[i] = .45 * o[i] + .55 * mild; }   // few bits, few samples
+        int late = (int)(.125 * Rate); for (int i = late; i < n; i++) o[i] += .27 * o[i - late];   // a steel room
+        double top = 0; for (int i = 0; i < n; i++) { o[i] = Math.Tanh(1.4 * o[i]) * Math.Min(1, (n - i) / (.25 * Rate)); top = Math.Max(top, Math.Abs(o[i])); }
         var w = new float[n]; for (int i = 0; i < n; i++) w[i] = (float)(o[i] / top); return w;
     }
 }
