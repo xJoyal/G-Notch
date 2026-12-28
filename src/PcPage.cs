@@ -14,17 +14,17 @@ using Windows.Devices.Enumeration;
 // The notch's PC page: how hard the processor, graphics and memory work, a button that frees memory, and your Bluetooth devices.
 partial class Notch
 {
-    readonly PcMeter[] pcMeter = { new PcMeter("Processor"), new PcMeter("Graphics"), new PcMeter("Memory") }; readonly StackPanel pcBlue = new StackPanel(); readonly DispatcherTimer pcTick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; int pcBeat; readonly SweepButton pcFree = new SweepButton(); readonly TextBlock pcBatGlyph = UI.Glyph("\uEBAA", 15, UI.White), pcBat = UI.Text("", 12, UI.White, FontWeights.SemiBold); Border pcBatBox;
+    readonly PcMeter[] pcMeter = { new PcMeter("Processor"), new PcMeter("Graphics"), new PcMeter("Memory") }; readonly StackPanel pcBlue = new StackPanel(); readonly DispatcherTimer pcTick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; int pcBeat; readonly SweepButton pcFree = new SweepButton(); readonly BatteryCell pcBat = new BatteryCell(); Border pcBatBox;
     FrameworkElement PcPage()
     {
         var g = new Grid { Margin = new Thickness(20, 8, 20, 0), Height = 142 }; g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.12, GridUnitType.Star) }); g.ColumnDefinitions.Add(new ColumnDefinition());
         var left = new StackPanel(); foreach (var m in pcMeter) left.Children.Add(m); var under = new DockPanel { Margin = new Thickness(0, 7, 0, 0) }; var who = UI.IconButton("\uE9D9", 13, () => { App.Open(new BgApps()); Expand(false); }, "What uses it"); who.Margin = new Thickness(7, 0, 0, 0); DockPanel.SetDock(who, Dock.Right); under.Children.Add(who);
-        var cell = new StackPanel { Orientation = Orientation.Horizontal }; pcBatGlyph.VerticalAlignment = pcBat.VerticalAlignment = VerticalAlignment.Center; pcBat.Margin = new Thickness(5, 0, 0, 0); cell.Children.Add(pcBatGlyph); cell.Children.Add(pcBat); pcBatBox = UI.Clickable(cell, 9, () => { App.Open(new BatteryPanel()); Expand(false); }, "This PC's battery"); pcBatBox.Margin = new Thickness(7, 0, 0, 0); pcBatBox.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(pcBatBox, Dock.Right); under.Children.Add(pcBatBox);
+        pcBatBox = UI.Clickable(pcBat, 9, () => { App.Open(new BatteryPanel()); Expand(false); }, "This PC's battery"); pcBatBox.Margin = new Thickness(7, 0, 0, 0); pcBatBox.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(pcBatBox, Dock.Right); under.Children.Add(pcBatBox);
         pcFree.Pressed += Free; under.Children.Add(pcFree); left.Children.Add(under); g.Children.Add(left);
         var box = new Border { Background = UI.Tile, CornerRadius = new CornerRadius(17), Margin = new Thickness(14, 0, 0, 0), Padding = new Thickness(13, 10, 9, 8) }; var d = new DockPanel(); var head = new DockPanel(); var set = UI.IconButton("\uE710", 11, () => { WinTools.Page("bluetooth"); Expand(false); }, "Connect a device"); DockPanel.SetDock(set, Dock.Right); head.Children.Add(set); var h = UI.Text("Bluetooth", 12.5, UI.White, FontWeights.SemiBold); h.VerticalAlignment = VerticalAlignment.Center; head.Children.Add(h); DockPanel.SetDock(head, Dock.Top); d.Children.Add(head); d.Children.Add(pcBlue); box.Child = d; Grid.SetColumn(box, 1); g.Children.Add(box);
         pcTick.Tick += (s, e) => { if (!expanded || tab != Tab.Pc) { pcTick.Stop(); return; } PcFeed(); }; return g;
     }
-    void PcBattery() { UpdateBattery(); pcBatBox.Visibility = Shown.HasBattery ? Visibility.Visible : Visibility.Collapsed; pcBat.Text = batPct.Text; pcBatGlyph.Text = batGlyph.Text; pcBat.Foreground = pcBatGlyph.Foreground = batGlyph.Foreground; }
+    void PcBattery() { UpdateBattery(); pcBatBox.Visibility = Shown.HasBattery ? Visibility.Visible : Visibility.Collapsed; }
     void PaintPc() { pcBeat = 0; PcFeed(); pcTick.Start(); }
     void PcFeed()
     {

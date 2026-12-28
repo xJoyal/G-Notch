@@ -30,7 +30,7 @@ partial class Notch : Window
     readonly Border miniArt = new Border { Width = 22, Height = 22, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 6, 0) };
     // Germu the dog, battery, and the collapsed lyric line
     readonly Pup mascot = new Pup { Width = 36, Height = 30, Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
-    readonly TextBlock batGlyph = UI.Glyph("", 14, UI.White), batPct = UI.Text("", 12, UI.White, FontWeights.SemiBold);
+    readonly BatteryCell bat = new BatteryCell();
     readonly TextBlock lyricLine = UI.Text("", 13, UI.White, FontWeights.SemiBold), lyricNote = UI.Glyph("\uE8D6", 13, UI.Accent);
     readonly StackPanel leftBox = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
     readonly StackPanel midBox = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };   // the time stands here, in the middle
@@ -190,10 +190,13 @@ partial class Notch : Window
     public static event Action Second;   // for all that looks once a second: one wake-up instead of one each
     double fitWidth;
     // The row of the closed notch: what is on the left, the time, what is on the right. When both sides are about as wide, the time stands exactly in the middle; else the gaps are the same.
-    internal static double Row(double l, double m, double r, out bool centre) { centre = m > 0 && Math.Abs(l - r) <= 46; return m <= 0 ? l + r + 12 : centre ? 2 * Math.Max(l, r) + m + 16 : l + m + r + 20; }
-    double Widths(out double l, out double m, out double r) { var inf = new Size(double.PositiveInfinity, double.PositiveInfinity); leftBox.Measure(inf); midBox.Measure(inf); rightBox.Measure(inf); l = leftBox.DesiredSize.Width; m = midBox.DesiredSize.Width; r = rightBox.DesiredSize.Width; return l + m + r; }
-    // the small styles keep the time beside the battery
-    void Clock(bool middle) { Panel to = middle ? midBox : rightBox; if (time.Parent != to) { ((Panel)time.Parent).Children.Remove(time); if (middle) midBox.Children.Add(time); else rightBox.Children.Insert(rightBox.Children.IndexOf(batPct), time); time.Margin = new Thickness(middle ? 0 : 8, 0, 0, 0); } }
+    internal static double Row(double l, double m, double r, out bool centre) { centre = m > 0 && Math.Abs(l - r) <= 30; return m <= 0 ? l + r + 12 : centre ? 2 * Math.Max(l, r) + m + 16 : l + m + r + 28; }
+    double Widths(out double l, out double m, out double r) { var inf = new Size(double.PositiveInfinity, double.PositiveInfinity); time.Measure(inf); double as_ = Math.Max(30, time.DesiredSize.Width - time.Margin.Left); if (Math.Abs(bat.Width - as_) > .5) bat.Width = as_;   // the battery is as long as the time
+        leftBox.Measure(inf); midBox.Measure(inf); rightBox.Measure(inf); l = leftBox.DesiredSize.Width; m = Math.Max(0, midBox.DesiredSize.Width - midBox.Margin.Left); r = rightBox.DesiredSize.Width; return l + m + r; }
+    // beside a song the small styles keep the time next to the battery; else it stands in the middle
+    void Clock(bool middle) { Panel to = middle ? midBox : rightBox; if (time.Parent != to) { ((Panel)time.Parent).Children.Remove(time); if (middle) midBox.Children.Add(time); else rightBox.Children.Insert(rightBox.Children.IndexOf(bat), time); time.Margin = new Thickness(middle ? 0 : 8, 0, 0, 0); } }
+    // the Bluetooth battery stands beside Germu, across from the PC's own; a song needs that room
+    void Buddy(bool left) { Panel to = left ? leftBox : rightBox; if (budsBox.Parent == to) return; ((Panel)budsBox.Parent).Children.Remove(budsBox); if (left) leftBox.Children.Add(budsBox); else rightBox.Children.Insert(rightBox.Children.IndexOf(bars) + 1, budsBox); budsBox.Margin = new Thickness(left ? 6 : 0, 0, left ? 0 : 8, 0); }
     // battery %, time or the dog's image change size after the pill was sized: refit when the content width changes
     void Refit()
     {
@@ -274,7 +277,7 @@ partial class Notch : Window
         time.Margin = new Thickness(8, 0, 0, 0);
         timerText.Margin = new Thickness(0, 0, 8, 0);
         bars.Margin = new Thickness(0, 0, 8, 0);
-        batGlyph.Margin = new Thickness(4, 0, 0, 0); batPct.Margin = new Thickness(8, 0, 0, 0);
+        bat.Margin = new Thickness(9, 0, 0, 0);
         leftBox.Children.Add(miniArt); leftBox.Children.Add(dot); leftBox.Children.Add(mascot); leftBox.Children.Add(colorDot);
         foreach (var pair in new[] { Tuple.Create(meetBox, meetGlyph, meetText), Tuple.Create(dlBox, dlGlyph, dlText), Tuple.Create(budsBox, budsGlyph, budsText), Tuple.Create(awakeBox, awakeGlyph, awakeText), Tuple.Create(claudeBox, claudeGlyph, claudeText) })
         {
@@ -283,11 +286,10 @@ partial class Notch : Window
         }
         camDot.Visibility = micDot.Visibility = Visibility.Collapsed;
         rightBox.Children.Add(camDot); rightBox.Children.Add(micDot);
-        rightBox.Children.Add(ringTrack); rightBox.Children.Add(ring); rightBox.Children.Add(timerText); rightBox.Children.Add(scripts); rightBox.Children.Add(claudeBox); rightBox.Children.Add(awakeBox); rightBox.Children.Add(meetBox); rightBox.Children.Add(dlBox); rightBox.Children.Add(bars); rightBox.Children.Add(budsBox); rightBox.Children.Add(bellGlyph); rightBox.Children.Add(bellText); rightBox.Children.Add(netGlyph); rightBox.Children.Add(volGlyph); rightBox.Children.Add(volText); rightBox.Children.Add(batPct); rightBox.Children.Add(batGlyph); rightBox.Children.Add(dateText); rightBox.Children.Add(zoneText); rightBox.Children.Add(time);
+        rightBox.Children.Add(ringTrack); rightBox.Children.Add(ring); rightBox.Children.Add(timerText); rightBox.Children.Add(scripts); rightBox.Children.Add(claudeBox); rightBox.Children.Add(awakeBox); rightBox.Children.Add(meetBox); rightBox.Children.Add(dlBox); rightBox.Children.Add(bars); rightBox.Children.Add(budsBox); rightBox.Children.Add(bellGlyph); rightBox.Children.Add(bellText); rightBox.Children.Add(netGlyph); rightBox.Children.Add(volGlyph); rightBox.Children.Add(volText); rightBox.Children.Add(dateText); rightBox.Children.Add(zoneText); rightBox.Children.Add(time); rightBox.Children.Add(bat);   // the battery ends the row
         foreach (var x in new[] { netGlyph, volGlyph, bellGlyph, bellText, volText, dateText, zoneText }) { x.VerticalAlignment = VerticalAlignment.Center; x.Margin = new Thickness(x == volText || x == bellText ? 4 : 8, x == volText || x == bellText || x == dateText || x == zoneText ? 0 : 1, 0, 0); x.Visibility = Visibility.Collapsed; }
         lyricNote.Margin = new Thickness(0, 0, 8, 0); lyricLine.TextTrimming = TextTrimming.CharacterEllipsis; lyricLine.MaxWidth = 440;
         lyricBox.Children.Add(lyricNote); lyricBox.Children.Add(lyricLine);
-        rightBox.Children.Remove(batPct); rightBox.Children.Remove(batGlyph); rightBox.Children.Add(batPct); rightBox.Children.Add(batGlyph);   // the battery ends the row
         collapsed.Children.Add(midBox); collapsed.Children.Add(leftBox); collapsed.Children.Add(rightBox); collapsed.Children.Add(lyricBox);
         for (int i = 0; i < 4; i++)
         {
@@ -651,14 +653,13 @@ partial class Notch : Window
     {
         var ps = WF.SystemInformation.PowerStatus;
         bool none = ps.BatteryChargeStatus.HasFlag(WF.BatteryChargeStatus.NoSystemBattery) || ps.BatteryLifePercent > 1;
-        batPct.Visibility = batGlyph.Visibility = none || !(Shown.Top("battery") || Mini && ps.BatteryLifePercent <= .2) ? Visibility.Collapsed : Visibility.Visible;
+        bat.Visibility = none || !(Shown.Top("battery") || Mini && ps.BatteryLifePercent <= .2) ? Visibility.Collapsed : Visibility.Visible;
         charging = !none && ps.PowerLineStatus == WF.PowerLineStatus.Online;
         if (none) return;
         int pct = (int)Math.Round(ps.BatteryLifePercent * 100);
-        batPct.Text = pct + "%"; weak = pct <= 15;
-        batGlyph.Text = Shown.BatteryGlyph(ps.BatteryLifePercent, charging);
+        weak = pct <= 15;
         Brush c = charging ? UI.B(SurfaceCharge[Surface()]) : pct <= 15 ? UI.B(0xFFFF6B6B) : fg;
-        batGlyph.Foreground = batPct.Foreground = c;
+        bat.Now(pct, charging, c, fg); pcBat.Now(pct, charging, c, fg);
     }
     int extrasSecond = -1;
     bool charging, batDirty = true;
@@ -666,9 +667,9 @@ partial class Notch : Window
     void RefreshBattery(DateTime now)
     {
         batDirty = false; batRead = now;
-        bool was = batPct.Visibility == Visibility.Visible, wasCharging = charging; string wasText = batPct.Text;
+        bool was = bat.Visibility == Visibility.Visible, wasCharging = charging;
         UpdateBattery();
-        if (was != (batPct.Visibility == Visibility.Visible) || wasText.Length != batPct.Text.Length) Layout();
+        if (was != (bat.Visibility == Visibility.Visible)) Layout();
         if (wasCharging != charging) { mascotKey = ""; if (charging && batRead != DateTime.MinValue && Settings.MascotOn) Halo.Charge(); }   // swap the charging face at once
     }
 
@@ -816,8 +817,8 @@ partial class Notch : Window
     readonly Dictionary<FrameworkElement, Tuple<double, Thickness>> tight = new Dictionary<FrameworkElement, Tuple<double, Thickness>>();
     void Squeeze(double most)
     {
-        Loose(); Func<double> over = () => { double l, m, r; double all = Widths(out l, out m, out r); return all + (m > 0 ? 20 : 12) - most; }; if (over() <= 0) return;
-        var rest = new List<FrameworkElement> { weatherBox, zoneText, dateText, volText, volGlyph, netGlyph, bellText, bellGlyph, budsBox }; rest.AddRange(scripts.Children.OfType<FrameworkElement>().Skip(2).Reverse()); rest.AddRange(new FrameworkElement[] { batPct, batGlyph, lineBox, miniTitle, dlBox, awakeBox, claudeBox });
+        Loose(); Func<double> over = () => { double l, m, r; double all = Widths(out l, out m, out r); return all + (m > 0 ? 28 : 12) - most; }; if (over() <= 0) return;
+        var rest = new List<FrameworkElement> { weatherBox, zoneText, dateText, volText, volGlyph, netGlyph, bellText, bellGlyph, budsBox }; rest.AddRange(scripts.Children.OfType<FrameworkElement>().Skip(2).Reverse()); rest.AddRange(new FrameworkElement[] { bat, lineBox, miniTitle, dlBox, awakeBox, claudeBox });
         foreach (var e in rest) { if (e.Visibility != Visibility.Visible) continue; Tight(e, 0, e.Margin); if (over() <= 0) return; }
         double last = meetText.DesiredSize.Width; Tight(meetText, Math.Max(40, last - over()), meetText.Margin);
     }
@@ -867,7 +868,7 @@ partial class Notch : Window
         else if (lyricMode) { double signs = Signs(); w = Math.Min(Math.Min(500 + signs, most), TextWidth(lyricLine) + 64 + signs); h = 34; lyricLine.MaxWidth = w - 60 - signs; lyricBox.Margin = new Thickness(0, 0, signs, 0); }
         else
         {
-            Clock(!mini); Squeeze(most); double wl, wm, wr; fitWidth = Widths(out wl, out wm, out wr); bool centre; w = Math.Max(mini ? 172 : 120, Row(wl, wm, wr, out centre)); h = !mini ? 34 : music ? 38 : 36;   // the widths already include the side margins
+            Clock(!mini || !music); Buddy(!music); Squeeze(most); double wl, wm, wr; fitWidth = Widths(out wl, out wm, out wr); bool centre; w = Math.Max(mini ? 172 : 120, Row(wl, wm, wr, out centre)); h = !mini ? 34 : music ? 38 : 36;   // the widths already include the side margins
             if (wm > 0) { midBox.HorizontalAlignment = centre ? HorizontalAlignment.Center : HorizontalAlignment.Left; midBox.Margin = new Thickness(centre ? 0 : wl + (w - wl - wm - wr) / 2, 0, 0, 0); }   
         }
         // Every redraw copies the whole transparent window, so it is only tall while the notch is open or closing

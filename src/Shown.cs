@@ -8,14 +8,13 @@ static class Shown
     public class Spot { public string Id, Name, Short, Glyph, Says; public bool Top, Bar, CanTop = true, CanBar = true; }   // Top, Bar: as long as you haven't chosen
     public static readonly Spot[] All =
     {
-        new Spot { Id = "clock", Glyph = "\uE823", Name = "Time", Top = true }, new Spot { Id = "date", Glyph = "\uE787", Name = "Date" }, new Spot { Id = "zone", Glyph = "\uE774", Short = "World", Name = "World clock", Says = "The time of the first place in Settings, World clock.", CanBar = false }, new Spot { Id = "weather", Glyph = "\uE706", Name = "Weather", Top = true },
+        new Spot { Id = "clock", Glyph = "\uE823", Name = "Time", Top = true }, new Spot { Id = "date", Glyph = "\uE787", Name = "Date" }, new Spot { Id = "zone", Glyph = "\uE774", Short = "World", Name = "World clock", Says = "The time of the first place in Settings, World clock.", CanBar = false }, new Spot { Id = "weather", Glyph = "\uE706", Name = "Weather" },
         new Spot { Id = "battery", Glyph = "\uE83F", Name = "Battery", Top = true, Bar = true }, new Spot { Id = "wifi", Glyph = "\uE701", Name = "Wi-Fi", Bar = true }, new Spot { Id = "sound", Glyph = "\uE767", Name = "Volume", Bar = true }, new Spot { Id = "notes", Glyph = "\uEA8F", Short = "Bell", Name = "Notifications", Bar = true },
         new Spot { Id = "buds", Glyph = "\uE7F6", Short = "Bluetooth", Name = "Bluetooth battery", Says = "Your headphones, while they are connected. Without any, the notch shows the mouse, keyboard or other device with the least left.", Top = true, Bar = true }, new Spot { Id = "song", Glyph = "\uE8D6", Name = "Song", Says = "The notch always shows the song that is playing.", Bar = true, CanTop = false },
         new Spot { Id = "apps", Glyph = "\uE71D", Short = "Apps", Name = "Background apps", Says = "The notch has them on its open page.", Bar = true, CanTop = false }
     };
     static Spot Of(string id) { return All.First(s => s.Id == id); }
-    // Classic never had the weather in the closed notch
-    public static bool Top(string id) { bool d = Of(id).Top; if (!Notch.Mini) d = d && id != "weather"; return Settings.Bool("top." + id, d); }
+    public static bool Top(string id) { return Settings.Bool("top." + id, Of(id).Top); }
     public static bool Bar(string id) { return Settings.Bool("bar." + id, Of(id).Bar); }
 
     // glyphs and words, the same in both places

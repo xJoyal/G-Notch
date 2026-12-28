@@ -48,7 +48,7 @@ static class Tests
         check("changed keys: others pass, and so does what G-Notch sends", !Remap.Key(0x42, true, false, false) && !Remap.Key(0x42, false, false, false) && !Remap.Key(0x14, true, true, true));
     }
 
-    static void Row_(Action<string, bool> check) { bool c; check("closed notch: the time in the middle, and no hole when one side is longer", Notch.Row(50, 34, 60, out c) == 170 && c && Notch.Row(50, 34, 140, out c) == 244 && !c && Notch.Row(50, 0, 60, out c) == 122 && !c); }
+    static void Row_(Action<string, bool> check) { bool c; check("closed notch: the time in the middle, and no hole when one side is longer", Notch.Row(50, 34, 60, out c) == 170 && c && Notch.Row(50, 34, 140, out c) == 252 && !c && Notch.Row(50, 0, 60, out c) == 122 && !c); }
 
     static void Walls_(Action<string, bool> check)
     {

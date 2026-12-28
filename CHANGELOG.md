@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.57
+
+#### Changed
+
+- **A battery that fits the notch.** The percent now stands inside a battery drawn for the notch, exactly as long as the time and calm in colour: green with a bolt while charging, red when low. The time is in the middle, a Bluetooth battery stands beside Germu, and the weather no longer shows in the closed notch (Settings, Notch, What shows where brings it back). The notch also no longer grows too wide when one side holds more than the other.
+
 ### v5.56
 
 #### New

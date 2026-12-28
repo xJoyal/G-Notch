@@ -311,6 +311,7 @@ partial class Notch
         foreach (var s in Styles.Skip(1))
         {
             Force = s;
+            if (s == "mini") foreach (var v in new[] { "82|0|0|3:46", "30|1|0|3:46", "9|0|0|3:46", "100|1|0|12:46", "55|0|1|3:46", "64|1|1|12:46" }) { var a = v.Split('|'); int p = int.Parse(a[0]); var n = new Notch(); n.time.Text = a[3]; n.pill.BeginAnimation(OpacityProperty, null); n.UpdateBattery(); n.bat.Visibility = Visibility.Visible; n.bat.Now(p, a[1] == "1", a[1] == "1" ? UI.B(SurfaceCharge[Surface()]) : p <= 15 ? UI.B(0xFFFF6B6B) : n.fg, n.fg); if (a[2] == "1") n.Buds(new List<Earbuds.Device> { new Earbuds.Device { Name = "Buds", Battery = 64, Connected = true } }); n.time.Text = a[3]; n.Layout(); n.UpdateMascot(DateTime.Now); if (n.springing) { CompositionTarget.Rendering -= n.Spring; n.springing = false; } n.pill.BeginAnimation(WidthProperty, null); n.pill.BeginAnimation(HeightProperty, null); n.pill.Width = n.goalW; n.pill.Height = n.goalH; n.Round(n.goalH); n.shape.Fit(n.goalW, n.goalH); foreach (var e in new UIElement[] { n.collapsed, n.open, n.strip, n.osd, n.note, n.expandedMedia, n.expandedIdle }) { e.BeginAnimation(OpacityProperty, null); e.Opacity = e == n.collapsed ? 1 : 0; } ((Grid)n.Content).Height = 50; snap(n, 300, System.IO.Path.Combine(dir, "battery-" + a[0] + ".png")); n.clock.Stop(); n.Close(); }
             for (int i = -1; i < TabGlyphs.Length; i++)
             {
                 if (i >= 0 && (s == "horizon" || s == "cards" ? i == (int)Tab.More : i == (int)Tab.Home)) continue;
