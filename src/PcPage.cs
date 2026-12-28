@@ -100,16 +100,17 @@ static class Blue
 // A name, a number and a bar that springs to it, with the last half minute drawn behind as a soft curve. It warms up as it fills.
 class PcMeter : FrameworkElement
 {
+    internal SolidColorBrush Ink = UI.White as SolidColorBrush;   // the surface's text colour
     readonly string name; string says = ""; double at, to, v; readonly List<double> past = new List<double>(); readonly SpringRun run;
     public PcMeter(string name) { this.name = name; Height = 33; run = new SpringRun(dt => { v += ((to - at) * 120 - v * 15) * dt; at += v * dt; InvalidateVisual(); return Math.Abs(to - at) + Math.Abs(v) * .05 > .002; }); }
     public void Now(double part, string text) { to = Math.Max(0, Math.Min(1, part)); says = text; past.Add(to); if (past.Count > 30) past.RemoveAt(0); InvalidateVisual(); run.Go(); }
     internal static Color Warm(double p, Color calm) { var hot = Color.FromRgb(0xFF, 0x6B, 0x4E); double k = Math.Max(0, Math.Min(1, (p - .7) / .2)); return Mat.Mix(calm, hot, k); }
     protected override void OnRender(DrawingContext g)
     {
-        double w = ActualWidth; if (w < 20) return; var c = Warm(at, Theme.Accent); var white = UI.White; Func<string, double, Brush, FormattedText> t = (s, size, b) => new FormattedText(s, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(UI.Font, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), size, b, 1);
+        double w = ActualWidth; if (w < 20) return; var c = Warm(at, Theme.Accent); var white = Ink; Func<string, double, Brush, FormattedText> t = (s, size, b) => new FormattedText(s, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(UI.Font, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), size, b, 1);
         if (past.Count > 1) { var geo = new StreamGeometry(); using (var o = geo.Open()) { double step = w / 29, x0 = w - step * (past.Count - 1); o.BeginFigure(new Point(x0, 22), true, true); for (int i = 0; i < past.Count; i++) o.LineTo(new Point(x0 + i * step, 22 - 19 * past[i]), true, true); o.LineTo(new Point(w, 22), true, false); } geo.Freeze(); g.DrawGeometry(new LinearGradientBrush(Color.FromArgb(76, c.R, c.G, c.B), Color.FromArgb(6, c.R, c.G, c.B), 90), null, geo); }
-        g.DrawText(t(name, 11.5, white), new Point(0, 3)); var n = t(says, 11.5, white); g.DrawText(n, new Point(w - n.Width, 3)); g.DrawRoundedRectangle(UI.B(0x26FFFFFF), null, new Rect(0, 23, w, 5), 2.5, 2.5); double wide = Math.Max(5, w * Math.Max(0, Math.Min(1, at)));
-        g.DrawRoundedRectangle(Mat.S(Color.FromArgb(46, c.R, c.G, c.B)), null, new Rect(-1, 21, wide + 2, 9), 4.5, 4.5); g.DrawRoundedRectangle(new LinearGradientBrush(Mat.Mix(c, Colors.Black, .25), c, 0), null, new Rect(0, 23, wide, 5), 2.5, 2.5); g.DrawEllipse(white, null, new Point(wide - 2.5, 25.5), 1.6, 1.6);
+        g.DrawText(t(name, 11.5, white), new Point(0, 3)); var n = t(says, 11.5, white); g.DrawText(n, new Point(w - n.Width, 3)); g.DrawRoundedRectangle(Mat.S(Color.FromArgb(0x26, Ink.Color.R, Ink.Color.G, Ink.Color.B)), null, new Rect(0, 23, w, 5), 2.5, 2.5); double wide = Math.Max(5, w * Math.Max(0, Math.Min(1, at)));
+        g.DrawRoundedRectangle(Mat.S(Color.FromArgb(46, c.R, c.G, c.B)), null, new Rect(-1, 21, wide + 2, 9), 4.5, 4.5); g.DrawRoundedRectangle(new LinearGradientBrush(Mat.Mix(c, Colors.Black, .25), c, 0), null, new Rect(0, 23, wide, 5), 2.5, 2.5); g.DrawEllipse(Brushes.White, null, new Point(wide - 2.5, 25.5), 1.6, 1.6);
     }
 }
 
@@ -121,7 +122,7 @@ class SweepButton : Border
     {
         Height = 30; CornerRadius = new CornerRadius(15); Background = UI.Tile; Cursor = Cursors.Hand; ToolTip = "Asks programs in the background to hand back memory they aren't using. Nothing closes; they take back what they need."; System.Windows.Automation.AutomationProperties.SetName(this, "Optimize memory");
         light.RenderTransform = go; var a = Theme.Accent; light.Background = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0), GradientStops = { new GradientStop(Color.FromArgb(0, a.R, a.G, a.B), 0), new GradientStop(Color.FromArgb(150, a.R, a.G, a.B), .5), new GradientStop(Color.FromArgb(0, a.R, a.G, a.B), 1) } }; says.HorizontalAlignment = HorizontalAlignment.Center; says.VerticalAlignment = VerticalAlignment.Center;
-        var g = new Grid { Children = { light, says } }; g.SizeChanged += (s, e) => g.Clip = new RectangleGeometry(new Rect(0, 0, g.ActualWidth, g.ActualHeight), 15, 15); Child = g; MouseEnter += (s, e) => Background = UI.Hover; MouseLeave += (s, e) => Background = UI.Tile; MouseLeftButtonUp += (s, e) => { e.Handled = true; if (!busy && Pressed != null) Pressed(); };
+        var g = new Grid { Children = { light, says } }; g.SizeChanged += (s, e) => g.Clip = new RectangleGeometry(new Rect(0, 0, g.ActualWidth, g.ActualHeight), 15, 15); Child = g; MouseEnter += (s, e) => Opacity = .8; MouseLeave += (s, e) => Opacity = 1; MouseLeftButtonUp += (s, e) => { e.Handled = true; if (!busy && Pressed != null) Pressed(); };
     }
     public void Busy() { busy = true; if (back != null) back.Stop(); says.Text = "Tidying up\u2026"; if (!Motions.Any) return; light.Opacity = 1; go.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(-90, Math.Max(200, ActualWidth), TimeSpan.FromMilliseconds(760)) { RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever }); }
     public void Done(string text) { busy = false; go.BeginAnimation(TranslateTransform.XProperty, null); light.Opacity = 0; says.Text = text; back = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) }; back.Tick += (s, e) => { back.Stop(); says.Text = "Optimize memory"; }; back.Start(); }

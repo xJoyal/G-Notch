@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.63
+
+#### Fixed
+
+- On the light notches the page PC and Bluetooth showed its names and numbers white on white, and the timer's ruler had lost its minutes. Both now take the notch's own text colour.
+
 ### v5.62
 
 #### Fixed
