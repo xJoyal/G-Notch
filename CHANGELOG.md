@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.64
+
+#### Fixed
+
+- On the light notches the pockets that open when you drag files onto the notch had white names and icons on white. They now take the notch's own text colour.
+
 ### v5.63
 
 #### Fixed

@@ -29,6 +29,7 @@ class Pockets : FrameworkElement
     static string Each(string[] f, Func<string, string> work) { string last = null; foreach (var p in f) { if (last != null) { string had = last; App.UI.BeginInvoke(new Action(() => Shelf.Put(had))); } last = work(p); } return last; }
 
     public void Show(string[] f) { files = f; all = For(f); Width = Wide; at = -1; fall = -1; over = true; came = 0; px = Wide / 2; pv = 0; run.Go(); }
+    internal void Pretend(string[] f, int i) { Show(f); at = i; px = Mid(i); came = 1; all[i].Up = 1; InvalidateVisual(); }   // for the pictures
     public void Hide() { if (Falling) return; over = false; at = -1; run.Go(); }
     internal static int Which(double x, int n) { double p = x - Side + Gap / 2; int i = (int)Math.Floor(p / (W + Gap)); return Math.Max(0, Math.Min(n - 1, i)); }
     public void Over(double x) { if (Falling) return; at = Which(x, all.Count); run.Go(); }
@@ -41,18 +42,19 @@ class Pockets : FrameworkElement
         if (at >= 0) { Notch.Step(ref px, ref pv, Mid(at), dt, 190, 17); go |= Math.Abs(px - Mid(at)) + Math.Abs(pv) * .05 > .2; } if (fall >= 0) { fall += dt / .32; go = true; if (fall >= 1) { fall = -1; at = -1; var a = after; after = null; if (a != null) Dispatcher.BeginInvoke(a); } } return go;
     }
     static FormattedText T(string s, double size, Brush b, FontFamily f, FontWeight w) { return new FormattedText(s, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(f, FontStyles.Normal, w, FontStretches.Normal), size, b, 1.25); }
+    internal SolidColorBrush Ink = UI.White as SolidColorBrush;   // the surface's text colour
     protected override void OnRender(DrawingContext g)
     {
-        var acc = Theme.Accent; for (int i = 0; i < all.Count; i++)
+        var acc = Theme.Accent; var k_ = Ink.Color; for (int i = 0; i < all.Count; i++)
         {
             var p = all[i]; double u = Math.Max(0, Math.Min(1.15, p.Up)), late = Math.Max(0, Math.Min(1, came * 1.7 - i * .14)), pop = DotCard.Pop(late), x = Side + i * (W + Gap), y = 14 + 3 * (1 - u); if (pop <= .02) continue; var r = new Rect(x, y, W, H); g.PushTransform(new ScaleTransform(pop * (1 + .05 * u), pop * (1 + .05 * u), x + W / 2, y + H / 2));
             if (u > .05) for (int k = 4; k > 0; k--) { var halo = r; halo.Inflate(k * 1.8, k * 1.8); g.DrawRoundedRectangle(Mat.S(Color.FromArgb((byte)(16 * u), acc.R, acc.G, acc.B)), null, halo, 17 + k * 1.8, 17 + k * 1.8); }
-            g.DrawRoundedRectangle(new LinearGradientBrush(Mat.Mix(Color.FromArgb(44, 255, 255, 255), Color.FromArgb(120, acc.R, acc.G, acc.B), Math.Min(1, u)), Mat.Mix(Color.FromArgb(20, 255, 255, 255), Color.FromArgb(48, acc.R, acc.G, acc.B), Math.Min(1, u)), 90), new Pen(new LinearGradientBrush(Color.FromArgb((byte)(90 + 90 * Math.Min(1, u)), 255, 255, 255), Color.FromArgb(24, 255, 255, 255), 90), 1), r, 16, 16);
+            g.DrawRoundedRectangle(new LinearGradientBrush(Mat.Mix(Color.FromArgb(44, k_.R, k_.G, k_.B), Color.FromArgb(120, acc.R, acc.G, acc.B), Math.Min(1, u)), Mat.Mix(Color.FromArgb(20, k_.R, k_.G, k_.B), Color.FromArgb(48, acc.R, acc.G, acc.B), Math.Min(1, u)), 90), new Pen(new LinearGradientBrush(Color.FromArgb((byte)(90 + 90 * Math.Min(1, u)), 255, 255, 255), Color.FromArgb(24, 255, 255, 255), 90), 1), r, 16, 16);
             // the slot the sheet goes into: a dark mouth that opens
             double mouth = 26 + 22 * Math.Min(1, u), open = 1.6 + 4.4 * u; g.DrawRoundedRectangle(UI.B(0xB0000000), new Pen(Mat.S(Color.FromArgb((byte)(60 + 150 * Math.Min(1, u)), 255, 255, 255)), .8), new Rect(x + W / 2 - mouth / 2, y + 8 - open / 2, mouth, open), open / 2, open / 2);
-            var ic = T(p.Glyph, 16, UI.White, UI.Icons, FontWeights.Normal); g.DrawText(ic, new Point(x + W / 2 - ic.Width / 2, y + 17 + u)); var n = T(p.Name, 11.5, UI.White, UI.Font, FontWeights.SemiBold); g.DrawText(n, new Point(x + W / 2 - n.Width / 2, y + H - 19)); g.Pop();
+            var ic = T(p.Glyph, 16, Ink, UI.Icons, FontWeights.Normal); g.DrawText(ic, new Point(x + W / 2 - ic.Width / 2, y + 17 + u)); var n = T(p.Name, 11.5, Ink, UI.Font, FontWeights.SemiBold); g.DrawText(n, new Point(x + W / 2 - n.Width / 2, y + H - 19)); g.Pop();
         }
-        if (at >= 0 || Falling) { var says = T(at >= 0 && at < all.Count ? all[at].Says : "", 11, UI.Grey, UI.Font, FontWeights.Normal); if (says.Width > 0) { g.PushOpacity(came); g.DrawText(says, new Point(Math.Max(Side, Math.Min(Wide - Side - says.Width, px - says.Width / 2)), 80)); g.Pop(); } }
+        if (at >= 0 || Falling) { var says = T(at >= 0 && at < all.Count ? all[at].Says : "", 11, Mat.S(Color.FromArgb(170, Ink.Color.R, Ink.Color.G, Ink.Color.B)), UI.Font, FontWeights.Normal); if (says.Width > 0) { g.PushOpacity(came); g.DrawText(says, new Point(Math.Max(Side, Math.Min(Wide - Side - says.Width, px - says.Width / 2)), 80)); g.Pop(); } }
         if (at < 0) return; double f = Math.Max(0, fall), down = f * f * 30, tilt = Math.Max(-16, Math.Min(16, pv * .05)) * (1 - f); g.PushClip(new RectangleGeometry(new Rect(-20, -40, Wide + 40, 40 + 22 - 3))); g.PushTransform(new TranslateTransform(px, -1 + down)); g.PushTransform(new RotateTransform(tilt, 0, 14)); int many = Math.Min(3, files.Length); g.PushOpacity(came);
         for (int i = many - 1; i >= 0; i--) { g.PushTransform(new RotateTransform(i * 7 * (1 - f), 0, 18)); var page = new StreamGeometry(); using (var o = page.Open()) { o.BeginFigure(new Point(-9, 0), true, true); o.PolyLineTo(new[] { new Point(4, 0), new Point(9, 5), new Point(9, 22), new Point(-9, 22) }, true, true); } g.DrawGeometry(Mat.S(i == 0 ? Colors.White : Color.FromRgb(0xC9, 0xD2, 0xE0)), new Pen(UI.B(0x40000000), .6), page); if (i == 0) { g.DrawLine(new Pen(Mat.S(acc), 1.6), new Point(-5, 7), new Point(1, 7)); for (int k = 0; k < 2; k++) g.DrawLine(new Pen(UI.B(0x50303848), 1.2), new Point(-5, 11.5 + 4 * k), new Point(5, 11.5 + 4 * k)); } g.Pop(); }
         g.Pop(); g.Pop(); g.Pop(); g.Pop();

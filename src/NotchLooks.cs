@@ -312,17 +312,18 @@ partial class Notch
         {
             Force = s;
             if (s == "mini") foreach (var v in new[] { "82|0|0|3:46", "30|1|0|3:46", "9|0|0|3:46", "100|1|0|12:46", "55|0|1|3:46", "64|1|1|12:46" }) { var a = v.Split('|'); int p = int.Parse(a[0]); var n = new Notch(); n.time.Text = a[3]; n.pill.BeginAnimation(OpacityProperty, null); n.UpdateBattery(); n.bat.Visibility = Visibility.Visible; n.bat.Now(p, a[1] == "1", a[1] == "1" ? UI.B(SurfaceCharge[Surface()]) : p <= 15 ? UI.B(0xFFFF6B6B) : n.fg, n.fg); if (a[2] == "1") n.Buds(new List<Earbuds.Device> { new Earbuds.Device { Name = "Buds", Battery = 64, Connected = true } }); n.time.Text = a[3]; n.Layout(); n.UpdateMascot(DateTime.Now); if (n.springing) { CompositionTarget.Rendering -= n.Spring; n.springing = false; } n.pill.BeginAnimation(WidthProperty, null); n.pill.BeginAnimation(HeightProperty, null); n.pill.Width = n.goalW; n.pill.Height = n.goalH; n.Round(n.goalH); n.shape.Fit(n.goalW, n.goalH); foreach (var e in new UIElement[] { n.collapsed, n.open, n.strip, n.osd, n.note, n.expandedMedia, n.expandedIdle }) { e.BeginAnimation(OpacityProperty, null); e.Opacity = e == n.collapsed ? 1 : 0; } ((Grid)n.Content).Height = 50; snap(n, 300, System.IO.Path.Combine(dir, "battery-" + a[0] + ".png")); n.clock.Stop(); n.Close(); }
-            for (int i = -1; i < TabGlyphs.Length; i++)
+            for (int i = s == "mini" ? -2 : -1; i < TabGlyphs.Length; i++)   // -2: files held over it
             {
                 if (i >= 0 && (s == "horizon" || s == "cards" ? i == (int)Tab.More : i == (int)Tab.Home)) continue;
                 var n = new Notch(); n.weatherText.Text = "24\u00B0"; n.UpdateBattery(); n.Buds(new List<Earbuds.Device>(), new List<Earbuds.Device> { new Earbuds.Device { Name = "Mouse", Battery = 64, Connected = true } }); n.pill.BeginAnimation(OpacityProperty, null);
                 if (i == (int)Tab.Notes) foreach (var id in new[] { "germu.busy", "germu.buds", "germu.download" }) history.Add(Tuple.Create(new Notify.Item { AppId = id, Title = "Aurora", Body = "An example", App = "" }, DateTime.Now.AddMinutes(-3)));
                 if (i >= 0) { n.expanded = true; n.tab = (Tab)i; n.tabChosen = true; n.ShowTab(); n.home.Stop(); n.pcTick.Stop(); if (n.tab == Tab.Pc) n.PretendPc(); }
+                if (i == -2) { n.dragOver = true; n.pockets.Pretend(new[] { "a.jpg" }, 1); }
                 n.Layout(); n.UpdateMascot(DateTime.Now); if (n.springing) { CompositionTarget.Rendering -= n.Spring; n.springing = false; }
                 n.pill.BeginAnimation(WidthProperty, null); n.pill.BeginAnimation(HeightProperty, null); n.pill.Width = n.goalW; n.pill.Height = n.goalH; n.Round(n.goalH); n.shape.Fit(n.goalW, n.goalH); n.satMoving = false; CompositionTarget.Rendering -= n.SatStep; n.satGap = n.satOn ? 9 : -36; n.sat.Visibility = n.satOn ? Visibility.Visible : Visibility.Collapsed; ((Grid)n.Content).UpdateLayout(); n.PlaceSat();
-                foreach (var e in new UIElement[] { n.collapsed, n.open, n.strip, n.osd, n.note, n.expandedMedia, n.expandedIdle }) { e.BeginAnimation(OpacityProperty, null); e.Opacity = e == (i >= 0 ? (UIElement)n.open : n.collapsed) ? 1 : 0; }
+                foreach (var e in new UIElement[] { n.collapsed, n.open, n.strip, n.osd, n.note, n.expandedMedia, n.expandedIdle }) { e.BeginAnimation(OpacityProperty, null); e.Opacity = e == (i >= 0 ? (UIElement)n.open : i == -2 ? null : n.collapsed) ? 1 : 0; } n.pockets.BeginAnimation(OpacityProperty, null); n.pockets.Opacity = i == -2 ? 1 : 0;
                 for (int k = 0; k < n.page.Length; k++) { n.page[k].BeginAnimation(OpacityProperty, null); n.page[k].Opacity = k == i ? 1 : 0; n.page[k].Effect = null; }
-                ((Grid)n.Content).Height = i < 0 ? 70 : n.goalH + 40; snap(n, s == "cards" ? 900 : 720, System.IO.Path.Combine(dir, "style-" + s + (i < 0 ? "" : "-" + (Tab)i) + ".png")); n.clock.Stop(); n.Close();
+                ((Grid)n.Content).Height = i == -1 ? 70 : n.goalH + 40; snap(n, s == "cards" ? 900 : 720, System.IO.Path.Combine(dir, "style-" + s + (i == -2 ? "-pockets" : i < 0 ? "" : "-" + (Tab)i) + ".png")); n.clock.Stop(); n.Close();
             }
         }
         Force = null;
