@@ -209,7 +209,7 @@ partial class Notch
         int st; if (Native.ForegroundIsFullscreen() || SHQueryUserNotificationState(out st) == 0 && (st == 3 || st == 4) || Recorder.On || FocusTimer.Running && (FocusTimer.Mode == FocusTimer.Kind.Timer || FocusTimer.Mode == FocusTimer.Kind.Pomodoro && !FocusTimer.OnBreak)) return true;
         var m = Settings.Bool("meet.on", true) ? Meetings.Next : null; if (m != null && m.Start.ToUniversalTime() < now.AddMinutes(2)) meetUntil = (m.Class ? m.End : m.Start.AddMinutes(45)).ToUniversalTime(); if (now < meetUntil) return true;
         uint pid; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out pid); if (Game.IsGame(Native.ProcessPath(pid))) return true;   // a game in a window too
-        Privacy.Refresh(); return Privacy.Mic || Privacy.Camera || Application.Current.Windows.OfType<Prompter>().Any();
+        Privacy.Refresh(); return Privacy.Mic || Privacy.Camera || Application.Current.Windows.OfType<Window>().Any(w => w is Prompter || w is VoicePrompter);
     }
 
     internal void Break(string which) { nextNudge = nextNudge > DateTime.Now.AddMinutes(5) ? nextNudge : DateTime.Now.AddMinutes(5); Care(BreakNote, which, which == "stand" ? "Stand up for a moment" : "Look far away for 20 seconds", "Click to skip", GermuShow.Close); }

@@ -40,21 +40,21 @@ static class Privacy
 
     static bool InUse(string what)
     {
-        try { using (var k = Registry.CurrentUser.OpenSubKey(Store + what)) return k != null && Any(k, 0); }
+        try { using (var k = Registry.CurrentUser.OpenSubKey(Store + what)) return k != null && Any(k, 0, what == "microphone" ? mine : null); }
         catch (Exception) { return false; }
     }
 
     // apps sit directly under the key; desktop apps one level down under NonPackaged
     static readonly string mine = System.Reflection.Assembly.GetExecutingAssembly().Location.Replace('\\', '#');
-    static bool Any(RegistryKey k, int depth)
+    internal static bool Any(RegistryKey k, int depth, string but)   // but: an app that doesn't count
     {
         foreach (var name in k.GetSubKeyNames())
             using (var s = k.OpenSubKey(name))
             {
-                if (s == null || VoiceNote.On && name.Equals(mine, StringComparison.OrdinalIgnoreCase)) continue;   // our own recording has its wave in the notch, and is no call
+                if (s == null || name.Equals(but, StringComparison.OrdinalIgnoreCase)) continue;   // our own voice notes, tuner and teleprompter show that they listen, and are no call
                 object start = s.GetValue("LastUsedTimeStart"), stop = s.GetValue("LastUsedTimeStop");
                 if (start != null && Convert.ToInt64(start) > 0 && stop != null && Convert.ToInt64(stop) == 0) return true;
-                if (depth == 0 && Any(s, 1)) return true;
+                if (depth == 0 && Any(s, 1, but)) return true;
             }
         return false;
     }

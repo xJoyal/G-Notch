@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.80
+
+#### Fixed
+
+- The voice teleprompter and the guitar tuner are no longer taken for a phone call, breaks wait while you read with your voice, and only one teleprompter is open at a time.
+
 ### v5.79
 
 #### Fixed

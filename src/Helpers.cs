@@ -69,7 +69,8 @@ class Prompter : Window
     [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr h, uint how);
     readonly TextBlock text = new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Foreground = UI.White, FontFamily = UI.Font, FontWeight = FontWeights.SemiBold, Width = W - 60 }; readonly TranslateTransform roll = new TranslateTransform(); readonly StackPanel tools = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 6), Opacity = 0 };
     double y = 0, speed = Settings.Num("prompter.speed", 34), size = Settings.Num("prompter.size", 24), flow; bool stopped; TimeSpan last;
-    public static void Begin(string words) { if (open != null) open.Close(); open = new Prompter(words); open.Show(); }
+    public static void Begin(string words) { Shut(); open = new Prompter(words); open.Show(); }
+    internal static void Shut() { foreach (var w in Application.Current.Windows.OfType<Window>().Where(x => x is Prompter || x is VoicePrompter).ToList()) w.Close(); }   // one at a time
     internal static void Unseen(Window w) { if (!SetWindowDisplayAffinity(new WindowInteropHelper(w).Handle, 0x11)) App.Log("prompter: shows in screen shares"); }   // WDA_EXCLUDEFROMCAPTURE
 
     internal Prompter(string words)
