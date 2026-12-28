@@ -41,9 +41,18 @@ static class Settings
     public static void Set(string key, object value, params object[] more)
     {
         Put(key, value); for (int i = 0; i + 1 < more.Length; i += 2) Put((string)more[i], more[i + 1]);
-        lock (values) Write(File_, values.ToArray().OrderBy(p => p.Key).Select(p => p.Key + "=" + p.Value));
-        Changed.Each();
+        Save();
     }
+    static void Save() { lock (values) Write(File_, values.ToArray().OrderBy(p => p.Key).Select(p => p.Key + "=" + p.Value)); Changed.Each(); }
+
+    // For a slider being dragged (UI thread): the value counts at once; the file and everyone who listens follow when it rests.
+    // shortcut: ending the app within 0.3 s of the last step loses that step; save on exit if that ever matters
+    static System.Windows.Threading.DispatcherTimer rest;
+    public static void Rest(string key, object value)
+    {
+        Put(key, value); if (rest == null) { rest = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) }; rest.Tick += (s, e) => Settle(); } rest.Stop(); rest.Start();
+    }
+    internal static void Settle() { if (rest == null || !rest.IsEnabled) return; rest.Stop(); Save(); }
 
     // Every line, none if there is no such file. Busy for a moment (OneDrive, a virus scanner): tries again; still busy: throws, and nothing is written over it until it was read.
     public static string[] Lines(string file) { return Read(file, File.ReadAllLines, new string[0]); }

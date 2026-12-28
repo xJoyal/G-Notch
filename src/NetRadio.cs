@@ -37,7 +37,7 @@ static class NetRadio
         Exception last = null; foreach (string server in new[] { "de1", "all" }) try { using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(9) }) { http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "G-Notch"); return Parse(await http.GetStringAsync("https://" + server + ".api.radio-browser.info/json/stations/search?limit=60&hidebroken=true&order=clickcount&reverse=true&" + way)); } } catch (Exception e) { last = e; } App.Log("radio: " + last.Message); return null;
     }
 
-    public static double Volume { get { return Settings.Num("radio.volume", .6, 0, 1); } set { Settings.Set("radio.volume", Math.Round(value, 2)); if (player != null) player.Volume = value * value; } }
+    public static double Volume { get { return Settings.Num("radio.volume", .6, 0, 1); } set { Settings.Rest("radio.volume", Math.Round(value, 2)); if (player != null) player.Volume = value * value; } }
     public static void Play(Station s)
     {
         Podcasts.Stop(); Stop(); Now = s; Says = "Connecting\u2026"; Settings.Set("radio.last", Write(s).Replace('\t', '|')); try

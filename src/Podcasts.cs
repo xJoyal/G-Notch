@@ -48,7 +48,7 @@ static class Podcasts
     static WP.MediaPlayer player; static DispatcherTimer beat; static int beats; public static string Says = ""; public static bool On { get { return player != null; } } public static bool Playing { get { return player != null && player.PlaybackSession.PlaybackState == WP.MediaPlaybackState.Playing; } }
     public static double At { get { return player == null ? 0 : player.PlaybackSession.Position.TotalSeconds; } } public static double Whole { get { double n = player == null ? 0 : player.PlaybackSession.NaturalDuration.TotalSeconds; return n > 0 ? n : Last == null ? 0 : Last.Length; } }
     static readonly double[] speeds = { 1, 1.25, 1.5, 1.75, 2, .8 }; public static double Speed { get { return Settings.Num("podcast.speed", 1, .5, 3); } } public static void Faster() { int i = Array.IndexOf(speeds, Speed); Settings.Set("podcast.speed", speeds[(i + 1) % speeds.Length]); if (player != null) player.PlaybackSession.PlaybackRate = Speed; Tell(); }
-    public static double Volume { get { return Settings.Num("podcast.volume", .7, 0, 1); } set { Settings.Set("podcast.volume", Math.Round(value, 2)); if (player != null) player.Volume = value * value; } }
+    public static double Volume { get { return Settings.Num("podcast.volume", .7, 0, 1); } set { Settings.Rest("podcast.volume", Math.Round(value, 2)); if (player != null) player.Volume = value * value; } }
     public static void Play(Episode e)
     {
         NetRadio.Stop(); Stop(); Read(); Last = e; Says = "Loading\u2026"; Save(); int from = Heard(e.Url); if (from < 0) from = 0; try

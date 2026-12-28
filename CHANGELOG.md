@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.70
+
+#### Fixed
+
+- Sliders for the radio, podcasts, edge light, evening light, picture frame, soundboard and typing sounds saved every setting to the disk at each step of a drag. They now save once, when you stop.
+
 ### v5.69
 
 #### Fixed

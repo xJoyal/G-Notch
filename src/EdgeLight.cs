@@ -17,7 +17,7 @@ class EdgeLight : Window
     static EdgeLight open; static DispatcherTimer look; static bool peek;
     public static void Start() { Settings.Changed += Set_; Set_(); }
     public static void Peek(bool on) { peek = on; Set_(); }   // while its panel is open you see it
-    static void Set_()
+    internal static void Set_()
     {
         int m = Settings.Enabled && !App.Shooting ? Mode : 0; if (m == 1 && look == null) { look = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; look.Tick += (s, e) => { Privacy.Refresh(); Show_(); }; } if (look != null) look.IsEnabled = m == 1; Show_(); if (open != null) open.light.InvalidateVisual();
     }
@@ -54,7 +54,7 @@ class EdgeLightPanel : DropPanel
     public EdgeLightPanel() : base(380)
     {
         Title = "Edge light"; Body.Children.Add(Kit.Title(Title)); foreach (string x in new[] { "Off", "With the camera", "On" }) { int n = ways.Children.Count; ways.Children.Add(Kit.Pill(x, () => { Settings.Set("edge.mode", n); Fill(); })); } Body.Children.Add(ways);
-        Action<string, string, string, double> slide = (name, glyph, key, v) => { var h = UI.Text(name, 12, UI.Grey, FontWeights.SemiBold); h.Margin = new Thickness(4, 8, 0, 6); Body.Children.Add(h); var b = new BarSlider(glyph) { Value = v }; System.Windows.Automation.AutomationProperties.SetName(b, name); b.Changed += x => Settings.Set(key, Math.Round(x, 2)); Body.Children.Add(b); };
+        Action<string, string, string, double> slide = (name, glyph, key, v) => { var h = UI.Text(name, 12, UI.Grey, FontWeights.SemiBold); h.Margin = new Thickness(4, 8, 0, 6); Body.Children.Add(h); var b = new BarSlider(glyph) { Value = v }; System.Windows.Automation.AutomationProperties.SetName(b, name); b.Changed += x => { Settings.Rest(key, Math.Round(x, 2)); EdgeLight.Set_(); }; Body.Children.Add(b); };
         slide("How bright", "\uE706", "edge.bright", EdgeLight.Bright); slide("How warm", "\uE793", "edge.warm", EdgeLight.Warm); slide("How wide", "\uE740", "edge.thick", EdgeLight.Thick); says.TextWrapping = TextWrapping.Wrap; says.Margin = new Thickness(4, 12, 4, 0); Body.Children.Add(says); Loaded += (s, e) => EdgeLight.Peek(true); Closed += (s, e) => EdgeLight.Peek(false); Fill();
     }
     void Fill() { int m = EdgeLight.Mode; for (int i = 0; i < 3; i++) { var b = (Border)ways.Children[i]; b.Background = i == m ? (Brush)UI.Accent : UI.Tile; ((TextBlock)b.Child).Foreground = i == m ? UI.OnAccent : UI.White; } says.Text = m == 1 ? "Comes on while an app uses the camera, and goes with it. You see it while this is open." : m == 2 ? "It steps aside where the cursor is. Others don't see it when you share your screen." : "Lights your face in video calls. Turn the screen's own brightness up for more."; }
