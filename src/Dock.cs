@@ -379,6 +379,18 @@ partial class DockBar : Window
         fetching = true; JumpList.Sta("dock icons", () => { try { foreach (var e in cold) { ShellIcon.Get(e, px); NameOf(e); } } finally { fetching = false; then(); } }); return true;
     }
 
+    // for the self-test: an app that is used for the first time is not in the dock at once, but a moment later, with its icon
+    internal static string Joins(string exe)
+    {
+        Action forget = () => RecentApps.Order.RemoveAll(e => string.Equals(e, exe, StringComparison.OrdinalIgnoreCase)); forget(); string was = global::Notch.Force; global::Notch.Force = "classic"; var d = new DockBar(); d.watch.Stop(); d.poll.Stop();
+        try
+        {
+            Func<Item> it = () => d.items.FirstOrDefault(i => string.Equals(i.Exe, exe, StringComparison.OrdinalIgnoreCase)); if (it() != null) return "was there"; RecentApps.Touch(exe); d.Poll(); bool early = it() != null;
+            for (int i = 0; i < 80 && (fetching || it() == null); i++) { System.Threading.Thread.Sleep(50); d.Poll(); } var got = it(); return early ? "read at once" : got == null ? "never came" : got.Img.Source == null ? "no icon" : "";
+        }
+        finally { global::Notch.Force = was; d.Close(); forget(); }
+    }
+
     // shortcut: use is sampled every 1.5 s, so an app in front for less than that may not count; a foreground WinEvent hook would catch it.
     void Poll()
     {
