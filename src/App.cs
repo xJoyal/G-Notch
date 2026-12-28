@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.55";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.56";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -405,6 +405,7 @@ static class App
                 if (File.Exists(Path.Combine(dir, "only-rain"))) { Snap(new System.Windows.Window { Content = new RainCell.Film() }, 420, Path.Combine(dir, "rain.png")); app.Shutdown(); return; }
                 if (File.Exists(Path.Combine(dir, "only-paws"))) { Paws.Pictures(dir, (w, d, f) => Snap(w, d, f)); app.Shutdown(); return; }
                 if (File.Exists(Path.Combine(dir, "only-slow"))) { Snap(new SlowPanel(SlowPanel.Sample()), 470, Path.Combine(dir, "slow.png")); Snap(new MarksPanel(TimeMarks.Sample()), 440, Path.Combine(dir, "marks.png")); Snap(new Happened(Happened.Sample()), 470, Path.Combine(dir, "happened.png")); Snap(new SlowPanel(SlowPanel.Look()), 470, Path.Combine(dir, "slow-now.png")); app.Shutdown(); return; }
+                if (File.Exists(Path.Combine(dir, "only-notch"))) { Notch.Pictures(dir, (w, d, f) => Snap(w, d, f)); app.Shutdown(); return; }
                 if (File.Exists(Path.Combine(dir, "only-tray"))) { Snap(new TrayPop(BgApps.Read(), 300, 300), 400, Path.Combine(dir, "tray.png")); app.Shutdown(); return; }
                 Snap(new Notch(), 540, Path.Combine(dir, "notch.png")); Notch.Pictures(dir, (w, d, f) => Snap(w, d, f));
                 Snap(new TodayPanel(), 420, Path.Combine(dir, "today.png"));

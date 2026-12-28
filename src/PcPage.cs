@@ -14,17 +14,21 @@ using Windows.Devices.Enumeration;
 // The notch's PC page: how hard the processor, graphics and memory work, a button that frees memory, and your Bluetooth devices.
 partial class Notch
 {
-    readonly PcMeter[] pcMeter = { new PcMeter("Processor"), new PcMeter("Graphics"), new PcMeter("Memory") }; readonly StackPanel pcBlue = new StackPanel(); readonly DispatcherTimer pcTick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; int pcBeat; readonly SweepButton pcFree = new SweepButton();
+    readonly PcMeter[] pcMeter = { new PcMeter("Processor"), new PcMeter("Graphics"), new PcMeter("Memory") }; readonly StackPanel pcBlue = new StackPanel(); readonly DispatcherTimer pcTick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; int pcBeat; readonly SweepButton pcFree = new SweepButton(); readonly TextBlock pcBatGlyph = UI.Glyph("\uEBAA", 15, UI.White), pcBat = UI.Text("", 12, UI.White, FontWeights.SemiBold); Border pcBatBox;
     FrameworkElement PcPage()
     {
         var g = new Grid { Margin = new Thickness(20, 8, 20, 0), Height = 142 }; g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.12, GridUnitType.Star) }); g.ColumnDefinitions.Add(new ColumnDefinition());
-        var left = new StackPanel(); foreach (var m in pcMeter) left.Children.Add(m); var under = new DockPanel { Margin = new Thickness(0, 7, 0, 0) }; var who = UI.IconButton("\uE9D9", 13, () => { App.Open(new BgApps()); Expand(false); }, "What uses it"); who.Margin = new Thickness(7, 0, 0, 0); DockPanel.SetDock(who, Dock.Right); under.Children.Add(who); pcFree.Pressed += Free; under.Children.Add(pcFree); left.Children.Add(under); g.Children.Add(left);
+        var left = new StackPanel(); foreach (var m in pcMeter) left.Children.Add(m); var under = new DockPanel { Margin = new Thickness(0, 7, 0, 0) }; var who = UI.IconButton("\uE9D9", 13, () => { App.Open(new BgApps()); Expand(false); }, "What uses it"); who.Margin = new Thickness(7, 0, 0, 0); DockPanel.SetDock(who, Dock.Right); under.Children.Add(who);
+        var cell = new StackPanel { Orientation = Orientation.Horizontal }; pcBatGlyph.VerticalAlignment = pcBat.VerticalAlignment = VerticalAlignment.Center; pcBat.Margin = new Thickness(5, 0, 0, 0); cell.Children.Add(pcBatGlyph); cell.Children.Add(pcBat); pcBatBox = UI.Clickable(cell, 9, () => { App.Open(new BatteryPanel()); Expand(false); }, "This PC's battery"); pcBatBox.Margin = new Thickness(7, 0, 0, 0); pcBatBox.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(pcBatBox, Dock.Right); under.Children.Add(pcBatBox);
+        pcFree.Pressed += Free; under.Children.Add(pcFree); left.Children.Add(under); g.Children.Add(left);
         var box = new Border { Background = UI.Tile, CornerRadius = new CornerRadius(17), Margin = new Thickness(14, 0, 0, 0), Padding = new Thickness(13, 10, 9, 8) }; var d = new DockPanel(); var head = new DockPanel(); var set = UI.IconButton("\uE710", 11, () => { WinTools.Page("bluetooth"); Expand(false); }, "Connect a device"); DockPanel.SetDock(set, Dock.Right); head.Children.Add(set); var h = UI.Text("Bluetooth", 12.5, UI.White, FontWeights.SemiBold); h.VerticalAlignment = VerticalAlignment.Center; head.Children.Add(h); DockPanel.SetDock(head, Dock.Top); d.Children.Add(head); d.Children.Add(pcBlue); box.Child = d; Grid.SetColumn(box, 1); g.Children.Add(box);
         pcTick.Tick += (s, e) => { if (!expanded || tab != Tab.Pc) { pcTick.Stop(); return; } PcFeed(); }; return g;
     }
+    void PcBattery() { UpdateBattery(); pcBatBox.Visibility = Shown.HasBattery ? Visibility.Visible : Visibility.Collapsed; pcBat.Text = batPct.Text; pcBatGlyph.Text = batGlyph.Text; pcBat.Foreground = pcBatGlyph.Foreground = batGlyph.Foreground; }
     void PaintPc() { pcBeat = 0; PcFeed(); pcTick.Start(); }
     void PcFeed()
     {
+        PcBattery();
         Game.Sample(v => { double load = Part(v[3]); pcMeter[0].Now(Part(v[0]), v[0]); pcMeter[1].Now(Part(v[1]), v[1]); pcMeter[2].Now(load, v[2]); }); if (pcBeat++ % 5 != 0) return;
         Task.Run(() => Blue.Read()).ContinueWith(t => App.UI.BeginInvoke(new Action(() => { if (t.Exception != null) App.Log("bluetooth: " + t.Exception.GetBaseException().Message); else PaintBlue(t.Result); })));
     }
@@ -53,7 +57,7 @@ partial class Notch
     {
         pcFree.Busy(); try { double mb = await Task.Run(() => Optimize.Run()); pcFree.Done(Optimize.Say(mb)); } catch (Exception e) { App.Log("optimize: " + e.Message); pcFree.Done("Could not free any"); } PcFeed();
     }
-    void PretendPc() { for (int i = 0; i < 24; i++) { double t = i / 23.0; pcMeter[0].Now(.2 + .14 * Math.Sin(i * .9), "24%"); pcMeter[1].Now(.12 + .08 * Math.Sin(i * .5), "9%"); pcMeter[2].Now(.55 + .06 * t, "61%"); } PaintBlue(Blue.Merge(new List<string> { "Aurora Buds", "MX Mouse" }, new List<string> { "Aurora Buds", "MX Mouse", "Desk speaker" }, new List<Earbuds.Device> { new Earbuds.Device { Name = "Aurora Buds", Battery = 80 }, new Earbuds.Device { Name = "MX Mouse", Battery = 15 } })); }
+    void PretendPc() { PcBattery(); for (int i = 0; i < 24; i++) { double t = i / 23.0; pcMeter[0].Now(.2 + .14 * Math.Sin(i * .9), "24%"); pcMeter[1].Now(.12 + .08 * Math.Sin(i * .5), "9%"); pcMeter[2].Now(.55 + .06 * t, "61%"); } PaintBlue(Blue.Merge(new List<string> { "Aurora Buds", "MX Mouse" }, new List<string> { "Aurora Buds", "MX Mouse", "Desk speaker" }, new List<Earbuds.Device> { new Earbuds.Device { Name = "Aurora Buds", Battery = 80 }, new Earbuds.Device { Name = "MX Mouse", Battery = 15 } })); }
     internal void Turn(string name) { if (Mini) Choose((Tab)Enum.Parse(typeof(Tab), name)); }   // for tests
     // from the command bar: the open notch on this page
     internal void ShowPc() { Open(); if (Mini) Choose(Tab.Pc); }

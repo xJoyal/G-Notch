@@ -314,7 +314,7 @@ partial class Notch
             for (int i = -1; i < TabGlyphs.Length; i++)
             {
                 if (i >= 0 && (s == "horizon" || s == "cards" ? i == (int)Tab.More : i == (int)Tab.Home)) continue;
-                var n = new Notch(); n.weatherText.Text = "24\u00B0"; n.pill.BeginAnimation(OpacityProperty, null);
+                var n = new Notch(); n.weatherText.Text = "24\u00B0"; n.UpdateBattery(); n.Buds(new List<Earbuds.Device>(), new List<Earbuds.Device> { new Earbuds.Device { Name = "Mouse", Battery = 64, Connected = true } }); n.pill.BeginAnimation(OpacityProperty, null);
                 if (i >= 0) { n.expanded = true; n.tab = (Tab)i; n.tabChosen = true; n.ShowTab(); n.home.Stop(); n.pcTick.Stop(); if (n.tab == Tab.Pc) n.PretendPc(); }
                 n.Layout(); n.UpdateMascot(DateTime.Now); if (n.springing) { CompositionTarget.Rendering -= n.Spring; n.springing = false; }
                 n.pill.BeginAnimation(WidthProperty, null); n.pill.BeginAnimation(HeightProperty, null); n.pill.Width = n.goalW; n.pill.Height = n.goalH; n.Round(n.goalH); n.shape.Fit(n.goalW, n.goalH); n.satMoving = false; CompositionTarget.Rendering -= n.SatStep; n.satGap = n.satOn ? 9 : -36; n.sat.Visibility = n.satOn ? Visibility.Visible : Visibility.Collapsed; ((Grid)n.Content).UpdateLayout(); n.PlaceSat();

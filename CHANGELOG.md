@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.56
+
+#### New
+
+- **Battery percent on every notch.** Minimal, Horizon, Droplet, Nook, Pulse and Cards now show the PC's battery beside the time, as Classic always did. Next to it stands your headphones' battery or, without headphones, that of the Bluetooth mouse, keyboard or other device with the least left. The page PC and Bluetooth shows the PC's battery too; click it for the details. Turn either off in Settings, Notch, What shows where.
+
 ### v5.55
 
 #### New

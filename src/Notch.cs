@@ -473,7 +473,7 @@ partial class Notch : Window
         if (Settings.Bool("earbuds.on", true) && !budsBusy && now - budsRead >= TimeSpan.FromSeconds(20))
         {
             budsBusy = true; budsRead = now;
-            System.Threading.Tasks.Task.Run(() => Earbuds.Read()).ContinueWith(t => App.UI.BeginInvoke(new Action(() => { budsBusy = false; if (t.Exception == null) Buds(t.Result); })));
+            System.Threading.Tasks.Task.Run(() => Tuple.Create(Earbuds.Read(), Earbuds.Read("BTHLE"))).ContinueWith(t => App.UI.BeginInvoke(new Action(() => { budsBusy = false; if (t.Exception == null) Buds(t.Result.Item1, t.Result.Item2); })));
         }
         if (!Settings.Bool("earbuds.on", true) && buds.Count > 0) { buds.Clear(); budsText.Text = ""; }
         lay |= Show(budsBox, Shown.Top("buds") && budsText.Text.Length > 0); lay |= Chosen(now);
@@ -499,7 +499,7 @@ partial class Notch : Window
         string w = double.IsNaN(Weather.Temp) ? "" : Math.Round(Weather.Temp) + "\u00B0"; weatherGlyph.Text = Weather.Icon(Weather.Code); say(weatherText, w); return lay;
     }
 
-    void Buds(System.Collections.Generic.List<Earbuds.Device> list)
+    void Buds(System.Collections.Generic.List<Earbuds.Device> list, System.Collections.Generic.List<Earbuds.Device> others = null)
     {
         Earbuds.Device shown = null;
         foreach (var d in list.OrderBy(x => x.Connected).ThenByDescending(x => x.Battery).GroupBy(x => x.Name).Select(g => g.Last()))   // two entries with one name: the connected one with less charge
@@ -513,8 +513,12 @@ partial class Notch : Window
         }
         if (buds.Count == 0) buds[""] = new Earbuds.Device();   // marks the first look as done
         string txt = shown != null ? shown.Battery + "%" : "";
-        Headphones = txt; if (budsText.Text != txt) { budsText.Text = txt; Show(budsBox, Shown.Top("buds") && txt.Length > 0); Layout(); }
+        Headphones = txt; string glyph = shown != null ? "\uE7F6" : "\uE702"; var other = shown == null ? Least(others) : null; if (other != null) txt = other.Battery + "%"; if (budsGlyph.Text != glyph) budsGlyph.Text = glyph;
+        if (budsText.Text != txt) { budsText.Text = txt; Show(budsBox, Shown.Top("buds") && txt.Length > 0); Layout(); }
     }
+
+    // no headphones: the connected mouse, keyboard or pen with the least left
+    internal static Earbuds.Device Least(System.Collections.Generic.IEnumerable<Earbuds.Device> l) { return l == null ? null : l.Where(d => d.Connected && d.Battery <= 100).OrderBy(d => d.Battery).FirstOrDefault(); }
 
     // minutes between glasses: the goal spread over 9:00 to 21:00
     static double WaterGap() { return 12 * 60 / Math.Max(1, Settings.WaterGoal); }
