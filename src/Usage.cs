@@ -82,6 +82,16 @@ class MixerPanel : DropPanel
     }
 }
 
+// ---- how busy the processor is, as Task Manager counts it. Windows takes one to seven seconds to start this counter: that happens beside the UI thread ----
+class CpuMeter
+{
+    volatile PerformanceCounter c;
+    public CpuMeter() { System.Threading.Tasks.Task.Run(() => { try { var n = new PerformanceCounter("Processor Information", "% Processor Utility", "_Total"); n.NextValue(); c = n; } catch (Exception e) { App.Log("processor counter: " + e.Message); } }); }
+    // 0 to 100, or null while it starts and on a PC whose counters are broken
+    public double? Now() { var n = c; if (n == null) return null; try { return Math.Min(100, n.NextValue()); } catch (Exception) { c = null; return null; } }
+    public static string Says(double? v) { return v == null ? "\u2013" : Math.Round(v.Value) + "%"; }
+}
+
 // ---- network speed: what came in and went out since the last look, on every connection that leads outside ----
 class NetSpeed
 {

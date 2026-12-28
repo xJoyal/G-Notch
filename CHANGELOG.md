@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.66
+
+#### Fixed
+
+- The desktop widgets PC and Gauges no longer hold up the notch when they open: Windows can take seconds to start its processor counter, and that now happens beside it. Both show the processor as Task Manager counts it, like the PC panel.
+
 ### v5.65
 
 #### Fixed

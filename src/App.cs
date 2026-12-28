@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.65";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.66";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -701,6 +701,7 @@ static class SelfTest
         bool stopped = false; var never = new Window(); never.Closed += (s, e) => stopped = true; App.Drop(never); check("a panel that never opened is closed too", stopped);
         check("your own wallpaper is told from ours", Wallpaper.Yours(@"C:\me\cat.jpg", @"C:\G") && Wallpaper.Yours(@"C:\Games\cat.jpg", @"C:\G") && !Wallpaper.Yours(@"c:\g\lively\wp-1.jpg", @"C:\G") && !Wallpaper.Yours(@"C:\u\Themes\TranscodedWallpaper", @"C:\G") && !Wallpaper.Yours("", @"C:\G"));
         check("your own wallpaper: a plain colour is kept as one, Windows' copy only while ours can't be on", Wallpaper.Keep("", "C:\\G", false) == "none" && Wallpaper.Keep(null, "C:\\G", true) == null && Wallpaper.Keep(@"C:\u\TranscodedWallpaper", "C:\\G", true) != null && Wallpaper.Keep(@"C:\u\TranscodedWallpaper", "C:\\G", false) == null && Wallpaper.Keep(@"C:\G\lively\wp-1.jpg", "C:\\G", true) == null && Wallpaper.Keep(@"C:\me\cat.jpg", "C:\\G", false) == @"C:\me\cat.jpg");
+        { var w67 = Stopwatch.StartNew(); var cm67 = new CpuMeter(); double? v67 = cm67.Now(); long took67 = w67.ElapsedMilliseconds; for (int i67 = 0; i67 < 80 && v67 == null; i67++) { System.Threading.Thread.Sleep(250); v67 = cm67.Now(); } check("processor counter starts beside the notch (" + took67 + " ms, then " + CpuMeter.Says(v67) + " after " + w67.ElapsedMilliseconds + " ms)", took67 < 25 && (v67 == null || v67 >= 0 && v67 <= 100) && CpuMeter.Says(null) == "\u2013"); }
         { var ns66 = new NetSpeed(); var w66 = Stopwatch.StartNew(); ns66.Look(); long took66 = w66.ElapsedMilliseconds; for (int i66 = 0; i66 < 60 && ns66.Down == "\u2013"; i66++) { System.Threading.Thread.Sleep(250); ns66.Look(); } check("network speed is read beside the notch (" + took66 + " ms, " + ns66.Down + ")", took66 < 25 && ns66.Down.EndsWith("B/s")); }
         check("network speed in words", NetSpeed.Says(2048) == "2 KB/s" && NetSpeed.Says(1572864) == "1.5 MB/s");
         var st8 = new Dictionary<string, Dictionary<string, int>>(); ScreenTime.Add(st8, "d", "a", 5); ScreenTime.Add(st8, "d", "a", 5); check("screen time adds up", st8["d"]["a"] == 10 && ScreenTime.Says(3900) == "1 h 5 min" && ScreenTime.Says(59) == "0 min");

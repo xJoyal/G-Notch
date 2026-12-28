@@ -16,12 +16,12 @@ using System.Windows.Threading;
 class Gauges : FrameworkElement
 {
     class One { public string Name; public double To, At, V; public string Says = ""; }
-    readonly One[] all = { new One { Name = "Processor" }, new One { Name = "Memory" }, new One { Name = "Drive" } }; readonly SpringRun run; const double D = 104, G = 14; PerformanceCounter cpu; DateTime drive;
+    readonly One[] all = { new One { Name = "Processor" }, new One { Name = "Memory" }, new One { Name = "Drive" } }; readonly SpringRun run; const double D = 104, G = 14; readonly CpuMeter cpu = new CpuMeter(); DateTime drive;
     [StructLayout(LayoutKind.Sequential)] struct MEM { public uint Length, Load; public ulong Total, Free, a, b, c, d, e; } [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref MEM m);
-    public Gauges() { Width = 3 * D + 2 * G; Height = D + 20; run = new SpringRun(dt => { bool more = false; foreach (var o in all) { o.V += ((o.To - o.At) * 70 - o.V * Motions.Brake(70, 11)) * dt; o.At += o.V * dt; if (Math.Abs(o.To - o.At) + Math.Abs(o.V) > .004) more = true; else o.At = o.To; } InvalidateVisual(); return more; }); Unloaded += (s, e) => run.Stop(); try { cpu = new PerformanceCounter("Processor", "% Processor Time", "_Total"); cpu.NextValue(); } catch (Exception) { } }
+    public Gauges() { Width = 3 * D + 2 * G; Height = D + 20; run = new SpringRun(dt => { bool more = false; foreach (var o in all) { o.V += ((o.To - o.At) * 70 - o.V * Motions.Brake(70, 11)) * dt; o.At += o.V * dt; if (Math.Abs(o.To - o.At) + Math.Abs(o.V) > .004) more = true; else o.At = o.To; } InvalidateVisual(); return more; }); Unloaded += (s, e) => run.Stop(); }
     public void Look()
     {
-        if (cpu != null) try { double c = cpu.NextValue() / 100; Put(0, c, Math.Round(c * 100) + "%"); } catch (Exception) { cpu = null; } var m = new MEM { Length = 64 }; if (GlobalMemoryStatusEx(ref m)) Put(1, m.Load / 100.0, ((m.Total - m.Free) / 1073741824.0).ToString("0.0") + " GB");
+        var c = cpu.Now(); Put(0, (c ?? 0) / 100, CpuMeter.Says(c)); var m = new MEM { Length = 64 }; if (GlobalMemoryStatusEx(ref m)) Put(1, m.Load / 100.0, ((m.Total - m.Free) / 1073741824.0).ToString("0.0") + " GB");
         if (DateTime.Now - drive > TimeSpan.FromMinutes(1)) { drive = DateTime.Now; try { var d = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)); Put(2, 1 - (double)d.TotalFreeSpace / d.TotalSize, Space.Says(d.TotalFreeSpace) + " free"); } catch (IOException) { } } if (all.Any(o => Math.Abs(o.To - o.At) > .006)) { if (Motions.Any) run.Go(); else { foreach (var o in all) o.At = o.To; InvalidateVisual(); } }
     }
     void Put(int i, double to, string says) { all[i].To = Math.Max(0, Math.Min(1, to)); if (all[i].Says != says) { all[i].Says = says; InvalidateVisual(); } }

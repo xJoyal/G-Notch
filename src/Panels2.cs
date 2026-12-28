@@ -221,7 +221,7 @@ class ToolsPanel : DropPanel
     readonly NetSpeed net = new NetSpeed(); readonly TextBlock down = UI.Text("", 22, UI.White, FontWeights.Light), sent = UI.Text("", 22, UI.White, FontWeights.Light);
     readonly TextBlock cpu = UI.Text("", 22, UI.White, FontWeights.Light), ram = UI.Text("", 22, UI.White, FontWeights.Light);
     readonly DispatcherTimer t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-    static PerformanceCounter cpuCounter; static bool counting;   // Windows takes a second to start this counter, so that happens beside the panel, once
+    static CpuMeter cpuMeter;   // kept: it starts slowly
 
     [StructLayout(LayoutKind.Sequential)] struct MEM { public uint dwLength, dwMemoryLoad; public ulong a, b, c, d, e, f, g; }
     [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref MEM m);
@@ -340,9 +340,7 @@ class ToolsPanel : DropPanel
     void Sample()
     {
         net.Look(); down.Text = net.Down; sent.Text = net.Up;
-        if (!counting) { counting = true; System.Threading.Tasks.Task.Run(() => { try { var c = new PerformanceCounter("Processor Information", "% Processor Utility", "_Total"); c.NextValue(); cpuCounter = c; } catch (Exception e) { App.Log("processor counter: " + e.Message); } }); }
-        try { cpu.Text = cpuCounter == null ? "\u2013" : Math.Min(100, Math.Round(cpuCounter.NextValue())) + "%"; }
-        catch (Exception) { cpu.Text = "–"; }
+        cpu.Text = CpuMeter.Says((cpuMeter ?? (cpuMeter = new CpuMeter())).Now());
         var m = new MEM { dwLength = (uint)Marshal.SizeOf(typeof(MEM)) };
         ram.Text = GlobalMemoryStatusEx(ref m) ? m.dwMemoryLoad + "%" : "–";
     }

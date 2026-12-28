@@ -216,14 +216,13 @@ class DeskWidget : Window
             {
                 var cpuBar = Bar(); var ramBar = Bar(); var cpuT = T("", 12.5, UI.White, FontWeights.Normal); var ramT = T("", 12.5, UI.White, FontWeights.Normal);
                 p.Children.Add(cpuT); p.Children.Add(cpuBar.Item1); p.Children.Add(ramT); p.Children.Add(ramBar.Item1); p.Width = 210; var net = new NetSpeed(); var netT = T("", 12.5, UI.White, FontWeights.Normal); p.Children.Add(netT);
-                PerformanceCounter cpu = null;
-                try { cpu = new PerformanceCounter("Processor", "% Processor Time", "_Total"); cpu.NextValue(); } catch (Exception) { }
+                var cpu = new CpuMeter();
                 tick = () =>
                 {
-                    double c = 0; if (cpu != null) try { c = cpu.NextValue(); } catch (Exception) { cpu = null; }   // Windows' counters can be broken: the rest still shows
+                    var c = cpu.Now();
                     var m = new MemStatus { Length = 64 }; GlobalMemoryStatusEx(ref m);
                     net.Look(); netT.Text = "\u2193 " + net.Down + "    \u2191 " + net.Up;
-                    cpuT.Text = "Processor  " + Math.Round(c) + "%"; cpuBar.Item2.Width = 178 * c / 100;
+                    cpuT.Text = "Processor  " + CpuMeter.Says(c); cpuBar.Item2.Width = 1.78 * (c ?? 0);
                     ramT.Text = "Memory  " + m.Load + "%  (" + Math.Round((m.Total - m.Avail) / 1073741824.0, 1) + " of " + Math.Round(m.Total / 1073741824.0) + " GB)"; ramBar.Item2.Width = 178 * m.Load / 100.0;
                 };
                 break;
