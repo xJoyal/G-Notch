@@ -58,7 +58,7 @@ static class Theme
         if (setWindowsAccent && Wallpaper.On) SetWindowsAccent(c);
         try { SaveIco(Path.Combine(Wallpaper.Root, "germu.ico"), c); } catch (IOException) { }   // shortcuts pick up the new colour
         // wallpaper work runs off the UI thread; listeners touch WPF objects
-        if (Changed != null && App.UI != null) App.UI.BeginInvoke(new Action(() => Changed()));
+        if (App.UI != null) App.UI.BeginInvoke(new Action(() => Changed.Each()));
     }
 
     // Most common vivid hue in a downscaled copy, pushed to a clear UI-friendly brightness.

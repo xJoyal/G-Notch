@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.61
+
+#### Fixed
+
+- When one part of G-Notch failed to take a new accent colour, a script's progress, an unread badge or Claude Code's status, the parts after it missed the news too. Now each hears it for itself. The search bar also answers faster while you type "close ..." or "end ...": it no longer reads every open app's name from the disk at each letter.
+
 ### v5.60
 
 #### Fixed

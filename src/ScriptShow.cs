@@ -54,10 +54,10 @@ static class ScriptShow
     }
     internal static bool Heard(Item it)
     {
-        var was = Now.FirstOrDefault(x => x.Name == it.Name); bool there = was != null, ok = Take(Now, it, DateTime.Now); if (ok && Changed != null) Changed(); if (it.Done && there) Osd.Play(new TubeDone(was.Percent / 100.0, it.Name, it.Text), 2600); return ok;
+        var was = Now.FirstOrDefault(x => x.Name == it.Name); bool there = was != null, ok = Take(Now, it, DateTime.Now); if (ok) Changed.Each(); if (it.Done && there) Osd.Play(new TubeDone(was.Percent / 100.0, it.Name, it.Text), 2600); return ok;
     }
-    internal static void Drop(string name) { if (Now.RemoveAll(x => x.Name == name) > 0 && Changed != null) Changed(); }   // called off: gone without a word
-    public static void Tick(DateTime at) { if (Old(Now, at) && Changed != null) Changed(); }
+    internal static void Drop(string name) { if (Now.RemoveAll(x => x.Name == name) > 0) Changed.Each(); }   // called off: gone without a word
+    public static void Tick(DateTime at) { if (Old(Now, at)) Changed.Each(); }
 
     // ---- the pipe ----
     static SecurityIdentifier Me { get { using (var id = WindowsIdentity.GetCurrent()) return id.User; } }

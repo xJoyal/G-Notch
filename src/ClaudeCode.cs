@@ -100,7 +100,7 @@ static class ClaudeCode
     internal static void Heard(Dictionary<string, object> d)
     {
         Func<string, string> get = k => { object o; return d.TryGetValue(k, out o) ? o as string ?? "" : ""; }; string id = get("session_id"), ev = get("hook_event_name"); if (id.Length == 0) return;
-        if (ev == "SessionEnd") { if (all.Remove(id) && Changed != null) Changed(); return; }
+        if (ev == "SessionEnd") { if (all.Remove(id)) Changed.Each(); return; }
         Session s; if (!all.TryGetValue(id, out s)) all[id] = s = new Session { Id = id, Ask = "", Since = DateTime.Now }; if (all.Count > 40) all.Remove(all.Values.OrderBy(x => x.Seen).First().Id);
         s.Folder = get("cwd").TrimEnd('\\', '/').Split('\\', '/').Last(); s.File = get("transcript_path"); s.Seen = DateTime.Now; string name = s.Folder.Length > 0 ? s.Folder : "Claude Code";
         if (ev == "UserPromptSubmit") { s.Now = State.Working; s.Since = DateTime.Now; string ask = System.Text.RegularExpressions.Regex.Replace(get("prompt"), @"\s+", " ").Trim(); s.Ask = ask.Length > 90 ? ask.Substring(0, 88) + "\u2026" : ask; }
@@ -122,7 +122,7 @@ static class ClaudeCode
             DateTime wrote; try { wrote = System.IO.File.GetLastWriteTime(s.File); } catch (Exception) { wrote = s.Seen; }
             if (s.Now == State.Waiting) { if (wrote > s.Seen.AddSeconds(3)) { s.Now = State.Working; say = true; } } else if ((now - (wrote > s.Seen ? wrote : s.Seen)).TotalMinutes > 15) { s.Now = State.Done; s.Since = now; say = true; }   // shortcut: stopped with Esc shows as working for up to 15 min, add the Interrupt hook if that bothers
         }
-        if (say && Changed != null) Changed();
+        if (say) Changed.Each();
     }
     // for the closed notch: "" when nothing is going on
     public static string Says { get { int w = all.Values.Count(s => s.Now == State.Waiting), n = all.Values.Count(s => s.Now == State.Working); return w > 0 ? "Answer" : n == 0 ? "" : n > 1 ? n.ToString() : Took(DateTime.Now - all.Values.First(s => s.Now == State.Working).Since); } }

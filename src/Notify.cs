@@ -85,7 +85,7 @@ static class Notify
     static void Count(List<Item> fresh)
     {
         int gone = Unread.RemoveAll(u => !seen.Contains(u.Id)); if (fresh != null) Unread.AddRange(fresh.Select(f => new Waiting { Id = f.Id, App = f.App, AppId = f.AppId }));
-        if ((gone > 0 || fresh != null && fresh.Count > 0) && UnreadChanged != null) UnreadChanged();
+        if (gone > 0 || fresh != null && fresh.Count > 0) UnreadChanged.Each();
     }
 
     // a card from G-Notch itself (a file from your phone, a meeting, a download)

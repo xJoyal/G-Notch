@@ -129,7 +129,9 @@ partial class DockBar
         double cx, top; Anchor(it.View, out cx, out top); string name = it.Name; var apps = it.Members;
         new PopMenu(cx, top).Header(name).Item("\uE8A7", "Open all " + apps.Length, () => { foreach (var a in apps) AppId.Launch(a); }).Item("\uE8AC", "Rename", () => { double x, y; Anchor(it.View, out x, out y); App.Open(new GroupPop(name, apps, x, y, true)); }).Line().Item("\uE738", "Ungroup", () => Ungroup(name)).Item("\uE74D", "Remove from dock", () => { Ungroup(name); foreach (var a in apps) TakeOff(a); App.RebuildDock(); }).Show();
     }
-    internal static string NameOf(string exe)
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> nameOf = new System.Collections.Concurrent.ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // read from the program's file: once is enough
+    internal static string NameOf(string exe) { return nameOf.GetOrAdd(exe, ReadName); }
+    static string ReadName(string exe)
     {
         if (exe.EndsWith("\\explorer.exe", StringComparison.OrdinalIgnoreCase)) return "File Explorer"; string n = null; if (AppId.IsKey(exe)) n = ShellIcon.Name(exe); else try { n = System.Diagnostics.FileVersionInfo.GetVersionInfo(exe).FileDescription; } catch (Exception) { } return string.IsNullOrWhiteSpace(n) ? System.IO.Path.GetFileNameWithoutExtension(exe) : n;
     }
