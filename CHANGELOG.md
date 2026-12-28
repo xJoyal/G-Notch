@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.65
+
+#### Fixed
+
+- The PC panel and the PC widget no longer hold up the notch while they show the network speed: Windows takes 30 to 120 ms to list the connections, and that now happens beside it.
+
 ### v5.64
 
 #### Fixed

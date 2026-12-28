@@ -85,9 +85,11 @@ class MixerPanel : DropPanel
 // ---- network speed: what came in and went out since the last look, on every connection that leads outside ----
 class NetSpeed
 {
-    long down, up; DateTime at;
+    long down, up; DateTime at; volatile bool busy;
     public string Down = "\u2013", Up = "\u2013";
-    public void Look()
+    // Windows takes 30 to 120 ms to list the connections: read beside the UI thread, shown at the next look
+    public void Look() { if (busy) return; busy = true; System.Threading.Tasks.Task.Run(() => { try { Read(); } finally { busy = false; } }); }
+    internal void Read()
     {
         long d = 0, u = 0;
         try
