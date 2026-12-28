@@ -59,7 +59,7 @@ static class Phone
 
     public static void Start()
     {
-        Settings.Changed += Sync;
+        Settings.Changed += () => { if (On != (srv != null) || On && Settings.Get("phone.token", "") != token) Sync(); };   // not at every save: asking Windows for the address takes 30 to 120 ms
         NetworkChange.NetworkAddressChanged += (s, e) => App.UI.BeginInvoke(new Action(Sync));   // another Wi-Fi: a new address, so a new code
         Sync();
     }

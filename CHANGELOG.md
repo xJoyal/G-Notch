@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.71
+
+#### Fixed
+
+- With phone sharing on, every saved setting made the notch ask Windows for the network address, 30 to 120 ms each time. It now asks only when sharing, its code or the network changes.
+
 ### v5.70
 
 #### Fixed

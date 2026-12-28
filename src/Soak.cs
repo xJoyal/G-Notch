@@ -229,6 +229,7 @@ static class Soak
             while (w.Elapsed.TotalSeconds < sec) { int k = r.Next(10); int p = r.Next(60); int pump = p < 45 ? 0 : p < 59 ? r.Next(1, 30) : r.Next(100, 400); if (k < 3) Step("set", () => Setting(k == 0), pump); else { var a = acts[r.Next(acts.Count)]; Step(a.Key, a.Value, pump); if (k == 9) Step(a.Key + " again", a.Value, 0); } }
         };
         half(seconds / 2.0); Calm(); var B = Count(); int n1 = steps; half(seconds / 2.0); Calm(); var C = Count();
+        foreach (var x in Settings.Costs()) Say(x);
         Say("==== growth: after the warm-up, after " + (n1 - n0) + " steps, after " + (steps - n1) + " more"); foreach (var k in A.Keys.Union(B.Keys).Union(C.Keys).OrderBy(x => x, StringComparer.Ordinal)) { long a, b, c; A.TryGetValue(k, out a); B.TryGetValue(k, out b); C.TryGetValue(k, out c); if (k[0] == ' ' && k[1] != ' ' || c > a) Say(k + ": " + a + ", " + b + ", " + c); }
     }
 }
