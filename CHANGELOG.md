@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.82
+
+#### Changed
+
+- **Browse wallpapers takes much less memory:** pictures let go of their downloaded file, and in the full-screen view only those near the one you look at stay loaded.
+
 ### v5.81
 
 #### Added

@@ -55,7 +55,7 @@ static class Lay
 // the pictures themselves
 class Stage_ : FrameworkElement
 {
-    public class Tile { public Walls.Item Item; public BitmapSource Small, Large; public bool Asked; internal ImageBrush Brush; internal Lay.Pose From, Now; internal double Wait, Seen; }
+    public class Tile { public Walls.Item Item; public BitmapSource Small, Large; public bool Asked, Coming; internal ImageBrush Brush; internal Lay.Pose From, Now; internal double Wait, Seen; }
     public readonly List<Tile> Tiles = new List<Tile>(); public int Style; public double Pos, Goal, Speed; public Action<int> Rested; int rested = -1; double turn = 9, grow = -1, back = 1; bool gone; BitmapSource under, over; readonly SpringRun run; static readonly Brush Empty = Mat.S(Color.FromArgb(0x38, 255, 255, 255));
     public Stage_() { ClipToBounds = true; RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.Linear); run = new SpringRun(Step); SizeChanged += (s, e) => Go(); }
     // a moving wallpaper plays behind everything once its film is here, and in its own tile
@@ -141,7 +141,7 @@ class WallShow : Big
     static void Lit(Border b, bool on) { b.Background = on ? (Brush)UI.Accent : Brushes.Transparent; var t = b.Child as TextBlock; if (t != null) t.Foreground = on ? UI.OnAccent : Brushes.White; }
     void Mark() { Lit((Border)ways.Children[0], !film); Lit((Border)ways.Children[1], film); for (int i = 0; i < kinds.Children.Count; i++) Lit((Border)kinds.Children[i], words.Length == 0 && (i == 0 ? local : !local && i - 1 == kind)); for (int i = 0; i < styles.Children.Count; i++) { var b = (Border)styles.Children[i]; Lit(b, i == stage.Style); ((Icon_)b.Child).On = i == stage.Style; } }
     void Style(int n) { stage.To((n + Lay.Names.Length) % Lay.Names.Length); Settings.Set("walls.style", Lay.Names[stage.Style]); Mark(); }
-    void Move(int by) { if (busy || stage.Tiles.Count == 0) return; stage.Goal = Math.Max(0, Math.Min(stage.Tiles.Count - 1, Math.Round(stage.Goal) + by)); Told(); stage.Go(); if (more && !loading && stage.Goal > stage.Tiles.Count - 9) Load_(false); }
+    void Move(int by) { if (busy || stage.Tiles.Count == 0) return; stage.Goal = Math.Max(0, Math.Min(stage.Tiles.Count - 1, Math.Round(stage.Goal) + by)); Told(); Near(); stage.Go(); if (more && !loading && stage.Goal > stage.Tiles.Count - 9) Load_(false); }
     void Told() { int i = stage.Sel; if (i < 0) { name.Text = size.Text = ""; return; } var t = stage.Tiles[i].Item; name.Text = t.Title.Length > 0 ? t.Title : words.Length > 0 ? words : local ? "On this PC" : Walls.Kinds[kind][0]; size.Text = (i + 1) + " of " + stage.Tiles.Count + (more ? "+" : "") + (t.Size.Length > 0 ? "   \u00B7   " + t.Size : ""); }
     void Key_(object s, KeyEventArgs e)
     {
@@ -152,7 +152,7 @@ class WallShow : Big
     {
         Point from = new Point(); double start = 0; bool down = false, moved = false;
         stage.MouseLeftButtonDown += (s, e) => { if (busy) return; stage.Focus(); from = e.GetPosition(stage); start = stage.Goal; down = stage.CaptureMouse(); moved = false; };
-        stage.MouseMove += (s, e) => { if (!down) return; var v = e.GetPosition(stage) - from; double by = Lay.Upright(stage.Style) ? v.Y / (ActualHeight * .2) : v.X / (ActualWidth * .11); if (!moved && v.Length < 7) return; moved = true; stage.Goal = Math.Max(-.4, Math.Min(stage.Tiles.Count - .6, start - by)); stage.Go(); };
+        stage.MouseMove += (s, e) => { if (!down) return; var v = e.GetPosition(stage) - from; double by = Lay.Upright(stage.Style) ? v.Y / (ActualHeight * .2) : v.X / (ActualWidth * .11); if (!moved && v.Length < 7) return; moved = true; stage.Goal = Math.Max(-.4, Math.Min(stage.Tiles.Count - .6, start - by)); Near(); stage.Go(); };
         stage.LostMouseCapture += (s, e) => { if (!down) return; down = false; if (moved) Move(0); };
         stage.MouseLeftButtonUp += (s, e) => { if (!down) return; bool was = moved; stage.ReleaseMouseCapture(); if (was) return; if (stage.Tiles.Count == 0 && !loading) { Look(); return; } int i = stage.Under(e.GetPosition(stage)); if (i < 0) return; if (i == stage.Sel) Take(); else Move(i - stage.Sel); };
     }
@@ -162,12 +162,18 @@ class WallShow : Big
     {
         int my = first ? ++turn : turn; loading = true; if (first) note.Text = "Looking\u2026"; Walls.Found f;
         if (local) f = new Walls.Found { Items = await Task.Run(() => Mine()) }; else f = await Walls.Ask(film, words.Length > 0 ? -1 : kind, words, page + 1); if (my != turn || Going) return; loading = false; if (f == null) { more = false; if (first) note.Text = "No answer from the web. Click to try again"; return; }
-        page++; more = f.More; note.Text = first && f.Items.Count == 0 ? local ? "No pictures here yet" : "The web has nothing for \u201C" + (words.Length > 0 ? words : Walls.Kinds[kind][0]) + "\u201D.\nYou can add your own in Tools > Wallpapers." : ""; int at = stage.Tiles.Count; stage.Add(f.Items); Told(); for (int n = at; n < stage.Tiles.Count; n += 1) Thumb(stage.Tiles[n], my);
+        page++; more = f.More; note.Text = first && f.Items.Count == 0 ? local ? "No pictures here yet" : "The web has nothing for \u201C" + (words.Length > 0 ? words : Walls.Kinds[kind][0]) + "\u201D.\nYou can add your own in Tools > Wallpapers." : ""; stage.Add(f.Items); Told(); Near();
     }
     static List<Walls.Item> Mine() { try { return new DirectoryInfo(Wallpaper.Pool).GetFiles("*.jpg").OrderByDescending(f => f.LastWriteTimeUtc).Take(60).Select(f => new Walls.Item { File = f.FullName }).ToList(); } catch (IOException) { return new List<Walls.Item>(); } }
-    internal static BitmapSource Open(string file, int wide) { try { var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = wide; b.StreamSource = new MemoryStream(File.ReadAllBytes(file)); b.EndInit(); b.Freeze(); return b; } catch (Exception) { return null; } }
+    internal static BitmapSource Open(string file, int wide) { try { return Walls.Decode(File.ReadAllBytes(file), wide); } catch (Exception) { return null; } }
+    // 18 to each side are drawn. Those and the next few are loaded, and what is far behind you is let go: 1 load, 0 keep, -1 let go
+    internal static int Near(int i, double at) { double far = Math.Abs(i - at); return far <= 24 ? 1 : far <= 34 ? 0 : -1; }
+    void Near()
+    {
+        for (int i = 0; i < stage.Tiles.Count; i++) { var t = stage.Tiles[i]; int n = Near(i, stage.Goal); if (n > 0 && t.Small == null && !t.Coming && t.Item.Thumb + t.Item.File != "http") { t.Coming = true; Thumb(t, turn); } else if (n < 0 && t.Small != null && t.Item.File != "http") { t.Small = null; t.Seen = 0; if (t.Large == null) t.Brush = null; } }
+    }
     readonly System.Threading.SemaphoreSlim few = new System.Threading.SemaphoreSlim(6);
-    async void Thumb(Stage_.Tile t, int my) { await few.WaitAsync(); try { if (my != turn) return; bool here = Path.IsPathRooted(t.Item.File) && !t.Item.File.StartsWith("http"); string url = t.Item.Thumb.Replace("/i/c/364x205/", "/i/c/546x308/"); t.Small = here ? await Task.Run(() => Open(t.Item.File, 560)) : await Walls.Small(url, 560); if (my != turn) return; if (stage.Sel >= 0 && stage.Tiles[stage.Sel] == t) stage.Behind(t.Large ?? t.Small); stage.Go(); } finally { few.Release(); } }
+    async void Thumb(Stage_.Tile t, int my) { await few.WaitAsync(); try { if (my != turn || Near(stage.Tiles.IndexOf(t), stage.Goal) < 1) return; bool here = Path.IsPathRooted(t.Item.File) && !t.Item.File.StartsWith("http"); string url = t.Item.Thumb.Replace("/i/c/364x205/", "/i/c/546x308/"); t.Small = here ? await Task.Run(() => Open(t.Item.File, 560)) : await Walls.Small(url, 560); if (my != turn) return; if (stage.Sel >= 0 && stage.Tiles[stage.Sel] == t) stage.Behind(t.Large ?? t.Small); stage.Go(); } finally { t.Coming = false; few.Release(); } }
     // the full picture, once you stay on one; at most three are kept
     readonly List<Stage_.Tile> large = new List<Stage_.Tile>();
     async void Rest(int i)
