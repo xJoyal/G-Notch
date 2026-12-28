@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-28
 
+### v5.76
+
+#### Added
+
+- Settings, General: a switch for notifications. Off, Windows shows its own pop-ups again.
+
 ### v5.75
 
 #### Changed

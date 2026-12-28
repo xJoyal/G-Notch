@@ -71,7 +71,7 @@ class ConfigWindow : Window
         Closed += (s, e) => { SystemEvents.UserPreferenceChanged -= mode; Theme.Changed -= tint; if (leave != null) leave(); leave = null; };
 
         Action<string, string, string, bool, string, Action<StackPanel>> add = (g, t, sub, screen, words, build) => sections.Add(new Section { Glyph = g, Title = t, Sub = sub, Screen = screen, Words = words, Build = build });
-        add("\uE80F", "General", "", false, "screen monitor display second startup battery charger standby idle on off guide data update version download new release", General);
+        add("\uE80F", "General", "", false, "notifications messages screen monitor display second startup battery charger standby idle on off guide data update version download new release", General);
         add("\uE790", "Appearance", "Your colour and the notch's surface.", false, "theme surface glass acrylic white black graphite rose lavender peach sakura candy colour color accent wheel cursor trail comet stardust ribbon bubbles brightness dark light mode night sunset movement motion animation calm spring", Appearance);
         add("\uE8D6", "Music and lyrics", "What plays along on your desktop and in the notch.", false, "template planet world visualizer orbit edge glow microdots vinyl cassette tape half record cascade stage video youtube lyrics kinetic fisheye code messages lens marker corner echoes tilt thrown prism focus hinge stamp rush tiles glide wake elastic arc recoil iris spiral typeset cuttings silver portal frames handwritten cutscene ascii letters stream constellation clock highlighter poster liked favourite songs spotify chrome helper extension layout player source hidden never show", MusicPage);
         add("\uE8EA", "Phone sharing", "Send photos and files from your phone, or use it as a remote.", false, "iphone android wifi qr code remote trackpad effects rainbow aurora portal meteor volcano wave goal plane germu fetch dig balloons firewall", PhonePage);
@@ -247,6 +247,7 @@ class ConfigWindow : Window
     {
         var c = Set.Card(p);
         Set.Row(c, App.FullName, "Notch, dock and shortcuts. Off, Windows' own taskbar and volume pop-up are back and the app waits in the tray.", Set.Switch(Settings.Enabled, App.SetEnabled));
+        Set.SwitchRow(c, "Notifications", "Messages from your apps come in at the notch. Off, Windows shows its own pop-ups again.", "notch.notify", true);
         Set.Row(c, "Start when I sign in", null, Set.Switch(StartsWithWindows, SetStartup));
         Set.Row(c, "Keep everything running on battery", "Wallpaper, music and lyrics on the desktop go on when the charger is out. Uses a little more battery.", Set.Switch(Wallpaper.KeepsRunning(), Wallpaper.KeepRunning));
         Set.Row(c, "Standby by itself", "The full-screen clock, once nobody has touched the PC for this long. Not over a video, a call or a full-screen app.", Set.Choice(new[] { "Off", "3 min", "5", "10", "20" }, Math.Max(0, Array.IndexOf(AutoStandby.Minutes, Settings.Num("standby.after", 0))), n => Settings.Set("standby.after", AutoStandby.Minutes[n]))); Set.SwitchRow(c, "Living scenes in standby", "One of the living wallpapers behind the clock, another every five minutes. Black on battery.", "standby.scene", Settings.Bool("standby.scene", true));
