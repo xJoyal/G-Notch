@@ -85,10 +85,13 @@ class MixerPanel : DropPanel
 // ---- how busy the processor is, as Task Manager counts it. Windows takes one to seven seconds to start this counter: that happens beside the UI thread ----
 class CpuMeter
 {
-    volatile PerformanceCounter c;
-    public CpuMeter() { System.Threading.Tasks.Task.Run(() => { try { var n = new PerformanceCounter("Processor Information", "% Processor Utility", "_Total"); n.NextValue(); c = n; } catch (Exception e) { App.Log("processor counter: " + e.Message); } }); }
-    // 0 to 100, or null while it starts and on a PC whose counters are broken
-    public double? Now() { var n = c; if (n == null) return null; try { return Math.Min(100, n.NextValue()); } catch (Exception) { c = null; return null; } }
+    volatile Func<float> c; volatile bool starts; readonly Func<Func<float>> make; DateTime again; int gap;
+    static Func<float> Windows_() { PerformanceCounter.CloseSharedResources(); var n = new PerformanceCounter("Processor Information", "% Processor Utility", "_Total"); n.NextValue(); return n.NextValue; }   // closed first: .NET remembers that there was none
+    public CpuMeter() : this(Windows_, 30000) { }
+    internal CpuMeter(Func<Func<float>> make, int gap) { this.make = make; this.gap = gap; Start(true); }
+    void Start(bool first) { starts = true; System.Threading.Tasks.Task.Run(() => { try { c = make(); } catch (Exception e) { if (first) App.Log("processor counter: " + e.Message); } again = DateTime.UtcNow.AddMilliseconds(gap); gap = Math.Min(gap * 2, 3600000); starts = false; }); }
+    // 0 to 100, or null while it starts. Just after Windows began there may be no counters yet: asked again after half a minute, then twice as long each time
+    public double? Now() { var n = c; if (n == null) { if (!starts && DateTime.UtcNow >= again) Start(false); return null; } try { return Math.Min(100, n()); } catch (Exception) { c = null; return null; } }
     public static string Says(double? v) { return v == null ? "\u2013" : Math.Round(v.Value) + "%"; }
 }
 

@@ -447,10 +447,23 @@ partial class DockBar : Window
         Notify.Own("germu.removed", it.Name + " is off the dock", "It stays off while it is open too. Right-click it in the Start menu to pin it again.", Tuple.Create<string, Action>("Undo", () => { if (own != null) Pin(own); else PutBack(app); }));
     }
     // The app can still ask to save. A minimized one would ask where nobody sees it, so one that is still there a moment later comes up.
+    // File Explorer ignores the message while a folder is still loading; the X on its tab works then too. With several tabs it may be asking, so it comes up.
     internal static async void CloseWindow(IntPtr w)
     {
-        bool small = Native.IsIconic(w); Native.PostMessage(w, Native.WM_CLOSE, IntPtr.Zero, IntPtr.Zero); if (!small) return;
-        await System.Threading.Tasks.Task.Delay(1500); if (Native.IsWindowVisible(w) && Native.IsIconic(w)) Bring(w);
+        var cls = new StringBuilder(32); Native.GetClassName(w, cls, 32); bool files = cls.ToString() == "CabinetWClass", small = Native.IsIconic(w); Native.PostMessage(w, Native.WM_CLOSE, IntPtr.Zero, IntPtr.Zero); if (!small && !files) return;
+        await System.Threading.Tasks.Task.Delay(1500); if (!Native.IsWindowVisible(w)) return;
+        if (files) { if (small) { Bring(w); await System.Threading.Tasks.Task.Delay(500); } bool shut = await System.Threading.Tasks.Task.Run(() => ShutTab(w)); App.Log("folder window did not close: " + (shut ? "closed its tab" : "brought up")); if (shut) await System.Threading.Tasks.Task.Delay(700); }
+        if (Native.IsWindowVisible(w) && (files || Native.IsIconic(w))) Bring(w);
+    }
+    // presses the X of a folder window's only tab
+    static bool ShutTab(IntPtr w)
+    {
+        try
+        {
+            var x = System.Windows.Automation.AutomationElement.FromHandle(w).FindAll(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.AutomationIdProperty, "CloseButton")); if (x.Count != 1) return false;
+            ((System.Windows.Automation.InvokePattern)x[0].GetCurrentPattern(System.Windows.Automation.InvokePattern.Pattern)).Invoke(); return true;
+        }
+        catch (Exception) { return false; }   // gone meanwhile, or without tabs
     }
     void PlaceMenu(Item it)
     {

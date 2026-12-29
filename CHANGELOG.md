@@ -4,6 +4,14 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.84
+
+#### Fixed
+
+- The processor reading no longer stays at “–” until the next restart when Windows had no counters ready at start-up.
+- **Less AI** can be switched on and off everywhere in the wallpaper windows. Under Live and This PC it did not react to clicks; now it lights up, and says that it works on photos from the web.
+- Closing a File Explorer window from the dock works while a folder is still loading, when Explorer ignores the usual way.
+
 ### v5.83
 
 #### Added
