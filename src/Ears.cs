@@ -57,12 +57,12 @@ sealed class Ears : IDisposable
     }
     void Follow()
     {
-        string last = "", guess = ""; long tried = 0, looked = 0, heard = 0; int mine = -1, bad = 0; bool steady = false; while (!gone)
+        string last = "", guess = ""; long tried = 0, looked = 0, heard = 0; int mine = -1, bad = 0; bool steady = false, weak = false; while (!gone)
         {
             Thread.Sleep(open ? 30 : 60); if (Song()) { Whisper.Quick.Rest(); Whisper.Good.Rest(); lock (gate) { voiced = 0; run = 0; looked = total; } continue; } long a, end, now, since; bool one, enough; lock (gate)
             {
                 if (from < 0 && open && voiced > 0 && voiced > total - Rate / 5) { from = Math.Max(0, voiced - Rate * 45 / 100); first = false; round++; }
-                a = from; end = voiced; now = total; one = first; since = onset; enough = loud >= 4; if (mine != round) { mine = round; last = guess = ""; bad = 0; steady = false; heard = a; tried = a; }
+                a = from; end = voiced; now = total; one = first; since = onset; enough = loud >= 4; if (mine != round) { mine = round; last = guess = ""; bad = 0; steady = weak = false; heard = a; tried = a; }
             }
             Whisper.Quick.Rest(); Whisper.Good.Rest(); if (open && a < 0) { looked = now; continue; }
             if (a < 0)
@@ -82,14 +82,21 @@ sealed class Ears : IDisposable
             }
             if (fresh)
             {
-                // the end of it, all of it. The good one takes 380 MB: it is asked only when the quick one is unsure, or what it heard is no order
-                double how; var all = Cut(a, now); string t = Whisper.Quick.Hear(all, out how, true), by = "quick"; bool name = t != null && HeyNotch.Named(t); if (t == null || how < -.5 || one && !name || !(one && HeyNotch.Rest(t).Length == 0) && (Known == null || !Known(HeyNotch.Rest(t)))) { by = "good"; t = Whisper.Good.Hear(all, out how, true); } if (t == null) { lock (gate) if (mine == round) { from = -1; round++; } continue; }
-                if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + how.ToString("0.00") + " " + by + ": " + t); if (how < Least) t = ""; tried = now; last = t; lock (gate) if (mine != round) continue;
-                if (t.Length == 0 && ++bad > 1) { lock (gate) { if (mine != round) continue; from = -1; voiced = 0; round++; } Thread.Sleep(800); Skip(); continue; }   // noise, not words: no use to hear it again and again
-                if (t.Length > 0 && Live != null) Live(HeyNotch.Rest(t)); if (t.Length == 0 || !steady) { steady = false; continue; }
+                // a pause: the quick model hears all of it. Only an order it is sure of counts
+                double sure; string t = Whisper.Quick.Hear(Cut(a, now), out sure, true); tried = now; if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + sure.ToString("0.00") + " quick: " + t); string rest = t == null ? "" : HeyNotch.Rest(t);
+                bool name = t != null && HeyNotch.Named(t); weak = t == null || sure < -.5 || one && !name || !(one && rest.Length == 0) && (Known == null || !Known(rest)); last = weak ? "" : t; lock (gate) if (mine != round) continue; if (!weak && Live != null) Live(rest); if (!over && (weak || !steady)) { steady = false; continue; }
             }
-            else if (!over || fresh) continue;
-            lock (gate) { if (mine != round) continue; from = -1; voiced = 0; round++; } if (Done != null && last.Length > 0) Done(one && !HeyNotch.Named(last) ? "" : HeyNotch.Rest(last));   // the better model didn't hear the name: nothing is done
+            else if (!over) continue;
+            if (weak)
+            {
+                // you are done and it is still unsure: the good one, once. It takes 340 MB and a second
+                double sure; string t = Whisper.Good.Hear(Cut(a, now), out sure, true); weak = false; if (t == null) { lock (gate) if (mine == round) { from = -1; round++; } continue; }
+                if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + sure.ToString("0.00") + " good: " + t); last = sure < Least ? "" : t; lock (gate) if (mine != round) continue;
+                if (last.Length == 0) { if (++bad > 1) { lock (gate) { if (mine != round) continue; from = -1; voiced = 0; round++; } Thread.Sleep(800); Skip(); } continue; }   // noise, not words: no use to hear it again and again
+                if (Live != null) Live(HeyNotch.Rest(last));
+            }
+            lock (gate) { if (mine != round || voiced > Math.Max(end, a) + Rate * 3 / 10 && whole < 12) continue; from = -1; voiced = 0; round++; }   // you went on talking while it was thinking: all of it is heard again
+            if (Done != null && last.Length > 0) Done(one && !HeyNotch.Named(last) ? "" : HeyNotch.Rest(last));   // the name wasn't in it after all: nothing is done
         }
     }
     const double Least = -.6;   // Whisper makes up words where there are none, and is less sure of those
@@ -148,9 +155,10 @@ sealed class Whisper
         }
         finally { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); }
     }
-    public static readonly Whisper Quick = new Whisper(false, 4), Good = new Whisper(true, 6);
+    public static readonly Whisper Quick = new Whisper(false, 6), Good = new Whisper(true, 6);
     // words it is likely to hear, which it then spells right. In plain noise it repeats sentences from it, so while it looks for the name there is no whole "Hey G-Notch" in it
-    const string Orders = "Volume up. Volume down. Set a timer for 10 minutes. Minimize. Close this window. Show numbers. What time is it? Search for shoes. Next song. Mute."; public static volatile string Names = "Hey G-Notch, open Chrome. ";
+    const string Orders = "Volume up. Volume down. Set a timer for 10 minutes. Minimize. Close this window. Show numbers. What time is it? Search for shoes. Next song. Mute."; public static volatile string Apps = "Open Chrome, Spotify, YouTube.";   // for the quick one names only: with whole sentences it often said its own twice, for 2.5 s
+    public static volatile string Names = "Hey G-Notch, open Chrome. ";
     readonly bool good; readonly int threads; Whisper(bool g, int t) { good = g; threads = t; }
     readonly object one = new object(); Process p; int port; DateTime used; static IntPtr job; static readonly object ties = new object();
     public bool Up()
@@ -178,7 +186,7 @@ sealed class Whisper
         sure = -9; if (!Up()) return null; try
         {
             const string edge = "----germu7f3a"; var m = new MemoryStream(); Action<string> t = x => { var b = Encoding.UTF8.GetBytes(x); m.Write(b, 0, b.Length); }; int len = s.Length * 2, ctx = Math.Min(1500, Math.Max(384, s.Length / 320 + 64));
-            foreach (var x in new[] { new[] { "response_format", "verbose_json" }, new[] { "temperature", "0" }, new[] { "audio_ctx", ctx.ToString() }, new[] { "prompt", order ? Names + Orders : "G-Notch, Germu, Chrome." } }) t("--" + edge + "\r\nContent-Disposition: form-data; name=\"" + x[0] + "\"\r\n\r\n" + x[1] + "\r\n");
+            foreach (var x in new[] { new[] { "response_format", "verbose_json" }, new[] { "temperature", "0" }, new[] { "audio_ctx", ctx.ToString() }, new[] { "prompt", order ? (good ? Names + Orders : Apps) : "G-Notch, Germu, Chrome." } }) t("--" + edge + "\r\nContent-Disposition: form-data; name=\"" + x[0] + "\"\r\n\r\n" + x[1] + "\r\n");
             t("--" + edge + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n"); var w = new BinaryWriter(m); w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + len); w.Write(Encoding.ASCII.GetBytes("WAVEfmt ")); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(Ears.Rate); w.Write(Ears.Rate * 2); w.Write((short)2); w.Write((short)16); w.Write(Encoding.ASCII.GetBytes("data")); w.Write(len);
             var raw = new byte[len]; Buffer.BlockCopy(s, 0, raw, 0, len); w.Write(raw); w.Flush(); t("\r\n--" + edge + "--\r\n");
             var q = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/inference"); q.Proxy = null; q.Method = "POST"; q.Timeout = q.ReadWriteTimeout = 15000; q.ServicePoint.Expect100Continue = false; q.ContentType = "multipart/form-data; boundary=" + edge; q.ContentLength = m.Length; using (var o = q.GetRequestStream()) m.WriteTo(o);
