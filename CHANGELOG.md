@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.94
+
+#### Fixed
+
+- Voice control no longer waits for seconds after “Hey G-Notch, open …” when there is a noise in the room: the same words are not heard all over again.
+
 ### v5.93
 
 #### New

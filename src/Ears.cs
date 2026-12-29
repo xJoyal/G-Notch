@@ -57,12 +57,12 @@ sealed class Ears : IDisposable
     }
     void Follow()
     {
-        string last = "", guess = ""; long tried = 0, looked = 0, heard = 0; int mine = -1, bad = 0; bool steady = false, weak = false; while (!gone)
+        string last = "", guess = "", was = "", found = ""; long tried = 0, looked = 0, heard = 0; int mine = -1, bad = 0; bool steady = false, weak = false; while (!gone)
         {
             Thread.Sleep(open ? 30 : 60); if (Song()) { Whisper.Quick.Rest(); Whisper.Good.Rest(); lock (gate) { voiced = 0; run = 0; looked = total; } continue; } long a, end, now, since; bool one, enough; lock (gate)
             {
                 if (from < 0 && open && voiced > 0 && voiced > total - Rate / 5) { from = Math.Max(0, voiced - Rate * 45 / 100); first = false; round++; }
-                a = from; end = voiced; now = total; one = first; since = onset; enough = loud >= 4; if (mine != round) { mine = round; last = guess = ""; bad = 0; steady = weak = false; heard = a; tried = a; }
+                a = from; end = voiced; now = total; one = first; since = onset; enough = loud >= 4; if (mine != round) { mine = round; last = guess = was = found = ""; bad = 0; steady = weak = false; heard = a; tried = a; }
             }
             Whisper.Quick.Rest(); Whisper.Good.Rest(); if (open && a < 0) { looked = now; continue; }
             if (a < 0)
@@ -73,7 +73,7 @@ sealed class Ears : IDisposable
                 bool yes = k >= Least && HeyNotch.Named(n); if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, the name? " + (yes ? "yes " : "no ") + k.ToString("0.00") + (yes ? ": " + n : "")); if (!yes) continue;
                 lock (gate) { if (mine != round) continue; open = first = true; from = b; round++; } if (Named != null) Named(); continue;
             }
-            double quiet = (now - Math.Max(end, a)) / (double)Rate, whole = (now - a) / (double)Rate; bool over = quiet > .6 || whole > 12, fresh = tried < end + Rate / 5; if (whole < .5) continue;
+            double quiet = (now - Math.Max(end, a)) / (double)Rate, whole = (now - a) / (double)Rate; bool same = false, over = quiet > .6 || whole > 12, fresh = tried < end + Rate / 5; if (whole < .5) continue;
             if (fresh && !(steady || quiet > .2 || whole > 12))
             {
                 // while you speak: the quick model writes along
@@ -84,18 +84,19 @@ sealed class Ears : IDisposable
             {
                 // a pause: the quick model hears all of it. Only an order it is sure of counts
                 double sure; string t = Whisper.Quick.Hear(Cut(a, now), out sure, true); tried = now; if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + sure.ToString("0.00") + " quick: " + t); string rest = t == null ? "" : HeyNotch.Rest(t);
-                bool name = t != null && HeyNotch.Named(t); weak = t == null || sure < -.5 || one && !name || !(one && rest.Length == 0) && (Known == null || !Known(rest)); last = weak ? "" : t; lock (gate) if (mine != round) continue; if (!weak && Live != null) Live(rest); if (!over && (weak || !steady)) { steady = false; continue; }
+                bool name = t != null && HeyNotch.Named(t); weak = t == null || sure < -.5 || one && !name || !(one && rest.Length == 0) && (Known == null || !Known(rest)); last = weak ? "" : t; lock (gate) if (mine != round) continue; if (!weak && Live != null) Live(rest); if (weak && t != null && t == was && found.Length > 0) { last = found; weak = false; over = same = true; } was = t ?? "";   // the same words as before the good one answered: it was only a noise
+                if (!over && (weak || !steady)) { steady = false; continue; }
             }
             else if (!over) continue;
             if (weak)
             {
                 // you are done and it is still unsure: the good one, once. It takes 340 MB and a second
                 double sure; string t = Whisper.Good.Hear(Cut(a, now), out sure, true); weak = false; if (t == null) { lock (gate) if (mine == round) { from = -1; round++; } continue; }
-                if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + sure.ToString("0.00") + " good: " + t); last = sure < Least ? "" : t; lock (gate) if (mine != round) continue;
+                if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + sure.ToString("0.00") + " good: " + t); last = found = sure < Least ? "" : t; lock (gate) if (mine != round) continue;
                 if (last.Length == 0) { if (++bad > 1) { lock (gate) { if (mine != round) continue; from = -1; voiced = 0; round++; } Thread.Sleep(800); Skip(); } continue; }   // noise, not words: no use to hear it again and again
                 if (Live != null) Live(HeyNotch.Rest(last));
             }
-            lock (gate) { if (mine != round || voiced > Math.Max(end, a) + Rate * 3 / 10 && whole < 12) continue; from = -1; voiced = 0; round++; }   // you went on talking while it was thinking: all of it is heard again
+            lock (gate) { if (mine != round || !same && voiced > Math.Max(end, a) + Rate * 3 / 10 && whole < 12) continue; from = -1; voiced = 0; round++; }   // you went on talking while it was thinking: all of it is heard again
             if (Done != null && last.Length > 0) Done(one && !HeyNotch.Named(last) ? "" : HeyNotch.Rest(last));   // the name wasn't in it after all: nothing is done
         }
     }
