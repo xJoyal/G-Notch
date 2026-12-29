@@ -4,6 +4,22 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.92
+
+#### New
+
+- “Show numbers” puts a number on every button, link and tab of the window in front, and “click 3” presses it. With rules from Opensky, an open-source assistant.
+
+#### Faster
+
+- Voice control needs about 145 MB of memory while you speak instead of 520 MB, and gives it back after 12 seconds instead of 25. The larger speech model is only fetched when the small one is unsure.
+
+### v5.91
+
+#### New
+
+- Settings > Voice has a button that gets the better hearing for you (Whisper, 258 MB): downloaded from its makers, checked and ready.
+
 ### v5.90
 
 #### New

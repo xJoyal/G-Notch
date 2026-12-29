@@ -36,6 +36,7 @@
 | Text you translate | mymemory.translated.net | Only when you press a language |
 | Exchange rates | ecb.europa.eu | Only when you convert money, at most twice a day |
 | New versions | api.github.com and github.com | When you open Settings > General, at most every 6 hours, or press **Check** |
+| Whisper, for better hearing | github.com and huggingface.co | Only when you press **Get it** in Settings > Voice. Your voice is never sent |
 | Your music server | The address you type, in your browser | Only when you press its button |
 | Web widgets | The address you type | Only if you add one |
 

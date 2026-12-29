@@ -89,25 +89,33 @@ static class Update
         var i = Read(json); bool more = Code(i.Version) > Code(App.Version); looked = DateTime.UtcNow; Newer = more ? i.Version : ""; return more ? i : null;
     }
 
+    // one file, whole and unchanged and past Microsoft Defender, or an exception that says why not
+    internal static async Task Get(string url, long size, string sha, string file, Action<double> progress)
+    {
+        using (var c = Web()) using (var r = await c.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
+        {
+            r.EnsureSuccessStatusCode(); long got = 0; var buf = new byte[1 << 16];
+            using (var from = await r.Content.ReadAsStreamAsync()) using (var to = File.Create(file))
+                while (true)
+                {
+                    var next = from.ReadAsync(buf, 0, buf.Length); if (await Task.WhenAny(next, Task.Delay(30000)) != next) throw new IOException("The download stood still. Try again.");   // the time limit of the client ends at the first byte
+                    int n = next.Result; if (n == 0) break; got += n; if (got > size) throw new InvalidDataException("The download is larger than it should be."); await to.WriteAsync(buf, 0, n); progress(got / (double)size);
+                }
+        }
+        await Task.Run(() =>
+        {
+            using (var h = SHA256.Create()) using (var f = File.OpenRead(file)) if (!string.Equals(BitConverter.ToString(h.ComputeHash(f)).Replace("-", ""), sha, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("The download is damaged. Try again.");
+            if (!Wallpaper.Clean(file)) throw new InvalidDataException("Microsoft Defender stopped this download.");
+        });
+    }
     // Downloads, checks and unpacks next to the settings; returns the unpacked folder.
     public static async Task<string> Fetch(Info i, Action<double> progress)
     {
         if (i.Url.Length == 0 || i.Sha.Length != 64) throw new InvalidDataException("This release has no file G-Notch can check.");
         Clear(); Directory.CreateDirectory(Dir); string zip = Path.Combine(Dir, "G-Notch.zip"), into = Path.Combine(Dir, "new");
-        using (var c = Web()) using (var r = await c.GetAsync(i.Url, HttpCompletionOption.ResponseHeadersRead))
-        {
-            r.EnsureSuccessStatusCode(); long got = 0; var buf = new byte[1 << 16];
-            using (var from = await r.Content.ReadAsStreamAsync()) using (var to = File.Create(zip))
-                while (true)
-                {
-                    var next = from.ReadAsync(buf, 0, buf.Length); if (await Task.WhenAny(next, Task.Delay(30000)) != next) throw new IOException("The download stood still. Try again.");   // the time limit of the client ends at the first byte
-                    int n = next.Result; if (n == 0) break; got += n; if (got > i.Size) throw new InvalidDataException("The download is larger than it should be."); await to.WriteAsync(buf, 0, n); progress(got / (double)i.Size);
-                }
-        }
+        await Get(i.Url, i.Size, i.Sha, zip, progress);
         await Task.Run(() =>
         {
-            using (var h = SHA256.Create()) using (var f = File.OpenRead(zip)) if (!string.Equals(BitConverter.ToString(h.ComputeHash(f)).Replace("-", ""), i.Sha, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("The download is damaged. Try again.");
-            if (!Wallpaper.Clean(zip)) throw new InvalidDataException("Microsoft Defender stopped this download.");
             ZipFile.ExtractToDirectory(zip, into); File.Delete(zip);
             if (!File.Exists(Path.Combine(into, "GermuNotch.exe"))) throw new InvalidDataException("This release has no app in it.");
         });

@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.90";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v5.92";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -203,7 +203,7 @@ static class App
         }
         int gone; if (args.Length == 3 && args[0] == "--bring-back" && int.TryParse(args[1], out gone)) return Backup.Second(gone, args[2]);
         if (args.Length == 2 && args[0] == "--render") return RenderPanels(args[1]);
-        if (args.Length == 2 && args[0] == "--ears") { HeyNotch.TestEars((n, ok) => File.AppendAllText(Path.Combine(args[1], "ears.txt"), (ok ? "PASS " : "FAIL ") + n + "\r\n"), args[1]); return 0; }   // the listening alone, in half a minute
+        if (args.Length == 2 && args[0] == "--ears") { if (!Whisper.Here) System.Threading.Tasks.Task.Run(() => Whisper.Fetch(k => { })).Wait(); HeyNotch.TestEars((n, ok) => File.AppendAllText(Path.Combine(args[1], "ears.txt"), (ok ? "PASS " : "FAIL ") + n + "\r\n"), args[1]); return 0; }   // the listening alone, in half a minute
         if (args.Length == 2 && args[0] == "--nettest") return NetTest(args[1]);
         if (args.Length == 6 && args[0] == "--zoomtest") return ZoomTest(args);
         try { using (File.Create(Path.Combine(Wallpaper.Root, Path.GetRandomFileName()), 1, FileOptions.DeleteOnClose)) { } }

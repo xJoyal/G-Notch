@@ -18,7 +18,8 @@ sealed class Ears : IDisposable
     internal const int Rate = 16000, Piece = 800; const int Keep = Rate * 14;   // 50 ms at a time, the last 14 s
     readonly short[] ring = new short[Keep]; readonly object gate = new object(); readonly Queue<double> lately = new Queue<double>(); Thread mic, follow; volatile bool gone; long total, voiced, onset; int run; double high, before, floor = 60;
     long from = -1; bool open, first; int round, loud;   // open: listening without the name. first: the name is in this one
-    public Action Named, Lost, Hushed; public Func<bool> Playing; public Action<string> Live, Done; public Action<double> Level; public Action<string> Trace;
+    public Action Named, Lost, Hushed; public Func<bool> Playing; public Func<string, bool> Known;   // Known: an order that needs no second opinion
+    public Action<string> Live, Done; public Action<double> Level; public Action<string> Trace;
 
     // source: made-up sound for the tests, or null for the microphone
     public void Open(Action<Action<byte[]>> source)
@@ -70,20 +71,20 @@ sealed class Ears : IDisposable
                 if (end == 0 || !enough || looked >= end + Rate / 5 || now - since < Rate * 7 / 10 || !(now - looked > Rate * (now - since > 20 * Rate ? 20 : 12) / 10 || now - end > Rate / 4)) continue;
                 long b = Math.Max(since - Rate * 4 / 10, now - Rate * 28 / 10); double k; string n = Whisper.Quick.Hear(Cut(b, now), out k); looked = now; if (n == null) { Thread.Sleep(3000); continue; }
                 bool yes = k >= Least && HeyNotch.Named(n); if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, the name? " + (yes ? "yes " : "no ") + k.ToString("0.00") + (yes ? ": " + n : "")); if (!yes) continue;
-                Task.Run(() => Whisper.Good.Up()); lock (gate) { if (mine != round) continue; open = first = true; from = b; round++; } if (Named != null) Named(); continue;
+                lock (gate) { if (mine != round) continue; open = first = true; from = b; round++; } if (Named != null) Named(); continue;
             }
             double quiet = (now - Math.Max(end, a)) / (double)Rate, whole = (now - a) / (double)Rate; bool over = quiet > .6 || whole > 12, fresh = tried < end + Rate / 5; if (whole < .5) continue;
             if (fresh && !(steady || quiet > .2 || whole > 12))
             {
                 // while you speak: the quick model writes along
-                if (now - heard < Rate * 7 / 10) continue; double k; string g = Whisper.Quick.Hear(Cut(a, now), out k); heard = now; if (g == null) continue; if (k < Least) g = ""; steady = g.Length > 0 && g == guess; guess = g;   // the same twice: that was all, even if there is noise after it
+                if (now - heard < Rate * 7 / 10) continue; double k; string g = Whisper.Quick.Hear(Cut(a, now), out k, true); heard = now; if (g == null) continue; if (k < Least) g = ""; steady = g.Length > 0 && g == guess; guess = g;   // the same twice: that was all, even if there is noise after it
                 lock (gate) if (mine != round) continue; if (g.Length > 0 && Live != null) Live(HeyNotch.Rest(g)); continue;
             }
             if (fresh)
             {
-                // the end of it, once more with the good one
-                double how; string t = Whisper.Good.Hear(Cut(a, now), out how); if (t == null) { lock (gate) if (mine == round) { from = -1; round++; } continue; }
-                if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + how.ToString("0.00") + ": " + t); if (how < Least) t = ""; tried = now; last = t; lock (gate) if (mine != round) continue;
+                // the end of it, all of it. The good one takes 380 MB: it is asked only when the quick one is unsure, or what it heard is no order
+                double how; var all = Cut(a, now); string t = Whisper.Quick.Hear(all, out how, true), by = "quick"; bool name = t != null && HeyNotch.Named(t); if (t == null || how < -.5 || one && !name || !(one && HeyNotch.Rest(t).Length == 0) && (Known == null || !Known(HeyNotch.Rest(t)))) { by = "good"; t = Whisper.Good.Hear(all, out how, true); } if (t == null) { lock (gate) if (mine == round) { from = -1; round++; } continue; }
+                if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + how.ToString("0.00") + " " + by + ": " + t); if (how < Least) t = ""; tried = now; last = t; lock (gate) if (mine != round) continue;
                 if (t.Length == 0 && ++bad > 1) { lock (gate) { if (mine != round) continue; from = -1; voiced = 0; round++; } Thread.Sleep(800); Skip(); continue; }   // noise, not words: no use to hear it again and again
                 if (t.Length > 0 && Live != null) Live(HeyNotch.Rest(t)); if (t.Length == 0 || !steady) { steady = false; continue; }
             }
@@ -123,7 +124,7 @@ sealed class Ears : IDisposable
 
 }
 
-// whisper.cpp's own little server, only for this PC (127.0.0.1): there while something is being said, gone 25 seconds later, and always with G-Notch
+// whisper.cpp's own little server, only for this PC (127.0.0.1): there while something is being said, gone a few seconds later, and always with G-Notch
 sealed class Whisper
 {
     static string Dir { get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "whisper"); } }
@@ -131,14 +132,32 @@ sealed class Whisper
     static readonly string[] models = new[] { "ggml-base.en-q5_1.bin", "ggml-small.en-q5_1.bin" }.Select(n => Path.Combine(Dir, n)).ToArray();
     static string Pick(bool good) { return (good ? models.Reverse() : models).FirstOrDefault(File.Exists); }
     public static bool Here { get { return File.Exists(Exe) && Pick(true) != null; } }
-    public static readonly Whisper Quick = new Whisper(false, 4, "G-Notch, Germu, Chrome."), Good = new Whisper(true, 6, "Volume up. Volume down. Set a timer for 10 minutes. Minimize. Close this window. What time is it? Search for shoes. Next song. Mute.");
-    readonly bool good; readonly int threads; readonly string hint; public volatile string Names = "Hey G-Notch, open Chrome. "; Whisper(bool g, int t, string h) { good = g; threads = t; hint = h; }   // hint: words it is likely to hear, which it then spells right. In plain noise it repeats sentences from it, so the quick one's has no whole "Hey G-Notch"
+    // the program from its makers' releases and the models from their page: these very files and no others
+    static readonly string[][] parts = { new[] { "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whisper-bin-x64.zip", "8194445", "49dcc16de826f20bd53d44f947a1ae49dfa81f86cad67a64d80820cb192d674a" }, new[] { "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en-q5_1.bin", "59721011", "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f" }, new[] { "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en-q5_1.bin", "190098681", "bfdff4894dcb76bbf647d56263ea2a96645423f1669176f4844a1bf8e478ad30" } };
+    internal static long Size { get { return parts.Sum(x => long.Parse(x[1])); } }
+    internal static async Task Fetch(Action<double> progress)
+    {
+        string tmp = Dir + ".new"; if (Directory.Exists(tmp)) Directory.Delete(tmp, true); Directory.CreateDirectory(tmp); long done = 0; try
+        {
+            foreach (var x in parts) { long size = long.Parse(x[1]); await Update.Get(x[0], size, x[2], Path.Combine(tmp, Path.GetFileName(x[0])), k => progress((done + k * size) / Size)); done += size; }
+            await Task.Run(() =>
+            {
+                string zip = Path.Combine(tmp, "whisper-bin-x64.zip"); using (var z = System.IO.Compression.ZipFile.OpenRead(zip)) foreach (var e in z.Entries.Where(e => e.Name == "whisper-server.exe" || e.Name == "whisper.dll" || e.Name.StartsWith("ggml") && e.Name.EndsWith(".dll"))) System.IO.Compression.ZipFileExtensions.ExtractToFile(e, Path.Combine(tmp, e.Name), true);
+                File.Delete(zip); if (Directory.Exists(Dir)) Directory.Delete(Dir, true); Directory.Move(tmp, Dir);   // there at once and whole, or not at all
+            });
+        }
+        finally { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); }
+    }
+    public static readonly Whisper Quick = new Whisper(false, 4), Good = new Whisper(true, 6);
+    // words it is likely to hear, which it then spells right. In plain noise it repeats sentences from it, so while it looks for the name there is no whole "Hey G-Notch" in it
+    const string Orders = "Volume up. Volume down. Set a timer for 10 minutes. Minimize. Close this window. Show numbers. What time is it? Search for shoes. Next song. Mute."; public static volatile string Names = "Hey G-Notch, open Chrome. ";
+    readonly bool good; readonly int threads; Whisper(bool g, int t) { good = g; threads = t; }
     readonly object one = new object(); Process p; int port; DateTime used; static IntPtr job; static readonly object ties = new object();
     public bool Up()
     {
         lock (one)
         {
-            used = DateTime.UtcNow; if (p != null && !p.HasExited) return true; if (!Here) return false;
+            used = DateTime.UtcNow; if (p != null && !p.HasExited) return true; if (!Here) return false; var other = good ? Quick : Good; lock (other.one) other.Down();   // never both in memory
             try
             {
                 var l = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0); l.Start(); port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop();
@@ -150,16 +169,16 @@ sealed class Whisper
         }
     }
     void Down() { var x = p; p = null; if (x == null) return; try { if (!x.HasExited) x.Kill(); x.Dispose(); } catch (Exception e) { App.Log("whisper: " + e.Message); } }
-    public void Rest() { if (p == null || (DateTime.UtcNow - used).TotalSeconds < 25) return; lock (one) if ((DateTime.UtcNow - used).TotalSeconds >= 25) Down(); }
+    public void Rest() { int stay = good ? 6 : 12; if (p == null || (DateTime.UtcNow - used).TotalSeconds < stay) return; lock (one) if ((DateTime.UtcNow - used).TotalSeconds >= stay) Down(); }
     public static void Stop() { foreach (var w in new[] { Quick, Good }) lock (w.one) w.Down(); }
 
     // null: it doesn't answer. sure: 0 is certain, -1 is a guess
-    public string Hear(short[] s, out double sure)
+    public string Hear(short[] s, out double sure, bool order = false)
     {
         sure = -9; if (!Up()) return null; try
         {
             const string edge = "----germu7f3a"; var m = new MemoryStream(); Action<string> t = x => { var b = Encoding.UTF8.GetBytes(x); m.Write(b, 0, b.Length); }; int len = s.Length * 2, ctx = Math.Min(1500, Math.Max(384, s.Length / 320 + 64));
-            foreach (var x in new[] { new[] { "response_format", "verbose_json" }, new[] { "temperature", "0" }, new[] { "audio_ctx", ctx.ToString() }, new[] { "prompt", Names + hint } }) t("--" + edge + "\r\nContent-Disposition: form-data; name=\"" + x[0] + "\"\r\n\r\n" + x[1] + "\r\n");
+            foreach (var x in new[] { new[] { "response_format", "verbose_json" }, new[] { "temperature", "0" }, new[] { "audio_ctx", ctx.ToString() }, new[] { "prompt", order ? Names + Orders : "G-Notch, Germu, Chrome." } }) t("--" + edge + "\r\nContent-Disposition: form-data; name=\"" + x[0] + "\"\r\n\r\n" + x[1] + "\r\n");
             t("--" + edge + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n"); var w = new BinaryWriter(m); w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + len); w.Write(Encoding.ASCII.GetBytes("WAVEfmt ")); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(Ears.Rate); w.Write(Ears.Rate * 2); w.Write((short)2); w.Write((short)16); w.Write(Encoding.ASCII.GetBytes("data")); w.Write(len);
             var raw = new byte[len]; Buffer.BlockCopy(s, 0, raw, 0, len); w.Write(raw); w.Flush(); t("\r\n--" + edge + "--\r\n");
             var q = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/inference"); q.Proxy = null; q.Method = "POST"; q.Timeout = q.ReadWriteTimeout = 15000; q.ServicePoint.Expect100Continue = false; q.ContentType = "multipart/form-data; boundary=" + edge; q.ContentLength = m.Length; using (var o = q.GetRequestStream()) m.WriteTo(o);
