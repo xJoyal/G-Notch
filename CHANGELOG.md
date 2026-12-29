@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.87
+
+#### Added
+
+- **Hey G-Notch: your PC by voice.** Say “Hey G-Notch, open Chrome”, “new tab”, “search YouTube for piano” or “type good morning”. Windows understands it on your PC, without any AI or account. Turn it on in Settings > Voice. See [Voice](docs/voice.md).
+
 ### v5.86
 
 #### Fixed

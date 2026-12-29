@@ -80,6 +80,7 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 | `rosary`, `bible plan` | Pray bead by bead, or read the Bible in 30, 90 or 365 days |
 | `candle for Grandma` | A candle burns on your screen for an hour |
 | `germu runs`, `zoomies` | A little game, or Germu gallops along your dock |
+| `listen`, `what can I say` | Tell G-Notch what to do by voice, see [Voice](voice.md) |
 | `dictate` | Type by voice, with Windows' own voice typing |
 | `game`, `2048`, `trivia`, `five letters`, `sudoku`, `piano` | A short break |
 | `spent 250 on lunch`, `money` | Note what you spent, or see the month |

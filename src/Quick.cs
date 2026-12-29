@@ -16,7 +16,7 @@ using System.Windows.Media.Media3D;
 static class Quick
 {
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern ulong GetTickCount64();
-    static readonly Dictionary<string, string[]> sites = new Dictionary<string, string[]>
+    internal static readonly Dictionary<string, string[]> Sites = new Dictionary<string, string[]>
     {
         { "yt", new[] { "YouTube", "https://www.youtube.com/results?search_query=" } }, { "g", new[] { "Google", "https://www.google.com/search?q=" } }, { "img", new[] { "Google Images", "https://www.google.com/search?tbm=isch&q=" } }, { "maps", new[] { "Google Maps", "https://www.google.com/maps/search/" } },
         { "wiki", new[] { "Wikipedia", "https://en.wikipedia.org/w/index.php?search=" } }, { "gh", new[] { "GitHub", "https://github.com/search?q=" } }, { "reddit", new[] { "Reddit", "https://www.reddit.com/search/?q=" } }, { "ddg", new[] { "DuckDuckGo", "https://duckduckgo.com/?q=" } }, { "amazon", new[] { "Amazon", "https://www.amazon.com/s?k=" } }, { "spotify", new[] { "Spotify", "https://open.spotify.com/search/" } }, { "so", new[] { "Stack Overflow", "https://stackoverflow.com/search?q=" } }
@@ -53,7 +53,7 @@ static class Quick
         if (low == "uptime") { var up = TimeSpan.FromMilliseconds(GetTickCount64()); add("\uE7F4", "On for " + (up.Days > 0 ? up.Days + (up.Days == 1 ? " day " : " days ") : "") + up.Hours + " h " + up.Minutes + " min", "This PC", null); }
         if (low == "ip" || low == "my ip") foreach (var a in Addresses()) copy(a.Key + "  ", a.Value);
 
-        m = Regex.Match(q, @"^([a-z]+)\s+(.+)$", RegexOptions.IgnoreCase); string[] site; if (m.Success && sites.TryGetValue(m.Groups[1].Value.ToLowerInvariant(), out site)) { string s = m.Groups[2].Value; add("\uE774", site[0] + ": " + s, "Search there", () => AppId.Launch(site[1] + Uri.EscapeDataString(s))); }
+        m = Regex.Match(q, @"^([a-z]+)\s+(.+)$", RegexOptions.IgnoreCase); string[] site; if (m.Success && Sites.TryGetValue(m.Groups[1].Value.ToLowerInvariant(), out site)) { string s = m.Groups[2].Value; add("\uE774", site[0] + ": " + s, "Search there", () => AppId.Launch(site[1] + Uri.EscapeDataString(s))); }
         if (Regex.IsMatch(low, @"^(https?://)?([a-z0-9-]+\.)+(com|org|net|edu|gov|io|dev|app|in|co|uk|de|fr|jp|ai|me|tv|xyz|info)(/\S*)?$")) { string w = MyKeys.Web(q); if (w != null) add("\uE774", "Open " + q, "Web page", () => AppId.Launch(w)); }
 
         Windows_(low, add); return to;

@@ -45,6 +45,7 @@ static class Expander
     // one key, down or up, marked as ours
     internal static void Press(int vk, bool up) { bool far = vk >= 0x21 && vk <= 0x2E && vk != 0x2C || vk >= 0x5B && vk <= 0x5D || vk == 0xA3 || vk == 0xA5 || vk == 0x6F || vk == 0x90 || vk >= 0xAD && vk <= 0xB3; SendInput(1, new[] { new INPUT { Type = 1, Key = new KEY { Vk = (ushort)vk, Scan = (ushort)MapVirtualKey((uint)vk, 0), Flags = (up ? 2u : 0) | (far ? 1u : 0), Extra = (IntPtr)0x474E } } }, Marshal.SizeOf(typeof(INPUT))); }
     [DllImport("user32.dll")] static extern uint MapVirtualKey(uint vk, uint how);
+    internal static void Type(string s) { if (!Soak.On) Send(0, s, ""); }
     static void Send(int back, string text, string tail)
     {
         int from; text = Fill(text.Replace("\r", ""), DateTime.Now, () => { try { return Clipboard.ContainsText() ? Clipboard.GetText().Replace("\r", "") : ""; } catch (Exception) { return ""; } }, out from); if (text.Length > 4000) text = text.Substring(0, 4000); if (from > 0) tail = ""; var l = new List<INPUT>(); Action<ushort, uint> vk = (k, f) => l.Add(new INPUT { Type = 1, Key = new KEY { Vk = k, Flags = f, Extra = (IntPtr)0x474E } }); Action<ushort> tap = k => { vk(k, 0); vk(k, 2); }; bool shift = (GetAsyncKeyState(0x10) & 0x8000) != 0; if (shift) { vk(0xA0, 2); vk(0xA1, 2); } for (int i = 0; i < back; i++) tap(8);

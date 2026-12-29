@@ -1,0 +1,303 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Speech.Recognition;
+using System.Speech.Synthesis;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using UIA = System.Windows.Automation;
+
+// "Hey G-Notch, open Chrome": the PC by voice, with the speech recognition that comes with Windows. On this PC only; nothing is recorded or sent.
+static class HeyNotch
+{
+    static readonly string[] Wakes = { "hey g notch", "hi g notch", "hello g notch", "okay g notch", "hey notch", "hi notch", "hey germu", "hi germu", "hello germu", "okay germu", "hey ger moo", "hi ger moo", "hey jermoo", "g notch" };
+    static readonly Regex Woke = new Regex("^(?:(?:hey|hi|hello|okay|ok) )?(?:g[ -]?notch|notch|germu|ger moo|jermoo)\\b[ ,.!]*", RegexOptions.IgnoreCase);
+    static SpeechRecognitionEngine ear; static Grammar order, open; static int turn; static bool on, awake, talking, locked, busy; static Step asks; static HeyFace face; static readonly DispatcherTimer rest = new DispatcherTimer(), again = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) }; static SpeechSynthesizer voice;
+    public static string State = "Off"; public static event Action Changed;
+    static bool Wanted { get { return Settings.Enabled && Settings.Bool("voice.on", false) && !locked && !Soak.On; } }
+
+    public static void Start()
+    {
+        rest.Tick += (s, e) => { if (!busy) Rest(); }; again.Tick += (s, e) => { again.Stop(); if (on && ear == null) Open(); };
+        Settings.Changed += Sync; AppCatalog.Came += () => { if (on && ear != null) Open(); };   // new apps have names to be called by
+        Microsoft.Win32.SystemEvents.SessionSwitch += (s, e) => App.UI.BeginInvoke(new Action(() => { if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) locked = true; else if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) locked = false; Sync(); }));   // deaf while the PC is locked
+        Sync();
+    }
+    static void Sync() { if (on == Wanted) return; on = Wanted; if (on) Open(); else { again.Stop(); Rest(); Shut(); Tell("Off"); } }
+    static void Tell(string s) { if (State == s) return; State = s; if (Changed != null) Changed(); }
+    static void Shut() { turn++; var old = ear; ear = null; order = open = null; if (old != null) Task.Run(() => { try { old.RecognizeAsyncCancel(); old.Dispose(); } catch (Exception e) { App.Log("voice: " + e.Message); } }); }
+    static void Open()
+    {
+        Shut(); int my = turn; JumpList.Sta("voice", () =>
+        {
+            var names = AppCatalog.All().SelectMany(a => Names(a.Name)).ToList(); Task.Run(() =>
+            {
+                SpeechRecognitionEngine e = null; string why = null; Grammar o = null, f = null;
+                try
+                {
+                    why = VoiceNote.Denied ? "Windows keeps the microphone closed: Settings, Privacy, Microphone" : English == null ? "Windows has no English speech recognition here" : null;
+                    if (why == null) { e = new SpeechRecognitionEngine(English); Teach(e, names, out o, out f); e.SetInputToDefaultAudioDevice(); }
+                }
+                catch (Exception x) { App.Log("voice: " + x.Message); why = "No microphone found"; }
+                App.UI.BeginInvoke(new Action(() =>
+                {
+                    if (my != turn || !on || why != null) { if (e != null) e.Dispose(); if (my == turn && on) { Tell(why); again.Start(); } return; }
+                    e.SpeechRecognized += (s, a) => { string g = a.Result.Grammar.Name, t = a.Result.Text; double c = a.Result.Confidence; App.UI.BeginInvoke(new Action(() => { if (my == turn) Heard(g, t, c); })); };
+                    e.AudioLevelUpdated += (s, a) => { if (awake) App.UI.BeginInvoke(new Action(() => { if (face != null) face.Loud(a.AudioLevel / 100.0); })); };
+                    e.RecognizeCompleted += (s, a) => App.UI.BeginInvoke(new Action(() => { if (my != turn) return; Shut(); Tell("The microphone is gone"); again.Start(); }));
+                    try { e.RecognizeAsync(RecognizeMode.Multiple); ear = e; order = o; open = f; if (awake) order.Enabled = open.Enabled = true; Tell("Listening for \u201CHey G-Notch\u201D"); } catch (Exception x) { App.Log("voice: " + x.Message); e.Dispose(); Tell("The microphone doesn't answer"); again.Start(); }
+                }));
+            });
+        });
+    }
+    internal static RecognizerInfo English { get { return SpeechRecognitionEngine.InstalledRecognizers().Where(r => r.Culture.TwoLetterISOLanguageName == "en").OrderByDescending(r => r.Culture.Equals(CultureInfo.CurrentUICulture)).FirstOrDefault(); } }
+
+    // ---- what it listens for: the name, alone or with an order behind it. Orders without the name, and free speech, only once it is awake ----
+    static readonly string[] Said = { "new tab", "close tab", "close this tab", "next tab", "previous tab", "reopen tab", "new window", "refresh", "go back", "go forward", "scroll down", "scroll up", "scroll to the top", "scroll to the bottom", "zoom in", "zoom out", "copy", "copy that", "paste", "cut", "undo", "redo", "select all", "save", "save this", "print", "new line", "minimize", "maximize", "restore", "close this window", "close window", "close this", "switch window", "show desktop", "full screen", "left half", "right half", "lock the pc", "lock", "take a screenshot", "screenshot", "play", "pause", "play music", "pause music", "next song", "previous song", "skip", "volume up", "volume down", "louder", "quieter", "mute", "unmute", "brightness up", "brightness down", "brighter", "darker", "dark mode", "light mode", "shut down", "restart", "sleep", "sign out", "what time is it", "what is the date", "what can you do", "stop listening", "never mind", "cancel", "thank you", "yes", "no", "task manager", "start a focus timer", "stop timer", "my day", "news", "calendar", "keep awake", "will it rain" };
+    static readonly string[] Free = { "search for", "search", "google", "look up", "search youtube for", "youtube", "type", "write", "click", "click on", "press", "remind me to", "note", "timer for", "set a timer for", "set volume to", "volume", "set brightness to", "brightness", "alarm", "play", "define", "wiki", "translate" };
+    static readonly string[] Verbs = { "open", "launch", "start", "close", "switch to", "go to", "show", "minimize", "maximize" };
+    static readonly Dictionary<string, string> Webs = new Dictionary<string, string> { { "youtube", "https://www.youtube.com" }, { "gmail", "https://mail.google.com" }, { "google", "https://www.google.com" }, { "google maps", "https://www.google.com/maps" }, { "google drive", "https://drive.google.com" }, { "whatsapp", "https://web.whatsapp.com" }, { "instagram", "https://www.instagram.com" }, { "facebook", "https://www.facebook.com" }, { "chat g p t", "https://chatgpt.com" }, { "chatgpt", "https://chatgpt.com" }, { "gemini", "https://gemini.google.com" }, { "claude", "https://claude.ai" }, { "github", "https://github.com" }, { "netflix", "https://www.netflix.com" }, { "amazon", "https://www.amazon.com" }, { "reddit", "https://www.reddit.com" }, { "linkedin", "https://www.linkedin.com" }, { "wikipedia", "https://www.wikipedia.org" }, { "spotify", "https://open.spotify.com" }, { "twitter", "https://x.com" } };
+    static readonly Dictionary<string, Func<string>> Places = new Dictionary<string, Func<string>> { { "downloads", () => Native.Downloads }, { "documents", () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) }, { "pictures", () => Environment.GetFolderPath(Environment.SpecialFolder.MyPictures) }, { "music folder", () => Environment.GetFolderPath(Environment.SpecialFolder.MyMusic) }, { "videos", () => Environment.GetFolderPath(Environment.SpecialFolder.MyVideos) }, { "desktop folder", () => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) }, { "this pc", () => "shell:MyComputerFolder" }, { "recycle bin", () => "shell:RecycleBinFolder" } };
+    internal static void Teach(SpeechRecognitionEngine e, IEnumerable<string> names, out Grammar order, out Grammar open)
+    {
+        var c = e.RecognizerInfo.Culture; var things = names.Concat(Webs.Keys).Concat(Places.Keys).Concat(new[] { "file explorer", "settings", "chrome", "control center" }).Distinct().Take(1500).ToArray();
+        Func<GrammarBuilder> orders = () => { var all = new Choices(Said); var a = new GrammarBuilder(new Choices(Verbs)); a.Append(new GrammarBuilder(new Choices("my", "the")), 0, 1); a.Append(new Choices(things)); all.Add(a); var b = new GrammarBuilder(new Choices(Free)); b.AppendDictation(); all.Add(b); return new GrammarBuilder(all); };
+        var wake = new GrammarBuilder(new Choices(Wakes)) { Culture = c }; wake.Append(orders(), 0, 1); e.LoadGrammar(new Grammar(wake) { Name = "wake", Priority = 1 });
+        var alone = new GrammarBuilder { Culture = c }; alone.Append(orders()); order = new Grammar(alone) { Name = "order", Enabled = false }; e.LoadGrammar(order); open = new DictationGrammar { Name = "open", Weight = .3f, Enabled = false }; e.LoadGrammar(open);
+        e.EndSilenceTimeout = TimeSpan.FromMilliseconds(400); e.EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(700); e.BabbleTimeout = TimeSpan.Zero; e.InitialSilenceTimeout = TimeSpan.Zero;
+    }
+    // how an app is called: its whole name, and without its maker in front
+    internal static IEnumerable<string> Names(string app)
+    {
+        string s = Plain(app); if (s.Length < 2 || s.Length > 40) yield break; yield return s; string t = Regex.Replace(s, "^(google|microsoft|adobe|mozilla) (?=.{3})", ""); if (t != s) yield return t;
+    }
+    static string Plain(string s) { return Regex.Replace(Regex.Replace(s.ToLowerInvariant().Replace("++", " plus plus").Replace("&", " and "), @"\([^)]*\)|[^a-z0-9 ]+", " "), @"\s+", " ").Trim(); }
+
+    // ---- heard ----
+    static void Heard(string by, string text, double sure)
+    {
+        if (!on || talking || busy || Application.Current.Windows.OfType<VoicePrompter>().Any()) return; if (App.Tracing) App.Log("voice: " + by + " " + sure.ToString("0.00", CultureInfo.InvariantCulture) + " " + text);
+        if (by == "wake") { string rest_ = Woke.Replace(text, "", 1); if (sure < (rest_.Length == 0 ? .5 : .6)) return; if (rest_.Length == 0) Wake(); else Run(rest_); }
+        else if (awake && sure >= (by == "order" ? .35 : .3)) Run(text);
+    }
+    public static void Wake() { asks = null; Awake_(true); Show("Listening\u2026", "Say what to do", Mood.Tilt, 8); }
+    static void Awake_(bool yes) { awake = yes; if (order != null) order.Enabled = yes; if (open != null) open.Enabled = yes; }
+    static void Rest() { asks = null; rest.Stop(); Awake_(false); if (face != null) { var f = face; face = null; Osd.Play(f, 1); } }
+    static void Show(string big, string small, Mood mood, double seconds) { if (face == null) face = new HeyFace(); face.Say(big, small, mood); rest.Stop(); rest.Interval = TimeSpan.FromSeconds(seconds); rest.Start(); Osd.Play(face, (int)(seconds * 1000) + 400); }
+    static void Aloud(string s)
+    {
+        if (!Settings.Bool("voice.say", false)) return; try { if (voice == null) { var v = new SpeechSynthesizer(); v.SetOutputToDefaultAudioDevice(); v.SpeakCompleted += (o, e) => App.UI.BeginInvoke(new Action(() => talking = false)); voice = v; } voice.SpeakAsyncCancelAll(); talking = true; voice.SpeakAsync(s); }
+        catch (Exception e) { talking = false; App.Log("voice: " + e.Message); }
+    }
+    internal static async void Run(string text)
+    {
+        string low = Clean(text); var before = asks; asks = null; if (low.Length == 0) return;
+        if (before != null) { if (Regex.IsMatch(low, "^(yes|yeah|yep|sure|do it|confirm|okay|ok)$")) { before.Act(); Show(before.Says, text, Mood.Happy, 2.5); } else { Show("Left alone", text, Mood.Idle, 2.5); } Awake_(false); return; }
+        if (Regex.IsMatch(low, "^(stop listening|never ?mind|cancel|thank you|thanks|that's all|go to sleep|nothing|no)$")) { Show(low.StartsWith("thank") ? "You're welcome" : "Okay", text, Mood.Happy, 1.6); Awake_(false); return; }
+        var steps = Steps(low); if (steps == null) { Awake_(true); Show("I don't know how to do that yet", "\u201C" + text + "\u201D", Mood.Surprised, 6); Aloud("I don't know how to do that yet"); return; }
+        busy = true; try
+        {
+            foreach (var s in steps)
+            {
+                if (s.Ask) { asks = s; Awake_(true); Show(s.Says + "?", "Say yes or no", Mood.Surprised, 8); Aloud(s.Says + "?"); return; }
+                IntPtr was = Native.GetForegroundWindow(); Show(s.Says, text, Mood.Happy, 6); s.Act(); if (s == steps.Last()) break;
+                if (s.Opens) for (int i = 0; i < 60 && Native.GetForegroundWindow() == was; i++) await Task.Delay(100); await Task.Delay(s.Opens ? 700 : 350);   // the next step belongs to what came up
+            }
+            Awake_(true); Aloud(steps.Last().Says);
+        }
+        catch (Exception e) { App.Log("voice: " + e.Message); Show("That did not work", text, Mood.Surprised, 4); }
+        finally { busy = false; }
+    }
+
+    // ---- what the words mean ----
+    internal class Step { public string Says; public Action Act; public bool Ask, Opens; }
+    static Step Do(string says, Action act) { return new Step { Says = says, Act = act }; }
+    static readonly string[] ones = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".Split(' '), tens = "twenty thirty forty fifty sixty seventy eighty ninety".Split(' ');
+    internal static string Clean(string s)
+    {
+        s = Woke.Replace(Regex.Replace(s.ToLowerInvariant().Replace('\u2019', '\''), @"[,!?]+|\.(?=\s|$)", " ").Trim(), "", 1); s = Regex.Replace(s, @"\s+", " ").Trim();
+        s = Regex.Replace(s, "^(?:(?:so|well|um|uh|please|can you|could you|would you|will you|i want you to|i want to|just|now|and) )+", ""); return Regex.Replace(s, "(?: (?:please|for me|right now|now))+$", "");
+    }
+    // "thirty five" is 35
+    internal static string Digits(string s)
+    {
+        s = Regex.Replace(s, @"\b(" + string.Join("|", tens) + @")(?:[ -](" + string.Join("|", ones.Skip(1).Take(9)) + @"))?\b", m => ((Array.IndexOf(tens, m.Groups[1].Value) + 2) * 10 + (m.Groups[2].Success ? Array.IndexOf(ones, m.Groups[2].Value) : 0)).ToString());
+        s = Regex.Replace(s, @"\b(" + string.Join("|", ones) + @")\b", m => Array.IndexOf(ones, m.Value).ToString()); return Regex.Replace(Regex.Replace(s, @"\b(?:(\d) |a |one )?hundred\b", m => (m.Groups[1].Success ? m.Groups[1].Value : "1") + "00"), @"(\d) ?percent\b", "$1%");
+    }
+    // one order or several: "open chrome and search for lofi". null: some of it is not understood, and then nothing is done
+    internal static List<Step> Steps(string low)
+    {
+        if (Regex.IsMatch(low, "^(type|write|note|remind me) ")) { var one = One(low); return one == null ? null : new List<Step> { one }; }
+        var all = new List<Step>(); foreach (string part in Regex.Split(low, " (?:and then|then) "))
+        {
+            var s = One(part); if (s != null) { all.Add(s); continue; } var bits = Regex.Split(part, " and "); if (bits.Length < 2) return null; string verb = "";
+            foreach (string b in bits) { var v = Regex.Match(b, "^(open|launch|start|close|minimize|maximize) "); if (v.Success) verb = v.Value; var x = One(b) ?? (verb.Length > 0 && !v.Success ? One(verb + b) : null); if (x == null) return null; all.Add(x); }
+        }
+        return all;
+    }
+    static readonly string[] Browsers = { "chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe" };
+    static void Keys(params int[] k) { if (Soak.On) return; foreach (int x in k) Expander.Press(x, false); foreach (int x in k.Reverse()) Expander.Press(x, true); }
+    static bool In(IntPtr w, Dictionary<IntPtr, string> all, params string[] exes) { string p; return all.TryGetValue(w, out p) && exes.Contains(Path.GetFileName(p).ToLowerInvariant()); }
+    // keys for a browser: to the one in front, or the last one used comes up first. Explorer and Notepad have tabs too
+    static async void Tab(bool others, params int[] k)
+    {
+        var all = DockBar.OpenWindows(); var w = Native.GetForegroundWindow(); if (In(w, all, Browsers) || others && In(w, all, "explorer.exe", "notepad.exe")) { Keys(k); return; }
+        w = all.Keys.FirstOrDefault(x => In(x, all, Browsers)); if (w == IntPtr.Zero) { if (k.SequenceEqual(new[] { 0x11, 0x54 })) AppId.Launch("https://www.google.com"); else Osd.Show("\uE783", "No browser is open", -1); return; }
+        App.Bring(w); for (int i = 0; i < 20 && Native.GetForegroundWindow() != w; i++) await Task.Delay(50); if (Native.GetForegroundWindow() == w) Keys(k);
+    }
+    static Step Key(string says, params int[] k) { return Do(says, () => Keys(k)); }
+    static Step One(string s)
+    {
+        s = Regex.Replace(s.Trim(), "^(?:please|just) ", ""); Match m; string d = Digits(s);
+        switch (s)
+        {
+            case "new tab": case "open a new tab": case "open new tab": case "open a tab": return Do("New tab", () => Tab(true, 0x11, 0x54));
+            case "close tab": case "close this tab": case "close the tab": return Do("Tab closed", () => Tab(true, 0x11, 0x57));
+            case "next tab": return Do("Next tab", () => Tab(true, 0x11, 0x09)); case "previous tab": case "last tab": return Do("Previous tab", () => Tab(true, 0x11, 0x10, 0x09)); case "reopen tab": case "reopen the last tab": return Do("Tab is back", () => Tab(false, 0x11, 0x10, 0x54));
+            case "new window": case "open a new window": return Key("New window", 0x11, 0x4E); case "refresh": case "reload": case "refresh the page": return Key("Refreshed", 0x74); case "go back": case "back": return Key("Back", 0x12, 0x25); case "go forward": case "forward": return Key("Forward", 0x12, 0x27);
+            case "scroll down": case "page down": return Key("Scrolled down", 0x22); case "scroll up": case "page up": return Key("Scrolled up", 0x21); case "scroll to the top": case "go to the top": return Key("At the top", 0x11, 0x24); case "scroll to the bottom": case "go to the bottom": return Key("At the bottom", 0x11, 0x23); case "zoom in": return Key("Zoomed in", 0x11, 0xBB); case "zoom out": return Key("Zoomed out", 0x11, 0xBD);
+            case "copy": case "copy that": case "copy this": return Key("Copied", 0x11, 0x43); case "paste": case "paste it": case "paste that": return Key("Pasted", 0x11, 0x56); case "cut": case "cut that": return Key("Cut", 0x11, 0x58); case "undo": case "undo that": return Key("Undone", 0x11, 0x5A); case "redo": return Key("Done again", 0x11, 0x59); case "select all": case "select everything": return Key("All selected", 0x11, 0x41); case "save": case "save this": case "save it": return Key("Saved", 0x11, 0x53); case "print": case "print this": return Key("Print", 0x11, 0x50); case "new line": return Key("New line", 0x10, 0x0D); case "full screen": case "exit full screen": return Key("Full screen", 0x7A);
+            case "show desktop": case "show the desktop": case "minimize everything": case "minimize all windows": return Do("Your desktop", WinTools.Desktop); case "switch window": case "switch windows": case "last window": return Do("Switched", () => { var f = Native.GetForegroundWindow(); var w = DockBar.OpenWindows().Keys.FirstOrDefault(x => x != f && !Native.IsIconic(x)); if (w != IntPtr.Zero) App.Bring(w); });
+            case "take a screenshot": case "screenshot": return Do("Choose what to capture", () => AppId.Launch("ms-screenclip:")); case "lock": case "lock the pc": case "lock my pc": case "lock the computer": return Do("Locked", SessionCmd.Lock);
+            case "play": case "play music": case "play the music": case "resume": case "resume music": return Do("Playing", () => { if (!Media.Playing) Media.PlayPause(); }); case "pause": case "pause music": case "pause the music": case "stop music": case "stop the music": return Do("Paused", () => { if (Media.Playing) Media.PlayPause(); });
+            case "next song": case "skip": case "skip this song": case "next": return Do("Next song", Media.Next); case "previous song": case "last song": return Do("Previous song", Media.Previous);
+            case "volume up": case "louder": case "turn it up": return Do("Louder", () => Audio.Volume = Math.Min(1, Audio.Volume + .1)); case "volume down": case "quieter": case "turn it down": return Do("Quieter", () => Audio.Volume = Math.Max(0, Audio.Volume - .1)); case "brightness up": case "brighter": return Do("Brighter", () => Bright(10)); case "brightness down": case "darker": case "dimmer": return Do("Darker", () => Bright(-10));
+            case "what time is it": case "what's the time": case "time": return Do("It is " + DateTime.Now.ToString("t"), () => { }); case "what is the date": case "what's the date": case "what day is it": return Do("It is " + DateTime.Now.ToString("dddd, d MMMM"), () => { }); case "what can you do": case "what can i say": case "help": return Do("Here is what you can say", () => ConfigWindow.OpenPage("Voice"));
+            case "shut down": case "shut down the pc": case "shut down the computer": case "turn off the pc": case "turn off the computer": return new Step { Says = "Shut down the PC", Act = WinTools.ShutDown, Ask = true }; case "restart": case "restart the pc": case "restart the computer": case "reboot": return new Step { Says = "Restart the PC", Act = WinTools.Restart, Ask = true }; case "sign out": case "log out": case "log off": return new Step { Says = "Sign out of Windows", Act = WinTools.SignOut, Ask = true }; case "sleep": case "put the pc to sleep": return new Step { Says = "Let the PC sleep", Act = SessionCmd.Sleep, Ask = true };
+        }
+        m = Regex.Match(s, "^(?:type|write|dictate) (.+)$"); if (m.Success) { string t = m.Groups[1].Value; return Do("Typed", () => Expander.Type(t)); }
+        m = Regex.Match(s, "^(?:click|click on|press on|tap|tap on|select) (?:the )?(.+?)(?: button| link| tab)?$"); if (m.Success) { string t = m.Groups[1].Value; return Do("Click \u201C" + t + "\u201D", () => Click(t)); }
+        m = Regex.Match(d, "^(?:press|hit) (.+)$"); if (m.Success) { var k = Chord(m.Groups[1].Value); return k == null ? null : Key("Pressed " + m.Groups[1].Value, k); }
+        m = Regex.Match(s, "^(?:search|look) (?:on )?(youtube|google|wikipedia|amazon|reddit|github|spotify|maps|google maps) for (.+)$"); if (m.Success) return Search(m.Groups[1].Value, m.Groups[2].Value);
+        m = Regex.Match(s, "^(?:search for|search|google|look up|find) (.+?)(?: (?:on|in) (youtube|google|wikipedia|amazon|reddit|github|spotify|maps|google maps))?$"); if (m.Success) return Search(m.Groups[2].Success ? m.Groups[2].Value : "google", m.Groups[1].Value);
+        m = Regex.Match(s, "^(?:play|youtube) (.+?)(?: on (youtube|spotify))?$"); if (m.Success) return Search(m.Groups[2].Success ? m.Groups[2].Value : "youtube", m.Groups[1].Value);
+        m = Regex.Match(s, "^(?:close|quit|exit) (.+)$"); if (m.Success) { string x = Bare(m.Groups[1].Value); if (Here(x)) return Do("Closed", () => { var w = Native.GetForegroundWindow(); if (DockBar.OpenWindows().ContainsKey(w)) DockBar.CloseWindow(w); }); var l = Windows(x); return l.Count == 0 ? null : Do("Closing " + Title(l[0]), () => { foreach (var w in l) DockBar.CloseWindow(w); }); }
+        m = Regex.Match(s, "^(minimi[sz]e|maximi[sz]e|restore)(?: (.+))?$"); if (m.Success) { string x = Bare(m.Groups[2].Value), v = m.Groups[1].Value; var l = Here(x) ? new List<IntPtr> { Native.GetForegroundWindow() }.Where(w => DockBar.OpenWindows().ContainsKey(w)).ToList() : Windows(x); return l.Count == 0 ? null : Do(v.StartsWith("min") ? "Minimized" : v.StartsWith("max") ? "Maximized" : "Restored", () => { if (v.StartsWith("min")) Native.Minimize(l[0]); else if (v.StartsWith("max")) { Native.Maximize(l[0]); Native.Front(l[0]); } else { Native.Restore(l[0]); Native.Front(l[0]); } }); }
+        m = Regex.Match(s, "^(open|launch|start|run|go to|switch to|show|show me|bring up) (.+)$"); if (m.Success) { var o = Open(Bare(m.Groups[2].Value)); if (o != null) return o; }
+        d = Regex.Replace(d, "^(?:set |start |put |turn )?(?:the |a |an )?(volume|brightness|timer|alarm|stopwatch)(?: to| for| at)? ", "$1 "); d = Regex.Replace(d, "^(?:make a note|take a note|write down)(?: that| to)? ", "note "); d = Regex.Replace(d, "^(?:open|show|show me|start|turn on|what is|what's) (?:the |my )?", "");
+        if (Regex.IsMatch(s, "^(so|g|gh|img|ddg) ")) return null;   // short for the keyboard, not for the ear
+        foreach (string q in new[] { s, d }.Distinct()) { var o = Orders.Read(q).FirstOrDefault(); if (o == null) continue; return new Step { Says = o.Text, Act = o.Act ?? (() => { }), Ask = Regex.IsMatch(o.Text + " " + o.Kind, @"^(End|Shut|Empty|Restart|Delete)\b|is lost", RegexOptions.IgnoreCase) }; }
+        return null;
+    }
+    static void Bright(int by) { Task.Run(() => { int now = Brightness.Get(); if (now >= 0) Brightness.Soon(Math.Max(0, Math.Min(100, now + by))); }); }
+    static string Bare(string s) { return Regex.Replace(s, "^(?:my|the|a|an) |(?: app| application| window| website| folder)$", ""); }
+    static bool Here(string x) { return Regex.IsMatch(x, "^(|this|it|that|window|this one|current)$"); }
+    static Step Search(string where, string what)
+    {
+        string key = where == "youtube" ? "yt" : where == "wikipedia" ? "wiki" : where == "github" ? "gh" : where.EndsWith("maps") ? "maps" : where == "google" ? "g" : where; var site = Quick.Sites[key]; return new Step { Says = site[0] + ": " + what, Act = () => AppId.Launch(site[1] + Uri.EscapeDataString(what)), Opens = true };
+    }
+    // the best of the names: the whole name, then its beginning, then whole words in it; the shortest wins
+    internal static T Best<T>(IEnumerable<T> all, Func<T, string> name, string x) where T : class
+    {
+        x = Plain(x); if (x.Length < 2) return null; return all.Select(a => { var n = Names(name(a)).ToList(); return new { a, len = n.Count > 0 ? n[0].Length : 99, k = n.Contains(x) ? 3 : n.Any(y => y.StartsWith(x + " ")) ? 2 : n.Any(y => (" " + y + " ").Contains(" " + x + " ") || y.Replace(" ", "") == x.Replace(" ", "")) ? 1 : 0 }; }).Where(b => b.k > 0).OrderByDescending(b => b.k).ThenBy(b => b.len).Select(b => b.a).FirstOrDefault();
+    }
+    static string Title(IntPtr w) { string exe; return DockBar.OpenWindows().TryGetValue(w, out exe) ? DockBar.NameOf(exe) : "it"; }
+    static List<IntPtr> Windows(string x) { var by = DockBar.OpenWindows().GroupBy(p => p.Value, StringComparer.OrdinalIgnoreCase).ToList(); var hit = Best(by, g => DockBar.NameOf(g.Key), x); return hit == null ? new List<IntPtr>() : hit.Select(p => p.Key).ToList(); }
+    static Step Open(string x)
+    {
+        Func<string, string, Step> go = (says, target) => new Step { Says = "Opening " + says, Act = () => AppId.Launch(target), Opens = true };
+        var there = Windows(x); if (there.Count > 0) return new Step { Says = Title(there[0]), Act = () => App.Bring(there[0]) };
+        Func<string> place; if (Places.TryGetValue(x, out place)) return go(x, place()); if (x == "file explorer" || x == "explorer" || x == "files") return go("File Explorer", "explorer.exe"); if (x == "settings" || x == "windows settings") return go("Settings", "ms-settings:");
+        var app = Best(AppCatalog.All(), a => a.Name, x); if (app != null) return go(app.Name, app.Key); string web; if (Webs.TryGetValue(x, out web)) return go(x, web);
+        string at = Regex.Replace(x, " dot ", ".").Replace(" ", ""); return Regex.IsMatch(at, @"^([a-z0-9-]+\.)+[a-z]{2,}$") ? go(at, "https://" + at) : null;
+    }
+    static readonly Dictionary<string, int> KeyNames = new Dictionary<string, int> { { "control", 0x11 }, { "ctrl", 0x11 }, { "alt", 0x12 }, { "shift", 0x10 }, { "windows", 0x5B }, { "enter", 0x0D }, { "return", 0x0D }, { "escape", 0x1B }, { "tab", 9 }, { "space", 0x20 }, { "backspace", 8 }, { "delete", 0x2E }, { "home", 0x24 }, { "end", 0x23 }, { "up", 0x26 }, { "down", 0x28 }, { "left", 0x25 }, { "right", 0x27 } };
+    internal static int[] Chord(string s)
+    {
+        var k = new List<int>(); s = Regex.Replace(s.Replace("page up", "pageup").Replace("page down", "pagedown"), @"\bf (\d)", "f$1"); foreach (string w in Regex.Split(s, @"[ +]+").Where(w => w != "plus" && w != "and" && w != "the" && w != "key" && w != "arrow")) { int v; var f = Regex.Match(w, @"^f(\d{1,2})$"); if (KeyNames.TryGetValue(w, out v)) k.Add(v); else if (w == "pageup") k.Add(0x21); else if (w == "pagedown") k.Add(0x22); else if (f.Success && (v = int.Parse(f.Groups[1].Value)) >= 1 && v <= 12) k.Add(0x6F + v); else if (Regex.IsMatch(w, "^[a-z0-9]$")) k.Add(char.ToUpperInvariant(w[0])); else return null; }
+        return k.Count == 0 || k.Count > 4 ? null : k.ToArray();
+    }
+    // the button, link or tab with these words on it, in the window in front
+    static void Click(string what)
+    {
+        var w = Native.GetForegroundWindow(); string x = Plain(what); Task.Run(() =>
+        {
+            bool done = false; try
+            {
+                var kinds = new[] { UIA.ControlType.Button, UIA.ControlType.Hyperlink, UIA.ControlType.MenuItem, UIA.ControlType.TabItem, UIA.ControlType.ListItem, UIA.ControlType.CheckBox, UIA.ControlType.RadioButton, UIA.ControlType.TreeItem }; var all = UIA.AutomationElement.FromHandle(w).FindAll(UIA.TreeScope.Descendants, new UIA.AndCondition(new UIA.PropertyCondition(UIA.AutomationElement.IsEnabledProperty, true), new UIA.PropertyCondition(UIA.AutomationElement.IsOffscreenProperty, false), new UIA.OrCondition(kinds.Select(k => (UIA.Condition)new UIA.PropertyCondition(UIA.AutomationElement.ControlTypeProperty, k)).ToArray()))).Cast<UIA.AutomationElement>().ToList();
+                var hit = Best(all, e => e.Current.Name, x); object p; if (hit != null) { done = true; if (hit.TryGetCurrentPattern(UIA.InvokePattern.Pattern, out p)) ((UIA.InvokePattern)p).Invoke(); else if (hit.TryGetCurrentPattern(UIA.SelectionItemPattern.Pattern, out p)) ((UIA.SelectionItemPattern)p).Select(); else if (hit.TryGetCurrentPattern(UIA.TogglePattern.Pattern, out p)) ((UIA.TogglePattern)p).Toggle(); else if (hit.TryGetCurrentPattern(UIA.ExpandCollapsePattern.Pattern, out p)) ((UIA.ExpandCollapsePattern)p).Expand(); else done = false; }
+            }
+            catch (Exception e) { App.Log("voice click: " + e.Message); }
+            if (!done) App.UI.BeginInvoke(new Action(() => { Show("Nothing here is called that", "\u201C" + what + "\u201D", Mood.Surprised, 4); }));
+        });
+    }
+
+    internal static void Test(Action<string, bool> check, string dir)
+    {
+        Func<string, string> says = q => { var l = Steps(Clean(q)); return l == null ? "-" : string.Join(" | ", l.Select(x => x.Says + (x.Ask ? "?" : ""))); }; Action<string, string> is_ = (q, a) => { string got = says(q); check("voice: \u201C" + q + "\u201D is \u201C" + a + "\u201D" + (got == a ? "" : ", not \u201C" + got + "\u201D"), got == a); };
+        is_("Hey G-Notch, open a new tab please.", "New tab"); is_("hi notch can you close this tab", "Tab closed"); is_("hey germu search for cheap flights to london", "Google: cheap flights to london"); is_("search youtube for piano and rain", "YouTube: piano and rain"); is_("play lofi on youtube then volume thirty", "YouTube: lofi | Set the volume to 30%"); is_("set the volume to forty five percent", "Set the volume to 45%");
+        is_("set a timer for ten minutes", "Start a timer for 10 min"); is_("remind me to call mom and dad", "Add the task \u201Ccall mom and dad\u201D"); is_("type open chrome and then close it", "Typed"); is_("shut down the computer", "Shut down the PC?"); is_("press control shift t", "Pressed control shift t"); is_("copy and new tab and paste", "Copied | New tab | Pasted"); is_("open example dot com", "Opening example.com"); is_("open downloads and scroll down", "Opening downloads | Scrolled down"); is_("mute", Audio.Muted ? "Sound on" : "Mute");
+        is_("book me a flight to the moon", "-"); is_("open chrome and book me a flight", "-"); is_("so yesterday we went to the market", "-");
+        check("voice: numbers in words, and keys by name", Digits("one hundred") == "100" && Digits("twenty five") == "25" && Digits("two hundred") == "200" && Chord("alt f4").SequenceEqual(new[] { 0x12, 0x73 }) && Chord("page down").SequenceEqual(new[] { 0x22 }) && Chord("banana") == null);
+        var apps = new[] { "Google Chrome", "Visual Studio Code", "Microsoft Word", "WordPad", "Notepad++", "Chrome Remote Desktop" }; Func<string, string> best = x => Best(apps, a => a, x); check("voice: an app by a part of its name", best("chrome") == "Google Chrome" && best("word") == "Microsoft Word" && best("visual studio") == "Visual Studio Code" && best("notepad plus plus") == "Notepad++" && best("photoshop") == null);
+        string file = Path.Combine(dir, "hey.wav"); if (English == null) return; var heard = new List<string>(); using (var v = new SpeechSynthesizer())
+        {
+            if (!v.GetInstalledVoices().Any(x => x.Enabled && x.VoiceInfo.Culture.TwoLetterISOLanguageName == "en")) return; v.SelectVoiceByHints(VoiceGender.NotSet, VoiceAge.NotSet, 0, new CultureInfo("en-US")); v.SetOutputToWaveFile(file);
+            foreach (string x in new[] { "Hey G notch.", "Hey G notch, open Chrome.", "Hey guys, welcome back. Today we close the window and open a new shop.", "Hi Germu, volume down.", "Open Chrome." }) { var b = new PromptBuilder(); b.AppendText(x); b.AppendBreak(TimeSpan.FromSeconds(1.2)); v.Speak(b); }
+        }
+        var done = new System.Threading.ManualResetEvent(false); using (var e = new SpeechRecognitionEngine(English)) { Grammar o, f; Teach(e, apps.SelectMany(Names), out o, out f); e.SpeechRecognized += (s, a) => { if (a.Result.Confidence >= .5) heard.Add(a.Result.Text); }; e.RecognizeCompleted += (s, a) => done.Set(); e.SetInputToWaveFile(file); e.RecognizeAsync(RecognizeMode.Multiple); done.WaitOne(30000); } File.Delete(file);
+        check("voice: it wakes at its name, also with an order behind it, and not at other talk (" + string.Join(", ", heard) + ")", string.Join("|", heard) == "hey g notch|hey g notch open chrome|hi germu volume down");
+    }
+
+    public static IEnumerable<Orders.Order> Say(string q)
+    {
+        if (!Regex.IsMatch(q, "^(listen|hey|hey (g-?notch|germu)|what can i say|voice|voice (control|commands?))$", RegexOptions.IgnoreCase)) yield break; bool now = ear != null && !q.StartsWith("what", StringComparison.OrdinalIgnoreCase);
+        yield return new Orders.Order { Glyph = "\uE720", Text = now ? "Listen to me now" : "What you can say", Kind = State, Act = () => { if (now) Wake(); else ConfigWindow.OpenPage("Voice"); } };
+    }
+    // ---- its page in the settings ----
+    public static void Page(StackPanel p)
+    {
+        var c = Set.Card(p); Set.SwitchRow(c, "Hey G-Notch", "Say \u201CHey G-Notch\u201D, \u201CHi G-Notch\u201D or \u201CHey Germu\u201D, and then what to do. The microphone stays on for it. Windows understands the words on this PC; nothing is recorded or sent. Deaf while the PC is locked.", "voice.on", Settings.Bool("voice.on", false));
+        Set.SwitchRow(c, "Answer aloud", "With a voice of Windows, besides the words in the notch.", "voice.say", Settings.Bool("voice.say", false));
+        var says = Set.T(State, 12.5, false, Skin.Soft); says.VerticalAlignment = VerticalAlignment.Center; Action now = () => says.Text = State; Changed += now; says.Unloaded += (s, e) => Changed -= now; Set.Row(c, "Now", null, says);
+        p.Children.Add(Set.Head("What you can say")); var l = Set.Card(p);
+        foreach (var x in Ideas) Set.Row(l, x[0], x[1], new Border());
+        p.Children.Add(Set.Note("Several at once work too: \u201CHey G-Notch, open Chrome and search for lofi music\u201D. After an answer it listens a few seconds longer, without its name. Shutting down, restarting and the like ask first."));
+    }
+    internal static readonly string[][] Ideas = { new[] { "Apps and folders", "Open Chrome. Close Spotify. Switch to Word. Open downloads. Open YouTube." }, new[] { "Tabs and pages", "New tab. Close tab. Next tab. Go back. Refresh. Scroll down. Zoom in." }, new[] { "Windows", "Minimize. Maximize. Close this window. Left half. Show desktop. Switch window." }, new[] { "Search", "Search for cheap flights. Search YouTube for piano. Play lofi on YouTube." }, new[] { "Write and click", "Type good morning. New line. Copy. Paste. Undo. Press control S. Click Send." }, new[] { "Sound and light", "Volume 30. Louder. Mute. Next song. Pause. Brightness 60. Dark mode." }, new[] { "Your day", "Set a timer for 10 minutes. Remind me to call mom. Note buy milk. Will it rain? What time is it?" }, new[] { "The PC", "Take a screenshot. Lock the PC. Sleep. Shut down." } };
+}
+
+// Germu listens in the notch: she tilts her head, and three strands of light follow your voice.
+class HeyFace : OsdAct
+{
+    const double Dog = 52, Rib = 92, H = 58; readonly Pup pup = new Pup { Width = Dog, Height = 44, VerticalAlignment = VerticalAlignment.Center }; readonly TextBlock big = UI.Text("", 14, UI.White, FontWeights.SemiBold), small = UI.Text("", 11.5, UI.Grey, FontWeights.Normal); readonly Ribbon light = new Ribbon { Width = Rib, Height = H - 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) }; readonly SpringRun run; readonly TranslateTransform rise = new TranslateTransform(); double loud, shown, t, y = 1, v, open = 1, vo; bool leaving;
+    public HeyFace()
+    {
+        run = new SpringRun(Step); Unloaded += (s, e) => run.Stop(); Loaded += (s, e) => run.Go(); IsHitTestVisible = false; big.MaxWidth = small.MaxWidth = 300; big.TextTrimming = small.TextTrimming = TextTrimming.CharacterEllipsis; small.Margin = new Thickness(0, 1, 0, 0);
+        Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { pup, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), MinWidth = 118, RenderTransform = rise, Children = { big, small } }, light } });
+    }
+    public override double Wide { get { var all = new Size(double.PositiveInfinity, double.PositiveInfinity); big.Measure(all); small.Measure(all); return Dog + 10 + Math.Max(118, Math.Max(big.DesiredSize.Width, small.DesiredSize.Width)) + 12 + Rib + 30; } }
+    public override double Tall { get { return H; } }
+    public void Say(string a, string b, Mood m) { bool other = big.Text != a; big.Text = a; small.Text = b; pup.Show(m, 0, Mascot.On.Any); if (other && Motions.Full) { y = 10; v = 0; } leaving = false; run.Go(); }
+    public void Loud(double k) { loud = Math.Max(loud, Math.Min(1, k * 1.8)); run.Go(); }
+    public override void Go() { run.Go(); }
+    public override void Gather() { leaving = true; run.Go(); }
+    internal bool Step(double dt)
+    {
+        loud *= Math.Exp(-dt * 3.2); shown += (loud - shown) * Math.Min(1, dt * 14); if (Motions.Any) t += dt * (.7 + 2.4 * shown); for (double left = dt; left > 0; left -= .004) { double d = Math.Min(.004, left); Notch.Step(ref y, ref v, 0, d, 260, 21); Notch.Step(ref open, ref vo, leaving ? 0 : 1, d, 360, 38); }
+        rise.Y = y; Opacity = Math.Max(0, Math.Min(1, open)); light.Set(t, .16 + .84 * shown); return leaving ? open > .01 : Motions.Any && IsVisible || Math.Abs(y) > .05;
+    }
+    internal class Ribbon : FrameworkElement
+    {
+        static readonly Pen[] pens = new[] { 0x00F0FF, 0xB14CFF, 0xFF2BD6 }.Select(c => { var k = App.Color_(c); var b = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(0, k.R, k.G, k.B), 0), new GradientStop(k, .3), new GradientStop(k, .7), new GradientStop(Color.FromArgb(0, k.R, k.G, k.B), 1) }, 0); b.Freeze(); return b; }).SelectMany(b => new[] { new Pen(b, 7), new Pen(b, 1.8) }).ToArray(); double t, k;
+        public void Set(double t, double k) { this.t = t; this.k = k; InvalidateVisual(); }
+        protected override void OnRender(DrawingContext g)
+        {
+            double w = ActualWidth, h = ActualHeight; for (int i = 0; i < 3; i++)
+            {
+                var s = new StreamGeometry(); using (var c = s.Open()) for (int n = 0; n <= 30; n++) { double x = n / 30.0, e = Math.Sin(Math.PI * x); var p = new Point(x * w, h / 2 + h * .46 * k * e * Math.Sin(x * (7 + i * 1.7) + t * (3.1 + i * .9) + i * 2.1)); if (n == 0) c.BeginFigure(p, false, false); else c.LineTo(p, true, true); } s.Freeze();
+                g.PushOpacity(.22); g.DrawGeometry(null, pens[i * 2], s); g.Pop(); g.DrawGeometry(null, pens[i * 2 + 1], s);
+            }
+        }
+    }
+    internal static Window Film()
+    {
+        var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 1 }; foreach (var x in new[] { Tuple.Create("Listening\u2026", "Say what to do", Mood.Tilt, .15), Tuple.Create("Opening Google Chrome", "open chrome", Mood.Happy, .9), Tuple.Create("Shut down the PC?", "Say yes or no", Mood.Surprised, .3), Tuple.Create("I don't know how to do that yet", "\u201Cbook me a flight to the moon\u201D", Mood.Surprised, .6) }) { var f = new HeyFace(); f.Say(x.Item1, x.Item2, x.Item3); f.run.Stop(); f.y = 0; f.rise.Y = 0; f.light.Set(1.3 + x.Item4, .16 + .84 * x.Item4); g.Children.Add(Polished.Pill(f, f.Wide, f.Tall)); } return new Window { Content = g };
+    }
+}

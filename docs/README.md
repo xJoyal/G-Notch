@@ -12,6 +12,7 @@
 | [Music and lyrics](music-and-lyrics.md) | Scenes on the desktop that move with the real sound, and words as they are sung. |
 | [Phone sharing](phone-sharing.md) | Throw photos and files from an iPhone or Android to your PC, or use the phone as a remote. |
 | [Control Center and panels](control-center.md) | Quick switches, tasks, timers, clipboard, shelf and tools. |
+| [Voice](voice.md) | “Hey G-Notch, open Chrome”: your PC by voice, without any AI. |
 | [Focus, water and reminders](focus-and-reminders.md) | Your own reminders and daily tasks, a focus timer and a water goal. |
 | [Settings](settings.md) | One window that follows Windows' light or dark mode and your colour. |
 | [Privacy](privacy.md) | What leaves your PC, what stays, and who can reach it. |
