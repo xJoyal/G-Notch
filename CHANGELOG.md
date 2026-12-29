@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.86
+
+#### Fixed
+
+- Live wallpaper previews no longer give up on a slow connection: a piece of the film has its eight seconds from when it starts, not while it waits in line.
+
 ### v5.85
 
 #### Changed
