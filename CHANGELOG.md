@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.85
+
+#### Changed
+
+- **Settings opens faster the first time** after the PC starts: it is made ready in a quiet moment, like the search.
+
 ### v5.84
 
 #### Fixed

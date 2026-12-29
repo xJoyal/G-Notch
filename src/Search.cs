@@ -14,7 +14,7 @@ using System.Windows.Threading;
 // That happens here instead, in two quiet moments when nobody touches the PC.
 static class SearchWarm
 {
-    static readonly Func<Window>[] Used = { () => new ToolsPanel(), () => new TodayPanel(), () => new ClipboardPanel(), () => new MixerPanel(), () => new FocusPanel() };   // made once where there is memory for it: the first click then takes half as long
+    static readonly Func<Window>[] Used = { () => new ConfigWindow(), () => new ToolsPanel(), () => new TodayPanel(), () => new ClipboardPanel(), () => new MixerPanel(), () => new FocusPanel() };   // made once where there is memory for it: the first click then takes half as long
     public static void Start()
     {
         int step = 0; var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
