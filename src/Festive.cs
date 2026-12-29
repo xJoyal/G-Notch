@@ -40,7 +40,7 @@ partial class Season
         void Surprise(int n)
         {
             var gone = Opened(Settings.Get("xmas.opened", ""), Clock.Year).Concat(new[] { n }).ToArray(); Note("xmas.opened", Clock.Year + ":" + string.Join(",", gone)); if (App.Shooting || App.UI == null) return;
-            if (n == 1) { TitleCard.Show("Merry Christmas", "from Germu, with love", false); EmojiRain.Start(0x1F384); } else if (n == 2) { Note("xmas.hat", "1"); Osd.Show("\uE7BE", "A Santa hat for Germu. She wears it in Record room", -1); DeskLayout.Write(); EmojiRain.Start(0x1F385); } else if (n == 3) { Osd.Show("\uE753", "Fireworks, only for you", -1); Fireworks.Start(16); }
+            if (n == 1) { TitleCard.Show("Merry Christmas", "from Germu, with love", false); EmojiRain.Start(0x1F384); } else if (n == 2) { Note("xmas.hat", "1"); Osd.Show("\uE7BE", "A Santa hat for Germu. She wears it in the winter Record room", -1); DeskLayout.Write(); EmojiRain.Start(0x1F385); } else if (n == 3) { Osd.Show("\uE753", "Fireworks, only for you", -1); Fireworks.Start(16); }
             else if (n == 4) { Osd.Show("\uED56", "Cookies, fresh from the oven", -1); EmojiRain.Start(0x1F36A); } else if (n == 5) { Osd.Show("\uE76E", "A joyful new year ahead", -1); Confetti.Throw(180); } else { Osd.Show("\uE734", "A wish. Make it quickly", -1); EmojiRain.Start(0x1F31F); } if (gone.Distinct().Count() == Six) Fireworks.Start(12);
         }
         static bool Eve(DateTime d) { return d.Month == 12 && d.Day >= 24 && d.Day <= 26; }

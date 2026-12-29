@@ -15,14 +15,14 @@ using System.Windows.Shapes;
 // for the wallpaper page. Every new song reuses them.
 static class DeskLayout
 {
-    public static readonly string[] Pieces = { "music", "lyric", "clock", "st.bar", "st.cover", "st.list", "st.words", "st.clock", "rm.now", "rm.lamp", "rm.deck", "rm.pile", "rm.germu", "rm.tv", "rm.plant", "rm.art", "rm.wall", "st.film", "pl.name", "ca.title", "pl.orb", "ca.world" };   // hit-test order: the music template's box is exact, the lyrics' box is wide and mostly empty, so music wins where they overlap
+    public static readonly string[] Pieces = { "music", "lyric", "clock", "st.bar", "st.cover", "st.list", "st.words", "st.clock", "rm.wall", "st.film", "pl.name", "ca.title", "pl.orb", "ca.world" };   // hit-test order: the music template's box is exact, the lyrics' box is wide and mostly empty, so music wins where they overlap
     // The Stage scene has five pieces of its own: x, y, width, height in hundredths of the screen width. Keep in step with .pl in lively\index.html.
     static readonly Dictionary<string, double[]> OnStage = new Dictionary<string, double[]> {
         { "st.clock", new[] { 7, 6.4, 27, 17 } }, { "st.words", new[] { 7, 27.0, 50, 12 } }, { "st.list", new[] { 70, 7.0, 25, 22 } }, { "st.cover", new[] { 70.6, 33.5, 24.4, 9.6 } }, { "st.bar", new[] { 21, 49.25, 58, 4.4 } }, { "st.film", new double[] { 26, 11, 48, 27 } },
         // Planet and Cascade: the planet, the world behind the words, the song's name
         { "pl.orb", new double[] { 35.6, 7.3, 40, 40 } }, { "pl.name", new double[] { 5.2, 34.5, 50, 15 } }, { "ca.world", new double[] { 43, 26, 44, 30 } }, { "ca.title", new double[] { 5.2, 5, 30, 9 } },
-        // Record room, the same way; keep in step with .rk- in lively\index.html
-        { "rm.deck", new double[] { 35, 27.5, 26, 15 } }, { "rm.now", new double[] { 17.5, 21.5, 12.5, 17.5 } }, { "rm.pile", new double[] { 63.5, 38.5, 18, 9 } }, { "rm.lamp", new double[] { 80, 15.5, 11, 25 } }, { "rm.germu", new double[] { 27.5, 39.5, 9, 10 } }, { "rm.tv", new double[] { 64.5, 24.5, 15, 14 } }, { "rm.art", new double[] { 52, 3.6, 13, 17 } }, { "rm.plant", new double[] { 3, 17.5, 12, 23.0 } }, { "rm.wall", new double[] { 8, 7, 42, 9.0 } } };
+        // the words on the wall of the Record room
+        { "rm.wall", new double[] { 8, 7, 42, 9.0 } } };
     static double Low(string p) { return p == "st.bar" && Settings.Bool("dock.on", true) && Settings.Num("dock.side", 0) == 0 ? 4 : 0; }   // above a dock at the bottom
     static readonly double[] DefX = { 0.05, 0.5, 0.5 }, DefY = { 0.40, 0.70, 0.205 };
 
@@ -61,9 +61,12 @@ static class DeskLayout
     static double Aspect { get { var b = Scr.Px; return (double)b.Width / b.Height; } }
     static int Index(string piece) { return Array.IndexOf(Pieces, piece); }
     // The two whole-scene music templates keep a place of their own, so trying one never moves your other template.
-    static string Key(string p) { return p == "music" && Scene.OwnWords ? Settings.Get("music.tpl", "off") : p; }
-    static double DefaultX(string p) { return OnStage.ContainsKey(p) ? OnStage[p][0] / 100 : p == "music" && Scene.OwnWords ? (Key(p) == "half" ? 0.25 : 0.15) : DefX[Index(p)]; }
-    static double DefaultY(string p) { return OnStage.ContainsKey(p) ? (OnStage[p][1] - Low(p)) / 100 * Aspect : p == "music" && Scene.OwnWords ? (Key(p) == "half" ? 0.42 : 0.40) : DefY[Index(p)]; }
+    // So do the words in each view of the Record room.
+    static string View { get { string v = Stage.Letters ? "wide" : Settings.Get("rm.view.look", "wide"); return v == "close" || v == "top" ? v : ""; } }
+    static string Key(string p) { if (p == "rm.wall" && View.Length > 0) return p + "." + View; return p == "music" && Scene.OwnWords ? Settings.Get("music.tpl", "off") : p; }
+    static double DefaultX(string p) { if (p == "rm.wall" && View.Length > 0) return View == "close" ? .3 : .49; return OnStage.ContainsKey(p) ? OnStage[p][0] / 100 : p == "music" && Scene.OwnWords ? (Key(p) == "half" ? 0.25 : 0.15) : DefX[Index(p)]; }
+    static double DefaultY(string p) { if (p == "rm.wall" && View.Length > 0) return (View == "close" ? .045 : .03) * Aspect; if (p == "rm.wall" && !Stage.Letters && Settings.Get("rm.place.look", "") == "winter") return .118 * Aspect;   // below the string of lights
+        return OnStage.ContainsKey(p) ? (OnStage[p][1] - Low(p)) / 100 * Aspect : p == "music" && Scene.OwnWords ? (Key(p) == "half" ? 0.42 : 0.40) : DefY[Index(p)]; }
     public static double X(string p) { return Live(p, 0, Settings.Num(Key(p) + ".x", DefaultX(p))); }
     public static double Y(string p) { return Live(p, 1, Settings.Num(Key(p) + ".y", DefaultY(p))); }
     public static double S(string p) { return Live(p, 2, Settings.Num(Key(p) + ".s", 1)); }

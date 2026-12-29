@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.93
+
+#### New
+
+- The Record room looks real now: a turntable by the window, your song’s cover on the sleeve and turning on the record, the songs before on the table, and Germu as a little china figure. Three rooms (Sunny studio, Hi-fi corner, Winter cabin), light by the hour, three views and three kinds of wood. In letters it is still there.
+
+#### Removed
+
+- The simple, drawn Record room with its movable pieces, its television and your own picture in the frame.
+
 ### v5.92
 
 #### New

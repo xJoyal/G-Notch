@@ -374,7 +374,7 @@ class ConfigWindow : Window
     // Only what belongs to the template that is on: its own things, the song's name, the lyrics, the glow
     void TplOptions(StackPanel p)
     {
-        p.Children.Clear(); string t = Settings.Get("music.tpl", "off"); int at = Math.Max(0, Array.IndexOf(Scene.Templates, t)); bool letters = Settings.Bool("music.letters", true), worlds = Settings.Bool("music.worlds", true); StackPanel c; Action again = () => Dispatcher.BeginInvoke(new Action(() => TplOptions(p)));
+        p.Children.Clear(); string t = Settings.Get("music.tpl", "off"); int at = Math.Max(0, Array.IndexOf(Scene.Templates, t)); bool letters = Stage.Letters, worlds = Settings.Bool("music.worlds", true); StackPanel c; Action again = () => Dispatcher.BeginInvoke(new Action(() => TplOptions(p)));
         if (new[] { "planet", "cascade", "stage", "desk", "cassette" }.Contains(t)) p.Children.Add(Set.Head(TplNames[at]));   // the others have nothing of their own
         if (t == "planet")
         {
@@ -388,7 +388,8 @@ class ConfigWindow : Window
             Tune(c, "cascade.force", "How strongly it moves", null); Tune(c, "cascade.speed", "How fast the world turns", null); Tune(c, "cascade.light", "Brightness of the world", null); Tune(c, "cascade.back", "Cover in the background", "At 0% your wallpaper shows.");
             c = Set.Card(p); Place(c, "music", "Words"); if (worlds) Place(c, "ca.world", "World");
         }
-        if (t == "desk" || t == "cassette") Set.Gallery(p, 2, new[] { "In letters (ASCII)", "Simple" }, i => Set.Thumb(i == 0 ? "music-letters" : "music-desk"), letters ? 0 : 1, n => { Settings.Set("music.letters", n == 0); again(); });
+        if (t == "desk" || t == "cassette") Set.Gallery(p, 2, new[] { "In letters (ASCII)", t == "desk" ? "A real room" : "Simple" }, i => Set.Thumb(i == 0 ? "music-letters" : "music-" + t), letters ? 0 : 1, n => { Settings.Set(Stage.LettersKey, n == 0); again(); });
+        if (t == "desk" && !letters) foreach (var q in StageMenu.All.Where(q => q.Id.StartsWith("rm.") && q.Id != "rm.wall")) { var x = q; int now = Array.IndexOf(x.Looks, StageMenu.Look(x)); Action<int> choose = n => { Settings.Set(x.Id + ".look", x.Looks[n]); DeskLayout.Write(); }; p.Children.Add(Set.Head(x.Name)); Set.Gallery(p, x.Looks.Length, x.Says, i => Set.Thumb(x.Id.Replace(".", "-") + "-" + x.Looks[i]), now, choose); }
         if (t == "cascade" || t == "desk" && letters)
         {
             c = Set.Card(p); Set.Row(c, "A world for every song", t == "cascade" ? "A little world grows behind the words, put together anew each time a song starts." : "A little world grows out of the record, put together anew each time a song starts.", Set.Switch(worlds, v => { Settings.Set("music.worlds", v); again(); }));

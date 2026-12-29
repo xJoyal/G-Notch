@@ -28,7 +28,7 @@
 | **Half record** | A large record rising from below, with the sung words cut open above it |
 | **Cascade** | The cover fills the screen out of focus and each word pushes the last one back |
 | **Stage** | Your song's cover or video over the whole desktop, with a clock, the words, recent songs and a player you can click |
-| **Record room** | A desk by lamplight with a turntable, the covers, a lamp, a picture, a plant and the words on the wall. Every piece moves, resizes and has styles of its own |
+| **Record room** | A room that looks real, with a turntable that plays your song: its cover on the sleeve and on the turning record, the songs before on the table, the words on the wall |
 | **Planet** | Sixty thousand grains of light: low sounds push the bottom out, high ones throw sparks off the top. Every song has a shape and colours of its own. The mouse parts the grains, a click sends a wave through them |
 
 ![Planet, as four different songs](images/planet.webp)
@@ -65,26 +65,30 @@ G-Notch goes by the words of the title and by nine seconds of listening: how fas
 
 ![Six worlds, from a desert with a pagoda to a rainy beach](images/worlds.webp)
 
-**Settings, Music and lyrics, Record room and Cassette** offers **In letters** and **Simple**. Simple is the drawn room below, with pieces to move, and the tape deck. A right-click on the desktop changes it too, and so does the command bar: `planet`, `cascade`, `record room` and `cassette`, the last two with `letters`, `simple`, `green`, `amber`, `ice`, `night`, `mine` (your colour) or `off` behind it.
+**Settings, Music and lyrics, Record room and Cassette** offers the Record room **in letters** or as **a real room**, described below, and the Cassette **in letters** or **simple**. A right-click on the desktop changes it too, and so does the command bar: `planet`, `cascade`, `record room` and `cassette`, the last two with `letters`, `real` or `simple`, `green`, `amber`, `ice`, `night`, `mine` (your colour) or `off` behind it.
 
 ## Record room
 
-![Record room in four looks: amber, night with a lava lamp, sage with an easel, cream with a mint turntable](images/record-room.webp)
+![The three rooms: Sunny studio in the morning, Hi-fi corner in the evening, Winter cabin by night, and the view close to the record](images/record-room.webp)
 
-| Piece | Styles | A click |
-|---|---|---|
-| **Turntable** | Cream, walnut, black, mint | Play or pause |
-| **This song's cover** | On a stand, on an easel, framed, cover only | |
-| **Earlier records** | Piled up, spread out, in a crate | Finds that song |
-| **Television** | Old television, flat screen, projected on the wall. Shows the video you play in Chrome, or the cover | Play or pause |
-| **Lamp** | Glowing bulb, lamp shade, lava lamp | On or off |
-| **Germu** | Made of light, a shadow. She nods to the music and sleeps without it | Hearts |
-| **Picture** | Flowers, a window with your weather, your own picture, moon, waves, the song before | |
-| **Plant** | Big leaves, cactus, dried grass | |
-| **Lyrics on the wall** | Written, glowing line, barrel, echo, boxed word | |
-| **Wall** and **table** | 5 and 4 colours, right-click an empty spot | |
+A right-click on an empty spot changes it, and so do the settings.
 
-Drag a piece to move it, Ctrl + scroll to resize it, right-click it for its styles, **Hide** and **Reset**.
+| | You can choose |
+|---|---|
+| **Room** | Sunny studio, Hi-fi corner with meters that move to the music, Winter cabin with candles and lights |
+| **Light** | By the hour, morning sun, golden evening, lamplight |
+| **View** | The room, close to the record, from above |
+| **Wood and turntable** | Walnut, black, cream |
+| **Lyrics on the wall** | Written, glowing line, barrel, echo, boxed word. Drag them to move them, Ctrl + scroll to resize them |
+
+| Click | It does |
+|---|---|
+| **The turntable** | Play or pause. The arm goes to where the song is |
+| **A cover on the table** | Finds that song |
+| **The lamp** | Night, or day again |
+| **Germu**, a little china figure | Hearts |
+
+The rooms are pictures made for G-Notch with [Blender](https://www.blender.org), so they take little more of your PC than a photo. What moves in them is drawn on top.
 
 ## Change Stage from the desktop
 

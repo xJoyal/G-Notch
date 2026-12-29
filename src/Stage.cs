@@ -18,7 +18,8 @@ static class Stage
     public static bool On { get { return Settings.Get("music.tpl", "off") == "stage"; } }
     // Record room: the desk with the turntable (lively\room.js). It is there without music too.
     public static bool Room { get { return Settings.Get("music.tpl", "off") == "desk"; } }
-    public static bool Letters { get { string t = Settings.Get("music.tpl", "off"); return (t == "desk" || t == "cassette") && Settings.Bool("music.letters", true); } }   // Record room and Cassette drawn in letters
+    public static bool Letters { get { string t = Settings.Get("music.tpl", "off"); return t == "desk" && Settings.Bool("rm.letters", false) || t == "cassette" && Settings.Bool("music.letters", true); } }   // drawn in letters: Cassette unless told otherwise, Record room when asked
+    internal static string LettersKey { get { return Room ? "rm.letters" : "music.letters"; } }
     // "record room", "cassette green", "record room simple", "cassette off"
     static int turn = -1;   // the scene shown last by command
     public static IEnumerable<Orders.Order> Say(string q)
@@ -26,17 +27,17 @@ static class Stage
         if (System.Text.RegularExpressions.Regex.IsMatch(q.Trim(), @"^(new|another|next) (world|planet)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) { string now = Settings.Get("music.tpl", "off"); bool can = Letters && Room || (now == "planet" || now == "cascade") && Media.HasSession; yield return new Orders.Order { Glyph = "\uE909", Text = "Another world", Kind = can ? "Grows a new one on your desktop, right now" : "Needs the Record room in letters, or a song with Planet or Cascade", Act = () => { if (can) Desk.Page("window.germuGrow&&germuGrow()"); else ConfigWindow.OpenPage("Music and lyrics"); } }; yield break; }
         var k = System.Text.RegularExpressions.Regex.Match(q.Trim(), "^(?:scene (?:of )?(" + string.Join("|", Kinds.Names) + ")|(?:next|another) scene)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         if (k.Success) { bool next = k.Groups[1].Length == 0; int at = next ? (turn + 1) % Kinds.Ids.Length : Array.FindIndex(Kinds.Names, n => n.Equals(k.Groups[1].Value, StringComparison.OrdinalIgnoreCase)); bool here = Letters && Room; yield return new Orders.Order { Glyph = "\uE909", Text = Kinds.Names[at] + " on the record", Kind = here ? "Grows on your desktop, right now" : "Needs the Record room in letters", Act = () => { turn = at; if (here) Desk.Page("window.germuGrow&&germuGrow('" + Kinds.Ids[at] + "')"); else ConfigWindow.OpenPage("Music and lyrics"); } }; yield break; }
-        var m = System.Text.RegularExpressions.Regex.Match(q.Trim(), @"^(record room|cassette|cascade|planet)(?: (letters|simple|night|green|amber|ice|mine|off))?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase); if (!m.Success) yield break;
+        var m = System.Text.RegularExpressions.Regex.Match(q.Trim(), @"^(record room|cassette|cascade|planet)(?: (letters|simple|real|night|green|amber|ice|mine|off))?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase); if (!m.Success) yield break;
         string tpl = m.Groups[1].Value.ToLowerInvariant(), how = m.Groups[2].Value.ToLowerInvariant(), name = char.ToUpperInvariant(tpl[0]) + tpl.Substring(1); if (tpl == "record room") tpl = "desk"; if ((tpl == "planet" || tpl == "cascade") && how.Length > 0 && how != "off") yield break; int tone = Array.IndexOf(new[] { "night", "green", "amber", "ice", "mine" }, how);
         if (how == "off") { yield return new Orders.Order { Glyph = "\uE8D6", Text = name + " off", Kind = "Takes it off the desktop", Act = () => { if (Settings.Get("music.tpl", "off") == tpl) Settings.Set("music.tpl", "off"); } }; yield break; }
-        yield return new Orders.Order { Glyph = "\uE8D6", Text = name + (how.Length == 0 ? "" : how == "simple" ? ", drawn simply" : tone < 0 ? ", in letters" : ", in letters, " + Scene.ToneNames[tone].ToLowerInvariant()), Kind = Wallpaper.On ? "Puts it on your desktop" : "Needs Wallpaper from G-Notch, in the settings", Act = () =>
+        yield return new Orders.Order { Glyph = "\uE8D6", Text = name + (how.Length == 0 ? "" : how == "simple" || how == "real" ? tpl == "desk" ? ", like a real room" : ", drawn simply" : tone < 0 ? ", in letters" : ", in letters, " + Scene.ToneNames[tone].ToLowerInvariant()), Kind = Wallpaper.On ? "Puts it on your desktop" : "Needs Wallpaper from G-Notch, in the settings", Act = () =>
         {
-            if (how.Length > 0) Settings.Set("music.letters", how != "simple"); if (tone >= 0) Settings.Set("music.letters.tone", Scene.Tones[tone]);
+            if (how.Length > 0) Settings.Set(tpl == "desk" ? "rm.letters" : "music.letters", how != "simple" && how != "real"); if (tone >= 0) Settings.Set("music.letters.tone", Scene.Tones[tone]);
             Settings.Set("music.tpl", tpl); if (Scene.OwnWords) Settings.Set("music.lyrics", true);
         } };
     }
     public static bool Pieces { get { return Shown || Settings.Enabled && (Room || Letters && Media.HasSession); } }   // something with pieces and buttons of its own is on the desktop
-    static bool Film { get { return Shown || Room && Settings.Enabled && Media.HasSession && !StageMenu.Hidden("rm.tv"); } }   // something here can show the playing video
+    static bool Film { get { return Shown; } }
     public static bool Shown { get { return On && Media.HasSession && Settings.Enabled; } }
 
     // ---- the video ----
@@ -45,7 +46,7 @@ static class Stage
     // The helper sends while this isn't 0. Another number: the page was opened or woken anew, so start again.
     public static int Round { get { return Film && Desk.Awake ? round : 0; } }
     // how many lines the video is shown with: what is more only fills memory
-    public static int Tall { get { double w = Scr.Px.Width, h = Room ? w * .082 * DeskLayout.S("rm.tv") * 1.3 : StageMenu.Framed ? w * .27 * DeskLayout.S("st.film") * 1.2 : Scr.Px.Height; return (int)Math.Max(360, Math.Min(Scr.Px.Height, h)); } }
+    public static int Tall { get { double w = Scr.Px.Width, h = StageMenu.Framed ? w * .27 * DeskLayout.S("st.film") * 1.2 : Scr.Px.Height; return (int)Math.Max(360, Math.Min(Scr.Px.Height, h)); } }
     public static bool Streaming { get { return Film && DateTime.UtcNow - filmAt < TimeSpan.FromSeconds(5); } }
     public static void StillPlaying() { filmAt = DateTime.UtcNow; }
 
@@ -96,6 +97,7 @@ static class Stage
         else if (id == "next") Media.Next();
         else if (id == "seek" && z != null && Media.Duration > TimeSpan.Zero) Media.Seek(TimeSpan.FromTicks((long)(Media.Duration.Ticks * Math.Max(0, Math.Min(1, (x - z.At.X) / z.At.Width)))));
         else if (id == "germu") Desk.Page("window.germuRoom&&germuRoom.pet()");
+        else if (id == "lamp" && !Letters) { string l = Settings.Get("rm.light.look", "auto"); int h = DateTime.Now.Hour; if (l != "morning" && l != "evening" && l != "night") l = h >= 6 && h < 16 ? "morning" : h >= 16 && h < 20 ? "evening" : "night"; Settings.Set("rm.light.look", l == "night" ? "morning" : "night"); DeskLayout.Write(); }   // the lamp brings the night, and ends it
         else if (id == "lamp") { Settings.Set("rm.dark", !Settings.Bool("rm.dark", false)); DeskLayout.Write(); }
         else if (id == "search" && z != null) new SearchBox(z.At).Show();
         else if (id.StartsWith("song") && int.TryParse(id.Substring(4), out i) && i < recent.Count) Open(recent[i]["title"] + " " + recent[i]["artist"], recent[i]["site"]);

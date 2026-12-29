@@ -396,14 +396,15 @@ partial class DockBar : Window
     {
         if (App.Tracing && IsVisible) File.WriteAllLines(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "germu-dock.txt"), items.Select(i => { var r = IconRect(i); return i.Name + "\t" + (r.Left + r.Right) / 2 + "\t" + (r.Top + r.Bottom) / 2; }).Concat(cells.Where(c => c.IsVisible).Select(c => { var r = ScreenRect(c); double k = Scr.K; return "bar:" + c.ToolTip + "\t" + (int)((r.Left + r.Width / 2) * k) + "\t" + (int)((r.Top + r.Height / 2) * k); })));   // for tests: where to click
         if (global::Notch.Force == null) KeepTaskbarHidden(); if (look == "horizon") PaintBar();
-        LookInBin(false); var open = OpenWindows();
+        var step = System.Diagnostics.Stopwatch.StartNew(); Action<string> slow = x => { if (step.ElapsedMilliseconds > 400) App.Log("dock: " + x + " took " + step.ElapsedMilliseconds + " ms"); step.Restart(); };   // once in a while the look took over a second: which part?
+        LookInBin(false); slow("the bin"); var open = OpenWindows(); slow("the open windows");
         var running = new HashSet<string>(open.Values, StringComparer.OrdinalIgnoreCase) { SelfExe };   // Germu is always running, even with no window open
         string fgExe; if (open.TryGetValue(Native.GetForegroundWindow(), out fgExe)) RecentApps.Touch(fgExe);
         foreach (var it in items) it.Dot.Visibility = it.Exe != null && running.Contains(it.Exe) || it.Members != null && it.Members.Any(running.Contains) ? Visibility.Visible : Visibility.Hidden;
         States(open);
         var pinnedExes = new HashSet<string>(items.Where(i => i.Pinned && i.Exe != null).Select(i => i.Exe).Concat(items.Where(i => i.Members != null).SelectMany(i => i.Members)).Concat(RecentApps.Order.Concat(running).Where(Gone)), StringComparer.OrdinalIgnoreCase); Hear();
         var tail = RecentApps.Pick(RecentApps.Order, running, pinnedExes, (int)Settings.DockRecent, AppId.Exists);
-        tail = Steady(shownTail, tail);
+        tail = Steady(shownTail, tail); slow("the recent apps");
         divider.Visibility = tail.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (shownTail != null && tail.SequenceEqual(shownTail, StringComparer.OrdinalIgnoreCase)) return;
         if (shownTail != null && Cold(tail, (int)Math.Ceiling(MaxIcon * Scr.K), () => Dispatcher.BeginInvoke(new Action(() => { if (IsLoaded) Poll(); })))) return;
@@ -416,7 +417,7 @@ partial class DockBar : Window
         }
         foreach (var f in Folders()) if (Directory.Exists(f)) Add(new Item { Name = ShellIcon.Name(f), Place = f });
         if (Settings.Bool("dock.bin", true)) Add(new Item { Name = "Recycle Bin", Place = Bin.Place });
-        divider.Visibility = items.Any(i => !i.Pinned) ? Visibility.Visible : Visibility.Collapsed; States(open);
+        divider.Visibility = items.Any(i => !i.Pinned) ? Visibility.Visible : Visibility.Collapsed; States(open); slow("the new icons");
     }
 
     internal static void Bench(Action<string, int, Action> time)

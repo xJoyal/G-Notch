@@ -825,6 +825,7 @@ window.germuStream = async o => {
   if (film === me) tell('sdp ' + pc.localDescription.sdp);
 };
 // Germu clicks for the page, so it needs to know where the buttons are
+window.germuZones = () => { clearTimeout(zonesDue); zonesDue = setTimeout(zones, 60); };
 function zones() {
   if (!box.querySelector('.bar, .rkroom, .lplay')) return;
   tell('zones ' + JSON.stringify([...box.querySelectorAll('[data-z]')].map(e => { const r = e.getBoundingClientRect(); return [e.dataset.z, r.left / innerWidth, r.top / innerHeight, r.width / innerWidth, r.height / innerHeight]; })));

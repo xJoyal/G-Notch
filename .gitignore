@@ -18,6 +18,8 @@ lively/*
 !lively/genres.js
 !lively/planet.js
 !lively/room.js
+!lively/room-spots.js
+!lively/room/
 !lively/scene.html
 !lively/earth.jpg
 GermuCheck.exe
