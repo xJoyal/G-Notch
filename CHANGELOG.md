@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.96
+
+#### Faster
+
+- “Hey G-Notch, minimize”, “volume up”, “next song” and other short orders are done at once, without waiting a second or two for the larger speech model. It still checks apps, and anything that closes or shuts down.
+
 ### v5.95
 
 #### Faster

@@ -84,7 +84,7 @@ sealed class Ears : IDisposable
             {
                 // a pause: the quick model hears all of it. Only an order it is sure of counts
                 double sure; string t = Whisper.Quick.Hear(Cut(a, now), out sure, true); tried = now; if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + sure.ToString("0.00") + " quick: " + t); string rest = t == null ? "" : HeyNotch.Rest(t);
-                bool name = t != null && HeyNotch.Named(t); weak = t == null || sure < -.5 || one && !name || !(one && rest.Length == 0) && (Known == null || !Known(rest)); last = weak ? "" : t; lock (gate) if (mine != round) continue; if (!weak && Live != null) Live(rest); if (weak && t != null && t == was && found.Length > 0) { last = found; weak = false; over = same = true; } was = t ?? "";   // the same words as before the good one answered: it was only a noise
+                bool name = t != null && HeyNotch.Named(t); weak = t == null || sure < (one && name && HeyNotch.Sure(rest) ? -.95 : -.5) || one && !name || !(one && rest.Length == 0) && (Known == null || !Known(rest)); last = weak ? "" : t; lock (gate) if (mine != round) continue; if (!weak && Live != null) Live(rest); if (weak && t != null && t == was && found.Length > 0) { last = found; weak = false; over = same = true; } was = t ?? "";   // the same words as before the good one answered: it was only a noise
                 if (!over && (weak || !steady)) { steady = false; continue; }
             }
             else if (!over) continue;
