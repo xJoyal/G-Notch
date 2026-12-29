@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.88
+
+#### Fixed
+
+- Voice control: other talk in the room can't keep it awake or set off half a command, and it no longer hears its own questions.
+
 ### v5.87
 
 #### Added

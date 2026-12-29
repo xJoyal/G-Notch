@@ -39,6 +39,8 @@ static class Orders
         return to;
     }
 
+    // said in full, not only begun
+    internal static bool Whole(string text, string q) { q = q.ToLowerInvariant(); return text.ToLowerInvariant() == q || Switches().Any(s => s.Text == text && s.Kind.Split('|').Contains(q)); }
     // Kind: what you might type for it
     static IEnumerable<Order> Switches()
     {
