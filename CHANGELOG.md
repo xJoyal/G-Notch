@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.95
+
+#### Faster
+
+- While people talk in the room, listening for “Hey G-Notch” takes 44% less of the processor. The answer comes 0.05 seconds later.
+
 ### v5.94
 
 #### Fixed

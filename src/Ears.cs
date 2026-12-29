@@ -156,7 +156,7 @@ sealed class Whisper
         }
         finally { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); }
     }
-    public static readonly Whisper Quick = new Whisper(false, 6), Good = new Whisper(true, 6);
+    public static readonly Whisper Quick = new Whisper(false, 3), Good = new Whisper(true, 6);   // the quick one runs whenever somebody talks in the room: with 3 threads 0.05 s slower than with 6, for 44% less work
     // words it is likely to hear, which it then spells right. In plain noise it repeats sentences from it, so while it looks for the name there is no whole "Hey G-Notch" in it
     const string Orders = "Volume up. Volume down. Set a timer for 10 minutes. Minimize. Close this window. Show numbers. What time is it? Search for shoes. Next song. Mute."; public static volatile string Apps = "Open Chrome, Spotify, YouTube.";   // for the quick one names only: with whole sentences it often said its own twice, for 2.5 s
     public static volatile string Names = "Hey G-Notch, open Chrome. ";
