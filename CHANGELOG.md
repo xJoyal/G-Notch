@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.89
+
+#### Fixed
+
+- Voice control does what you say after its name: orders said after a pause were often dropped or misheard. Your words now show in the notch while you speak, “mute” said twice stays muted, and it tells you when it didn’t catch something.
+
 ### v5.88
 
 #### Fixed

@@ -18,7 +18,7 @@ static class HeyNotch
 {
     static readonly string[] Wakes = { "hey g notch", "hi g notch", "hello g notch", "okay g notch", "hey notch", "hi notch", "hey germu", "hi germu", "hello germu", "okay germu", "hey ger moo", "hi ger moo", "hey jermoo", "g notch" };
     static readonly Regex Woke = new Regex("^(?:(?:hey|hi|hello|okay|ok) )?(?:g[ -]?notch|notch|germu|ger moo|jermoo)\\b[ ,.!]*", RegexOptions.IgnoreCase);
-    static SpeechRecognitionEngine ear; static Grammar order, open; static int turn; static bool on, awake, free, missed, talking, locked, busy; static Step asks; static HeyFace face; static readonly DispatcherTimer rest = new DispatcherTimer(), again = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) }; static SpeechSynthesizer voice;
+    static SpeechRecognitionEngine ear; static Grammar order; static int turn; static bool on, awake, missed, talking, locked, busy; static Step asks; static HeyFace face; static readonly DispatcherTimer rest = new DispatcherTimer(), again = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) }; static SpeechSynthesizer voice;
     public static string State = "Off"; public static event Action Changed;
     static bool Wanted { get { return Settings.Enabled && Settings.Bool("voice.on", false) && !locked && !Soak.On; } }
 
@@ -31,45 +31,48 @@ static class HeyNotch
     }
     static void Sync() { if (on == Wanted) return; on = Wanted; if (on) Open(); else { again.Stop(); Rest(); Shut(); Tell("Off"); } }
     static void Tell(string s) { if (State == s) return; State = s; if (Changed != null) Changed(); }
-    static void Shut() { turn++; var old = ear; ear = null; order = open = null; if (old != null) Task.Run(() => { try { old.RecognizeAsyncCancel(); old.Dispose(); } catch (Exception e) { App.Log("voice: " + e.Message); } }); }
+    static void Shut() { turn++; var old = ear; ear = null; order = null; if (old != null) Task.Run(() => { try { old.RecognizeAsyncCancel(); old.Dispose(); } catch (Exception e) { App.Log("voice: " + e.Message); } }); }
     static void Open()
     {
         Shut(); int my = turn; JumpList.Sta("voice", () =>
         {
             var names = AppCatalog.All().SelectMany(a => Names(a.Name)).ToList(); Task.Run(() =>
             {
-                SpeechRecognitionEngine e = null; string why = null; Grammar o = null, f = null;
+                SpeechRecognitionEngine e = null; string why = null; Grammar o = null;
                 try
                 {
                     why = VoiceNote.Denied ? "Windows keeps the microphone closed: Settings, Privacy, Microphone" : English == null ? "Windows has no English speech recognition here" : null;
-                    if (why == null) { e = new SpeechRecognitionEngine(English); Teach(e, names, out o, out f); e.SetInputToDefaultAudioDevice(); }
+                    if (why == null) { e = new SpeechRecognitionEngine(English); Teach(e, names, out o); e.SetInputToDefaultAudioDevice(); }
                 }
                 catch (Exception x) { App.Log("voice: " + x.Message); why = "No microphone found"; }
                 App.UI.BeginInvoke(new Action(() =>
                 {
                     if (my != turn || !on || why != null) { if (e != null) e.Dispose(); if (my == turn && on) { Tell(why); again.Start(); } return; }
                     e.SpeechRecognized += (s, a) => { string g = a.Result.Grammar.Name, t = a.Result.Text; double c = a.Result.Confidence; App.UI.BeginInvoke(new Action(() => { if (my == turn) Heard(g, t, c); })); };
+                    e.SpeechHypothesized += (s, a) => { string g = a.Result.Grammar == null ? "" : a.Result.Grammar.Name, t = a.Result.Text; if (awake) App.UI.BeginInvoke(new Action(() => { if (my == turn) Hears(g, t); })); };
+                    e.SpeechRecognitionRejected += (s, a) => { string t = a.Result == null ? "" : a.Result.Text; double c = a.Result == null ? 0 : a.Result.Confidence; if (awake) App.UI.BeginInvoke(new Action(() => { if (my == turn) Lost(t, c); })); };
                     e.AudioLevelUpdated += (s, a) => { if (awake) App.UI.BeginInvoke(new Action(() => { if (face != null) face.Loud(a.AudioLevel / 100.0); })); };
                     e.RecognizeCompleted += (s, a) => App.UI.BeginInvoke(new Action(() => { if (my != turn) return; Shut(); Tell("The microphone is gone"); again.Start(); }));
-                    try { e.RecognizeAsync(RecognizeMode.Multiple); ear = e; order = o; open = f; if (awake) order.Enabled = true; Tell("Listening for \u201CHey G-Notch\u201D"); } catch (Exception x) { App.Log("voice: " + x.Message); e.Dispose(); Tell("The microphone doesn't answer"); again.Start(); }
+                    try { e.RecognizeAsync(RecognizeMode.Multiple); ear = e; order = o; if (awake) order.Enabled = true; Tell("Listening for \u201CHey G-Notch\u201D"); } catch (Exception x) { App.Log("voice: " + x.Message); e.Dispose(); Tell("The microphone doesn't answer"); again.Start(); }
                 }));
             });
         });
     }
     internal static RecognizerInfo English { get { return SpeechRecognitionEngine.InstalledRecognizers().Where(r => r.Culture.TwoLetterISOLanguageName == "en").OrderByDescending(r => r.Culture.Equals(CultureInfo.CurrentUICulture)).FirstOrDefault(); } }
 
-    // ---- what it listens for: the name, alone or with an order behind it. Orders without the name, and free speech, only once it is awake ----
+    // ---- what it listens for: the name, alone or with an order behind it. Orders without the name only once it is awake. No free speech beside them: it takes the orders away ("open Chrome" became "up in crown") ----
     static readonly string[] Said = { "new tab", "close tab", "close this tab", "next tab", "previous tab", "reopen tab", "new window", "refresh", "go back", "go forward", "scroll down", "scroll up", "scroll to the top", "scroll to the bottom", "zoom in", "zoom out", "copy", "copy that", "paste", "cut", "undo", "redo", "select all", "save", "save this", "print", "new line", "minimize", "maximize", "restore", "close this window", "close window", "close this", "switch window", "show desktop", "full screen", "left half", "right half", "lock the pc", "lock", "take a screenshot", "screenshot", "play", "pause", "play music", "pause music", "next song", "previous song", "skip", "volume up", "volume down", "louder", "quieter", "mute", "unmute", "brightness up", "brightness down", "brighter", "darker", "dark mode", "light mode", "shut down", "restart", "sleep", "sign out", "what time is it", "what is the date", "what can you do", "stop listening", "never mind", "cancel", "thank you", "yes", "no", "task manager", "start a focus timer", "stop timer", "my day", "news", "calendar", "keep awake", "will it rain" };
     static readonly string[] Free = { "search for", "search", "google", "look up", "search youtube for", "youtube", "type", "write", "click", "click on", "press", "remind me to", "note", "timer for", "set a timer for", "set volume to", "volume", "set brightness to", "brightness", "alarm", "play", "define", "wiki", "translate" };
     static readonly string[] Verbs = { "open", "launch", "start", "close", "switch to", "go to", "show", "minimize", "maximize" };
     static readonly Dictionary<string, string> Webs = new Dictionary<string, string> { { "youtube", "https://www.youtube.com" }, { "gmail", "https://mail.google.com" }, { "google", "https://www.google.com" }, { "google maps", "https://www.google.com/maps" }, { "google drive", "https://drive.google.com" }, { "whatsapp", "https://web.whatsapp.com" }, { "instagram", "https://www.instagram.com" }, { "facebook", "https://www.facebook.com" }, { "chat g p t", "https://chatgpt.com" }, { "chatgpt", "https://chatgpt.com" }, { "gemini", "https://gemini.google.com" }, { "claude", "https://claude.ai" }, { "github", "https://github.com" }, { "netflix", "https://www.netflix.com" }, { "amazon", "https://www.amazon.com" }, { "reddit", "https://www.reddit.com" }, { "linkedin", "https://www.linkedin.com" }, { "wikipedia", "https://www.wikipedia.org" }, { "spotify", "https://open.spotify.com" }, { "twitter", "https://x.com" } };
     static readonly Dictionary<string, Func<string>> Places = new Dictionary<string, Func<string>> { { "downloads", () => Native.Downloads }, { "documents", () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) }, { "pictures", () => Environment.GetFolderPath(Environment.SpecialFolder.MyPictures) }, { "music folder", () => Environment.GetFolderPath(Environment.SpecialFolder.MyMusic) }, { "videos", () => Environment.GetFolderPath(Environment.SpecialFolder.MyVideos) }, { "desktop folder", () => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) }, { "this pc", () => "shell:MyComputerFolder" }, { "recycle bin", () => "shell:RecycleBinFolder" } };
-    internal static void Teach(SpeechRecognitionEngine e, IEnumerable<string> names, out Grammar order, out Grammar open)
+    internal static void Teach(SpeechRecognitionEngine e, IEnumerable<string> names, out Grammar order)
     {
         var c = e.RecognizerInfo.Culture; var things = names.Concat(Webs.Keys).Concat(Places.Keys).Concat(new[] { "file explorer", "settings", "chrome", "control center" }).Distinct().Take(1500).ToArray();
         Func<GrammarBuilder> orders = () => { var all = new Choices(Said); var a = new GrammarBuilder(new Choices(Verbs)); a.Append(new GrammarBuilder(new Choices("my", "the")), 0, 1); a.Append(new Choices(things)); all.Add(a); var b = new GrammarBuilder(new Choices(Free)); b.AppendDictation(); all.Add(b); return new GrammarBuilder(all); };
         var wake = new GrammarBuilder(new Choices(Wakes)) { Culture = c }; wake.Append(orders(), 0, 1); e.LoadGrammar(new Grammar(wake) { Name = "wake", Priority = 1 });
-        var alone = new GrammarBuilder { Culture = c }; alone.Append(orders()); order = new Grammar(alone) { Name = "order", Enabled = false }; e.LoadGrammar(order); open = new DictationGrammar { Name = "open", Weight = .3f, Enabled = false }; e.LoadGrammar(open);
+        try { e.UpdateRecognizerSetting("CFGConfidenceRejectionThreshold", 20); } catch (Exception x) { App.Log("voice: " + x.Message); }   // Windows drops what it is less than 60% sure of, and few real voices get there; Heard has limits of its own
+        var alone = new GrammarBuilder { Culture = c }; alone.Append(orders()); order = new Grammar(alone) { Name = "order", Enabled = false }; e.LoadGrammar(order);
         e.EndSilenceTimeout = TimeSpan.FromMilliseconds(400); e.EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(700); e.BabbleTimeout = TimeSpan.Zero; e.InitialSilenceTimeout = TimeSpan.Zero;
     }
     // how an app is called: its whole name, and without its maker in front
@@ -83,14 +86,20 @@ static class HeyNotch
     static void Heard(string by, string text, double sure)
     {
         if (!on || talking || busy || Application.Current.Windows.OfType<VoicePrompter>().Any()) return; if (App.Tracing) App.Log("voice: " + by + " " + sure.ToString("0.00", CultureInfo.InvariantCulture) + " " + text);
-        if (by == "wake") { string rest_ = Woke.Replace(text, "", 1); if (sure < (rest_.Length == 0 ? .5 : .6)) return; if (rest_.Length == 0) Wake(); else Run(rest_); }
-        else if (awake && sure >= (by == "open" ? .3 : free ? .35 : .5)) Run(text);   // surer when nobody said its name just now
+        if (by == "wake") { string rest_ = Woke.Replace(text, "", 1); if (sure < (rest_.Length == 0 ? .5 : .55)) return; if (rest_.Length == 0) Wake(); else Run(rest_); }
+        else if (awake) { if (sure >= Least) Run(text); else Lost(text, sure); }
     }
-    public static void Wake() { asks = null; missed = false; Awake_(true, true); Show("Listening\u2026", "Say what to do", Mood.Tilt, 8); }
-    // free speech only right after its name; later just the orders it knows, or a film in the room would talk to it
-    static void Awake_(bool yes, bool any = false) { awake = yes; free = any; if (order != null) order.Enabled = yes; if (open != null) open.Enabled = any; }
+    const double Least = .3;
+    // your words in the notch while you say them; it doesn't fall asleep in the middle of a sentence
+    static void Hears(string by, string text)
+    {
+        if (!awake || talking || busy) return; if (by == "wake") text = Woke.Replace(text, "", 1); if (text.Length == 0) return; Show(char.ToUpperInvariant(text[0]) + text.Substring(1) + "\u2026", asks == null ? "Listening" : "Say yes or no", Mood.Tilt, 5, true);
+    }
+    static void Lost(string text, double sure) { if (!awake || talking || busy || asks != null || text.Length == 0) return; App.Log("voice: not understood, " + (int)(sure * 100) + "% sure"); Show("I didn't catch that", "Say it once more", Mood.Surprised, 6); }
+    public static void Wake() { asks = null; missed = false; Awake_(true); Show("Listening\u2026", "Say what to do", Mood.Tilt, 8); }
+    static void Awake_(bool yes) { awake = yes; if (order != null) order.Enabled = yes; }
     static void Rest() { asks = null; rest.Stop(); Awake_(false); face = null; }
-    static void Show(string big, string small, Mood mood, double seconds) { if (face == null) face = new HeyFace(); face.Say(big, small, mood); rest.Stop(); rest.Interval = TimeSpan.FromSeconds(seconds); rest.Start(); Osd.Play(face, (int)(seconds * 1000) + 400); }
+    static void Show(string big, string small, Mood mood, double seconds, bool live = false) { if (face == null) face = new HeyFace(); face.Say(big, small, mood, live); rest.Stop(); rest.Interval = TimeSpan.FromSeconds(seconds); rest.Start(); Osd.Play(face, (int)(seconds * 1000) + 400); }
     // deaf until its last words are understood too, or it would answer itself
     static void Aloud(string s)
     {
@@ -102,7 +111,7 @@ static class HeyNotch
         string low = Clean(text); var before = asks; asks = null; if (low.Length == 0) return;
         if (before != null) { if (Regex.IsMatch(low, "^(yes|yeah|yep|sure|do it|confirm|okay|ok)$")) { before.Act(); Show(before.Says, text, Mood.Happy, 2.5); } else { Show("Left alone", text, Mood.Idle, 2.5); } Awake_(false); return; }
         if (Regex.IsMatch(low, "^(stop listening|never ?mind|cancel|thank you|thanks|that's all|go to sleep|nothing|no)$")) { Show(low.StartsWith("thank") ? "You're welcome" : "Okay", text, Mood.Happy, 1.6); Awake_(false); return; }
-        var steps = Steps(low); if (steps == null) { bool twice = missed; missed = !twice; Awake_(!twice, !twice); Show("I don't know how to do that yet", "\u201C" + text + "\u201D", Mood.Surprised, twice ? 2.5 : 6); if (twice) return; Aloud("I don't know how to do that yet"); return; }
+        var steps = Steps(low); if (steps == null) { bool twice = missed; missed = !twice; Awake_(!twice); Show("I don't know how to do that yet", "\u201C" + text + "\u201D", Mood.Surprised, twice ? 2.5 : 6); if (twice) return; Aloud("I don't know how to do that yet"); return; }
         missed = false; busy = true; try
         {
             foreach (var s in steps)
@@ -170,6 +179,8 @@ static class HeyNotch
             case "play": case "play music": case "play the music": case "resume": case "resume music": return Do("Playing", () => { if (!Media.Playing) Media.PlayPause(); }); case "pause": case "pause music": case "pause the music": case "stop music": case "stop the music": return Do("Paused", () => { if (Media.Playing) Media.PlayPause(); });
             case "next song": case "skip": case "skip this song": case "next": return Do("Next song", Media.Next); case "previous song": case "last song": return Do("Previous song", Media.Previous);
             case "volume up": case "louder": case "turn it up": return Do("Louder", () => Audio.Volume = Math.Min(1, Audio.Volume + .1)); case "volume down": case "quieter": case "turn it down": return Do("Quieter", () => Audio.Volume = Math.Max(0, Audio.Volume - .1)); case "brightness up": case "brighter": return Do("Brighter", () => Bright(10)); case "brightness down": case "darker": case "dimmer": return Do("Darker", () => Bright(-10));
+            case "mute": case "mute the sound": case "sound off": return Do("Muted", () => Audio.Muted = true); case "unmute": case "sound on": case "unmute the sound": return Do("Sound on", () => Audio.Muted = false);   // the search bar's own ones turn it over; said aloud they mean what they say
+            case "keep awake": case "stay awake": case "keep the screen awake": case "keep the screen on": return Do("The screen stays awake for an hour", () => Awake.Set(60)); case "turn off dark mode": return Do("Light mode", () => DarkMode.On = false);
             case "what time is it": case "what's the time": case "time": return Do("It is " + DateTime.Now.ToString("t"), () => { }); case "what is the date": case "what's the date": case "what day is it": return Do("It is " + DateTime.Now.ToString("dddd, d MMMM"), () => { }); case "what can you do": case "what can i say": case "help": return Do("Here is what you can say", () => ConfigWindow.OpenPage("Voice"));
             case "shut down": case "shut down the pc": case "shut down the computer": case "turn off the pc": case "turn off the computer": return new Step { Says = "Shut down the PC", Act = WinTools.ShutDown, Ask = true }; case "restart": case "restart the pc": case "restart the computer": case "reboot": return new Step { Says = "Restart the PC", Act = WinTools.Restart, Ask = true }; case "sign out": case "log out": case "log off": return new Step { Says = "Sign out of Windows", Act = WinTools.SignOut, Ask = true }; case "sleep": case "put the pc to sleep": return new Step { Says = "Let the PC sleep", Act = SessionCmd.Sleep, Ask = true };
         }
@@ -234,17 +245,17 @@ static class HeyNotch
     {
         Func<string, string> says = q => { var l = Steps(Clean(q)); return l == null ? "-" : string.Join(" | ", l.Select(x => x.Says + (x.Ask ? "?" : ""))); }; Action<string, string> is_ = (q, a) => { string got = says(q); check("voice: \u201C" + q + "\u201D is \u201C" + a + "\u201D" + (got == a ? "" : ", not \u201C" + got + "\u201D"), got == a); };
         is_("Hey G-Notch, open a new tab please.", "New tab"); is_("hi notch can you close this tab", "Tab closed"); is_("hey germu search for cheap flights to london", "Google: cheap flights to london"); is_("search youtube for piano and rain", "YouTube: piano and rain"); is_("play lofi on youtube then volume thirty", "YouTube: lofi | Set the volume to 30%"); is_("set the volume to forty five percent", "Set the volume to 45%");
-        is_("set a timer for ten minutes", "Start a timer for 10 min"); is_("remind me to call mom and dad", "Add the task \u201Ccall mom and dad\u201D"); is_("type open chrome and then close it", "Typed"); is_("shut down the computer", "Shut down the PC?"); is_("press control shift t", "Pressed control shift t"); is_("copy and new tab and paste", "Copied | New tab | Pasted"); is_("open example dot com", "Opening example.com"); is_("open downloads and scroll down", "Opening downloads | Scrolled down"); is_("mute", Audio.Muted ? "Sound on" : "Mute");
+        is_("set a timer for ten minutes", "Start a timer for 10 min"); is_("remind me to call mom and dad", "Add the task \u201Ccall mom and dad\u201D"); is_("type open chrome and then close it", "Typed"); is_("shut down the computer", "Shut down the PC?"); is_("press control shift t", "Pressed control shift t"); is_("copy and new tab and paste", "Copied | New tab | Pasted"); is_("open example dot com", "Opening example.com"); is_("open downloads and scroll down", "Opening downloads | Scrolled down"); is_("mute", "Muted"); is_("unmute", "Sound on"); is_("keep awake", "The screen stays awake for an hour");
         is_("book me a flight to the moon", "-"); is_("open chrome and book me a flight", "-"); is_("so yesterday we went to the market", "-"); is_("tid", "-"); is_("the", "-"); is_("tidy downloads", "Tidy Downloads"); is_("ruler", "Ruler");
         check("voice: numbers in words, and keys by name", Digits("one hundred") == "100" && Digits("twenty five") == "25" && Digits("two hundred") == "200" && Chord("alt f4").SequenceEqual(new[] { 0x12, 0x73 }) && Chord("page down").SequenceEqual(new[] { 0x22 }) && Chord("banana") == null);
         var apps = new[] { "Google Chrome", "Visual Studio Code", "Microsoft Word", "WordPad", "Notepad++", "Chrome Remote Desktop" }; Func<string, string> best = x => Best(apps, a => a, x); check("voice: an app by a part of its name", best("chrome") == "Google Chrome" && best("word") == "Microsoft Word" && best("visual studio") == "Visual Studio Code" && best("notepad plus plus") == "Notepad++" && best("photoshop") == null);
         string file = Path.Combine(dir, "hey.wav"); if (English == null) return; var heard = new List<string>(); using (var v = new SpeechSynthesizer())
         {
             if (!v.GetInstalledVoices().Any(x => x.Enabled && x.VoiceInfo.Culture.TwoLetterISOLanguageName == "en")) return; v.SelectVoiceByHints(VoiceGender.NotSet, VoiceAge.NotSet, 0, new CultureInfo("en-US")); v.SetOutputToWaveFile(file);
-            foreach (string x in new[] { "Hey G notch.", "Hey G notch, open Chrome.", "Hey guys, welcome back. Today we close the window and open a new shop.", "Hi Germu, volume down.", "Open Chrome." }) { var b = new PromptBuilder(); b.AppendText(x); b.AppendBreak(TimeSpan.FromSeconds(1.2)); v.Speak(b); }
+            foreach (string x in new[] { "Hey G notch.", "Close Chrome.", "Hey G notch, open Chrome.", "Hey guys, welcome back. Today we close the window and open a new shop.", "Hi Germu, volume down.", "Open Chrome." }) { var b = new PromptBuilder(); b.AppendText(x); b.AppendBreak(TimeSpan.FromSeconds(1.2)); v.Speak(b); }
         }
-        var done = new System.Threading.ManualResetEvent(false); using (var e = new SpeechRecognitionEngine(English)) { Grammar o, f; Teach(e, apps.SelectMany(Names), out o, out f); e.SpeechRecognized += (s, a) => { if (a.Result.Confidence >= .5) heard.Add(a.Result.Text); }; e.RecognizeCompleted += (s, a) => done.Set(); e.SetInputToWaveFile(file); e.RecognizeAsync(RecognizeMode.Multiple); done.WaitOne(30000); } File.Delete(file);
-        check("voice: it wakes at its name, also with an order behind it, and not at other talk (" + string.Join(", ", heard) + ")", string.Join("|", heard) == "hey g notch|hey g notch open chrome|hi germu volume down");
+        var done = new System.Threading.ManualResetEvent(false); using (var e = new SpeechRecognitionEngine(English)) { Grammar o; Teach(e, apps.SelectMany(Names), out o); e.SpeechRecognized += (s, a) => { if (a.Result.Confidence >= .55) heard.Add(a.Result.Text); if (a.Result.Text == "hey g notch") o.Enabled = true; else if (heard.Count == 2) o.Enabled = false; }; e.RecognizeCompleted += (s, a) => done.Set(); e.SetInputToWaveFile(file); e.RecognizeAsync(RecognizeMode.Multiple); done.WaitOne(30000); } File.Delete(file);
+        check("voice: it wakes at its name, also with an order behind it, and not at other talk (" + string.Join(", ", heard) + ")", string.Join("|", heard) == "hey g notch|close chrome|hey g notch open chrome|hi germu volume down");
     }
 
     public static IEnumerable<Orders.Order> Say(string q)
@@ -255,7 +266,7 @@ static class HeyNotch
     // ---- its page in the settings ----
     public static void Page(StackPanel p)
     {
-        var c = Set.Card(p); Set.SwitchRow(c, "Hey G-Notch", "Say \u201CHey G-Notch\u201D, \u201CHi G-Notch\u201D or \u201CHey Germu\u201D, and then what to do. The microphone stays on for it. Windows understands the words on this PC; nothing is recorded or sent. Deaf while the PC is locked.", "voice.on", Settings.Bool("voice.on", false));
+        var c = Set.Card(p); Set.SwitchRow(c, "Hey G-Notch", "Say \u201CHey G-Notch\u201D, \u201CHi G-Notch\u201D or \u201CHey Germu\u201D, and then what to do. The microphone stays on for it, and Windows may not show its microphone sign. Windows understands the words on this PC; nothing is recorded or sent. Deaf while the PC is locked.", "voice.on", Settings.Bool("voice.on", false));
         Set.SwitchRow(c, "Answer aloud", "With a voice of Windows, besides the words in the notch.", "voice.say", Settings.Bool("voice.say", false));
         var says = Set.T(State, 12.5, false, Skin.Soft); says.VerticalAlignment = VerticalAlignment.Center; Action now = () => says.Text = State; Changed += now; says.Unloaded += (s, e) => Changed -= now; Set.Row(c, "Now", null, says);
         p.Children.Add(Set.Head("What you can say")); var l = Set.Card(p);
@@ -276,7 +287,7 @@ class HeyFace : OsdAct
     }
     public override double Wide { get { var all = new Size(double.PositiveInfinity, double.PositiveInfinity); big.Measure(all); small.Measure(all); return Dog + 10 + Math.Max(118, Math.Max(big.DesiredSize.Width, small.DesiredSize.Width)) + 12 + Rib + 30; } }
     public override double Tall { get { return H; } }
-    public void Say(string a, string b, Mood m) { bool other = big.Text != a; big.Text = a; small.Text = b; pup.Show(m, 0, Mascot.On.Any); if (other && Motions.Full) { y = 10; v = 0; } leaving = false; run.Go(); }
+    public void Say(string a, string b, Mood m, bool live = false) { bool other = big.Text != a && !live; big.Text = a; small.Text = b; pup.Show(m, 0, Mascot.On.Any); if (other && Motions.Full) { y = 10; v = 0; } leaving = false; run.Go(); }
     public void Loud(double k) { loud = Math.Max(loud, Math.Min(1, k * 1.8)); run.Go(); }
     public override void Go() { run.Go(); }
     public override void Gather() { leaving = true; run.Go(); }

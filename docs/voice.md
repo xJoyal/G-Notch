@@ -8,7 +8,7 @@ Turn on **Settings > Voice > Hey G-Notch**. Then say its name and what to do, in
 - “Hi G-Notch” … “new tab”
 - “Hey Germu, set a timer for ten minutes”
 
-Germu tilts her head in the notch when she listens. After an answer she listens a few seconds longer, without her name. “Never mind” or “thank you” ends it.
+Germu tilts her head in the notch when she listens. Your words appear in the notch while you say them, and then what she does. After an answer she listens a few seconds longer, without her name. “Never mind” or “thank you” ends it.
 
 | You want | Say |
 |---|---|
@@ -28,7 +28,7 @@ Most of what the [search bar](control-center.md) does works by voice too. Severa
 ## Good to know
 
 - It understands English, with the speech recognition that comes with Windows. Nothing is recorded or sent. See [Privacy](privacy.md).
-- The microphone stays on while the switch is on, so Windows shows its microphone sign. It is deaf while the PC is locked.
+- The microphone stays on while the switch is on. Windows may not show its microphone sign for this; **Settings > Voice > Now** always says whether it is listening. It is deaf while the PC is locked.
 - It knows set phrases, it does not chat. Names it can't read as English words may not be heard.
 - **Click** finds buttons, links and tabs by the words on them, in the window in front. Some apps don't tell Windows what is on their buttons.
 
