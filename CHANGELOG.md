@@ -4,6 +4,19 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.90
+
+#### New
+
+- Voice control can understand you with Whisper, a speech model that runs on this PC: clear, quiet or with noise around, and also when you go on talking right after its name. Your words show in the notch while you speak.
+- A name that only sounds right is enough for voice control: “open cloud” opens Claude.
+
+#### Fixed
+
+- Songs and videos on this PC no longer wake the voice control, and noise in the room no longer keeps it busy. Settings > Voice has a switch to let it listen while sound plays.
+- The voice teleprompter no longer stops near the end of a text when Windows is not sure of a sentence.
+- Planet and Cascade: the singer’s name no longer runs into the song’s title.
+
 ### v5.89
 
 #### Fixed

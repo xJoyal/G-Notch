@@ -38,6 +38,9 @@ static class Soak
     [DllImport("advapi32.dll")] static extern int RegOverridePredefKey(IntPtr key, IntPtr to);
     [DllImport("user32.dll")] static extern int GetGuiResources(IntPtr p, int what);
 
+    // helpers on this leash end with G-Notch, however it ends
+    internal static IntPtr Leash() { var job = CreateJobObject(IntPtr.Zero, null); var l = new LIMIT { Flags = 0x2000 }; return job != IntPtr.Zero && SetInformationJobObject(job, 9, ref l, Marshal.SizeOf(typeof(LIMIT))) ? job : IntPtr.Zero; }
+    internal static void Tie(IntPtr job, IntPtr process) { if (!AssignProcessToJobObject(job, process)) App.Log("no leash for a helper: " + Marshal.GetLastWin32Error()); }
     static readonly string Marker = Path.Combine(Path.GetTempPath(), "germu-soak.txt"), Report = Path.Combine(Path.GetTempPath(), "germu-soak-report.txt");
     public static bool Asked { get { return File.Exists(Marker); } }
     static bool Inside { get { var s = new StringBuilder(64); int n; return GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId()), 2, s, 128, out n) && s.ToString() == Desk_; } }

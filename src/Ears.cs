@@ -1,0 +1,172 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Runtime.InteropServices;
+using System.Speech.AudioFormat;
+using System.Speech.Recognition;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+
+// Listening for "Hey G-Notch". Whisper (whisper.cpp, on this PC) does it, and only while there is a voice: a small quick model looks for the name, a better one hears what is said after it. The last seconds of sound stay in memory and nowhere else.
+sealed class Ears : IDisposable
+{
+    internal const int Rate = 16000, Piece = 800; const int Keep = Rate * 14;   // 50 ms at a time, the last 14 s
+    readonly short[] ring = new short[Keep]; readonly object gate = new object(); readonly Queue<double> lately = new Queue<double>(); Thread mic, follow; volatile bool gone; long total, voiced, onset; int run; double high, before, floor = 60;
+    long from = -1; bool open, first; int round, loud;   // open: listening without the name. first: the name is in this one
+    public Action Named, Lost, Hushed; public Func<bool> Playing; public Action<string> Live, Done; public Action<double> Level; public Action<string> Trace;
+
+    // source: made-up sound for the tests, or null for the microphone
+    public void Open(Action<Action<byte[]>> source)
+    {
+        string bad = null; var ready = new ManualResetEvent(false);
+        mic = new Thread(() => { try { if (source != null) { ready.Set(); source(Take); } else bad = Microphone(() => ready.Set()); } catch (Exception x) { App.Log("voice: " + x.Message); bad = "The microphone doesn't answer"; } finally { bool mine = gone; gone = true; ready.Set(); if (!mine && Lost != null) Lost(); } }) { IsBackground = true, Name = "voice-ears" };
+        mic.Start(); ready.WaitOne(4000); if (bad != null) { gone = true; throw new InvalidOperationException(bad); } follow = new Thread(Follow) { IsBackground = true, Name = "voice-words" }; follow.Start();
+    }
+    public void Dispose() { gone = true; }
+    // Windows' recogniser learns from all it hears and keeps that for good: hours of room noise made it worse day by day
+    public static SpeechRecognitionEngine Engine(RecognizerInfo info) { var e = new SpeechRecognitionEngine(info); foreach (string x in new[] { "AdaptationOn", "PersistedBackgroundAdaptation" }) try { e.UpdateRecognizerSetting(x, 0); } catch (Exception y) { App.Log("voice, " + x + ": " + y.Message); } return e; }
+
+    // ---- the sound ----
+    void Take(byte[] b)
+    {
+        double sum = 0; int n = b.Length / 2; lock (gate)
+        {
+            for (int i = 0; i < n; i++) { short v = BitConverter.ToInt16(b, i * 2); ring[(int)(total % Keep)] = v; total++; high = .94 * (high + v - before); before = v; sum += high * high; }   // without the rumble of fans and desks
+            double k = Math.Sqrt(sum / Math.Max(1, n)); lately.Enqueue(k); while (lately.Count > 80) lately.Dequeue(); if (lately.Count % 10 == 0 || lately.Count == 80) floor = lately.OrderBy(x => x).ElementAt(lately.Count / 5);
+            if (k > floor * 1.8 + 12) { if (++run >= 2) { if (total - voiced > Rate * 6 / 10) { onset = total; loud = 0; } loud++; voiced = total; } } else run = 0; if (Level != null) Level(Math.Min(1, Math.Max(0, (k - floor) / (floor * 5 + 400))));
+        }
+    }
+    short[] Cut(long a, long b) { lock (gate) { a = Math.Max(Math.Max(0, a), total - Keep); b = Math.Min(b, total); var o = new short[Math.Max(0, b - a)]; for (int i = 0; i < o.Length; i++) o[i] = ring[(int)((a + i) % Keep)]; return o; } }
+
+    // ---- what is said ----
+    // listen without the name, or only for the name again
+    public void Listen(bool on) { lock (gate) { if (on == open) return; open = on; round++; from = -1; voiced = 0; } }
+    // what was said up to now doesn't count: it was doing something, or speaking itself
+    public void Skip() { lock (gate) { from = -1; voiced = 0; run = 0; round++; } }
+    // the PC's own songs and videos are no orders. Listening already: a short chime doesn't end it, a second of sound does
+    int askedAt, heardAt, since_; bool Song()
+    {
+        if (Playing == null) return false; int now = Environment.TickCount; if (now - askedAt > 250) { askedAt = now; if (Playing()) { if (now - heardAt > 1500) since_ = now; heardAt = now; } }
+        if (heardAt == 0 || now - heardAt > 1500) return false; if (!open) return true; if (now - since_ < 1000) return false; Listen(false); if (Hushed != null) Hushed(); return true;
+    }
+    void Follow()
+    {
+        string last = "", guess = ""; long tried = 0, looked = 0, heard = 0; int mine = -1, bad = 0; bool steady = false; while (!gone)
+        {
+            Thread.Sleep(open ? 30 : 60); if (Song()) { Whisper.Quick.Rest(); Whisper.Good.Rest(); lock (gate) { voiced = 0; run = 0; looked = total; } continue; } long a, end, now, since; bool one, enough; lock (gate)
+            {
+                if (from < 0 && open && voiced > 0 && voiced > total - Rate / 5) { from = Math.Max(0, voiced - Rate * 45 / 100); first = false; round++; }
+                a = from; end = voiced; now = total; one = first; since = onset; enough = loud >= 4; if (mine != round) { mine = round; last = guess = ""; bad = 0; steady = false; heard = a; tried = a; }
+            }
+            Whisper.Quick.Rest(); Whisper.Good.Rest(); if (open && a < 0) { looked = now; continue; }
+            if (a < 0)
+            {
+                // the name? As long as somebody talks every 1.2 seconds, later every 2, and once at the end
+                if (end == 0 || !enough || looked >= end + Rate / 5 || now - since < Rate * 7 / 10 || !(now - looked > Rate * (now - since > 20 * Rate ? 20 : 12) / 10 || now - end > Rate / 4)) continue;
+                long b = Math.Max(since - Rate * 4 / 10, now - Rate * 28 / 10); double k; string n = Whisper.Quick.Hear(Cut(b, now), out k); looked = now; if (n == null) { Thread.Sleep(3000); continue; }
+                bool yes = k >= Least && HeyNotch.Named(n); if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, the name? " + (yes ? "yes " : "no ") + k.ToString("0.00") + (yes ? ": " + n : "")); if (!yes) continue;
+                Task.Run(() => Whisper.Good.Up()); lock (gate) { if (mine != round) continue; open = first = true; from = b; round++; } if (Named != null) Named(); continue;
+            }
+            double quiet = (now - Math.Max(end, a)) / (double)Rate, whole = (now - a) / (double)Rate; bool over = quiet > .6 || whole > 12, fresh = tried < end + Rate / 5; if (whole < .5) continue;
+            if (fresh && !(steady || quiet > .2 || whole > 12))
+            {
+                // while you speak: the quick model writes along
+                if (now - heard < Rate * 7 / 10) continue; double k; string g = Whisper.Quick.Hear(Cut(a, now), out k); heard = now; if (g == null) continue; if (k < Least) g = ""; steady = g.Length > 0 && g == guess; guess = g;   // the same twice: that was all, even if there is noise after it
+                lock (gate) if (mine != round) continue; if (g.Length > 0 && Live != null) Live(HeyNotch.Rest(g)); continue;
+            }
+            if (fresh)
+            {
+                // the end of it, once more with the good one
+                double how; string t = Whisper.Good.Hear(Cut(a, now), out how); if (t == null) { lock (gate) if (mine == round) { from = -1; round++; } continue; }
+                if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + how.ToString("0.00") + ": " + t); if (how < Least) t = ""; tried = now; last = t; lock (gate) if (mine != round) continue;
+                if (t.Length == 0 && ++bad > 1) { lock (gate) { if (mine != round) continue; from = -1; voiced = 0; round++; } Thread.Sleep(800); Skip(); continue; }   // noise, not words: no use to hear it again and again
+                if (t.Length > 0 && Live != null) Live(HeyNotch.Rest(t)); if (t.Length == 0 || !steady) { steady = false; continue; }
+            }
+            else if (!over || fresh) continue;
+            lock (gate) { if (mine != round) continue; from = -1; voiced = 0; round++; } if (Done != null && last.Length > 0) Done(one && !HeyNotch.Named(last) ? "" : HeyNotch.Rest(last));   // the better model didn't hear the name: nothing is done
+        }
+    }
+    const double Least = -.6;   // Whisper makes up words where there are none, and is less sure of those
+
+    string Microphone(Action ready)
+    {
+        const int N = 8; int size = Marshal.SizeOf(typeof(HEADER)), next = 0, quiet = 0; IntPtr h; var f = new FORMAT { Tag = 1, Channels = 1, Rate = Rate, PerSecond = Rate * 2, Block = 2, Bits = 16 }; using (var full = new AutoResetEvent(false))
+        {
+            int bad = waveInOpen(out h, -1, ref f, full.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, 0x50000); if (bad != 0) { App.Log("voice: microphone " + bad); return "No microphone found"; } var mem = Marshal.AllocHGlobal(N * (size + Piece * 2));
+            try
+            {
+                for (int i = 0; i < N; i++) { Marshal.StructureToPtr(new HEADER { Data = mem + N * size + i * Piece * 2, Size = Piece * 2 }, mem + i * size, false); waveInPrepareHeader(h, mem + i * size, size); waveInAddBuffer(h, mem + i * size, size); }
+                if (waveInStart(h) != 0) return "No microphone found"; ready(); while (!gone)
+                {
+                    if (!full.WaitOne(500) && ++quiet > 6) return "The microphone is gone";   // three seconds without a sound, not even silence
+                    for (int k = 0; k < N; k++) { var head = mem + next * size; var x = (HEADER)Marshal.PtrToStructure(head, typeof(HEADER)); if ((x.Flags & 1) == 0) break; if (x.Got > 1) { quiet = 0; var b = new byte[x.Got & ~1]; Marshal.Copy(x.Data, b, 0, b.Length); Take(b); } Marshal.WriteInt32(head, Marshal.OffsetOf(typeof(HEADER), "Flags").ToInt32(), x.Flags & ~1); if (waveInAddBuffer(h, head, size) != 0) return "The microphone is gone"; next = (next + 1) % N; }
+                }
+                return null;
+            }
+            finally { waveInReset(h); for (int i = 0; i < N; i++) waveInUnprepareHeader(h, mem + i * size, size); waveInClose(h); Marshal.FreeHGlobal(mem); }
+        }
+    }
+    [StructLayout(LayoutKind.Sequential, Pack = 1)] struct FORMAT { public ushort Tag, Channels; public uint Rate, PerSecond; public ushort Block, Bits, Extra; }
+    [StructLayout(LayoutKind.Sequential)] struct HEADER { public IntPtr Data; public int Size, Got; public IntPtr User; public int Flags, Loops; public IntPtr Next, Reserved; }
+    [DllImport("winmm.dll")] static extern int waveInOpen(out IntPtr h, int device, ref FORMAT f, IntPtr told, IntPtr user, int flags);
+    [DllImport("winmm.dll")] static extern int waveInPrepareHeader(IntPtr h, IntPtr head, int size);
+    [DllImport("winmm.dll")] static extern int waveInUnprepareHeader(IntPtr h, IntPtr head, int size);
+    [DllImport("winmm.dll")] static extern int waveInAddBuffer(IntPtr h, IntPtr head, int size);
+    [DllImport("winmm.dll")] static extern int waveInStart(IntPtr h);
+    [DllImport("winmm.dll")] static extern int waveInReset(IntPtr h);
+    [DllImport("winmm.dll")] static extern int waveInClose(IntPtr h);
+
+}
+
+// whisper.cpp's own little server, only for this PC (127.0.0.1): there while something is being said, gone 25 seconds later, and always with G-Notch
+sealed class Whisper
+{
+    static string Dir { get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "whisper"); } }
+    static string Exe { get { return Path.Combine(Dir, "whisper-server.exe"); } }
+    static readonly string[] models = new[] { "ggml-base.en-q5_1.bin", "ggml-small.en-q5_1.bin" }.Select(n => Path.Combine(Dir, n)).ToArray();
+    static string Pick(bool good) { return (good ? models.Reverse() : models).FirstOrDefault(File.Exists); }
+    public static bool Here { get { return File.Exists(Exe) && Pick(true) != null; } }
+    public static readonly Whisper Quick = new Whisper(false, 4, "G-Notch, Germu, Chrome."), Good = new Whisper(true, 6, "Volume up. Volume down. Set a timer for 10 minutes. Minimize. Close this window. What time is it? Search for shoes. Next song. Mute.");
+    readonly bool good; readonly int threads; readonly string hint; public volatile string Names = "Hey G-Notch, open Chrome. "; Whisper(bool g, int t, string h) { good = g; threads = t; hint = h; }   // hint: words it is likely to hear, which it then spells right. In plain noise it repeats sentences from it, so the quick one's has no whole "Hey G-Notch"
+    readonly object one = new object(); Process p; int port; DateTime used; static IntPtr job; static readonly object ties = new object();
+    public bool Up()
+    {
+        lock (one)
+        {
+            used = DateTime.UtcNow; if (p != null && !p.HasExited) return true; if (!Here) return false;
+            try
+            {
+                var l = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0); l.Start(); port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop();
+                p = Process.Start(new ProcessStartInfo(Exe, "-m \"" + Pick(good) + "\" --host 127.0.0.1 --port " + port + " -t " + Math.Max(2, Math.Min(threads, Environment.ProcessorCount / 2)) + " -nt -bs 1 -bo 1 -nf -sns -nlp") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Dir });
+                lock (ties) if (job == IntPtr.Zero) job = Soak.Leash(); if (job != IntPtr.Zero) Soak.Tie(job, p.Handle);
+                for (int i = 0; i < 200 && !p.HasExited; i++) { try { using (var c = new System.Net.Sockets.TcpClient()) { c.Connect(IPAddress.Loopback, port); return true; } } catch (System.Net.Sockets.SocketException) { Thread.Sleep(40); } }
+            }
+            catch (Exception e) { App.Log("whisper: " + e.Message); } Down(); return false;
+        }
+    }
+    void Down() { var x = p; p = null; if (x == null) return; try { if (!x.HasExited) x.Kill(); x.Dispose(); } catch (Exception e) { App.Log("whisper: " + e.Message); } }
+    public void Rest() { if (p == null || (DateTime.UtcNow - used).TotalSeconds < 25) return; lock (one) if ((DateTime.UtcNow - used).TotalSeconds >= 25) Down(); }
+    public static void Stop() { foreach (var w in new[] { Quick, Good }) lock (w.one) w.Down(); }
+
+    // null: it doesn't answer. sure: 0 is certain, -1 is a guess
+    public string Hear(short[] s, out double sure)
+    {
+        sure = -9; if (!Up()) return null; try
+        {
+            const string edge = "----germu7f3a"; var m = new MemoryStream(); Action<string> t = x => { var b = Encoding.UTF8.GetBytes(x); m.Write(b, 0, b.Length); }; int len = s.Length * 2, ctx = Math.Min(1500, Math.Max(384, s.Length / 320 + 64));
+            foreach (var x in new[] { new[] { "response_format", "verbose_json" }, new[] { "temperature", "0" }, new[] { "audio_ctx", ctx.ToString() }, new[] { "prompt", Names + hint } }) t("--" + edge + "\r\nContent-Disposition: form-data; name=\"" + x[0] + "\"\r\n\r\n" + x[1] + "\r\n");
+            t("--" + edge + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n"); var w = new BinaryWriter(m); w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + len); w.Write(Encoding.ASCII.GetBytes("WAVEfmt ")); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(Ears.Rate); w.Write(Ears.Rate * 2); w.Write((short)2); w.Write((short)16); w.Write(Encoding.ASCII.GetBytes("data")); w.Write(len);
+            var raw = new byte[len]; Buffer.BlockCopy(s, 0, raw, 0, len); w.Write(raw); w.Flush(); t("\r\n--" + edge + "--\r\n");
+            var q = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/inference"); q.Proxy = null; q.Method = "POST"; q.Timeout = q.ReadWriteTimeout = 15000; q.ServicePoint.Expect100Continue = false; q.ContentType = "multipart/form-data; boundary=" + edge; q.ContentLength = m.Length; using (var o = q.GetRequestStream()) m.WriteTo(o);
+            string j; using (var r = q.GetResponse()) using (var i = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) j = i.ReadToEnd(); used = DateTime.UtcNow;
+            var d = (Dictionary<string, object>)new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(j); object seg; if (d.TryGetValue("segments", out seg)) foreach (Dictionary<string, object> x in (object[])seg) sure = Math.Max(sure, Convert.ToDouble(x["avg_logprob"]));
+            return Regex.Replace(Regex.Replace((string)d["text"], @"\[[^\]]*\]|\([^)]*\)|[*♪]", " "), @"\s+", " ").Trim();
+        }
+        catch (Exception e) { App.Log("whisper: " + e.Message); lock (one) Down(); return null; }
+    }
+}

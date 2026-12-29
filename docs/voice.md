@@ -23,6 +23,8 @@ Germu tilts her head in the notch when she listens. Your words appear in the not
 
 Most of what the [search bar](control-center.md) does works by voice too. Several things at once are fine: “open Chrome and search for lofi music”. If one part is not understood, none of it is done. Shutting down, restarting, signing out, sleeping and ending an app ask first.
 
+**Listen while sound plays** (with Whisper) is off at first: songs and videos on this PC can't wake it, and it rests while they play.
+
 **Answer aloud** speaks the answers with a voice of Windows.
 
 ## Good to know
@@ -35,3 +37,7 @@ Most of what the [search bar](control-center.md) does works by voice too. Severa
 ---
 
 [← Documentation](README.md)
+
+## Better hearing with Whisper
+
+With [whisper.cpp](https://github.com/ggml-org/whisper.cpp) in a folder called `whisper` next to `GermuNotch.exe` (`whisper-server.exe` with its `.dll` files, and the models `ggml-base.en-q5_1.bin`, which listens for the name, and `ggml-small.en-q5_1.bin`, which hears the rest), G-Notch understands you much better, also when you speak quietly. It runs on this PC only, works only while there is a voice, and leaves the memory again 45 seconds after the last word. Without it, the speech recognition of Windows does the listening.

@@ -48,11 +48,13 @@ class Ear : IDisposable
     public static RecognizerInfo Any { get { return SpeechRecognitionEngine.InstalledRecognizers().OrderByDescending(r => r.Culture.Equals(CultureInfo.CurrentUICulture)).ThenByDescending(r => r.Culture.TwoLetterISOLanguageName == "en").FirstOrDefault(); } }
     public Ear(string text, Action<SpeechRecognitionEngine> from)
     {
-        var info = Any; e = new SpeechRecognitionEngine(info);
+        var info = Any; e = Ears.Engine(info);
         var say = new Choices(); foreach (var p in Phrases(Spoken(text))) say.Add(new GrammarBuilder(p, SubsetMatchingMode.Subsequence)); e.LoadGrammar(new Grammar(new GrammarBuilder(say) { Culture = info.Culture }) { Name = "text", Weight = 1 });
         e.LoadGrammar(new DictationGrammar { Name = "open", Weight = .3f });
         e.EndSilenceTimeout = TimeSpan.FromMilliseconds(250); e.EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(350); e.BabbleTimeout = TimeSpan.Zero; e.InitialSilenceTimeout = TimeSpan.Zero;
-        e.SpeechHypothesized += (s, a) => Tell(a.Result, .15, false); e.SpeechRecognized += (s, a) => Tell(a.Result, .25, true); e.AudioLevelUpdated += (s, a) => { if (Level != null) Level(a.AudioLevel); }; e.RecognizeCompleted += (s, a) => { if (!a.Cancelled && Lost != null) Lost(); }; try { from(e); } catch (Exception) { e.Dispose(); throw; }
+        string[] guess = null;   // not sure of a whole sentence at its end: what it understood on the way still counts, or the text would stand still
+        e.SpeechHypothesized += (s, a) => { if (a.Result.Confidence >= .15) guess = Follow.Split(a.Result.Text); Tell(a.Result, .15, false); }; e.SpeechRecognized += (s, a) => { var g = guess; guess = null; if (a.Result.Confidence >= .25) Tell(a.Result, .25, true); else if (g != null && Heard != null) Heard(g, false); };
+        e.AudioLevelUpdated += (s, a) => { if (Level != null) Level(a.AudioLevel); }; e.RecognizeCompleted += (s, a) => { if (!a.Cancelled && Lost != null) Lost(); }; try { from(e); } catch (Exception) { e.Dispose(); throw; }
     }
     // with their apostrophes: "I'll" is said differently from "ill"
     static string[] Spoken(string s) { return Regex.Matches(s.Replace('\u2019', '\''), @"[\p{L}\p{Nd}]+(?:'\p{L}+)*").Cast<Match>().Select(m => m.Value).ToArray(); }

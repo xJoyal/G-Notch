@@ -58,6 +58,10 @@ static class Audio
         Changed.Each();
     }
 
+    [ComImport, Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioMeterInformation { [PreserveSig] int GetPeakValue(out float peak); }
+    // is this PC playing anything right now? Asked from one thread; the speakers may change in between
+    internal static bool Sounding() { try { var m = (IAudioMeterInformation)Speakers(typeof(IAudioMeterInformation).GUID); float p; if (m == null) return false; bool on = m.GetPeakValue(out p) == 0 && p > .003f; Marshal.ReleaseComObject(m); return on; } catch (COMException) { return false; } }
     // the default speakers as another audio interface (Beat's loopback capture), or null
     internal static object Speakers(Guid iid) { return Point(0, iid); }
     internal static object Point(int flow, Guid iid)   // 0: what is played, 1: the microphone
