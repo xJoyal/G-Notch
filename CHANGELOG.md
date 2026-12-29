@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.97
+
+#### Faster
+
+- While people talk for longer in the room, G-Notch listens for its name every 2.5 seconds instead of every 1.2. It finds it just as well, for less than half the work.
+
 ### v5.96
 
 #### Faster

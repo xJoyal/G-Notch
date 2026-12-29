@@ -57,7 +57,7 @@ sealed class Ears : IDisposable
     }
     void Follow()
     {
-        string last = "", guess = "", was = "", found = ""; long tried = 0, looked = 0, heard = 0; int mine = -1, bad = 0; bool steady = false, weak = false; while (!gone)
+        string last = "", guess = "", was = "", found = ""; long tried = 0, looked = 0, heard = 0; int mine = -1, bad = 0, misses = 0; bool steady = false, weak = false; while (!gone)
         {
             Thread.Sleep(open ? 30 : 60); if (Song()) { Whisper.Quick.Rest(); Whisper.Good.Rest(); lock (gate) { voiced = 0; run = 0; looked = total; } continue; } long a, end, now, since; bool one, enough; lock (gate)
             {
@@ -69,8 +69,10 @@ sealed class Ears : IDisposable
             {
                 // the name? As long as somebody talks every 1.2 seconds, later every 2, and once at the end
                 if (end == 0 || !enough || looked >= end + Rate / 5 || now - since < Rate * 7 / 10 || !(now - looked > Rate * (now - since > 20 * Rate ? 20 : 12) / 10 || now - end > Rate / 4)) continue;
-                long b = Math.Max(since - Rate * 4 / 10, now - Rate * 28 / 10); double k; string n = Whisper.Quick.Hear(Cut(b, now), out k); looked = now; if (n == null) { Thread.Sleep(3000); continue; }
-                bool yes = k >= Least && HeyNotch.Named(n); if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, the name? " + (yes ? "yes " : "no ") + k.ToString("0.00") + (yes ? ": " + n : "")); if (!yes) continue;
+                // people talk to each other: a longer piece every 2.5 seconds finds the name as well, for less than half the work
+                if (now - looked > Rate * 8) misses = 0; bool chat = misses >= 5; if (chat && now - looked < Rate * 25 / 10) continue;
+                long b = chat ? now - Rate * 36 / 10 : Math.Max(since - Rate * 4 / 10, now - Rate * 28 / 10); double k; string n = Whisper.Quick.Hear(Cut(b, now), out k); looked = now; if (n == null) { Thread.Sleep(3000); continue; }
+                bool yes = k >= Least && HeyNotch.Named(n); if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, the name? " + (yes ? "yes " : "no ") + k.ToString("0.00") + (yes ? ": " + n : "")); misses = yes ? 0 : misses + 1; if (!yes) continue;
                 lock (gate) { if (mine != round) continue; open = first = true; from = b; round++; } if (Named != null) Named(); continue;
             }
             double quiet = (now - Math.Max(end, a)) / (double)Rate, whole = (now - a) / (double)Rate; bool same = false, over = quiet > .6 || whole > 12, fresh = tried < end + Rate / 5; if (whole < .5) continue;
