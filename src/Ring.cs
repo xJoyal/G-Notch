@@ -46,7 +46,7 @@ static class Ring
     // ---- how it opens: Ctrl+Alt+R, and a shake of the mouse. Both only once it is turned on ----
     public static bool On { get { return Settings.Bool("ring.on", false); } }
     public static int Style { get { return (int)Settings.Num("ring.look", 0, 0, 2); } }
-    static volatile bool shaky; static readonly Shake.Hand hand = new Shake.Hand();
+    static volatile bool shaky; public static bool Shaky { get { return shaky; } } static readonly Shake.Hand hand = new Shake.Hand();
     public static void Start() { Sync(); Settings.Changed += Sync; }
     static void Sync() { shaky = On && Settings.Bool("ring.shake", false); }
     // on the hook's thread, for every move and click: numbers only
@@ -146,7 +146,7 @@ class RingFace : FrameworkElement
         bool paper = Style == 1, led = Style == 2; Color ground = App.Color_(paper ? 0xFBF7EC : led ? 0x08080A : 0x1D1D22), text = App.Color_(paper ? 0x2A2622 : 0xF4F4F6); var font = paper ? ink : face; double show = Math.Max(0, Math.Min(1, plate * 1.4)); int n = pieces.Count; var mid = new Point(M, M); if (show <= 0) return;
         d.PushOpacity(show); d.PushTransform(new ScaleTransform(.3 + .7 * plate, .3 + .7 * plate, M, M));
         d.DrawEllipse(new RadialGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(0x70, 0, 0, 0), .86), new GradientStop(Color.FromArgb(0, 0, 0, 0), 1) }), null, new Point(M, M + 5), Rim + 26, Rim + 26);
-        d.DrawEllipse(B(ground, paper ? 1 : led ? .97 : .9), paper ? new Pen(B(text, .9), 1.6) : new Pen(B(Colors.White, led ? .1 : .16), 1), mid, Rim + 5, Rim + 5);
+        d.DrawEllipse(B(ground, paper ? 1 : led ? .98 : .96), paper ? new Pen(B(text, .9), 1.6) : new Pen(B(Colors.White, led ? .1 : .16), 1), mid, Rim + 5, Rim + 5);
         double each = n == 0 ? 360 : 360.0 / n; for (int i = 0; i < n; i++)
         {
             var p = pieces[i]; double o = Math.Max(0, p.Out), lit = Math.Max(0, Math.Min(1.1, p.Lit)), a = each * i + (1 - o) * (Motions.Full ? -70 : 0), push = 7 * lit; if (o < .02) continue; d.PushOpacity(Math.Min(1, o * 1.3)); var dir = On_(a, 1); d.PushTransform(new TranslateTransform((dir.X - M) * push, (dir.Y - M) * push));
@@ -163,7 +163,7 @@ class RingFace : FrameworkElement
         if (arc >= 0 && arc < n) for (int j = 0; j < subs.Count; j++)
         {
             var s = subs[j]; double o = Math.Max(0, Math.Min(1.06, s.Out)), lit = Math.Max(0, Math.Min(1.1, s.Lit)); if (o < .02) continue; var tone = pieces[arc].Tone; double a = each * arc + (j - (subs.Count - 1) / 2.0) * Step_ * Math.Min(1.03, .4 + .6 * o), r1 = Rim + 8 + (From - Rim - 8) * o, r2 = r1 + (Far - From) * o; var g = Wedge(a - Step_ / 2, a + Step_ / 2, r1 + 5 * lit, r2 + 5 * lit, 5);
-            d.PushOpacity(Math.Min(1, o)); d.DrawGeometry(B(ground, paper || led ? 1 : .93), new Pen(paper ? B(text, .85) : B(tone, .35 + .5 * lit), 1.4) { LineJoin = PenLineJoin.Round }, g); if (lit > .02) { d.PushOpacity(Math.Min(1, lit)); d.DrawGeometry(led ? Dots(arc % Tones.Length) : B(tone, paper ? .7 : .8), null, g); d.Pop(); }
+            d.PushOpacity(Math.Min(1, o)); d.DrawGeometry(B(paper || led ? ground : App.Color_(0x2A2A31), paper || led ? 1 : .97), new Pen(paper ? B(text, .85) : B(tone, .35 + .5 * lit), 1.4) { LineJoin = PenLineJoin.Round }, g); if (lit > .02) { d.PushOpacity(Math.Min(1, lit)); d.DrawGeometry(led ? Dots(arc % Tones.Length) : B(tone, paper ? .7 : .8), null, g); d.Pop(); }
             var at = On_(a, (r1 + r2) / 2 + 5 * lit); if (led && lit > .3) { d.PushClip(g); d.DrawRoundedRectangle(B(ground, .8), null, new Rect(at.X - 40, at.Y - 25, 80, 50), 14, 14); d.Pop(); }
             Put(d, T(s.Act.Glyph, icons, 19, B(paper ? Dim(tone, lit > .5 ? .4 : .72) : Mix(tone, Colors.White, led ? 0 : Math.Min(1, lit)), 1), 60, 1), new Point(at.X, at.Y - 9)); Put(d, T(s.Act.Name, font, 10.5, B(text, .8 + .2 * Math.Min(1, lit)), 78, 1), new Point(at.X, at.Y + 14)); d.Pop();
         }
