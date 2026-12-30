@@ -1,6 +1,6 @@
 # Voice
 
-> Say it instead of clicking it. No account, no AI, no cost.
+> Say it instead of clicking it. No account and no cost; an AI only if you connect your own.
 
 Turn on **Settings > Voice > Hey G-Notch**. Then say its name and what to do, in one go or after a short pause:
 
@@ -27,11 +27,27 @@ Most of what the [search bar](control-center.md) does works by voice too. Severa
 
 **Answer aloud** speaks the answers with a voice of Windows.
 
+## Your own AI
+
+G-Notch does what it knows by itself. For everything else you can connect an AI of your own in **Settings > Voice > Your own AI**. Leave it empty and nothing changes.
+
+| Field | What to put in |
+|---|---|
+| Base URL | The address of your router or AI service, such as `https://openrouter.ai/api/v1` or `http://localhost:11434/v1`. Anything that works like OpenAI's chat completions: OpenRouter, LiteLLM, Ollama, LM Studio |
+| API key | The key from that service. One that runs on this PC usually needs none |
+| Model | Optional: the name or ID of the model there. Empty lets the router choose. Some want one |
+
+Press **Test** to see if it answers. Then say what you like: “Hey G-Notch, how far away is the moon”, or “it's too loud in here”. The answer appears in the notch. The AI can also use the orders above, and nothing else; shutting down and the like still ask you first.
+
+- Only the words you said go to that address, with the date and the time. Not the sound, your screen or your files.
+- The key is locked with your Windows account and never leaves this PC except to that address. Addresses on the internet must start with `https://`.
+- Each question stands alone: it doesn't remember the last one. Your service may charge for it.
+
 ## Good to know
 
-- It understands English, with the speech recognition that comes with Windows. Nothing is recorded or sent. See [Privacy](privacy.md).
+- It understands English, with the speech recognition that comes with Windows. Nothing is recorded, and nothing is sent unless you connect your own AI. See [Privacy](privacy.md).
 - The microphone stays on while the switch is on. Windows may not show its microphone sign for this; **Settings > Voice > Now** always says whether it is listening. It is deaf while the PC is locked.
-- It knows set phrases, it does not chat. Names it can't read as English words may not be heard.
+- It knows set phrases; it only chats with your own AI connected. Names it can't read as English words may not be heard.
 - **Show numbers** puts a number on every button, link and tab of the window in front. “Click 3”, or only “three”, presses it. They go away after that, after 20 seconds, or with “hide numbers”.
 - **Click** finds buttons, links and tabs by the words on them, in the window in front. Some apps don't tell Windows what is on their buttons.
 

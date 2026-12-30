@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.98
+
+#### New
+
+- Connect your own AI to the voice control: Settings > Voice takes the base URL of a router or AI service, an API key and, if you like, a model. What G-Notch doesn't know goes there as words, and the answer appears in the notch.
+
 ### v5.97
 
 #### Faster

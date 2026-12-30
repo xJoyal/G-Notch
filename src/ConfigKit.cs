@@ -176,6 +176,13 @@ static class Set
         box.TextChanged += (s, e) => h.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         var g = new Grid { Children = { new Border { Background = Skin.Line, CornerRadius = new CornerRadius(10) }, h, box }, Tag = box }; if (width > 0) g.Width = width; return g;
     }
+    // the same for a key: only dots are shown
+    public static Grid Secret(string hint, double width)
+    {
+        var box = new PasswordBox { Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Skin.Text, CaretBrush = Skin.Text, SelectionBrush = Skin.Pick, FontSize = 13, Padding = new Thickness(9, 6, 9, 7), VerticalContentAlignment = VerticalAlignment.Center }; System.Windows.Automation.AutomationProperties.SetName(box, "API key");
+        var h = T(hint, 13, false, Skin.Soft); h.TextWrapping = TextWrapping.NoWrap; h.Margin = new Thickness(12, 0, 0, 1); h.VerticalAlignment = VerticalAlignment.Center; h.IsHitTestVisible = false; box.PasswordChanged += (s, e) => h.Visibility = box.Password.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        return new Grid { Width = width, Tag = box, Children = { new Border { Background = Skin.Line, CornerRadius = new CornerRadius(10) }, h, box } };
+    }
     public static TextBox Box(Grid input) { return (TextBox)input.Tag; }
 
     // ---- picture cards: the chosen one has your colour around it and a tick ----

@@ -36,6 +36,7 @@
 | Text you translate | mymemory.translated.net | Only when you press a language |
 | Exchange rates | ecb.europa.eu | Only when you convert money, at most twice a day |
 | New versions | api.github.com and github.com | When you open Settings > General, at most every 6 hours, or press **Check** |
+| Your own AI, for the voice control | The address you type in | Only when you set it up in Settings > Voice, and then only for sentences G-Notch does not know: the words, the date and the time, with your API key. Never the sound |
 | Whisper, for better hearing | github.com and huggingface.co | Only when you press **Get it** in Settings > Voice. Your voice is never sent |
 | Your music server | The address you type, in your browser | Only when you press its button |
 | Web widgets | The address you type | Only if you add one |
@@ -44,7 +45,7 @@ Lyrics that were found are kept in `data\lyrics` on your PC: one small file for 
 
 **Germu types along** only hears that a key went down on the left or the right side. It never learns which key, and keeps nothing.
 
-Colours from the camera are read on your PC. The camera is on only while that tab, **What colour is it?** or the **Letters mirror** is open, and no picture is saved unless you press **Keep this picture**. The teleprompter listens only when you choose **Voice** and only while it is open; Windows understands the words on your PC, and nothing is recorded or sent. **Hey G-Notch** keeps the microphone open while its switch in Settings > Voice is on (it is off at first). Windows understands the words on your PC; nothing is recorded, kept or sent, and it is deaf while the PC is locked. A search you ask for opens in your browser, like one you type. The guitar tuner listens with the microphone only while it is open; the sound is worked out on your PC and never kept.
+Colours from the camera are read on your PC. The camera is on only while that tab, **What colour is it?** or the **Letters mirror** is open, and no picture is saved unless you press **Keep this picture**. The teleprompter listens only when you choose **Voice** and only while it is open; Windows understands the words on your PC, and nothing is recorded or sent. **Hey G-Notch** keeps the microphone open while its switch in Settings > Voice is on (it is off at first). Windows understands the words on your PC; nothing is recorded or kept, nothing is sent unless you connect your own AI, and it is deaf while the PC is locked. A search you ask for opens in your browser, like one you type. The guitar tuner listens with the microphone only while it is open; the sound is worked out on your PC and never kept.
 
 The weather services get your place rounded to two decimals, about a kilometre. Every service sees your IP address, as with any web page. Read aloud, reading text from the screen and prayer times work on your PC.
 

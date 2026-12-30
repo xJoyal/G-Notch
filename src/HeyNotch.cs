@@ -136,7 +136,13 @@ static class HeyNotch
         string low = Clean(text); var before = asks; asks = null; if (low.Length == 0) return;
         if (before != null) { if (Regex.IsMatch(low, "^(yes|yeah|yep|sure|do it|confirm|okay|ok)$")) { before.Act(); Show(before.Says, text, Mood.Happy, 2.5); } else { Show("Left alone", text, Mood.Idle, 2.5); } Awake_(false); return; }
         if (Regex.IsMatch(low, "^(stop listening|never ?mind|cancel|thank you|thanks|that's all|go to sleep|nothing|no)$")) { Show(low.StartsWith("thank") ? "You're welcome" : "Okay", text, Mood.Happy, 1.6); Awake_(false); return; }
-        var steps = Steps(low) ?? Nearly(low); if (steps == null) { bool twice = missed; missed = !twice; Awake_(!twice); Show("I don't know how to do that yet", "\u201C" + text + "\u201D", Mood.Surprised, twice ? 2.5 : 6); if (twice) return; Aloud("I don't know how to do that yet"); return; }
+        var steps = Steps(low) ?? Nearly(low); if (steps == null && Router.On)
+        {
+            int my = turn; busy = true; Show("Thinking\u2026", text, Mood.Tilt, 27); Router.Reply r = null; string why = null; try { r = await Router.Ask(text); } catch (Exception e) { why = Router.Why(e); } finally { busy = false; }
+            if (my != turn || !on) return; missed = false; if (r != null && r.Do.Length > 0) { low = Clean(r.Do); steps = Steps(low) ?? Nearly(low); if (steps != null && r.Say.Length > 0) Aloud(r.Say); }
+            if (steps == null) { string say = why ?? (r.Say.Length > 0 ? r.Say : "I don't know how to do that yet"); Awake_(why == null); Show(say, text, why == null ? Mood.Happy : Mood.Surprised, Math.Min(18, 4 + say.Length / 14.0)); Aloud(say); return; }
+        }
+        if (steps == null) { bool twice = missed; missed = !twice; Awake_(!twice); Show("I don't know how to do that yet", "\u201C" + text + "\u201D", Mood.Surprised, twice ? 2.5 : 6); if (twice) return; Aloud("I don't know how to do that yet"); return; }
         missed = false; busy = true; try
         {
             foreach (var s in steps)
@@ -287,7 +293,7 @@ static class HeyNotch
         is_("book me a flight to the moon", "-"); is_("open chrome and book me a flight", "-"); is_("so yesterday we went to the market", "-"); is_("tid", "-"); is_("the", "-"); is_("tidy downloads", "Tidy Downloads"); is_("ruler", "Ruler");
         check("voice: numbers in words, and keys by name", Digits("one hundred") == "100" && Digits("twenty five") == "25" && Digits("two hundred") == "200" && Chord("alt f4").SequenceEqual(new[] { 0x12, 0x73 }) && Chord("page down").SequenceEqual(new[] { 0x22 }) && Chord("banana") == null);
         var apps = new[] { "Google Chrome", "Visual Studio Code", "Microsoft Word", "WordPad", "Notepad++", "Chrome Remote Desktop" }; Func<string, string> best = x => Best(apps, a => a, x); check("voice: an app by a part of its name", best("chrome") == "Google Chrome" && best("word") == "Microsoft Word" && best("visual studio") == "Visual Studio Code" && best("notepad plus plus") == "Notepad++" && best("photoshop") == null);
-        Numbers.Test(check); is_("show numbers", "Say click and a number"); check("voice: plain orders need no second opinion, apps and closing do", new[] { "Minimize.", "Volume up.", "Next song" }.All(Sure) && !new[] { "Open Claude.", "Close this window.", "Shut down.", "Lock", "" }.Any(Sure)); check("voice: a second opinion for words of your own", Known("volume up") && Known("show numbers") && !Known("search for shoes") && !Known("type hello") && !Known("gibberish of sorts"));
+        Router.Test(check); Numbers.Test(check); is_("show numbers", "Say click and a number"); check("voice: plain orders need no second opinion, apps and closing do", new[] { "Minimize.", "Volume up.", "Next song" }.All(Sure) && !new[] { "Open Claude.", "Close this window.", "Shut down.", "Lock", "" }.Any(Sure)); check("voice: a second opinion for words of your own", Known("volume up") && Known("show numbers") && !Known("search for shoes") && !Known("type hello") && !Known("gibberish of sorts"));
         check("voice: a name that only sounds like it", new[] { "cloud|Claude", "crome|Google Chrome", "what's up|WhatsApp", "spotty fi|Spotify", "disk cord|Discord", "note bad|-" }.All(p => (Best(new[] { "Claude", "Google Chrome", "WhatsApp", "Spotify", "Discord", "Microsoft Word", "Wired", "Notepad" }, a => a, p.Split('|')[0], true) ?? "-") == p.Split('|')[1]) && string.Join("|", (Nearly("valume up") ?? new List<Step>()).Select(x => x.Says)) == "Louder" && Nearly("so it was open all day long and loud") == null);
         check("voice: its name however it is written, and not in other talk", new[] { "Hey G-Notch, open Chrome.", "AG notch, open Chrome", "Hey, Gnoch. Open Chrome!", "A-G-Notch open Chrome", "A.G. Nosh, Open Chrome.", "so anyway. Hey G-Notch open Chrome", "Hey Germu, open Chrome." }.All(x => Named(x) && Clean(Rest(x)) == "open chrome") && Rest("Hey G-Notch.") == "" && !new[] { "Hey guys, welcome back", "I took a note", "He is not here", "Hey, not now", "open Chrome" }.Any(Named) && Rest("Open example.com.") == "Open example.com");
         string file = Path.Combine(dir, "hey.wav"); if (English == null) return; var heard = new List<string>(); using (var v = new SpeechSynthesizer())
@@ -318,7 +324,7 @@ static class HeyNotch
     // ---- its page in the settings ----
     public static void Page(StackPanel p)
     {
-        var c = Set.Card(p); Set.SwitchRow(c, "Hey G-Notch", "Say \u201CHey G-Notch\u201D, \u201CHi G-Notch\u201D or \u201CHey Germu\u201D, and then what to do. The microphone stays on for it, and Windows may not show its microphone sign. The words are understood on this PC; nothing is recorded or sent. Deaf while the PC is locked.", "voice.on", Settings.Bool("voice.on", false));
+        var c = Set.Card(p); Set.SwitchRow(c, "Hey G-Notch", "Say \u201CHey G-Notch\u201D, \u201CHi G-Notch\u201D or \u201CHey Germu\u201D, and then what to do. The microphone stays on for it, and Windows may not show its microphone sign. The words are understood on this PC; nothing is recorded, and nothing is sent unless you connect your own AI below. Deaf while the PC is locked.", "voice.on", Settings.Bool("voice.on", false));
         if (!Whisper.Here)
         {
             string size = " (" + Whisper.Size / 1000000 + " MB)"; var word = "Get it"; Border get = null; Action<string> says_ = t => ((TextBlock)get.Child).Text = t; get = Set.Button(word + size, async () =>
@@ -331,7 +337,7 @@ static class HeyNotch
         else Set.SwitchRow(c, "Listen while sound plays", "Off: songs and videos on this PC can't wake it, and it rests while they play.", "voice.songs", Settings.Bool("voice.songs", false));
         Set.SwitchRow(c, "Answer aloud", "With a voice of Windows, besides the words in the notch.", "voice.say", Settings.Bool("voice.say", false));
         var says = Set.T(State, 12.5, false, Skin.Soft); says.VerticalAlignment = VerticalAlignment.Center; Action now = () => says.Text = State; Changed += now; says.Unloaded += (s, e) => Changed -= now; Set.Row(c, "Now", null, says);
-        p.Children.Add(Set.Head("What you can say")); var l = Set.Card(p);
+        Router.Page(p); p.Children.Add(Set.Head("What you can say")); var l = Set.Card(p);
         foreach (var x in Ideas) Set.Row(l, x[0], x[1], new Border());
         p.Children.Add(Set.Note("Several at once work too: \u201CHey G-Notch, open Chrome and search for lofi music\u201D. After an answer it listens a few seconds longer, without its name. Shutting down, restarting and the like ask first."));
     }
@@ -348,8 +354,8 @@ class HeyFace : OsdAct
         Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { pup, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), MinWidth = 118, RenderTransform = rise, Children = { big, small } }, light } });
     }
     public override double Wide { get { var all = new Size(double.PositiveInfinity, double.PositiveInfinity); big.Measure(all); small.Measure(all); return Dog + 10 + Math.Max(118, Math.Max(big.DesiredSize.Width, small.DesiredSize.Width)) + 12 + Rib + 30; } }
-    public override double Tall { get { return H; } }
-    public void Say(string a, string b, Mood m, bool live = false) { bool other = big.Text != a && !live; big.Text = a; small.Text = b; pup.Show(m, 0, Mascot.On.Any); if (other && Motions.Full) { y = 10; v = 0; } leaving = false; run.Go(); }
+    public override double Tall { get { big.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); return Math.Max(H, big.DesiredSize.Height + 38); } }   // an answer of the AI can take five lines
+    public void Say(string a, string b, Mood m, bool live = false) { bool other = big.Text != a && !live; big.Text = a; small.Text = b; bool much = a.Length > 44; big.TextWrapping = much ? TextWrapping.Wrap : TextWrapping.NoWrap; big.MaxWidth = small.MaxWidth = much ? 380 : 300; big.MaxHeight = 104; big.FontSize = much ? 13 : 14; pup.Show(m, 0, Mascot.On.Any); if (other && Motions.Full) { y = 10; v = 0; } leaving = false; run.Go(); }
     public void Loud(double k) { loud = Math.Max(loud, Math.Min(1, k * 1.8)); run.Go(); }
     public override void Go() { run.Go(); }
     public override void Gather() { leaving = true; run.Go(); }
@@ -373,6 +379,6 @@ class HeyFace : OsdAct
     }
     internal static Window Film()
     {
-        var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 1 }; foreach (var x in new[] { Tuple.Create("Listening\u2026", "Say what to do", Mood.Tilt, .15), Tuple.Create("Opening Google Chrome", "open chrome", Mood.Happy, .9), Tuple.Create("Shut down the PC?", "Say yes or no", Mood.Surprised, .3), Tuple.Create("I don't know how to do that yet", "\u201Cbook me a flight to the moon\u201D", Mood.Surprised, .6) }) { var f = new HeyFace(); f.Say(x.Item1, x.Item2, x.Item3); f.run.Stop(); f.y = 0; f.rise.Y = 0; f.light.Set(1.3 + x.Item4, .16 + .84 * x.Item4); g.Children.Add(Polished.Pill(f, f.Wide, f.Tall)); } return new Window { Content = g };
+        var g = new System.Windows.Controls.Primitives.UniformGrid { Columns = 1 }; foreach (var x in new[] { Tuple.Create("Listening\u2026", "Say what to do", Mood.Tilt, .15), Tuple.Create("Opening Google Chrome", "open chrome", Mood.Happy, .9), Tuple.Create("Shut down the PC?", "Say yes or no", Mood.Surprised, .3), Tuple.Create("The moon is about 384,000 kilometres away. Light needs a little more than a second for that, and a rocket about three days.", "how far away is the moon", Mood.Happy, .4), Tuple.Create("I don't know how to do that yet", "\u201Cbook me a flight to the moon\u201D", Mood.Surprised, .6) }) { var f = new HeyFace(); f.Say(x.Item1, x.Item2, x.Item3); f.run.Stop(); f.y = 0; f.rise.Y = 0; f.light.Set(1.3 + x.Item4, .16 + .84 * x.Item4); g.Children.Add(Polished.Pill(f, f.Wide, f.Tall)); } return new Window { Content = g };
     }
 }
