@@ -27,7 +27,7 @@ static class Freezes
     static void Restless()
     {
         int n = did - before; before = did; if (busy != null) { App.UI.BeginInvoke(new Action(() => { var b = busy; busy = null; if (b != null) App.Log("restless: " + string.Join("; ", b.OrderByDescending(x => x.Value).Take(6).Select(x => x.Value + " " + x.Key))); })); return; }
-        if (n < 120 || Native.IdleSeconds() < 120 || DateTime.UtcNow - restless < TimeSpan.FromMinutes(30)) return; restless = DateTime.UtcNow; App.UI.BeginInvoke(new Action(() => busy = new Dictionary<string, int>()));
+        if (n < 600 || Native.IdleSeconds() < 120 || DateTime.UtcNow - restless < TimeSpan.FromMinutes(30)) return; restless = DateTime.UtcNow; App.UI.BeginInvoke(new Action(() => busy = new Dictionary<string, int>()));
     }
     static void Watch(Dispatcher ui)
     {

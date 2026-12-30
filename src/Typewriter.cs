@@ -167,5 +167,14 @@ class Typewriter : Big
     public static IEnumerable<Orders.Order> Say(string q) { if (Regex.IsMatch(q, "^(typewriter|type writer|write|writing mode)$", RegexOptions.IgnoreCase)) yield return new Orders.Order { Glyph = "\uE70F", Text = "Typewriter", Kind = "A new note on paper, over the whole screen", Act = Fresh }; }
     internal static Tuple<double, double> Last;   // how far the last letter of the picture is from the hammer
     // for looking at: a sheet in one of the lights, without a window
+    // the real window, but left of all screens: how it comes in, and what is left of an empty sheet
+    internal static async void Film(string dir)
+    {
+        Notes.Look(); var n = Notes.New(); var w = new Typewriter(n) { WindowStartupLocation = WindowStartupLocation.Manual, ShowActivated = false }; w.SourceInitialized += (s, e) => w.Left = -9000; w.Show(); w.Left = -9000; int last = 0; foreach (int ms in new[] { 60, 350, 900, 2500 })
+        {
+            await System.Threading.Tasks.Task.Delay(ms - last); last = ms; var c = (FrameworkElement)w.Content; var b = new RenderTargetBitmap((int)Math.Max(1, c.ActualWidth), (int)Math.Max(1, c.ActualHeight), 96, 96, PixelFormats.Pbgra32); b.Render(c); var p = new PngBitmapEncoder(); p.Frames.Add(BitmapFrame.Create(b)); using (var f = System.IO.File.Create(System.IO.Path.Combine(dir, "typewriter-" + ms + ".png"))) p.Save(f);
+        }
+        bool there = n.File.Length > 0; w.run.Stop(); ((Window)w).Close(); await System.Threading.Tasks.Task.Delay(1500); System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "typewriter.txt"), "closed " + !w.IsVisible + ", life runs " + w.life.IsEnabled + ", flicker runs " + w.flicker.IsEnabled + ", left " + w.Left + ", empty note kept " + Notes.All.Contains(n)); Application.Current.Shutdown();
+    }
     internal static Window Pictured(int light, string text) { Settings.Hold("typewriter.light", light.ToString()); var n = new Notes.Note { File = "x", Text = text, Busy = true }; var w = new Typewriter(n); var o = (FrameworkElement)w.Content; w.Content = null; o.Width = W; o.Height = H; o.Measure(new Size(W, H)); o.Arrange(new Rect(0, 0, W, H)); o.UpdateLayout(); w.box.CaretIndex = text.Length; w.Aim(); w.x = w.toX; w.y = w.toY; w.Place(); { var c = w.box.GetRectFromCharacterIndex(text.Length); var p = w.box.TranslatePoint(new Point(c.X, c.Bottom), w.back); Last = Tuple.Create(p.X - SX, p.Y - SY); } w.keys.Settle(); w.keys.Hit('Y'); w.silk.Flow(0, .8, w.Smoke); w.keys.Idle(.4); for (int i = 0; i < 3; i++) w.keys.Step(.03); w.torch = light == 4 ? 1 : 0; w.hand = new Point(960, 420); w.Shade(); return new Window { Content = o }; }
 }

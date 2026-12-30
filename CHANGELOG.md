@@ -9,7 +9,7 @@ All changes to G-Notch, newest first, grouped by date.
 #### Fixed
 
 - Voice: G-Notch woke up at any talk or noise, not only at its name (since 6.03, never in a public download). A name said while it was still busy with a noise is no longer missed.
-- The typewriter: it comes in from below, its keys move, and you can type at once.
+- The typewriter: it comes in from below, its keys move, you can type at once, and nothing of it runs on after it is closed.
 
 ### v6.04
 
