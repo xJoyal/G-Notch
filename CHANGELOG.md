@@ -2,7 +2,14 @@
 
 All changes to G-Notch, newest first, grouped by date.
 
-## 2026-12-29
+## 2026-12-30
+
+### v6.05
+
+#### Fixed
+
+- Voice: G-Notch woke up at any talk or noise, not only at its name (since 6.03, never in a public download). A name said while it was still busy with a noise is no longer missed.
+- The typewriter: it comes in from below, its keys move, and you can type at once.
 
 ### v6.04
 
@@ -50,6 +57,8 @@ All changes to G-Notch, newest first, grouped by date.
 #### New
 
 - Connect your own AI to the voice control: Settings > Voice takes the base URL of a router or AI service, an API key and, if you like, a model. What G-Notch doesn't know goes there as words, and the answer appears in the notch.
+
+## 2026-12-29
 
 ### v5.97
 

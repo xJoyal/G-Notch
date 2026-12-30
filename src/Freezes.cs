@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Reflection;
 using System.Windows.Threading;
 
@@ -10,7 +11,7 @@ static class Freezes
     const double Long = 500; static readonly Stack<long> at = new Stack<long>(); static bool pumped; static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> told = new System.Collections.Concurrent.ConcurrentDictionary<string, DateTime>(); static DateTime quiet;
     const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic; static readonly FieldInfo method = typeof(DispatcherOperation).GetField("_method", Any);
     internal static event Action<string> Found;
-    public static void Start() { quiet = DateTime.UtcNow.AddSeconds(20); Watch(Dispatcher.CurrentDispatcher); AppDomain.MonitoringIsEnabled = true; heap = new System.Threading.Timer(x => { try { Heap(); } catch (Exception) { } }, null, 60000, 30000); }   // the start has a trace of its own
+    public static void Start() { quiet = DateTime.UtcNow.AddSeconds(20); Watch(Dispatcher.CurrentDispatcher); AppDomain.MonitoringIsEnabled = true; heap = new System.Threading.Timer(x => { try { Heap(); Restless(); } catch (Exception) { } }, null, 60000, 30000); }   // the start has a trace of its own
     // and what is unusual in memory: how much of it is .NET's, and how much new data arises in a second, at most every ten minutes
     static System.Threading.Timer heap; static long made; static DateTime madeAt, heavy;
     internal static string Weighs(double all, double net, double perSecond) { return all < 350 ? null : "memory: " + Math.Round(all) + " MB, of it .NET " + Math.Round(net) + " MB, new " + perSecond.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " MB a second"; }
@@ -20,9 +21,17 @@ static class Freezes
         double all; using (var me = Process.GetCurrentProcess()) all = me.PrivateMemorySize64 / 1048576.0; string say = Weighs(all, GC.GetTotalMemory(false) / 1048576.0, per); if (say == null) return; heavy = at;
         App.Log(say + "; music " + (Media.Playing ? Settings.Get("music.tpl", "off") : "none") + ", windows " + App.UI.Invoke(new Func<int>(() => System.Windows.Application.Current.Windows.Count)));
     }
+    // nobody has touched the PC for two minutes and it still moves something, all the time: half a minute long it counts what, then says so, at most every half hour
+    static int did, before; static Dictionary<string, int> busy; static DateTime restless;
+    internal static void Count(string what) { if (busy == null) return; int n; busy.TryGetValue(what, out n); busy[what] = n + 1; }
+    static void Restless()
+    {
+        int n = did - before; before = did; if (busy != null) { App.UI.BeginInvoke(new Action(() => { var b = busy; busy = null; if (b != null) App.Log("restless: " + string.Join("; ", b.OrderByDescending(x => x.Value).Take(6).Select(x => x.Value + " " + x.Key))); })); return; }
+        if (n < 120 || Native.IdleSeconds() < 120 || DateTime.UtcNow - restless < TimeSpan.FromMinutes(30)) return; restless = DateTime.UtcNow; App.UI.BeginInvoke(new Action(() => busy = new Dictionary<string, int>()));
+    }
     static void Watch(Dispatcher ui)
     {
-        ui.Hooks.OperationStarted += (s, e) => { at.Push(Stopwatch.GetTimestamp()); pumped = false; };
+        ui.Hooks.OperationStarted += (s, e) => { at.Push(Stopwatch.GetTimestamp()); pumped = false; did++; if (busy != null) Count(Name(e.Operation)); };
         ui.Hooks.OperationCompleted += (s, e) => { if (at.Count == 0) return; double ms = (Stopwatch.GetTimestamp() - at.Pop()) * 1000.0 / Stopwatch.Frequency; if (!pumped && ms > Long && ms < 30000) Tell(Name(e.Operation), ms); pumped = at.Count > 0; };   // one that let others run meanwhile, a drag or a menu, froze nothing
     }
     // one listener of an event, begun at that time

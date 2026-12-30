@@ -36,7 +36,7 @@ static class HeyNotch
     static void OpenEars(int my)
     {
         Action<Action> ui = a => App.UI.BeginInvoke(new Action(() => { if (my == turn) a(); })); var e = new Ears();
-        e.Named = () => ui(() => { if (!Deaf) { missed = false; asks = null; awake = true; woke = DateTime.UtcNow; Show("Listening\u2026", "Say what to do", Mood.Tilt, 8); } else e.Listen(false); });
+        e.Named = () => ui(() => { if (!Deaf) { missed = false; asks = null; awake = true; woke = DateTime.UtcNow; App.Log("voice: its name" + (Native.IdleSeconds() > 120 ? ", with nobody at the PC" : "")); Show("Listening\u2026", "Say what to do", Mood.Tilt, 8); } else e.Listen(false); });
         e.Live = t => ui(() => { if (awake && !Deaf && (DateTime.UtcNow - woke).TotalSeconds > 20) Rest(); else if (awake && !Deaf && t.Length > 0) Show(t, asks == null ? "Listening" : "Say yes or no", Mood.Tilt, 8, true); });
         e.Done = t => ui(() => { if (!awake || Deaf) return; if (App.Tracing) App.Log("voice: " + t); if (Clean(t).Length > 0) Run(t); });
         e.Known = t => (bool)App.UI.Invoke(new Func<bool>(() => Known(Clean(Tongue.Meaning(t)))));
