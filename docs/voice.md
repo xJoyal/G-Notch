@@ -55,6 +55,10 @@ Press **Test** to see if it answers. Then say what you like: “Hey G-Notch, how
 
 [← Documentation](README.md)
 
+## Orders in Hindi or Malayalam
+
+With Whisper in place, choose the language under **Settings > Voice > Your orders are in** and press **Get it** (about 34 or 41 MB, once). The name stays “Hey G-Notch”; what you say after it can be in that language: “कैलकुलेटर खोलो”, “ശബ്ദം കുറയ്ക്കൂ”. It knows opening and closing apps, sound, brightness, songs, tabs, windows, screenshots, timers, the time and searches. [tinyasr](https://github.com/dkaraush/tinyasr) hears it, on this PC only. Anything else goes to your own AI, if you connected one.
+
 ## Better hearing with Whisper
 
 Press **Get it** in **Settings > Voice** (258 MB, once). G-Notch then fetches [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and two of its speech models, checks them, and keeps them in the folder `whisper` next to `GermuNotch.exe`. With it, G-Notch understands you much better, also when you speak quietly. It runs on this PC only, works only while there is a voice, and leaves the memory again 45 seconds after the last word. Without it, the speech recognition of Windows does the listening.

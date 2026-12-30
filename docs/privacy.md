@@ -38,6 +38,7 @@
 | New versions | api.github.com and github.com | When you open Settings > General, at most every 6 hours, or press **Check** |
 | Your own AI, for the voice control | The address you type in | Only when you set it up in Settings > Voice, and then only for sentences G-Notch does not know: the words, the date and the time, with your API key. Never the sound |
 | Whisper, for better hearing | github.com and huggingface.co | Only when you press **Get it** in Settings > Voice. Your voice is never sent |
+| The Hindi or Malayalam speech model | github.com | Only when you press **Get it** beside the language in Settings > Voice. Your voice is never sent |
 | Your music server | The address you type, in your browser | Only when you press its button |
 | Web widgets | The address you type | Only if you add one |
 

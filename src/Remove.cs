@@ -9,7 +9,7 @@ using Microsoft.Win32;
 // being erased: a "docs" or "data" folder there might have been yours first.
 static class Remove
 {
-    static readonly string[] Own = { "data", "docs", "effects", "extension", "lively", "phone", "src", "thumbs", "wallpapers", ".github", ".gitignore", "GermuNotch.exe", "Microsoft.Web.WebView2.Core.dll", "WebView2Loader.dll", "app.manifest", "build.ps1", "germu.ico", "germu.log", "taskbar-state.txt", "dock.off",
+    static readonly string[] Own = { "data", "docs", "effects", "extension", "lively", "phone", "src", "thumbs", "wallpapers", ".github", ".gitignore", "GermuNotch.exe", "Microsoft.Web.WebView2.Core.dll", "WebView2Loader.dll", "tinyasr.dll", "tiny", "whisper", "app.manifest", "build.ps1", "germu.ico", "germu.log", "taskbar-state.txt", "dock.off",
         "README.md", "CHANGELOG.md", "LICENSE", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "THIRD-PARTY-NOTICES.md" };
 
     public const string Says = "This gives Windows back its taskbar, wallpaper and colours, and then deletes for good:\n\n\u2022 the app\n\u2022 your settings, tasks, notes and reminders\n\u2022 downloaded wallpapers and videos\n\u2022 the start-up entry and shortcuts\n\u2022 the phone sharing and frame rate permissions, if you gave them (Windows asks you to confirm)\n\nFiles from your phone in Downloads stay.\nChrome keeps the G-Notch helper until you remove it on its Extensions page.\n\nThis can't be undone. Delete everything?";

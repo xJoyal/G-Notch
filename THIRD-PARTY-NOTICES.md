@@ -16,6 +16,10 @@ G-Notch is free software under the [GNU General Public License v3.0](LICENSE). I
 >
 > THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+## tinyasr
+
+`tinyasr.dll`, built without changes from [tinyasr](https://github.com/dkaraush/tinyasr) (commit c2e03f2), hears orders in Hindi and Malayalam. Its speech models are fetched from there only when you ask for them. Apache License 2.0, see [docs/licenses/tinyasr.txt](docs/licenses/tinyasr.txt).
+
 ## Opensky
 
 “Show numbers” (`src/Numbers.cs`) follows rules from the screen controls of [Opensky](https://github.com/saadkamal/opensky).

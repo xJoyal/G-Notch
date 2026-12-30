@@ -1,0 +1,138 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+
+// Orders in Hindi or Malayalam: Whisper still listens for the name, tinyasr hears the words after it, and Meaning turns them into the English order G-Notch knows.
+static class Tongue
+{
+    internal static readonly string[] Codes = { "", "hi", "ml" }, Names = { "English", "Hindi", "Malayalam" };
+    internal static string Lang { get { string l = Settings.Get("voice.lang", ""); return Array.IndexOf(Codes, l) > 0 ? l : ""; } }
+    static readonly string Base = AppDomain.CurrentDomain.BaseDirectory, Dir = Path.Combine(Base, "tiny"), Vad = Path.Combine(Dir, "vad.onnx");
+    static string Model(string l) { return Path.Combine(Dir, l + ".tzf"); }
+    internal static bool Here(string l) { return File.Exists(Path.Combine(Base, "tinyasr.dll")) && File.Exists(Vad) && File.Exists(Model(l)); }
+    public static bool On { get { string l = Lang; return l.Length > 0 && Here(l); } }
+
+    // the models from their makers' page: these very files and no others
+    const string From = "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/";
+    static readonly Dictionary<string, string[]> parts = new Dictionary<string, string[]> { { "vad", new[] { "silero_vad.onnx.gz", "1936861", "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13" } }, { "hi", new[] { "hi-mr-ur.tzf.gz", "31845599", "5f537351717b1770462a9d5b5c073e02a8f861b7610afcf517f7b7127cff3840" } }, { "ml", new[] { "ta-te-kn-ml.tzf.gz", "38749394", "650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853" } } };
+    internal static int Size(string l) { return (int)((long.Parse(parts[l][1]) + long.Parse(parts["vad"][1])) / 1000000); }
+    internal static async Task Fetch(string l, Action<double> progress)
+    {
+        Directory.CreateDirectory(Dir); foreach (string k in new[] { "vad", l })
+        {
+            string to = k == "vad" ? Vad : Model(k), gz = to + ".gz", part = to + ".new"; if (File.Exists(to)) continue; var x = parts[k];
+            try { await Update.Get(From + x[0], long.Parse(x[1]), x[2], gz, d => { if (k == l) progress(d); }); await Task.Run(() => { using (var i = new System.IO.Compression.GZipStream(File.OpenRead(gz), System.IO.Compression.CompressionMode.Decompress)) using (var o = File.Create(part)) i.CopyTo(o); File.Move(part, to); }); }
+            finally { File.Delete(gz); File.Delete(part); }
+        }
+    }
+
+    // ---- the words ----
+    static readonly object one = new object(); static IntPtr model; static string loaded = ""; static DateTime used;
+    // null: it doesn't work, and Whisper hears it instead
+    internal static string Hear(short[] s, string l)
+    {
+        lock (one) try
+        {
+            var err = new byte[512]; if (loaded != l) Free(); if (model == IntPtr.Zero) { model = tinyasr_load_file(Z(Model(l)), Z(Vad), err, (UIntPtr)err.Length); if (model == IntPtr.Zero) throw new InvalidDataException(Text(err)); loaded = l; tinyasr_set_threads(model, (uint)Math.Max(1, Math.Min(3, Environment.ProcessorCount / 2))); }
+            used = DateTime.UtcNow; var f = tinyasr_file_new(model, Z(l), 0, err, (UIntPtr)err.Length); if (f == IntPtr.Zero) throw new InvalidDataException(Text(err)); var o = new StringBuilder(); try
+            {
+                int lead = Ears.Rate / 2; var x = new float[lead + s.Length + Ears.Rate]; for (int i = 0; i < s.Length; i++) x[lead + i] = s[i] / 32768f;   // silence before and behind it, or its first or last word is lost
+                tinyasr_file_push(f, x, (UIntPtr)x.Length); tinyasr_file_finish(f); var js = new System.Web.Script.Serialization.JavaScriptSerializer(); IntPtr p; while ((p = tinyasr_file_next(f)) != IntPtr.Zero)
+                { int n = 0; while (Marshal.ReadByte(p, n) != 0) n++; var b = new byte[n]; Marshal.Copy(p, b, 0, n); foreach (Dictionary<string, object> w in (object[])js.DeserializeObject(Encoding.UTF8.GetString(b))) o.Append(' ').Append(w["text"]); }
+            }
+            finally { tinyasr_file_free(f); }
+            return Tidy(o.ToString());
+        }
+        catch (Exception e) { App.Log("tinyasr: " + e.Message); Free(); return null; }
+    }
+    static void Free() { if (model != IntPtr.Zero) tinyasr_free(model); model = IntPtr.Zero; loaded = ""; }
+    public static void Rest() { if (model != IntPtr.Zero && (DateTime.UtcNow - used).TotalSeconds > 12) lock (one) if ((DateTime.UtcNow - used).TotalSeconds > 12) Free(); }
+    public static void Stop() { lock (one) Free(); }
+    static byte[] Z(string s) { return Encoding.UTF8.GetBytes(s + "\0"); }
+    static string Text(byte[] b) { return Encoding.UTF8.GetString(b).TrimEnd('\0'); }
+    static string Tidy(string s) { return Regex.Replace(Regex.Replace(s, @"[.,:;!?'\u0022\u0964\u200B-\u200D]+", " "), @"\s+", " ").Trim(); }
+    [DllImport("tinyasr.dll", CallingConvention = CallingConvention.Cdecl)] static extern IntPtr tinyasr_load_file(byte[] asr, byte[] vad, byte[] err, UIntPtr n);
+    [DllImport("tinyasr.dll", CallingConvention = CallingConvention.Cdecl)] static extern void tinyasr_set_threads(IntPtr m, uint n);
+    [DllImport("tinyasr.dll", CallingConvention = CallingConvention.Cdecl)] static extern IntPtr tinyasr_file_new(IntPtr m, byte[] lang, uint beam, byte[] err, UIntPtr n);
+    [DllImport("tinyasr.dll", CallingConvention = CallingConvention.Cdecl)] static extern void tinyasr_file_push(IntPtr f, float[] x, UIntPtr n);
+    [DllImport("tinyasr.dll", CallingConvention = CallingConvention.Cdecl)] static extern void tinyasr_file_finish(IntPtr f);
+    [DllImport("tinyasr.dll", CallingConvention = CallingConvention.Cdecl)] static extern IntPtr tinyasr_file_next(IntPtr f);
+    [DllImport("tinyasr.dll", CallingConvention = CallingConvention.Cdecl)] static extern void tinyasr_file_free(IntPtr f);
+    [DllImport("tinyasr.dll", CallingConvention = CallingConvention.Cdecl)] static extern void tinyasr_free(IntPtr m);
+
+    // ---- what they mean ----
+    // the same places in both alphabets hold the same sounds
+    const string Con = "k kh g gh n ch chh j jh ny t th d dh n t th d dh n n p ph b bh m y r r l l l w sh sh s h", Sign = "3E a 3F i 40 i 41 u 42 u 43 ri 45 e 46 e 47 e 48 ai 49 o 4A o 4B o 4C au 57 au", Alone = "05 a 06 a 07 i 08 i 09 u 0A u 0B ri 0D e 0E e 0F e 10 ai 11 o 12 o 13 o 14 au 01 n 02 n 7A n 7B n 7C r 7D l 7E l 7F k";
+    static Dictionary<int, string> Table(string s) { var x = s.Split(' '); return Enumerable.Range(0, x.Length / 2).ToDictionary(i => Convert.ToInt32(x[i * 2], 16), i => x[i * 2 + 1]); }
+    static readonly string[] con = Con.Split(' '); static readonly Dictionary<int, string> sign = Table(Sign), alone = Table(Alone);
+    // in Latin letters, roughly: enough to find an app by its sound
+    internal static string Latin(string s)
+    {
+        s = Regex.Replace(s, "\u0931\u094D\u0931|\u0D31\u0D4D\u0D31", "\u0D1F"); var o = new StringBuilder(); for (int i = 0; i < s.Length; i++)
+        {
+            char c = s[i]; bool dev = c >= 0x900 && c < 0x980, mal = c >= 0xD00 && c < 0xD80; if (!dev && !mal) { o.Append(c); continue; } int k = c & 0x7F, next = i + 1 < s.Length && s[i + 1] >= 0x900 ? s[i + 1] & 0x7F : 0; string x;
+            if (k >= 0x15 && k <= 0x39) { o.Append(con[k - 0x15]); bool ends = i + 1 == s.Length || s[i + 1] == ' '; if (next != 0x4D && !sign.ContainsKey(next) && !(dev && ends)) o.Append('a'); }
+            else if (mal && k == 2) o.Append('m'); else if (k >= 0x66 && k <= 0x6F) o.Append((char)('0' + k - 0x66)); else if (sign.TryGetValue(k, out x) || alone.TryGetValue(k, out x)) o.Append(x);
+        }
+        return o.ToString();
+    }
+    static readonly Regex Called = new Regex("^(?:(?:h[eai]+y?|o+k+ei?)?(?:j[ie]+|g[ie]*)n[oau]+(?:[jzs]+|c*h+|t+c*h+)a?|h[eai]+y?n[oau]+(?:[jzs]+|c*h+|t+c*h+)a?|(?:h[eai]+y?|o+k+ei?)?[gj]a?[er]+m+[uo]+|(?:[vbdg]i)?no+(?:j+|c+h+)a?)$");
+    static readonly Regex Greeted = new Regex("^(?:h[eai]+y?|o+k+ei?)(?:j[ie]+|g[ie]*)n[oau]+(?:[jzs]+|c*h+|t+c*h+)a?$");   // the whole of it: Jinoj alone is a name people have
+    internal static bool Named(string s) { var w = s.Split(' '); return Enumerable.Range(0, w.Length).Any(i => Enumerable.Range(1, Math.Min(3, w.Length - i)).Any(n => Greeted.IsMatch(Latin(string.Concat(w.Skip(i).Take(n))).ToLowerInvariant()))); }
+    // what comes after its name, which can be one word here or three. No name in it: all of it
+    internal static string Unnamed(string s)
+    {
+        var w = s.Split(' '); for (int i = 0; i < w.Length; i++) for (int n = Math.Min(3, w.Length - i); n > 0; n--) if (Called.IsMatch(Latin(string.Concat(w.Skip(i).Take(n))).ToLowerInvariant())) return string.Join(" ", w.Skip(i + n)); return s;
+    }
+    static readonly Dictionary<string, string> digits = "एक 1 पांच 5 पाँच 5 दस 10 पंद्रह 15 पन्द्रह 15 बीस 20 तीस 30 चालीस 40 पचास 50 साठ 60 सत्तर 70 अस्सी 80 नब्बे 90 सौ 100 അഞ്ച് 5 പത്ത് 10 പതിനഞ്ച് 15 ഇരുപത് 20 മുപ്പത് 30 നാൽപത് 40 നാല്പത് 40 അമ്പത് 50 അൻപത് 50 അറുപത് 60 എഴുപത് 70 എൺപത് 80 തൊണ്ണൂറ് 90 നൂറ് 100".Split(' ').Select((x, i) => new { x, i }).GroupBy(a => a.i / 2).ToDictionary(g => g.First().x, g => g.Last().x);
+    const string hs = "(?:आवाज|आवास|वॉल्यूम|वाल्यूम|volume|साउंड|sound)", hb = "(?:ब्राइटनेस|brightness|रोशनी)", hg = "(?:गाना|गाने|गीत|संगीत|म्यूजिक|music|सॉन्ग|song)", hp = "(?:कंप्यूटर|कम्प्यूटर|पीसी|लैपटॉप|computer|pc|laptop)", hf = "(?:सर्च|search|खोज|ढूंढ|ढूँढ)";
+    const string ms = "(?:ശബ്ദം|സൗണ്ട്|വോളിയം|വോള്യം|വോളിയ|ഒച്ച|sound|volume)", mb = "(?:ബ്രൈറ്റ്നസ്|വെളിച്ചം|brightness)", mg = "(?:പാട്ട|ഗാന|സോങ്|സോംഗ്|മ്യൂസിക്|music|song)", mp = "(?:കമ്പ്യൂട്ടർ|കംപ്യൂട്ടർ|പിസി|ലാപ്ടോപ്പ്|computer|pc|laptop)", mf = "(?:തിരയ|തിരയു|സെർച്ച്|search|അന്വേഷി)", mo = "(?:വെക്ക|വെയ്ക്ക|വയ്ക്ക|പ്ലേ|play|ഇട)";
+    // {0}: as it was said, {1}: in Latin letters
+    static readonly string[][] hindi =
+    {
+        new[] { "^(?:हाँ|हां|हा|जी हाँ|जी हां|yes|ठीक है)$", "yes" }, new[] { "^(?:नहीं|नही|मत करो|no|रहने दो|कुछ नहीं)$", "no" }, new[] { "धन्यवाद|शुक्रिया|thank", "thank you" }, new[] { "टाइमर|timer", "set a timer for # minutes" },
+        new[] { "अनम्यूट|unmute|" + hs + ".* (?:चालू|ऑन|on)", "unmute" }, new[] { "म्यूट|mute|" + hs + ".* (?:बंद|ऑफ|off)", "mute" }, new[] { hs + ".*[0-9]", "volume #" }, new[] { hs + ".*(?:कम|काम|धीम|घटा)", "volume down" }, new[] { hs + ".*(?:बढ|ज्यादा|तेज|ऊंच)", "volume up" },
+        new[] { hb + ".*[0-9]", "brightness #" }, new[] { hb + ".*(?:कम|काम|घटा)", "brightness down" }, new[] { hb + ".*(?:बढ|ज्यादा|तेज)", "brightness up" },
+        new[] { "(?:अगला|अगली|next).*" + hg, "next song" }, new[] { "(?:पिछला|पिछली|previous).*" + hg, "previous song" }, new[] { hg + ".*(?:रोक|बंद|pause|stop)|^(?:रोको|रुको|pause|पॉज)( |$)", "pause" }, new[] { "^" + hg + " (?:चला|बजा|लगा|play|शुरू)", "play music" },
+        new[] { "स्क्रीनशॉट|स्क्रीन शॉट|screenshot", "take a screenshot" }, new[] { "कितने बजे|कितना बजा|समय|^टाइम|^time", "what time is it" }, new[] { "तारीख|^date", "what is the date" }, new[] { "(?:नया|नई|new) (?:टैब|tab)", "new tab" }, new[] { "(?:टैब|tab) (?:को )?(?:बंद|close|क्लोज)", "close tab" }, new[] { "डेस्कटॉप|desktop", "show desktop" },
+        new[] { "शटडाउन|शट डाउन|shut ?down|" + hp + ".*(?:बंद|off)", "shut down" }, new[] { "रीस्टार्ट|रिस्टार्ट|restart", "restart" }, new[] { hp + ".*(?:लॉक|lock)|^(?:लॉक|lock)( |$)", "lock" }, new[] { "^(?:नीचे|स्क्रोल डाउन)|^(?:पेज|page) नीचे", "scroll down" }, new[] { "^(?:ऊपर|स्क्रोल अप)|^(?:पेज|page) ऊपर", "scroll up" },
+        new[] { "मिनिमाइज|minimize|छोटा क", "minimize" }, new[] { "मैक्सिमाइज|maximize|बडा क", "maximize" }, new[] { "^(?:विंडो|window|इसे|इसको|यह|ये)(?: विंडो| window)? .*(?:बंद|close|क्लोज)", "close this window" },
+        new[] { "^(?:यूट्यूब|youtube) (?:पर|में|पे) (.+) (?:" + hf + "|चला|बजा|लगा|play)", "search youtube for {0}" }, new[] { "^(?:गूगल|google) (?:पर|में|पे) (.+) " + hf, "search for {0}" }, new[] { "^(.+?)(?: को| के बारे में)? " + hf, "search for {0}" },
+        new[] { "^(.+?)(?: को)? (?:खोल|open|ओपन|चालू|स्टार्ट|start)", "open {1}" }, new[] { "^(.+?)(?: को)? (?:बंद|close|क्लोज)", "close {1}" }, new[] { "^(.+) (?:चला|बजा|लगा|play|प्ले)", "play {0} on youtube" }
+    };
+    static readonly string[][] malayalam =
+    {
+        new[] { "^(?:അതെ|അതേ|ഉവ്വ്|ശരി|yes|യെസ്|ചെയ്തോ|ചെയ്യൂ)$", "yes" }, new[] { "^(?:വേണ്ട|അല്ല|ഇല്ല|no|നോ|ഒന്നുമില്ല)$", "no" }, new[] { "നന്ദി|താങ്ക്|thank", "thank you" }, new[] { "ടൈമർ|timer", "set a timer for # minutes" },
+        new[] { "അൺമ്യൂട്ട്|unmute|" + ms + ".* (?:ഓൺ|on)", "unmute" }, new[] { "മ്യൂട്ട്|mute|" + ms + ".* (?:ഓഫ്|നിർത്ത|off)", "mute" }, new[] { ms + ".*[0-9]", "volume #" }, new[] { ms + ".*(?:കുറ|താഴ്)", "volume down" }, new[] { ms + ".*(?:കൂട്|ഉയർ)", "volume up" },
+        new[] { mb + ".*[0-9]", "brightness #" }, new[] { mb + ".*(?:കുറ|താഴ്)", "brightness down" }, new[] { mb + ".*(?:കൂട്|ഉയർ)", "brightness up" },
+        new[] { "(?:അടുത്ത|നെക്സ്റ്റ്|next).*" + mg, "next song" }, new[] { "(?:കഴിഞ്ഞ|മുൻപത്തെ|മുമ്പത്തെ|previous).*" + mg, "previous song" }, new[] { mg + ".*(?:നിർത്ത|ഓഫ്|പോസ്|stop|pause)|^(?:നിർത്ത|pause)", "pause" }, new[] { "^" + mg + @"\S* " + mo, "play music" },
+        new[] { "സ്ക്രീൻ ?ഷോട്ട്|screenshot", "take a screenshot" }, new[] { "സമയം|മണിയായി|മണി ആയി", "what time is it" }, new[] { "തീയതി|തിയതി", "what is the date" }, new[] { "(?:പുതിയ|new|ന്യൂ) (?:ടാബ്|tab)", "new tab" }, new[] { "(?:ടാബ്|tab) (?:അട|ക്ലോസ്|close)", "close tab" }, new[] { "ഡെസ്ക്ടോപ്പ്|desktop", "show desktop" },
+        new[] { "ഷട്ട് ?ഡൗൺ|shut ?down|" + mp + ".*(?:ഓഫ്|അണ|അട|off)", "shut down" }, new[] { "റീസ്റ്റാർട്ട്|restart", "restart" }, new[] { mp + ".*(?:ലോക്ക്|lock)|^(?:ലോക്ക്|lock)( |$)", "lock" }, new[] { "താഴേക്ക്|താഴോട്ട്", "scroll down" }, new[] { "മുകളിലേക്ക്|മുകളിലോട്ട്|മേലേക്ക്", "scroll up" },
+        new[] { "ചെറുതാക്ക|മിനിമൈസ്|minimize", "minimize" }, new[] { "വലുതാക്ക|മാക്സിമൈസ്|maximize", "maximize" }, new[] { "^(?:ഈ )?(?:വിൻഡോ|window|ഇത്) .*(?:അട|ക്ലോസ്|close)", "close this window" },
+        new[] { "^(?:യൂട്യൂബിൽ|youtube ?ൽ|youtube) (.+) (?:" + mf + "|" + mo + ")", "search youtube for {0}" }, new[] { "^(?:ഗൂഗിളിൽ|google ?ൽ|google) (.+) (?:" + mf + "|നോക്ക)", "search for {0}" }, new[] { "^(.+?) " + mf, "search for {0}" },
+        new[] { "^(.+?) (?:തുറ|ഓപ്പൺ|ഓപ്പൻ|open|സ്റ്റാർട്ട്)", "open {1}" }, new[] { "^(.+?) (?:അട|ക്ലോസ്|close|ഓഫ്)", "close {1}" }, new[] { "^(.+) " + mo, "play {0} on youtube" }
+    };
+    // the English order for it, or the words themselves when it is no order in one of the two
+    internal static string Meaning(string said)
+    {
+        if (!said.Any(c => c >= 0x900 && c < 0xD80)) return said; string s = Tidy(said.ToLowerInvariant()).Normalize(NormalizationForm.FormD).Replace("\u093C", "").Normalize(NormalizationForm.FormC); s = string.Join(" ", s.Split(' ').Select(w => digits.ContainsKey(w) ? digits[w] : w)); bool mal = s.Any(c => c >= 0xD00);
+        foreach (var r in mal ? malayalam : hindi)
+        {
+            var m = Regex.Match(s, r[0]); if (!m.Success) continue; var n = Regex.Match(s, "[0-9]+"); if (r[1].Contains("#")) { if (n.Success) return r[1].Replace("#", n.Value); continue; } string x = m.Groups.Count > 1 ? m.Groups[1].Value.Trim() : ""; return string.Format(r[1], x, Latin(x));
+        }
+        return said;
+    }
+
+    internal static void Test(Action<string, bool> check)
+    {
+        foreach (string x in new[] { "കാൽക്കുലേറ്റർ തുറക്കൂ.'.|open kalkkuletar", "ശബ്ദം കുറയ്ക്കൂ|volume down", "അടുത്ത പാട്ട് വെക്കൂ|next song", "സ്ക്രീൻഷോട്ട് എടുക്കൂ|take a screenshot", "ഹെജിനോജ് ക്രോം തുറക്കൂ.|open krom", "ശബ്ദം മുപ്പത് ആക്കൂ|volume 30", "പത്ത് മിനിറ്റ് ടൈമർ വെക്കൂ|set a timer for 10 minutes", "ഹലോ എല്ലാവർക്കും|ഹലോ എല്ലാവർക്കും", "Calculator खोलो.|open calculator", "आवाज़ काम करो.|volume down", "अगला गाना चलाओ.|next song", "Screenshot लो.|take a screenshot", "हे जीनोज़ क्रोम खोलो.|open krom", "हे जी नॉच क्रोम बंद करो|close krom", "यूट्यूब पर पुराने गाने चलाओ|search youtube for पुराने गाने", "कंप्यूटर बंद करो|shut down", "हाँ|yes", "नमस्ते दोस्तों|नमस्ते दोस्तों", "open chrome|open chrome" })
+        { var p = x.Split('|'); string got = Meaning(Unnamed(Tidy(p[0]))); check("voice: “" + p[0] + "” means “" + p[1] + "”" + (got == p[1] ? "" : ", not “" + got + "”"), got == p[1]); }
+        check("voice: its name in other alphabets, and not a person's", Named("ഹെ ജീനോജ് ക്രോം തുറക്കൂ") && Named("हे जीनोज़ क्रोम") && !Named("ജിനോജ് വന്നു") && !Named("आज नाच देखा") && !Named("हे भगवान"));
+        check("voice: apps by their sound in other alphabets", HeyNotch.Sound(Latin("ക്രോം")) == HeyNotch.Sound("chrome") && HeyNotch.Sound(Latin("കാൽക്കുലേറ്റർ")) == HeyNotch.Sound("calculator") && HeyNotch.Sound(Latin("यूट्यूब")) == HeyNotch.Sound("youtube") && HeyNotch.Sound(Latin("സ്പോട്ടിഫൈ")) == HeyNotch.Sound("spotify"));
+    }
+}

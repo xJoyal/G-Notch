@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v6.03
+
+#### Added
+
+- Orders in Hindi or Malayalam: Settings > Voice > Your orders are in. The words are heard on this PC by tinyasr, a small free speech model.
+
 ### v6.02
 
 #### Fixed
