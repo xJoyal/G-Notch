@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v6.02
+
+#### Fixed
+
+- Switching quickly from one kind of wallpaper to another no longer mixes up which page comes next.
+
 ### v6.01
 
 #### Changed
