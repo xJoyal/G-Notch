@@ -27,7 +27,7 @@ class Backdrop : Form
         try
         {
             // a folder of its own: the desktop's web engine refuses to be shared (0x8007139F). It closes with Standby. And it must draw although the clock's see-through window covers it
-            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Settings.DataDir, "webview-scene"), new CoreWebView2EnvironmentOptions(Desk.Flags.Replace("--disable-features=", "--disable-features=CalculateNativeWinOcclusion,"))); if (gone) return;
+            await Desk.Sweep("webview-scene"); var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Settings.DataDir, "webview-scene"), new CoreWebView2EnvironmentOptions(Desk.Flags.Replace("--disable-features=", "--disable-features=CalculateNativeWinOcclusion,"))); if (gone) return;
             var v = await env.CreateCoreWebView2ControllerAsync(Handle); if (gone) { v.Close(); return; }
             view = v; v.DefaultBackgroundColor = BackColor; v.Bounds = new Rectangle(Point.Empty, Size);
             var c = v.CoreWebView2; c.Settings.AreDevToolsEnabled = c.Settings.AreDefaultContextMenusEnabled = c.Settings.IsStatusBarEnabled = c.Settings.AreHostObjectsAllowed = false;

@@ -82,7 +82,7 @@ static class PhoneShow
         {
             f = new Glass { Bounds = Scr.Px }; SetLayeredWindowAttributes(f.Handle, 0, 255, 2); form = f;
             // its own folder: two sets of options can't share one. The fast graphics card, on laptops with two
-            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Settings.DataDir, "webview-effects"), new CoreWebView2EnvironmentOptions("--force_high_performance_gpu"));
+            await Desk.Sweep("webview-effects"); var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Settings.DataDir, "webview-effects"), new CoreWebView2EnvironmentOptions("--force_high_performance_gpu" + Desk.Lean));
             v = await env.CreateCoreWebView2ControllerAsync(f.Handle);
             v.DefaultBackgroundColor = System.Drawing.Color.FromArgb(0, 0, 0, 0); v.Bounds = new Rectangle(Point.Empty, f.Size);
             var c = v.CoreWebView2; c.Settings.AreDevToolsEnabled = c.Settings.AreDefaultContextMenusEnabled = c.Settings.IsStatusBarEnabled = c.Settings.AreHostObjectsAllowed = false;

@@ -118,7 +118,7 @@ class Stage_ : FrameworkElement
 
 class WallShow : Big
 {
-    readonly Stage_ stage = new Stage_(); readonly StackPanel kinds = new StackPanel { Orientation = Orientation.Horizontal }, ways = new StackPanel { Orientation = Orientation.Horizontal }; readonly StackPanel styles = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center }; readonly TextBox find = Kit.Input("Search"); readonly TextBlock name = UI.Text("", 17, Brushes.White, FontWeights.SemiBold), size = UI.Text("", 12.5, Mat.S(Color.FromArgb(0xB0, 255, 255, 255)), FontWeights.Normal), note = UI.Text("", 20, Brushes.White, FontWeights.SemiBold); readonly Border use, fill, look, ai; readonly LoadRing ring = new LoadRing(); int ringOf = -1; readonly TextBlock useText, lookText; readonly FrameworkElement[] chrome; bool film, more, loading, busy, local; int kind, page, turn; string words; double wheel;
+    readonly Stage_ stage = new Stage_(); readonly StackPanel kinds = new StackPanel { Orientation = Orientation.Horizontal }, ways = new StackPanel { Orientation = Orientation.Horizontal }; readonly StackPanel styles = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center }; readonly TextBox find = Kit.Input("Search"); readonly TextBlock name = UI.Text("", 17, Brushes.White, FontWeights.SemiBold), size = UI.Text("", 12.5, Mat.S(Color.FromArgb(0xB0, 255, 255, 255)), FontWeights.Normal), note = UI.Text("", 20, Brushes.White, FontWeights.SemiBold); readonly Border use, fill, look, ai; readonly LoadRing ring = new LoadRing(); int ringOf = -1; readonly TextBlock useText, lookText; readonly FrameworkElement[] chrome; bool film, more, loading, busy, local; int kind, turn; readonly Walls.Tour tour = new Walls.Tour(); string words; double wheel;
     static bool pc { get { return Settings.Get("walls.kind", "Anime") == "This PC"; } }
     public static void Start() { App.Open(new WallShow(false, "")); }
     public WallShow(bool film, string words) : base("Wallpaper show")
@@ -157,12 +157,12 @@ class WallShow : Big
         stage.MouseLeftButtonUp += (s, e) => { if (!down) return; bool was = moved; stage.ReleaseMouseCapture(); if (was) return; if (stage.Tiles.Count == 0 && !loading) { Look(); return; } int i = stage.Under(e.GetPosition(stage)); if (i < 0) return; if (i == stage.Sel) Take(); else Move(i - stage.Sel); };
     }
 
-    void Look() { if (busy) return; stage.Still(); page = 0; more = false; stage.Clear(); Told(); Mark(); Load_(true); }
+    void Look() { if (busy) return; stage.Still(); more = false; stage.Clear(); Told(); Mark(); Load_(true); }
     async void Load_(bool first)
     {
         int my = first ? ++turn : turn; loading = true; if (first) { note.Text = "Looking\u2026"; ringOf = -1; name.Text = words.Length > 0 ? words : local ? "This PC" : Walls.Kinds[kind][0]; size.Text = "Looking\u2026"; ring.Begin(null); } Walls.Found f;
-        if (local) f = new Walls.Found { Items = await Task.Run(() => Mine()) }; else f = await Walls.Ask(film, words.Length > 0 ? -1 : kind, words, page + 1); if (my != turn || Going) return; loading = false; if (first) ring.End(f != null && f.Items.Count > 0); if (f == null) { more = false; if (first) name.Text = size.Text = ""; if (first) note.Text = "No answer from the web. Click to try again"; return; }
-        page = local ? 1 : f.Page; more = f.More; note.Text = first && f.Items.Count == 0 ? local ? "No pictures here yet" : "The web has nothing for \u201C" + (words.Length > 0 ? words : Walls.Kinds[kind][0]) + "\u201D.\nYou can add your own in Tools > Wallpapers." : ""; stage.Add(f.Items); Told(); Near();
+        if (local) f = new Walls.Found { Items = await Task.Run(() => Mine()) }; else f = await tour.Next(film, words.Length > 0 ? -1 : kind, words, first); if (my != turn || Going) return; loading = false; if (first) ring.End(f != null && f.Items.Count > 0); if (f == null) { more = false; if (first) name.Text = size.Text = ""; if (first) note.Text = "No answer from the web. Click to try again"; return; }
+        more = f.More; note.Text = first && f.Items.Count == 0 ? local ? "No pictures here yet" : "The web has nothing for \u201C" + (words.Length > 0 ? words : Walls.Kinds[kind][0]) + "\u201D.\nYou can add your own in Tools > Wallpapers." : ""; stage.Add(f.Items); Told(); Near();
     }
     static List<Walls.Item> Mine() { try { return new DirectoryInfo(Wallpaper.Pool).GetFiles("*.jpg").OrderByDescending(f => f.LastWriteTimeUtc).Take(60).Select(f => new Walls.Item { File = f.FullName }).ToList(); } catch (IOException) { return new List<Walls.Item>(); } }
     internal static BitmapSource Open(string file, int wide) { try { return Walls.Decode(File.ReadAllBytes(file), wide); } catch (Exception) { return null; } }

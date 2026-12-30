@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v6.01
+
+#### Changed
+
+- The wallpaper browser and the wallpaper show bring other photos and videos each time you open them: they start somewhere else in a kind, and what you have not seen yet comes first. Only the names of what was shown are kept, never a picture.
+- G-Notch takes less room: of the live wallpapers you used, only the current one and the one before it stay (before: six), and what the web engine leaves behind is cleaned up at every start.
+
+#### Fixed
+
+- Most live wallpapers were missing from the list: those whose file name says no size were skipped.
+
 ### v6.00
 
 #### Fixed

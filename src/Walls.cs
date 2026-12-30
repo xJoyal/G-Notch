@@ -21,7 +21,7 @@ static class Walls
 {
     public class Item { public string Title = "", Thumb = "", File = "", Page = "", Size = ""; public bool Film; }
     // the name you see, what Wallhaven is asked, its kinds (general, anime, people), and the page of moving ones
-    public static readonly string[][] Kinds = { new[] { "Nature", "nature landscape", "100", "tag:nature/" }, new[] { "Anime", "", "010", "tag:anime/" }, new[] { "Space", "space", "100", "tag:space/" }, new[] { "Movies", "movies", "100", "tag:superhero/" }, new[] { "Games", "video games", "110", "tag:games/" }, new[] { "City", "cityscape", "110", "search?q=city" }, new[] { "Cars", "car", "100", "search?q=car" }, new[] { "Fantasy", "fantasy art", "110", "search?q=fantasy" }, new[] { "Animals", "animals", "100", "search?q=animal" }, new[] { "Abstract", "abstract", "100", "search?q=abstract" }, new[] { "Minimal", "minimalism", "100", "search?q=minimal" } };
+    public static readonly string[][] Kinds = { new[] { "Nature", "nature landscape", "100", "tag:nature/" }, new[] { "Anime", "", "010", "tag:anime/" }, new[] { "Space", "space", "100", "tag:space/" }, new[] { "Movies", "movies", "100", "tag:superhero/" }, new[] { "Games", "video games", "110", "tag:games/" }, new[] { "City", "cityscape", "110", "tag:city/" }, new[] { "Cars", "car", "100", "tag:car/" }, new[] { "Fantasy", "fantasy art", "110", "tag:fantasy/" }, new[] { "Animals", "animals", "100", "tag:animal/" }, new[] { "Abstract", "abstract", "100", "tag:abstract/" }, new[] { "Minimal", "minimalism", "100", "search?q=minimal" } };
     const string Agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"; static HttpClient Http(int seconds) { var h = new HttpClient { Timeout = TimeSpan.FromSeconds(seconds) }; h.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", Agent); return h; }
     static bool From(string url, string host) { Uri u; return Uri.TryCreate(url, UriKind.Absolute, out u) && u.Scheme == "https" && (u.Host == host || u.Host.EndsWith("." + host, StringComparison.Ordinal)); }
 
@@ -44,7 +44,7 @@ static class Walls
         foreach (var x in ((ArrayList)o).OfType<Dictionary<string, object>>()) { Func<string, string> g = k => { object v; return x.TryGetValue(k, out v) ? Convert.ToString(v, CultureInfo.InvariantCulture) : ""; }; object t; string thumb = x.TryGetValue("thumbs", out t) && t is Dictionary<string, object> && ((Dictionary<string, object>)t).ContainsKey("large") ? ((Dictionary<string, object>)t)["large"] as string : ""; if (g("purity") != "sfw" || !From(g("path"), "wallhaven.cc") || !From(thumb, "wallhaven.cc") || old && !Older(g("created_at"))) continue; l.Add(new Item { Thumb = thumb, File = g("path"), Page = g("url"), Size = g("resolution").Replace("x", " \u00D7 ") }); } return l;
     }
     // the large tiles of the page; the small round ones beside them are only its menu
-    internal static List<Item> Films(string html) { var l = new List<Item>(); foreach (Match m in Regex.Matches(html, @"/i/c/364x205/media/(\d{1,9})/([a-z0-9-]{2,120})\.(\d+)x(\d+)\.jpg(?!\.)")) { string id = m.Groups[1].Value, name = m.Groups[2].Value; if (l.Any(i => i.File.EndsWith("/" + id))) continue; l.Add(new Item { Film = true, Title = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name.Replace('-', ' ')), Thumb = "https://motionbgs.com" + m.Value, File = "https://motionbgs.com/dl/hd/" + id, Page = "https://motionbgs.com/" + name, Size = "Full HD" }); } return l; }
+    internal static List<Item> Films(string html) { var l = new List<Item>(); foreach (Match m in Regex.Matches(html, @"/i/c/364x205/media/(\d{1,9})/([a-z0-9-]{2,120})(?:\.\d+x\d+)?\.jpg(?!\.)")) { string id = m.Groups[1].Value, name = m.Groups[2].Value; if (l.Any(i => i.File.EndsWith("/" + id))) continue; l.Add(new Item { Film = true, Title = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name.Replace('-', ' ')), Thumb = "https://motionbgs.com" + m.Value, File = "https://motionbgs.com/dl/hd/" + id, Page = "https://motionbgs.com/" + name, Size = "Full HD" }); } return l; }
     public class Found { public List<Item> Items; public bool More; public int Page; }   // Page: the last one it looked at
     // null: no answer
     // Now and then a connection to such a site just hangs. So: a few seconds, then another one, three times. null: there is no such page
@@ -54,6 +54,27 @@ static class Walls
     // a page can have nothing old enough: then the next one, a few times
     public static async Task<Found> Ask(bool film, int kind, string words, int page, int seed = 0) { for (int n = 0; ; n++, page++) { var f = await Ask_(film, kind, words, page, seed); if (f == null) return null; f.Page = page; if (f.Items.Count > 0 || !f.More || n == 4) return f; } }
     static async Task<Found> Ask_(bool film, int kind, string words, int page, int seed) { try { var b = await Get(film ? FilmUrl(kind, words, page) : PhotoUrl(kind, words, page, seed), 6); if (b == null) return new Found { Items = new List<Item>() }; string s = Encoding.UTF8.GetString(b); if (!film) { bool more; var l = Photos(s, out more, LessAi); return new Found { Items = l, More = more }; } var f = Films(s); return new Found { Items = f, More = f.Count >= 20 && Regex.IsMatch(s, @"href=""?/[^ >""]*[/=]" + (page + 1) + @"/?[ >""]") }; } catch (Exception e) { App.Log("wallpapers: " + e.Message); return null; } }
+    // What a window shows, a new selection at every opening: it begins at any page of a kind, goes on to the last and around to where it began, and what you have not had yet comes first.
+    // Only the names of what was shown are kept, never a picture. shortcut: 24 pages of videos and 14 of photos to begin in, more when the sites show their real number
+    public class Tour
+    {
+        int start, page; bool round; static readonly string File_ = Path.Combine(Settings.DataDir, "walls-shown.txt"); static List<string> had; static readonly Dictionary<string, int> ends = new Dictionary<string, int>();   // the last page of a kind, once it was met
+        public async Task<Found> Next(bool film, int kind, string words, bool first)
+        {
+            if (had == null) try { had = System.IO.File.Exists(File_) ? System.IO.File.ReadAllLines(File_).ToList() : new List<string>(); } catch (IOException) { had = new List<string>(); }
+            Found f; if (!first) f = await Ask(film, kind, words, page + 1);
+            else
+            {
+                bool one = kind < 0 || film && !Kinds[kind][3].StartsWith("tag:"); string key = film + "" + kind; int last; if (!ends.TryGetValue(key, out last)) last = film ? 24 : 14; start = one ? 1 : 1 + Quick.Any(last); round = false;
+                for (int n = 0; ; n++) { f = await Ask(film, kind, words, start); if (f == null || start == 1) break; if (f.Items.Count == 0) { ends[key] = last = start - 1; start = (start + 1) / 2; continue; } if (!f.More) { ends[key] = last = start; if (f.Items.Count < 12) { start--; continue; } } if (n > 5 || f.Items.Count(i => had.Contains(Id(i))) * 2 <= f.Items.Count) break; start = 1 + Quick.Any(last); }
+            }
+            if (f == null) return null; page = f.Page; if (round && page >= start - 1) f.More = false; else if (!round && !f.More && start > 1) { round = true; page = 0; f.More = true; }
+            f.Items = Order(f.Items, had, kind < 0 ? 0 : 1 + Quick.Any(9999)); foreach (var i in f.Items) { had.Remove(Id(i)); had.Add(Id(i)); } if (had.Count > 900) had.RemoveRange(0, had.Count - 900); try { System.IO.File.WriteAllLines(File_, had); } catch (IOException) { } catch (UnauthorizedAccessException) { } return f;
+        }
+        static string Id(Item i) { return i.File.Substring(i.File.LastIndexOf('/') + 1); }
+        // new ones first; mixed, unless dice is 0 (your own words: the best match stays in front)
+        internal static List<Item> Order(List<Item> l, List<string> had, int dice) { var r = new Random(dice); return l.OrderBy(i => had.Contains(Id(i))).ThenBy(i => dice == 0 ? 0 : r.Next()).ToList(); }
+    }
     // A picture holds on to the stream it came from, with the whole file in it (an original can be 20 MB), so the stream is emptied once the pixels are there
     internal static BitmapSource Decode(byte[] raw, int wide) { var m = new MemoryStream(); m.Write(raw, 0, raw.Length); m.Position = 0; var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = wide; b.StreamSource = m; b.EndInit(); b.Freeze(); m.SetLength(0); m.Capacity = 0; return b; }
     public static async Task<BitmapSource> Small(string url, int wide) { try { var raw = await Get(url, 7); if (raw == null) return null; return await Task.Run(() => Decode(raw, wide)); } catch (Exception) { return null; } }
@@ -117,14 +138,25 @@ static class Walls
     }
     public static void Start() { var t = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) }; t.Tick += async (s, e) => { t.Interval = TimeSpan.FromMinutes(30); await Daily(); }; t.Start(); }
 
-    // the last six moving ones stay, so going back to one is quick
-    static void Tidy(string now) { try { foreach (var f in new DirectoryInfo(Kept).GetFiles("*.mp4").Where(f => !f.FullName.Equals(now, StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.LastWriteTimeUtc).Skip(5)) f.Delete(); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+    // the one before stays too, so going back to it is quick; a film can be 40 MB
+    static void Tidy(string now) { try { foreach (var f in new DirectoryInfo(Kept).GetFiles("*.mp4").Where(f => !f.FullName.Equals(now, StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.LastWriteTimeUtc).Skip(1)) f.Delete(); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     public static async Task<string> Own(string file) { if (Trim.Film(file)) { Settings.Set("live.video", file, "live.on", true, "ascii.on", false); return null; } try { bool ok = await Task.Run(() => { string at = Path.GetTempFileName(); try { System.IO.File.Copy(file, at, true); return Wallpaper.Put(at, "own-" + DateTime.UtcNow.Ticks, new DateTime(2000, 1, 1)); } finally { System.IO.File.Delete(at); } }); if (!ok) return "Defender did not like this file"; Settings.Set("live.on", false, "ascii.on", false, "wallpaper.keep", true); await App.NextWallpaper(); return null; } catch (Exception e) { App.Log("wallpaper: " + e.Message); return "This picture can't be read"; } }
     // the photos and nature videos G-Notch begins with
     public static void Back(bool film) { if (film) Settings.Set("live.video", "", "live.on", true, "ascii.on", false); else { Settings.Set("wallpaper.from", "", "wallpaper.keep", false, "live.on", false, "ascii.on", false); App.NextWallpaper(); } }
 
     // from the trace commands: one moving and one still, then this picture again
     internal static async void Test(string back) { foreach (bool film in new[] { true, false }) { var f = await Ask(film, 1, "", 1); if (f == null || f.Items.Count == 0) { App.Log("walls test: none"); continue; } var w = System.Diagnostics.Stopwatch.StartNew(); string wrong = await Take(f.Items[film ? 2 : 3], null); App.Log("walls test: " + (film ? "film " : "photo ") + (wrong ?? "taken") + " after " + w.ElapsedMilliseconds + " ms, live " + Settings.Get("live.on", "") + " " + Path.GetFileName(Settings.Get("live.video", "")) + ", now " + Path.GetFileName(Wallpaper.Current() ?? "")); await Task.Delay(9000); } string r = await Own(back); App.Log("walls test: back " + (r ?? "ok")); }
+
+    // with the real sites: every kind opened three times, then one kind to its end. How much of what comes first was there before?
+    internal static async Task TourTest(string to)
+    {
+        var o = new StringBuilder(); foreach (bool film in new[] { !System.IO.File.Exists(to + "-photos") }) for (int k = 0; k < Kinds.Length; k++)
+        {
+            var had = new HashSet<string>(); int again = 0, all = 0; string at = ""; for (int n = 0; n < 3; n++) { var w = System.Diagnostics.Stopwatch.StartNew(); var f = await new Tour().Next(film, k, "", true); if (f == null || f.Items.Count == 0) { at += " nothing"; continue; } var l = f.Items.Take(16).Select(i => i.File).ToList(); again += l.Count(had.Contains); all += l.Count; foreach (var x in l) had.Add(x); at += " " + f.Page + " (" + f.Items.Count + ", " + w.ElapsedMilliseconds + " ms)"; await Task.Delay(700); }
+            o.AppendLine((film ? "video " : "photo ") + Kinds[k][0] + ": " + again + " of " + all + " again; pages" + at); System.IO.File.WriteAllText(to, o.ToString());
+        }
+        var t = new Tour(); var seen = new List<string>(); int pages = 0; Found g; do { g = await t.Next(true, 5, "", pages == 0); if (g == null) break; pages++; seen.AddRange(g.Items.Select(i => i.File)); } while (g.More && pages < 40); o.AppendLine("all of City: " + pages + " pages, " + seen.Count + " videos, " + seen.Distinct().Count() + " different"); System.IO.File.WriteAllText(to, o.ToString());
+    }
 
     // ---- a new one at every sign-in: from is a kind's name, or ?words ----
     public static string Slug(string from) { return Regex.Replace(from.ToLowerInvariant(), @"[^\p{L}\d]+", "-").Trim('-'); }
@@ -134,7 +166,7 @@ static class Walls
 
 class WallsPanel : DropPanel
 {
-    const double Wide = 201, Tall = 113; readonly TextBox find = Kit.Input("Your own words: samurai, cherry blossom, Spirited Away"); readonly WrapPanel kinds = new WrapPanel { Margin = new Thickness(0, 10, 0, 8) }, ways = new WrapPanel(), grid = new WrapPanel(); readonly StackPanel under = new StackPanel { Margin = new Thickness(0, 4, 0, 4) }; readonly ScrollViewer view; readonly TextBlock says = UI.Text("", 12, UI.Grey, FontWeights.SemiBold); readonly Border auto, ai; readonly DispatcherTimer wait = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) }; bool film, more, busy, loading; int kind, page, turn, shown;
+    const double Wide = 201, Tall = 113; readonly TextBox find = Kit.Input("Your own words: samurai, cherry blossom, Spirited Away"); readonly WrapPanel kinds = new WrapPanel { Margin = new Thickness(0, 10, 0, 8) }, ways = new WrapPanel(), grid = new WrapPanel(); readonly StackPanel under = new StackPanel { Margin = new Thickness(0, 4, 0, 4) }; readonly ScrollViewer view; readonly TextBlock says = UI.Text("", 12, UI.Grey, FontWeights.SemiBold); readonly Border auto, ai; readonly DispatcherTimer wait = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) }; bool film, more, busy, loading; int kind, turn, shown; readonly Walls.Tour tour = new Walls.Tour();
     public WallsPanel(bool film, string words) : base(900)
     {
         Title = "Wallpapers"; ConfigWindow.ThinBars(this); this.film = film; kind = Math.Max(0, Array.FindIndex(Walls.Kinds, k => k[0] == Settings.Get("walls.kind", "Anime"))); var head = new DockPanel { Margin = new Thickness(0, 0, 0, 10) }; DockPanel.SetDock(ways, Dock.Right); head.Children.Add(ways); ways.Children.Add(Kit.Pill("Full screen", () => { bool f = this.film; string w = Words; Close(); App.Open(new WallShow(f, w)); })); foreach (string s in new[] { "Photos", "Live videos" }) { bool f = s != "Photos"; ways.Children.Add(Kit.Pill(s, () => { if (this.film == f) return; this.film = f; Look(); })); } var shut = UI.IconButton("\uE711", 13, Leave, "Close"); System.Windows.Automation.AutomationProperties.SetName(shut, "Close"); shut.VerticalAlignment = VerticalAlignment.Top; ways.Children.Add(shut); head.Children.Add(Kit.Title(Title)); Body.Children.Add(head); Body.Children.Add(find);
@@ -145,11 +177,11 @@ class WallsPanel : DropPanel
     string Words { get { return find.Text.Trim(); } } string From { get { return Words.Length > 0 ? "?" + Words : Walls.Kinds[kind][0]; } }
     static void Lit(Border b, bool on) { b.Background = on ? (Brush)UI.Accent : UI.Tile; ((TextBlock)b.Child).Foreground = on ? UI.OnAccent : UI.White; }
     void Mark() { Lit((Border)ways.Children[1], !film); Lit((Border)ways.Children[2], film); for (int i = 0; i < kinds.Children.Count; i++) Lit((Border)kinds.Children[i], Words.Length == 0 && i == kind); auto.Visibility = film ? Visibility.Collapsed : Visibility.Visible; Lit(auto, !Settings.Bool("wallpaper.keep", false) && Settings.Get("wallpaper.from", "") == From); }
-    void Look() { if (Words.Length == 1) return; page = 0; shown = 0; Unsee(); grid.Children.Clear(); view.ScrollToTop(); says.Text = ""; Mark(); Load_(true); }
+    void Look() { if (Words.Length == 1) return; shown = 0; Unsee(); grid.Children.Clear(); view.ScrollToTop(); says.Text = ""; Mark(); Load_(true); }
     void Note(string s, bool upload) { under.Children.Clear(); if (s == null) return; var t = UI.Text(s, 14, UI.Grey, FontWeights.SemiBold); t.TextWrapping = TextWrapping.Wrap; t.TextAlignment = TextAlignment.Center; t.HorizontalAlignment = HorizontalAlignment.Center; t.Margin = new Thickness(20, grid.Children.Count == 0 ? 130 : 8, 20, 12); under.Children.Add(t); if (!upload) return; var b = Kit.Pill("Upload my own", Pick); b.HorizontalAlignment = HorizontalAlignment.Center; under.Children.Add(b); }
     async void Load_(bool first)
     {
-        int my = first ? ++turn : turn; loading = true; Note(first ? "Looking\u2026" : "More\u2026", false); string q = Words; var f = await Walls.Ask(film, q.Length > 0 ? -1 : kind, q, page + 1); if (my != turn) return; loading = false; if (f == null) { more = false; Note(grid.Children.Count == 0 ? "No answer from the web. Are you online?" : "No more for now", grid.Children.Count == 0); return; } page = f.Page; more = f.More; foreach (var i in f.Items) Tile(i); shown += f.Items.Count;
+        int my = first ? ++turn : turn; loading = true; Note(first ? "Looking\u2026" : "More\u2026", false); string q = Words; var f = await tour.Next(film, q.Length > 0 ? -1 : kind, q, first); if (my != turn) return; loading = false; if (f == null) { more = false; Note(grid.Children.Count == 0 ? "No answer from the web. Are you online?" : "No more for now", grid.Children.Count == 0); return; } more = f.More; foreach (var i in f.Items) Tile(i); shown += f.Items.Count;
         Note(shown == 0 ? "The web has no " + (film ? "live wallpapers" : "wallpapers") + " for " + (q.Length > 0 ? "\u201C" + q + "\u201D" : Walls.Kinds[kind][0]) + ". You can add your own picture or video." : null, shown == 0); if (more && view.ScrollableHeight <= 0 && grid.Children.Count < 60) Load_(false);
     }
     void Tile(Walls.Item i)

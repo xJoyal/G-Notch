@@ -40,7 +40,11 @@ static class Desk
     }
 
     // Measured against --in-process-gpu and --disable-gpu: those save about 60 MB but draw everything on the processor (a whole core).
-    internal static string Flags = "--autoplay-policy=no-user-gesture-required --disable-features=HardwareMediaKeyHandling,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,WebRtcHideLocalIpsWithMdns";
+    internal static string Flags = "--autoplay-policy=no-user-gesture-required --disable-features=HardwareMediaKeyHandling,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,WebRtcHideLocalIpsWithMdns" + Lean;
+    // the web engine keeps at most 30 MB of pages, and fetches none of a browser's extras (lists against advertising and the like)
+    internal const string Lean = " --disk-cache-size=30000000 --disable-component-update";
+    // what it leaves behind and nobody reads: those extras, old crash reports, measurements. Before it starts, so nothing of it is in use
+    internal static System.Threading.Tasks.Task Sweep(string folder) { return System.Threading.Tasks.Task.Run(() => { string at = Path.Combine(Settings.DataDir, folder, "EBWebView"); foreach (var d in new[] { "Subresource Filter", "component_crx_cache", "BrowserMetrics", @"Crashpad\reports" }) try { if (Directory.Exists(Path.Combine(at, d))) foreach (var f in new DirectoryInfo(Path.Combine(at, d)).GetFiles("*", SearchOption.AllDirectories)) if (!d.StartsWith("Crash") || f.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-3)) try { f.Delete(); } catch (IOException) { } catch (UnauthorizedAccessException) { } } catch (Exception e) { App.Log("sweep: " + e.Message); } }); }
     const int NapAfter = 60, NapFull = 3;   // seconds covered before the web engine is closed; behind a full-screen video or game you won't want it back soon
     static IntPtr hwnd;
     static DateTime restAt;
@@ -111,7 +115,7 @@ static class Desk
                 hwnd = form.Handle; SetLayeredWindowAttributes(hwnd, 0, 0, 2);   // unseen until the page is drawn: no dark flash over the photo
                 Attach(hwnd); form.Show(); Attach(hwnd);
             }
-            env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Settings.DataDir, "webview"), new CoreWebView2EnvironmentOptions(Flags));
+            await Sweep("webview"); env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Settings.DataDir, "webview"), new CoreWebView2EnvironmentOptions(Flags));
             var v = await env.CreateCoreWebView2ControllerAsync(hwnd);
             v.DefaultBackgroundColor = Color.FromArgb(5, 7, 10);
             v.Bounds = new Rectangle(Point.Empty, form.Size);
