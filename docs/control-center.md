@@ -182,7 +182,11 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 
 ## Ring
 
-Up to ten apps and tools in a circle around the cursor. Point at one and click, press its number, or use the arrow keys. Click the middle, or **Tools > Ring**, to choose what is in it. In **Settings > Shortcuts** you can give it keys of your own or a corner of the screen.
+Up to ten apps and tools in a wheel around the cursor. Turn it on in **Settings > Shortcuts > Ring around the cursor**: it is off at first. Then **Ctrl+Alt+R** opens it, and if you like a quick shake of the mouse too. Point at a piece and click, or press its number.
+
+Rest on a piece and an arc opens outside it: **Music** (previous, play, next, mute), **Window** (left or right half, maximize, minimize, close: the window you were in), **This PC** (screenshot, dark mode, desktop, lock), and for an app a new window and its last files. With the keyboard: left and right go around, up goes into the arc, down comes back, Enter picks.
+
+There are three looks: **Glass**, **Paper** and **Dots**. Click the middle to choose what is in the wheel. A shortcut of your own, a corner of the screen, or `ring` in the search bar opens it as well, whether the switch is on or not.
 
 **Find the cursor:** tap **Ctrl** twice. The switch is in **Settings > Shortcuts** too.
 

@@ -36,6 +36,7 @@ Move over the wheel to try a colour everywhere, click to keep it. **Automatic** 
 | **Alt+Space** | Control Center |
 | **Ctrl+Alt+F** | Search |
 | **Ctrl+Alt+Shift+M** | Microphone off or on |
+| **Ctrl+Alt+R** | The [ring around the cursor](control-center.md#ring), once it is turned on |
 | **Alt+Tab** | Switch windows, with live pictures |
 | Volume keys | Change the volume, shown in the notch |
 | **Esc** | Close a panel, a menu or this window |

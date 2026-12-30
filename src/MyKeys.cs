@@ -22,18 +22,19 @@ static class MyKeys
     [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint how);
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int k);
     [DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();
-    public const int Alt = 1, Ctrl = 2, Shift = 4, Win = 8; const int First = 100, Trial = 99;   // Windows' own numbers for the four; ids below are the app's own hotkeys
+    public const int Alt = 1, Ctrl = 2, Shift = 4, Win = 8; const int First = 100, Trial = 99, Wheel = 98;   // Windows' own numbers for the four; ids below are the app's own hotkeys
 
     static readonly string File_ = Path.Combine(Settings.DataDir, "shortcuts.txt"); static List<Item> all; static IntPtr window; static int held;   // held: how many ids are registered now
     public static event Action<Item, string> Ran;
     public static List<Item> All { get { if (all != null) return all; try { return all = File.Exists(File_) ? File.ReadAllLines(File_).Select(Parse).Where(i => i != null).ToList() : new List<Item>(); } catch (IOException e) { App.Log("shortcuts: " + e.Message); return new List<Item>(); } } }   // busy: read again next time, never saved over as empty
     static bool Active { get { return window != IntPtr.Zero && Settings.Hotkeys && Settings.Enabled; } }
 
-    public static void Start(IntPtr w) { window = w; Register(); bool was = Active; Settings.Changed += () => { if (Active == was) return; was = Active; Register(); }; }
+    public static void Start(IntPtr w) { window = w; Register(); bool was = Active, ring = Ring.On; Settings.Changed += () => { if (Active == was && Ring.On == ring) return; was = Active; ring = Ring.On; Register(); }; }
     static void Register()
     {
-        for (int i = 0; i < held; i++) UnregisterHotKey(window, First + i); held = 0; if (!Active) return; held = All.Count;
+        for (int i = 0; i < held; i++) UnregisterHotKey(window, First + i); held = 0; UnregisterHotKey(window, Wheel); if (!Active) return; held = All.Count;
         for (int i = 0; i < held; i++) { var it = All[i]; it.Taken = !RegisterHotKey(window, First + i, (uint)it.Mods | 0x4000, (uint)it.Vk); if (it.Taken) App.Log("own shortcut " + it.Says + " is taken by another app"); }
+        if (Ring.On && !RegisterHotKey(window, Wheel, Ctrl | Alt | 0x4000, 0x52)) App.Log("Ctrl+Alt+R is taken by another app");   // after yours: if you gave these keys to something else, it keeps them
     }
     public static bool Save()
     {
@@ -110,7 +111,7 @@ static class MyKeys
         Uri u; return Uri.TryCreate(s, UriKind.Absolute, out u) && (u.Scheme == "http" || u.Scheme == "https") && (u.Host.Contains(".") || u.Host == "localhost") ? u.AbsoluteUri : null;
     }
 
-    public static bool Heard(int id) { int i = id - First; if (i < 0 || i >= All.Count) return false; Run(All[i]); return true; }
+    public static bool Heard(int id) { if (id == Wheel) { Ring.Toggle(); return true; } int i = id - First; if (i < 0 || i >= All.Count) return false; Run(All[i]); return true; }
     public static void Run(Item i)
     {
         if ((i.Mods & Alt) != 0) { Native.keybd_event(0xE8, 0, 0, UIntPtr.Zero); Native.keybd_event(0xE8, 0, 2, UIntPtr.Zero); }   // the app in front saw only Alt: without this its menu bar opens when you let go

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v5.99
+
+#### New
+
+- A wheel around the cursor: Ctrl+Alt+R or a quick shake of the mouse opens your apps and tools in a ring, and resting on a piece opens an arc with more, such as next song, half the screen or an app's last files. Three looks: Glass, Paper and Dots. Off at first; turn it on in Settings > Shortcuts.
+
 ### v5.98
 
 #### New

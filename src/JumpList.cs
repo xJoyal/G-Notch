@@ -109,7 +109,7 @@ static class JumpList
     }
     internal static string Label(string path) { string n = Path.GetFileName(path.TrimEnd('\\')); return n.Length == 0 ? path : n; }
 
-    static void Open(string exe, string name, string path)
+    internal static void Open(string exe, string name, string path)
     {
         Sta("open " + name, () =>
         {

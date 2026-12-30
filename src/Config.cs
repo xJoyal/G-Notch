@@ -82,7 +82,7 @@ class ConfigWindow : Window
         add("\uE774", "World clock", "The time in your country and anywhere else.", true, "world clock time zone country city cities timezone local utc", ClocksPage);
         add("\uE91B", "Wallpaper and clock", "What is behind your icons.", true, "wallpaper photo live video wikimedia ascii date time clock crystal flip analog stacked words ring neon month layout drag resize", Looks);
         add("\uE916", "Focus and health", "Timer, water, reminders and daily tasks.", true, "focus shield distract veil block screen time apps used today pomodoro break water glasses reminder reminders daily task tasks routine repeat", Focus);
-        add("\uE765", "Shortcuts", "", true, "keys keyboard mouse hotkeys hot corners corner own touchpad pad edge volume brightness record paste text snippet open app web alt drag move resize throw toss window", Keys);
+        add("\uE765", "Shortcuts", "", true, "keys keyboard mouse hotkeys ring wheel circle radial menu shake hot corners corner own touchpad pad edge volume brightness record paste text snippet open app web alt drag move resize throw toss window", Keys);
         add("\uE946", "About", "", true, "version services remove undo", About);
 
         ThinBars(this);
@@ -901,15 +901,19 @@ class ConfigWindow : Window
         Set.SwitchRow(c, "Countdown with sound", "A beep for each second of a countdown on the screen.", "count.beep", Settings.Bool("count.beep", true));
         Set.SwitchRow(c, "Typewriter with sound", "The keys and the bell of the typewriter.", "typewriter.sound", Settings.Bool("typewriter.sound", true));
         Set.SwitchRow(c, "Find the cursor", "Tap Ctrl twice: the light goes down and rings run to where it is.", "cursor.find", Settings.Bool("cursor.find", true));
-        Set.Row(c, "Ring", "Your favourite apps and tools in a ring around the cursor. Give it a shortcut below, or a corner of the screen.", Set.Button("Choose what is in it", () => App.Open(new RingEdit())));
         Set.SwitchRow(c, "Throw windows", "Let go of a window while your hand still moves, and it glides on and bounces softly off the edges. A click stops it.", "toss.on", Settings.Bool("toss.on", false));
         Set.SwitchRow(c, "Move windows with Alt", "Hold Alt and drag anywhere in a window, or with the right button to resize it. Apps then get no Alt+click.", "altdrag.on", Settings.Bool("altdrag.on", false));
+        p.Children.Add(Set.Head("The ring")); c = Set.Card(p); Set.SwitchRow(c, "Ring around the cursor", "Ctrl+Alt+R opens a wheel of your apps and tools where the cursor is. Rest on a piece and what more it can do opens outside it.", "ring.on", Ring.On);
+        Action choose = () => { var e = new RingEdit(); e.Closed += (x, y) => Again(); App.Open(e); }; var wheel = new RingFace { Hub = choose }; wheel.Still(); c.Children.Add(new Viewbox { Width = 330, Height = 330, Child = wheel, Margin = new Thickness(0, 2, 0, 8) });
+        Set.Row(c, "Look", "Try it above.", Set.Choice(new[] { "Glass", "Paper", "Dots" }, Ring.Style, n => { Settings.Set("ring.look", n.ToString()); wheel.Style = n; wheel.InvalidateVisual(); }));
+        Set.SwitchRow(c, "Shake the mouse to open it", "Quickly from side to side, without a button. Not in games or full screen.", "ring.shake", Settings.Bool("ring.shake", false));
+        Set.Row(c, "What is in it", "Up to " + Ring.Most + " apps, tools and sets.", Set.Button("Choose", choose));
         MyKeys.Card(p, (t, f, done) => Pick(t, f, done), Again);
         p.Children.Add(Set.Head("Hot corners")); c = Set.Card(p); Set.Row(c, "Rest the cursor in a corner of the screen", "Click a corner to choose what it does. Not in games or full screen.", null); c.Children.Add(Corners.Picture());
         PadControl.Card(p);
         p.Children.Add(Set.Head("Keys and mouse")); c = Set.Card(p);
         string[,] rows = {
-            { "Alt+Space", "Open or close Control Center" }, { "Ctrl+Alt+F", "Search, or say what to do" }, { "Alt+Tab", "Switch windows, with live pictures" }, { "Ctrl+Alt+Shift+M", "Turn the microphone off or on" }, { "Volume keys", "Change the volume, shown in the notch" },
+            { "Alt+Space", "Open or close Control Center" }, { "Ctrl+Alt+F", "Search, or say what to do" }, { "Alt+Tab", "Switch windows, with live pictures" }, { "Ctrl+Alt+Shift+M", "Turn the microphone off or on" }, { "Ctrl+Alt+R", "The ring around the cursor, once it is on" }, { "Volume keys", "Change the volume, shown in the notch" },
             { "Esc", "Close any panel or menu" }, { "Rest on the notch", "Open it" }, { "Rest on the dock's edge", "Bring back the hidden dock" },
             { "Right-click a dock app", "New window, file location, close" }, { "Right-click the Start tile", "Task Manager, Settings, Run, power" }, { "Ctrl+Shift+Esc", "Task Manager (Windows)" },
         };

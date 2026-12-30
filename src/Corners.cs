@@ -37,9 +37,11 @@ static class Corners
     {
         int c = at; var m = WF.Control.MousePosition; if (!Scr.Px.Contains(m)) { at = -1; return; }   // along the edge of a second screen; the real corner may still come
         if (c < 0 || pressed || !Settings.Enabled || WF.Control.MouseButtons != WF.MouseButtons.None || Which(m.X, m.Y, Scr.Px) != c) return;
-        if (LayoutEditor.IsOpen || Native.ForegroundIsFullscreen()) return; uint pid; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out pid); if (Game.IsGame(Native.ProcessPath(pid))) return;   // a game in a window too
+        if (Busy()) return;
         try { Do(does[c], c); } catch (Exception e) { App.Log("corner: " + e.Message); }
     }
+    // a full screen or a game, in a window too: nothing may spring up there
+    internal static bool Busy() { if (LayoutEditor.IsOpen || Native.ForegroundIsFullscreen()) return true; uint pid; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out pid); return Game.IsGame(Native.ProcessPath(pid)); }
     internal static void Do(string what, int corner)
     {
         if (what == "desktop") { WinTools.Desktop(); return; } if (what == "lock") { SessionCmd.Lock(); return; }
