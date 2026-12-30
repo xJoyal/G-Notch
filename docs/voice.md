@@ -57,7 +57,7 @@ Press **Test** to see if it answers. Then say what you like: “Hey G-Notch, how
 
 ## Orders in Hindi or Malayalam
 
-With Whisper in place, choose the language under **Settings > Voice > Your orders are in** and press **Get it** (about 34 or 41 MB, once). The name stays “Hey G-Notch”; what you say after it can be in that language: “कैलकुलेटर खोलो”, “ശബ്ദം കുറയ്ക്കൂ”. It knows opening and closing apps, sound, brightness, songs, tabs, windows, screenshots, timers, the time and searches. [tinyasr](https://github.com/dkaraush/tinyasr) hears it, on this PC only. Anything else goes to your own AI, if you connected one.
+With Whisper in place, choose the language under **Settings > Voice > Your orders are in** and press **Get it** (about 34 or 41 MB, once). The name stays “Hey G-Notch”; what you say after it can be in that language: “कैलकुलेटर खोलो”, “ശബ്ദം കുറയ്ക്കൂ”. It knows opening and closing apps, sound, brightness, songs, tabs, windows, screenshots, timers, the time, the weather, dark mode and searches. [tinyasr](https://github.com/dkaraush/tinyasr) hears it, on this PC only. Anything else goes to your own AI, if you connected one.
 
 ## Better hearing with Whisper
 

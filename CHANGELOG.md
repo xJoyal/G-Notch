@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v6.04
+
+#### Improved
+
+- Voice: "What's the weather?" and "Stop the timer". In Hindi and Malayalam also rain, battery, dark mode, and two orders in one sentence.
+
 ### v6.03
 
 #### Added

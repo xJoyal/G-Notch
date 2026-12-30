@@ -95,11 +95,11 @@ static class Tongue
     // {0}: as it was said, {1}: in Latin letters
     static readonly string[][] hindi =
     {
-        new[] { "^(?:हाँ|हां|हा|जी हाँ|जी हां|yes|ठीक है)$", "yes" }, new[] { "^(?:नहीं|नही|मत करो|no|रहने दो|कुछ नहीं)$", "no" }, new[] { "धन्यवाद|शुक्रिया|thank", "thank you" }, new[] { "टाइमर|timer", "set a timer for # minutes" },
+        new[] { "^(?:हाँ|हां|हा|जी हाँ|जी हां|yes|ठीक है)$", "yes" }, new[] { "^(?:नहीं|नही|मत करो|no|रहने दो|कुछ नहीं)$", "no" }, new[] { "धन्यवाद|शुक्रिया|thank", "thank you" }, new[] { "(?:टाइमर|timer).*(?:बंद|रोक|हटा)", "stop timer" }, new[] { "टाइमर|timer", "set a timer for # minutes" }, new[] { "बारिश", "will it rain" }, new[] { "मौसम", "weather" }, new[] { "बैटरी|battery", "battery" }, new[] { "(?:डार्क मोड|dark mode).*(?:बंद|off)|(?:लाइट मोड|light mode)", "turn off dark mode" }, new[] { "डार्क मोड|dark mode", "dark mode" },
         new[] { "अनम्यूट|unmute|" + hs + ".* (?:चालू|ऑन|on)", "unmute" }, new[] { "म्यूट|mute|" + hs + ".* (?:बंद|ऑफ|off)", "mute" }, new[] { hs + ".*[0-9]", "volume #" }, new[] { hs + ".*(?:कम|काम|धीम|घटा)", "volume down" }, new[] { hs + ".*(?:बढ|ज्यादा|तेज|ऊंच)", "volume up" },
         new[] { hb + ".*[0-9]", "brightness #" }, new[] { hb + ".*(?:कम|काम|घटा)", "brightness down" }, new[] { hb + ".*(?:बढ|ज्यादा|तेज)", "brightness up" },
         new[] { "(?:अगला|अगली|next).*" + hg, "next song" }, new[] { "(?:पिछला|पिछली|previous).*" + hg, "previous song" }, new[] { hg + ".*(?:रोक|बंद|pause|stop)|^(?:रोको|रुको|pause|पॉज)( |$)", "pause" }, new[] { "^" + hg + " (?:चला|बजा|लगा|play|शुरू)", "play music" },
-        new[] { "स्क्रीनशॉट|स्क्रीन शॉट|screenshot", "take a screenshot" }, new[] { "कितने बजे|कितना बजा|समय|^टाइम|^time", "what time is it" }, new[] { "तारीख|^date", "what is the date" }, new[] { "(?:नया|नई|new) (?:टैब|tab)", "new tab" }, new[] { "(?:टैब|tab) (?:को )?(?:बंद|close|क्लोज)", "close tab" }, new[] { "डेस्कटॉप|desktop", "show desktop" },
+        new[] { "स्क्रीनशॉट|स्क्रीन शॉट|screenshot", "take a screenshot" }, new[] { "कितने बजे|कितना बजा|समय|(?:^| )(?:टाइम|time)(?: |$)", "what time is it" }, new[] { "तारीख|^date", "what is the date" }, new[] { "(?:नया|नई|new) (?:टैब|tab)", "new tab" }, new[] { "(?:टैब|tab) (?:को )?(?:बंद|close|क्लोज)", "close tab" }, new[] { "डेस्कटॉप|desktop", "show desktop" },
         new[] { "शटडाउन|शट डाउन|shut ?down|" + hp + ".*(?:बंद|off)", "shut down" }, new[] { "रीस्टार्ट|रिस्टार्ट|restart", "restart" }, new[] { hp + ".*(?:लॉक|lock)|^(?:लॉक|lock)( |$)", "lock" }, new[] { "^(?:नीचे|स्क्रोल डाउन)|^(?:पेज|page) नीचे", "scroll down" }, new[] { "^(?:ऊपर|स्क्रोल अप)|^(?:पेज|page) ऊपर", "scroll up" },
         new[] { "मिनिमाइज|minimize|छोटा क", "minimize" }, new[] { "मैक्सिमाइज|maximize|बडा क", "maximize" }, new[] { "^(?:विंडो|window|इसे|इसको|यह|ये)(?: विंडो| window)? .*(?:बंद|close|क्लोज)", "close this window" },
         new[] { "^(?:यूट्यूब|youtube) (?:पर|में|पे) (.+) (?:" + hf + "|चला|बजा|लगा|play)", "search youtube for {0}" }, new[] { "^(?:गूगल|google) (?:पर|में|पे) (.+) " + hf, "search for {0}" }, new[] { "^(.+?)(?: को| के बारे में)? " + hf, "search for {0}" },
@@ -107,11 +107,11 @@ static class Tongue
     };
     static readonly string[][] malayalam =
     {
-        new[] { "^(?:അതെ|അതേ|ഉവ്വ്|ശരി|yes|യെസ്|ചെയ്തോ|ചെയ്യൂ)$", "yes" }, new[] { "^(?:വേണ്ട|അല്ല|ഇല്ല|no|നോ|ഒന്നുമില്ല)$", "no" }, new[] { "നന്ദി|താങ്ക്|thank", "thank you" }, new[] { "ടൈമർ|timer", "set a timer for # minutes" },
+        new[] { "^(?:അതെ|അതേ|ഉവ്വ്|ശരി|yes|യെസ്|ചെയ്തോ|ചെയ്യൂ)$", "yes" }, new[] { "^(?:വേണ്ട|അല്ല|ഇല്ല|no|നോ|ഒന്നുമില്ല)$", "no" }, new[] { "നന്ദി|താങ്ക്|thank", "thank you" }, new[] { "(?:ടൈമർ|timer).*(?:നിർത്ത|ഓഫ്|കളയ)", "stop timer" }, new[] { "ടൈമർ|timer", "set a timer for # minutes" }, new[] { "മഴ (?:പെയ്|വര|ഉണ്ട)", "will it rain" }, new[] { "കാലാവസ്ഥ", "weather" }, new[] { "ബാറ്ററി|battery", "battery" }, new[] { "(?:ഡാർക്ക് മോഡ്|dark mode).*(?:ഓഫ്|off)|(?:ലൈറ്റ് മോഡ്|light mode)", "turn off dark mode" }, new[] { "ഡാർക്ക് മോഡ്|dark mode", "dark mode" },
         new[] { "അൺമ്യൂട്ട്|unmute|" + ms + ".* (?:ഓൺ|on)", "unmute" }, new[] { "മ്യൂട്ട്|mute|" + ms + ".* (?:ഓഫ്|നിർത്ത|off)", "mute" }, new[] { ms + ".*[0-9]", "volume #" }, new[] { ms + ".*(?:കുറ|താഴ്)", "volume down" }, new[] { ms + ".*(?:കൂട്|ഉയർ)", "volume up" },
         new[] { mb + ".*[0-9]", "brightness #" }, new[] { mb + ".*(?:കുറ|താഴ്)", "brightness down" }, new[] { mb + ".*(?:കൂട്|ഉയർ)", "brightness up" },
         new[] { "(?:അടുത്ത|നെക്സ്റ്റ്|next).*" + mg, "next song" }, new[] { "(?:കഴിഞ്ഞ|മുൻപത്തെ|മുമ്പത്തെ|previous).*" + mg, "previous song" }, new[] { mg + ".*(?:നിർത്ത|ഓഫ്|പോസ്|stop|pause)|^(?:നിർത്ത|pause)", "pause" }, new[] { "^" + mg + @"\S* " + mo, "play music" },
-        new[] { "സ്ക്രീൻ ?ഷോട്ട്|screenshot", "take a screenshot" }, new[] { "സമയം|മണിയായി|മണി ആയി", "what time is it" }, new[] { "തീയതി|തിയതി", "what is the date" }, new[] { "(?:പുതിയ|new|ന്യൂ) (?:ടാബ്|tab)", "new tab" }, new[] { "(?:ടാബ്|tab) (?:അട|ക്ലോസ്|close)", "close tab" }, new[] { "ഡെസ്ക്ടോപ്പ്|desktop", "show desktop" },
+        new[] { "സ്ക്രീൻ ?ഷോട്ട്|screenshot", "take a screenshot" }, new[] { "സമയം|മണിയായി|മണി ആയി|എത്ര മണി", "what time is it" }, new[] { "തീയതി|തിയതി", "what is the date" }, new[] { "(?:പുതിയ|new|ന്യൂ) (?:ടാബ്|tab)", "new tab" }, new[] { "(?:ടാബ്|tab) (?:അട|ക്ലോസ്|close)", "close tab" }, new[] { "ഡെസ്ക്ടോപ്പ്|desktop", "show desktop" },
         new[] { "ഷട്ട് ?ഡൗൺ|shut ?down|" + mp + ".*(?:ഓഫ്|അണ|അട|off)", "shut down" }, new[] { "റീസ്റ്റാർട്ട്|restart", "restart" }, new[] { mp + ".*(?:ലോക്ക്|lock)|^(?:ലോക്ക്|lock)( |$)", "lock" }, new[] { "താഴേക്ക്|താഴോട്ട്", "scroll down" }, new[] { "മുകളിലേക്ക്|മുകളിലോട്ട്|മേലേക്ക്", "scroll up" },
         new[] { "ചെറുതാക്ക|മിനിമൈസ്|minimize", "minimize" }, new[] { "വലുതാക്ക|മാക്സിമൈസ്|maximize", "maximize" }, new[] { "^(?:ഈ )?(?:വിൻഡോ|window|ഇത്) .*(?:അട|ക്ലോസ്|close)", "close this window" },
         new[] { "^(?:യൂട്യൂബിൽ|youtube ?ൽ|youtube) (.+) (?:" + mf + "|" + mo + ")", "search youtube for {0}" }, new[] { "^(?:ഗൂഗിളിൽ|google ?ൽ|google) (.+) (?:" + mf + "|നോക്ക)", "search for {0}" }, new[] { "^(.+?) " + mf, "search for {0}" },
@@ -120,18 +120,23 @@ static class Tongue
     // the English order for it, or the words themselves when it is no order in one of the two
     internal static string Meaning(string said)
     {
-        if (!said.Any(c => c >= 0x900 && c < 0xD80)) return said; string s = Tidy(said.ToLowerInvariant()).Normalize(NormalizationForm.FormD).Replace("\u093C", "").Normalize(NormalizationForm.FormC); s = string.Join(" ", s.Split(' ').Select(w => digits.ContainsKey(w) ? digits[w] : w)); bool mal = s.Any(c => c >= 0xD00);
+        var two = Regex.Split(said, " (?:और फिर|और|फिर|എന്നിട്ട്|പിന്നെ) ").Select(One).ToArray(); return two.Length > 1 && two.All(x => x != null) ? string.Join(" and ", two) : One(said) ?? said;
+    }
+    static string One(string said)
+    {
+        if (!said.Any(c => c >= 0x900 && c < 0xD80)) return null; string s = Tidy(said.ToLowerInvariant()).Normalize(NormalizationForm.FormD).Replace("\u093C", "").Normalize(NormalizationForm.FormC); s = string.Join(" ", s.Split(' ').Select(w => digits.ContainsKey(w) ? digits[w] : w)); bool mal = s.Any(c => c >= 0xD00);
         foreach (var r in mal ? malayalam : hindi)
         {
             var m = Regex.Match(s, r[0]); if (!m.Success) continue; var n = Regex.Match(s, "[0-9]+"); if (r[1].Contains("#")) { if (n.Success) return r[1].Replace("#", n.Value); continue; } string x = m.Groups.Count > 1 ? m.Groups[1].Value.Trim() : ""; return string.Format(r[1], x, Latin(x));
         }
-        return said;
+        return null;
     }
 
     internal static void Test(Action<string, bool> check)
     {
-        foreach (string x in new[] { "കാൽക്കുലേറ്റർ തുറക്കൂ.'.|open kalkkuletar", "ശബ്ദം കുറയ്ക്കൂ|volume down", "അടുത്ത പാട്ട് വെക്കൂ|next song", "സ്ക്രീൻഷോട്ട് എടുക്കൂ|take a screenshot", "ഹെജിനോജ് ക്രോം തുറക്കൂ.|open krom", "ശബ്ദം മുപ്പത് ആക്കൂ|volume 30", "പത്ത് മിനിറ്റ് ടൈമർ വെക്കൂ|set a timer for 10 minutes", "ഹലോ എല്ലാവർക്കും|ഹലോ എല്ലാവർക്കും", "Calculator खोलो.|open calculator", "आवाज़ काम करो.|volume down", "अगला गाना चलाओ.|next song", "Screenshot लो.|take a screenshot", "हे जीनोज़ क्रोम खोलो.|open krom", "हे जी नॉच क्रोम बंद करो|close krom", "यूट्यूब पर पुराने गाने चलाओ|search youtube for पुराने गाने", "कंप्यूटर बंद करो|shut down", "हाँ|yes", "नमस्ते दोस्तों|नमस्ते दोस्तों", "open chrome|open chrome" })
+        foreach (string x in new[] { "കാൽക്കുലേറ്റർ തുറക്കൂ.'.|open kalkkuletar", "ശബ്ദം കുറയ്ക്കൂ|volume down", "അടുത്ത പാട്ട് വെക്കൂ|next song", "സ്ക്രീൻഷോട്ട് എടുക്കൂ|take a screenshot", "ഹെജിനോജ് ക്രോം തുറക്കൂ.|open krom", "ശബ്ദം മുപ്പത് ആക്കൂ|volume 30", "പത്ത് മിനിറ്റ് ടൈമർ വെക്കൂ|set a timer for 10 minutes", "ഹലോ എല്ലാവർക്കും|ഹലോ എല്ലാവർക്കും", "Calculator खोलो.|open calculator", "आवाज़ काम करो.|volume down", "अगला गाना चलाओ.|next song", "Screenshot लो.|take a screenshot", "हे जीनोज़ क्रोम खोलो.|open krom", "हे जी नॉच क्रोम बंद करो|close krom", "यूट्यूब पर पुराने गाने चलाओ|search youtube for पुराने गाने", "कंप्यूटर बंद करो|shut down", "हाँ|yes", "क्रोम खोलो और आवाज़ कम करो|open krom and volume down", "ക്രോം തുറക്കൂ എന്നിട്ട് ശബ്ദം കുറയ്ക്കൂ|open krom and volume down", "राम और श्याम|राम और श्याम", "मौसम कैसा है|weather", "टाइमर बंद करो|stop timer", "ഇന്ന് മഴ പെയ്യുമോ|will it rain", "ബാറ്ററി എത്രയുണ്ട്|battery", "ഡാർക്ക് മോഡ് ഓഫ് ചെയ്യൂ|turn off dark mode", "नमस्ते दोस्तों|नमस्ते दोस्तों", "open chrome|open chrome" })
         { var p = x.Split('|'); string got = Meaning(Unnamed(Tidy(p[0]))); check("voice: “" + p[0] + "” means “" + p[1] + "”" + (got == p[1] ? "" : ", not “" + got + "”"), got == p[1]); }
+        var lost = hindi.Concat(malayalam).Select(r => r[1].Replace("#", "5")).Where(x => !x.Contains("{") && !Regex.IsMatch(x, "^(yes|no|thank you)$") && HeyNotch.Steps(x) == null).Distinct().ToArray(); check("voice: every order they are turned into is one it knows " + string.Join(", ", lost), lost.Length == 0);
         check("voice: its name in other alphabets, and not a person's", Named("ഹെ ജീനോജ് ക്രോം തുറക്കൂ") && Named("हे जीनोज़ क्रोम") && !Named("ജിനോജ് വന്നു") && !Named("आज नाच देखा") && !Named("हे भगवान"));
         check("voice: apps by their sound in other alphabets", HeyNotch.Sound(Latin("ക്രോം")) == HeyNotch.Sound("chrome") && HeyNotch.Sound(Latin("കാൽക്കുലേറ്റർ")) == HeyNotch.Sound("calculator") && HeyNotch.Sound(Latin("यूट्यूब")) == HeyNotch.Sound("youtube") && HeyNotch.Sound(Latin("സ്പോട്ടിഫൈ")) == HeyNotch.Sound("spotify"));
     }
