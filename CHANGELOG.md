@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-29
 
+### v6.00
+
+#### Fixed
+
+- The ring's Window piece moves, minimizes and closes the window you were in. Before, the halves could take another window, and on an empty desktop Minimize failed.
+
 ### v5.99
 
 #### New

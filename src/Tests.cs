@@ -583,7 +583,6 @@ static class Tests
     {
         check("ring: the piece you point at", Ring.At(0, -100, 8, 40) == 0 && Ring.At(100, 0, 8, 40) == 2 && Ring.At(0, 100, 8, 40) == 4 && Ring.At(-100, 0, 8, 40) == 6 && Ring.At(-5, -100, 8, 40) == 0 && Ring.At(10, 10, 8, 40) == -1 && Ring.At(50, 50, 0, 40) == -1);
         check("ring: the arc outside a piece", Ring.ArcAt(100, 0, 2, 8, 4, 25) == 2 && Ring.ArcAt(100, -5, 2, 8, 4, 25) == 1 && Ring.ArcAt(0, -100, 2, 8, 4, 25) == -1 && Ring.ArcAt(-5, -100, 0, 8, 3, 25) == 1 && Ring.ArcAt(-30, -100, 0, 8, 3, 25) == 0 && Ring.ArcAt(1, 1, 0, 0, 3, 25) == -1);
-        check("ring: every window order is one the voice knows", new[] { "left half", "right half", "maximize", "minimize", "close this window" }.All(x => { var l = HeyNotch.Steps(x); return l != null && l.Count == 1; }));
         Func<int, bool, long, bool> t = FindCursor.Tap; t(65, true, 0); bool a = t(0xA2, true, 1000) | t(0xA2, false, 1080), b = t(0xA2, true, 1200) | t(0xA2, false, 1280); t(65, true, 2000); bool c = t(0xA2, true, 3000) | t(67, true, 3040) | t(0xA2, false, 3100) | t(0xA2, true, 3200) | t(0xA2, false, 3260); t(65, true, 4000); bool d = t(0xA2, true, 5000) | t(0xA2, true, 5030) | t(0xA2, false, 5900) | t(0xA2, true, 6000) | t(0xA2, false, 6050); t(65, true, 7000);
         check("find the cursor: two taps of Ctrl, not Ctrl+C or a long press", !a && b && !c && !d);
     }

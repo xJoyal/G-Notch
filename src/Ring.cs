@@ -17,11 +17,13 @@ static class Ring
     public class Act { public string Glyph, Name; public Action Do; }
     public class Set_ { public string Id, Glyph, Name; public Act[] Acts; }
     static Act A(string glyph, string name, Action a) { return new Act { Glyph = glyph, Name = name, Do = a }; }
-    static Act W(string glyph, string name, string order) { return A(glyph, name, () => { if (was != IntPtr.Zero) Native.Front(was); foreach (var s in HeyNotch.Steps(order)) s.Act(); }); }   // to the window you were in, not to the wheel
+    // to the window you were in, never to whatever is in front by now
+    static Act W(string glyph, string name, Action<IntPtr> a) { return A(glyph, name, () => { if (DockBar.OpenWindows().ContainsKey(was)) a(was); else Osd.Show("\uE783", "No window here", -1); }); }
+    static void Half(IntPtr w, double x) { if (Native.IsZoomed(w)) Native.Restore(w); Tiler.Fly(w, Tiler.Place(new Rect(x, 0, .5, 1), App.Free)); Native.Front(w); }
     // pieces that are only a door to their arc
     public static readonly Set_[] Sets = {
         new Set_ { Id = "set:music", Glyph = "\uE8D6", Name = "Music", Acts = new[] { A("\uE892", "Previous", () => Media.Previous()), A("\uE768", "Play or pause", () => Media.PlayPause()), A("\uE893", "Next", () => Media.Next()), A("\uE74F", "Mute", () => Audio.Muted = !Audio.Muted) } },
-        new Set_ { Id = "set:window", Glyph = "\uE737", Name = "Window", Acts = new[] { W("\uE76B", "Left half", "left half"), W("\uE76C", "Right half", "right half"), W("\uE922", "Maximize", "maximize"), W("\uE921", "Minimize", "minimize"), W("\uE8BB", "Close", "close this window") } },
+        new Set_ { Id = "set:window", Glyph = "\uE737", Name = "Window", Acts = new[] { W("\uE76B", "Left half", w => Half(w, 0)), W("\uE76C", "Right half", w => Half(w, .5)), W("\uE922", "Maximize", Native.Maximize), W("\uE921", "Minimize", Native.Minimize), W("\uE8BB", "Close", DockBar.CloseWindow) } },
         new Set_ { Id = "set:pc", Glyph = "\uE7F8", Name = "This PC", Acts = new[] { A("\uE722", "Screenshot", () => AppId.Launch("ms-screenclip:")), A("\uE708", "Dark mode", () => DarkMode.On = !DarkMode.On), A("\uE7F4", "Desktop", WinTools.Desktop), A("\uE72E", "Lock", SessionCmd.Lock) } } };
 
     public const int Most = 10; const string First = "set:music|panel:search|set:window|panel:clipboard|panel:emoji|set:pc|panel:tools|panel:shelf";
