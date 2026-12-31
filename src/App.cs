@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v6.15";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v6.16";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -180,7 +180,14 @@ static class App
         foreach (var f in PhoneFx.Names) { await run(f, () => PhoneFx.Play(null, f), 2500); while (PhoneFx.Busy) await Task.Delay(50); if (PhoneShow.Names.Contains(f)) Log("bench: " + PhoneShow.Said); await Task.Delay(400); }
         System.Windows.Media.CompositionTarget.Rendering -= count; Log("bench: done");
     }
-    static bool tracing; internal static bool Tracing { get { return tracing; } } internal static void Stamp(string what) { if (tracing) Log("trace: " + what + " " + (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds.ToString("0")); }
+    static bool tracing; internal static bool Tracing { get { return tracing; } } internal static void Stamp(string what) { if (steps != null) steps.Add(Tuple.Create(what, DateTime.Now)); if (tracing) Log("trace: " + what + " " + (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds.ToString("0")); }
+    static System.Collections.Generic.List<Tuple<string, DateTime>> steps = new System.Collections.Generic.List<Tuple<string, DateTime>>();
+    // now and then a start takes 5 to 10 seconds instead of 2: then the log says which step, and if it was busy or waiting (for the disk, for Windows)
+    static void Appeared()
+    {
+        var all = steps; if (all == null) return; steps = null; using (var me = Process.GetCurrentProcess()) { double ms = (DateTime.Now - me.StartTime).TotalMilliseconds; Log("notch on screen " + ms.ToString("0") + " ms after launch"); if (ms > 3000) Log("slow start: busy for " + me.TotalProcessorTime.TotalMilliseconds.ToString("0") + " ms; " + Late(me.StartTime, all)); }
+    }
+    internal static string Late(DateTime from, System.Collections.Generic.IEnumerable<Tuple<string, DateTime>> all) { return string.Join(", ", all.Select(s => s.Item1 + " " + (s.Item2 - from).TotalMilliseconds.ToString("0"))); }
     // Thailand counts this year as 2569 and Saudi Arabia in months of the moon. What G-Notch keeps is written with the year, so all of it counts the same; names of days and numbers stay those of the country
     static void OneCalendar()
     {
@@ -246,8 +253,8 @@ static class App
     {
         if (Welcome.First(() => Start(false, true))) return;   // the first start ever: nothing runs before it is answered
         Stamp("wpf started"); Glide.Start(); Stamp("glide"); Scr.Start(); notch = new Notch(); Stamp("notch made");
-        notch.ContentRendered += (s, e) => Log("notch on screen " + (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds.ToString("0") + " ms after launch");
-        notch.Show(); Private.Start();
+        notch.ContentRendered += (s, e) => Appeared();
+        notch.Show(); Stamp("notch shown"); Private.Start();
         // --trace: writes how long each step held the notch up
         bool trace = tracing; int nr = 0; Stamp("notch shown");
         Action<Action> then = step => { int k = ++nr; UI.BeginInvoke(DispatcherPriority.Background, trace ? () => { var w = Stopwatch.StartNew(); step(); Log("trace: step " + k + " " + step.Method.DeclaringType.Name + "." + step.Method.Name + " " + w.ElapsedMilliseconds + " ms, done " + (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds.ToString("0")); } : step); };

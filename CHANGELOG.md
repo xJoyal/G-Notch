@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.16
+
+#### Changed
+
+- When G-Notch takes more than three seconds to appear, its log says which step was slow.
+
 ### v6.15
 
 #### Added
