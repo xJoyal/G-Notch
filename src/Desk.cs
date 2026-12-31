@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -31,8 +31,10 @@ static class Desk
         {
             if (Still == null) { base.OnPaint(e); return; } var g = e.Graphics; g.DrawImage(Still, e.ClipRectangle, e.ClipRectangle, GraphicsUnit.Pixel); if (Time.Length == 0 || !Settings.Bool("clock.on", true)) return;
             float s = (float)Settings.Num("clock.s", 1, .2, 4), big = Width * .05f * s, x = Width * (float)Settings.Num("clock.x", .5, 0, 1), y = Height * (float)Settings.Num("clock.y", .205, 0, 1); g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-            using (var f = new Font("Segoe UI Semibold", big, GraphicsUnit.Pixel)) using (var d = new Font("Segoe UI Semibold", big * .3f, GraphicsUnit.Pixel)) using (var mid = new StringFormat { Alignment = StringAlignment.Center }) using (var dark = new SolidBrush(Color.FromArgb(110, 0, 0, 0)))
-            { string day = DateTime.Now.ToString("dddd, d MMMM"); foreach (var b in new[] { (Brush)dark, Brushes.White }) { float o = b == Brushes.White ? 0 : Math.Max(1, big * .03f); g.DrawString(Time, f, b, x, y + o, mid); g.DrawString(day, d, b, x, y + o + big * 1.25f, mid); } }
+            string own = Scene.One("clock.font", Scene.ClockFonts), name = Scene.ClockFaces[Array.IndexOf(Scene.ClockFonts, own)]; double thick = Scene.ClockThick; int lit = (int)(255 * Math.Min(1, Scene.ClockLight)); if (own == "") name = thick < .75 ? "Segoe UI Light" : thick > 1.2 ? "Segoe UI Black" : name;
+            var bold = FontStyle.Regular; if (own != "" && thick > .75) try { using (var fam = new FontFamily(name)) if (fam.IsStyleAvailable(FontStyle.Bold)) bold = FontStyle.Bold; } catch (ArgumentException) { }   // not on this PC: Windows takes another one
+            using (var f = new Font(name, big, bold, GraphicsUnit.Pixel)) using (var d = new Font(name, big * .3f, bold, GraphicsUnit.Pixel)) using (var white = new SolidBrush(Color.FromArgb(lit, 255, 255, 255))) using (var mid = new StringFormat { Alignment = StringAlignment.Center }) using (var dark = new SolidBrush(Color.FromArgb(110 * lit / 255, 0, 0, 0)))
+            { string day = DateTime.Now.ToString("dddd, d MMMM"); foreach (var b in new[] { dark, white }) { float o = b == white ? 0 : Math.Max(1, big * .03f); g.DrawString(Time, f, b, x, y + o, mid); g.DrawString(day, d, b, x, y + o + big * 1.25f, mid); } }
         }
         protected override void Dispose(bool all) { if (all && Still != null) { Still.Dispose(); Still = null; } base.Dispose(all); }
         protected override bool ShowWithoutActivation { get { return true; } }

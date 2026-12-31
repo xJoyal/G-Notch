@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -109,6 +109,21 @@ static class Set
             changed(state);
         }, () => state);
         return b;
+    }
+    // One line with an arrow: what belongs to it shows after a click, and is folded again the next time the settings open.
+    internal static readonly HashSet<string> Wide = new HashSet<string>();
+    public static StackPanel Fold(StackPanel page, string title, string says)
+    {
+        var card = Card(page); var body = new StackPanel { Visibility = Wide.Contains(title) ? Visibility.Visible : Visibility.Collapsed }; var turn = new RotateTransform(Wide.Contains(title) ? 180 : 0); var rise = new TranslateTransform(); body.RenderTransform = rise;
+        var arrow = UI.Glyph("\uE70D", 11, Skin.Text); arrow.Margin = new Thickness(9); arrow.RenderTransformOrigin = new Point(.5, .5); arrow.RenderTransform = turn; Tap b = null;
+        Action flip = () =>
+        {
+            bool on = Wide.Add(title); if (!on) Wide.Remove(title); body.Visibility = on ? Visibility.Visible : Visibility.Collapsed; b.ToolTip = on ? "Close" : "Show"; var t = TimeSpan.FromMilliseconds(SystemParameters.ClientAreaAnimation ? 260 : 0);
+            turn.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(on ? 180 : 0, t) { EasingFunction = Motions.Ease(new BackEase { Amplitude = .5, EasingMode = EasingMode.EaseOut }) }); if (!on) return;
+            rise.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, 0, t) { EasingFunction = Motions.Ease(new BackEase { Amplitude = .4, EasingMode = EasingMode.EaseOut }) }); body.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, t));
+        };
+        b = Press(arrow, 10, flip, body.Visibility == Visibility.Visible ? "Close" : "Show"); b.Hands.On = () => Wide.Contains(title);
+        var row = (DockPanel)Row(card, title, says, b); row.Background = Brushes.Transparent; row.Cursor = Cursors.Hand; row.MouseLeftButtonUp += (s, e) => flip(); card.Children.Add(body); return body;
     }
     public static FrameworkElement SwitchRow(StackPanel card, string title, string says, string key, bool on) { return Row(card, title, says, Switch(on, v => Settings.Set(key, v))); }
 

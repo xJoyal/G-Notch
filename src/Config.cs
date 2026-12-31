@@ -80,12 +80,12 @@ class ConfigWindow : Window
         add("\uE71D", "Dock", "The app bar on the edge of your screen.", true, "taskbar glass zoom icon size position recent autohide start menu drawer search", Dock);
         add("\uE8A9", "Widgets", "Cards on your desktop, under your apps.", true, "widget system monitor calendar weather clock music quick actions notes battery custom html web world city cities prayer salat christian church catholic angelus syriac bible verse easter", WidgetsPage);
         add("\uE774", "World clock", "The time in your country and anywhere else.", true, "world clock time zone country city cities timezone local utc", ClocksPage);
-        add("\uE91B", "Wallpaper and clock", "What is behind your icons.", true, "wallpaper photo live video wikimedia ascii date time clock crystal flip analog stacked words ring neon month layout drag resize", Looks);
+        add("\uE91B", "Wallpaper and clock", "What is behind your icons.", true, "wallpaper photo live video wikimedia ascii date time clock font fonts letters bold thin thickness brightness crystal flip analog stacked words ring neon month layout drag resize", Looks);
         add("\uE916", "Focus and health", "Timer, water, reminders and daily tasks.", true, "focus shield distract veil block screen time apps used today pomodoro break water glasses reminder reminders daily task tasks routine repeat", Focus);
         add("\uE765", "Shortcuts", "", true, "keys keyboard mouse hotkeys ring wheel circle radial menu shake hot corners corner own touchpad pad edge volume brightness record paste text snippet open app web alt drag move resize throw toss window", Keys);
         add("\uE946", "About", "", true, "version services remove undo", About);
 
-        ThinBars(this);
+        Set.Wide.Clear(); ThinBars(this);
         var root = new Grid();
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(222) }); root.ColumnDefinitions.Add(new ColumnDefinition());
         root.Children.Add(Glow(1, 0, .75, .65, .26)); root.Children.Add(Glow(0, 1, .6, .6, .16));   // your colour, softly in two corners
@@ -545,7 +545,7 @@ class ConfigWindow : Window
         Set.Row(c, "Light", "Runs around the notch when something happens. For a message a wave of it goes down the screen.", Set.Choice(Halo.Styles, Math.Max(0, Array.IndexOf(Halo.Styles, Halo.Style)), v => { Settings.Set("halo.style", Halo.Styles[v]); if (v > 0) Halo.Flash(true); }));
 
         if (global::Notch.Style == "horizon") Set.SwitchRow(Set.Card(p), "Cards on the front page", "Horizon's glass with the cards of the Cards style: song, sky, month, week and more. Drag one onto another to swap them, right-click for others.", "horizon.cards", Settings.Bool("horizon.cards", false));
-        bool bar = global::Notch.Style == "horizon"; p.Children.Add(Set.Head("What shows where")); c = Set.Card(p); var hint = Set.Hint(bar ? "Tap to show or hide. Point at one to see what it is." : "Tap to show or hide. Only Horizon's dock has room for these as well.");
+        bool bar = global::Notch.Style == "horizon"; c = Set.Fold(p, "What shows where", bar ? "What the closed notch and the dock show: time, weather, battery and more." : "What the closed notch shows: time, weather, battery and more, and a line of your own."); var hint = Set.Hint(bar ? "Tap to show or hide. Point at one to see what it is." : "Tap to show or hide. Only Horizon's dock has room for these as well.");
         Action<string, Func<Shown.Spot, bool>, Func<string, bool>, string> put = (lead, can, on, key) => Set.Chips(c, lead, hint, Shown.All.Where(can).Select(x => new Set.Chip { Glyph = x.Glyph, Name = x.Short ?? x.Name, Says = x.Name + (x.Says == null ? "" : ". " + x.Says), On = on(x.Id), Set = v => { Settings.Set(key + x.Id, v); App.PaintDock(); } }));
         put("Notch", x => x.CanTop, Shown.Top, "top."); if (bar) put("Dock", x => x.CanBar, Shown.Bar, "bar."); c.Children.Add(hint);
         var line = Set.Input("Water the plants", NotchLine.Text, 230); line.Margin = new Thickness(0, 0, 8, 0); var lb = Set.Box(line); lb.MaxLength = NotchLine.Most; lb.LostFocus += (s, e) => { if (NotchLine.Clean(lb.Text) != NotchLine.Text) NotchLine.Put(lb.Text); }; lb.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) NotchLine.Put(lb.Text); }; Set.Row(c, "Your own line", "Stays in the closed notch until you take it out. A song takes its place while it plays.", line);
@@ -560,7 +560,7 @@ class ConfigWindow : Window
         Set.SwitchRow(c, "Headphones for music", "While a song plays she wears headphones at her desk and nods with the bass.", "paws.music", Settings.Bool("paws.music", true));
         Set.Row(c, "Her mouse", "She sits opposite you, so her right paw is on your left.", Set.Choice(new[] { "Right paw", "Left paw" }, Settings.Get("paws.side", "hers") == "mine" ? 1 : 0, n => Settings.Set("paws.side", n == 0 ? "hers" : "mine")));
 
-        p.Children.Add(Set.Head("Extras")); c = Set.Card(p); hint = Set.Hint("Tap to switch one on or off."); var chips = new List<Set.Chip> {
+        c = Set.Fold(p, "Extras", "Arranging windows, Alt+Tab, the sky behind the notch, confetti, the morning card and more."); hint = Set.Hint("Tap to switch one on or off."); var chips = new List<Set.Chip> {
             Set.Tap("\uE9E9", "Arrange", "Drag a window up to the notch and it opens into layouts. Windows' own bar in that spot is off meanwhile.", "arrange.on", Settings.Bool("arrange.on", true)),
             Set.Tap("\uE7C4", "Switcher", "Alt+Tab shows live pictures of your windows under the notch, in place of Windows' own.", "switch.on", Settings.Bool("switch.on", true)),
             Set.Tap("\uE73F", "Park", "Put a window away in the notch: right-click it in the dock, or drag it up to the notch. It leaves the dock and Alt+Tab until you click its small picture. Off, they all come back.", "park.on", Settings.Bool("park.on", true)),
@@ -574,7 +574,7 @@ class ConfigWindow : Window
         if (global::Notch.Style != "droplet") chips.Add(Set.Tap("\uE737", "Floating", "The notch hangs a little below the top edge, as an island.", "notch.floating", Settings.NotchFloating));
         Set.Chips(c, null, hint, chips); c.Children.Add(hint);
 
-        p.Children.Add(Set.Head("Alerts")); c = Set.Card(p); var tell = Set.Hint("Tap to switch one on or off. Point at one to see what it does."); chips = new List<Set.Chip> {
+        c = Set.Fold(p, "Alerts", "What the notch tells you: volume, messages, meetings, downloads and more. Also quiet hours, sound and your calendar."); var tell = Set.Hint("Tap to switch one on or off. Point at one to see what it does."); chips = new List<Set.Chip> {
             Set.Tap("\uE767", "Volume", "Volume, brightness, battery and microphone, in place of Windows' own volume pop-up.", "notch.osd", Settings.Osd),
             Set.Tap("\uEA8F", "Messages", "Windows notifications. Do not disturb is on meanwhile, so nothing pops up twice; everything still waits in the notification centre (Win+N).", "notch.notify", Settings.NotifyOn),
             Set.Tap("\uE8C8", "Codes", "A one-time code in a notification gets a Copy button.", "notch.codes", Settings.Bool("notch.codes", true)),
@@ -801,11 +801,15 @@ class ConfigWindow : Window
             };
         }
         Seasons(p); p.Children.Add(Set.Head("Date and time")); bool clock = Settings.Bool("clock.on", true);
-        Set.Row(Set.Card(p), "Clock on the desktop", "The time and the date, in eight styles.", Set.Switch(clock, v => { Settings.Set("clock.on", v); Again(); })); if (!clock) return;
+        Set.Row(Set.Card(p), "Clock on the desktop", "The time and the date, in eight styles and twelve fonts.", Set.Switch(clock, v => { Settings.Set("clock.on", v); Again(); })); if (!clock) return;
         Set.Gallery(p, 4, new[] { "Crystal", "Flip cards", "Analog", "Stacked", "In words", "Seconds ring", "Neon outline", "Month card" }, i => Set.Thumb("clock-" + Scene.Clocks[i]), Math.Max(0, Array.IndexOf(Scene.Clocks, Settings.Get("clock.style", "glass"))), n => Settings.Set("clock.style", Scene.Clocks[n]));
-        LayoutRow(Set.Card(p));
+        p.Children.Add(Set.Head("Font of the clock")); Set.Gallery(p, 4, Scene.ClockFontNames, ClockLetters, Array.IndexOf(Scene.ClockFonts, Scene.One("clock.font", Scene.ClockFonts)), n => Settings.Set("clock.font", Scene.ClockFonts[n]), .4);
+        var k = Set.Card(p); Set.SlideRow(k, "Thickness", "100% is how the style was drawn. Poster, Handwritten and Curly have no thinner letters, only thicker ones.", "clock.thick", Scene.ClockThick, .4, 1.6, .05, v => Math.Round(v * 100) + "%", null);
+        Set.SlideRow(k, "Brightness", "Below 100% it fades into the wallpaper, above it glows.", "clock.light", Scene.ClockLight, .3, 1.7, .05, v => Math.Round(v * 100) + "%", null);
+        LayoutRow(k);
         p.Children.Add(Set.Note("The clock is white, or your colour once you pick one in Appearance."));
     }
+    static UIElement ClockLetters(int i) { return Set.Screen(new TextBlock { Text = "10:28", FontFamily = i == 0 ? UI.Font : new FontFamily(Scene.ClockFaces[i] + ", Segoe UI"), FontWeight = FontWeights.Bold, FontSize = Scene.ClockFonts[i] == "curl" ? 38 : 27, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }); }
     void Seasons(StackPanel p)
     {
         p.Children.Add(Set.Head("Living wallpaper")); bool lives = Part(p, "Living wallpaper", "A scene drawn live behind your windows: a forest, the sea, a night train, the Earth as it is now.", "wallpaper.world", "", "auto", () => Scene.Chosen, Scene.Pick, Again);

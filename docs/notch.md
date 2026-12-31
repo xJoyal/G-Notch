@@ -74,7 +74,7 @@ They have the same pages too, and move only while something happens; at rest the
 
 ## What shows where
 
-In **Notch > What shows where** you decide what the closed notch shows: time, date, weather, battery, Wi-Fi, volume, notifications and headphones. With Horizon, each of them can go in the dock bar instead, or in both.
+Click **What shows where**, **Extras** or **Alerts** to open it; they are folded until then. In **Notch > What shows where** you decide what the closed notch shows: time, date, weather, battery, Wi-Fi, volume, notifications and headphones. With Horizon, each of them can go in the dock bar instead, or in both.
 
 ## Drag to arrange
 

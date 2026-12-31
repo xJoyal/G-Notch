@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <meta charset="utf-8">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #6f9fd0; }
@@ -7,27 +7,41 @@
           opacity: .92; text-shadow: 0 1px 2px rgba(0,0,0,.18), 0 4px 22px rgba(0,20,50,.3); }
   #glass { position: absolute; }
   /* Clock templates: 1em = the clock's size (12.5vw at size 1), centred on its x, top at its y. Keep the boxes in step with DeskLayout.ClockBase */
-  #clock { position: absolute; transform: translateX(-50%); display: none; white-space: nowrap; line-height: 1; text-align: center; font-weight: 700; text-shadow: 0 .02em .12em rgba(0,0,0,.45); }
+  /* Its letters: --cf the font, --ck the thickness (1 = as the template was drawn; above that the outline is filled as well, as most fonts end at bold). One height for all of them, so every template keeps its shape */
+  @font-face { font-family: ck-road; src: local('Bahnschrift'); font-weight: 300 700; ascent-override: 98%; descent-override: 24%; line-gap-override: 0%; }
+  @font-face { font-family: ck-slim; src: local('Bahnschrift Condensed'); font-weight: 300 500; size-adjust: 108%; ascent-override: 98%; descent-override: 24%; line-gap-override: 0%; } @font-face { font-family: ck-slim; src: local('Bahnschrift Bold Condensed'); font-weight: 600 1000; size-adjust: 108%; ascent-override: 98%; descent-override: 24%; line-gap-override: 0%; }
+  @font-face { font-family: ck-book; src: local('Georgia'); font-weight: 400; ascent-override: 96%; descent-override: 24%; line-gap-override: 0%; } @font-face { font-family: ck-book; src: local('Georgia Bold'); font-weight: 700; ascent-override: 96%; descent-override: 24%; line-gap-override: 0%; }
+  @font-face { font-family: ck-fine; src: local('Cambria'); font-weight: 400; } @font-face { font-family: ck-fine; src: local('Cambria Bold'); font-weight: 700; }
+  @font-face { font-family: ck-soft; src: local('Trebuchet MS'); font-weight: 400; } @font-face { font-family: ck-soft; src: local('Trebuchet MS Bold'); font-weight: 700; }
+  @font-face { font-family: ck-mono; src: local('Cascadia Mono'), local('Consolas'); font-weight: 200 700; size-adjust: 88%; }
+  @font-face { font-family: ck-poster; src: local('Impact'); size-adjust: 96%; } @font-face { font-family: ck-hand; src: local('Ink Free'); size-adjust: 112%; }
+  @font-face { font-family: ck-script; src: local('Segoe Script'); font-weight: 400; size-adjust: 86%; } @font-face { font-family: ck-script; src: local('Segoe Script Bold'); font-weight: 700; size-adjust: 86%; }
+  @font-face { font-family: ck-fun; src: local('Comic Sans MS'); font-weight: 400; size-adjust: 92%; } @font-face { font-family: ck-fun; src: local('Comic Sans MS Bold'); font-weight: 700; size-adjust: 92%; }
+  @font-face { font-family: ck-curl; src: local('Gabriola'); size-adjust: 150%; ascent-override: 84%; descent-override: 40%; line-gap-override: 0%; }
+  #date, #clock { font-family: var(--cf, "Segoe UI Variable Display", "Segoe UI", sans-serif); font-synthesis: none; } #date { font-weight: calc(600 * var(--ck)) !important; }
+  #clock.ck-flip .cards b { font-weight: calc(900 * var(--ck)); } #clock:is(.ck-neon, .ck-ring, .ck-month) b { margin-bottom: var(--cd, 0); }   /* --cd: digits that hang below the line, as in Georgia */
+  #clock :is(b, .n) { -webkit-text-stroke: calc(max(0, var(--ck) - 1) * .11em) currentColor; }
+  #clock { position: absolute; transform: translateX(-50%); display: none; white-space: nowrap; line-height: 1; text-align: center; font-weight: calc(700 * var(--ck)); text-shadow: 0 .02em .12em rgba(0,0,0,.45); }
   #clock b { display: block; line-height: 1; }
-  #clock .d { font-size: .15em; font-weight: 600; letter-spacing: .02em; margin-top: .9em; opacity: .92; }
+  #clock .d { font-size: .15em; font-weight: calc(600 * var(--ck)); letter-spacing: .02em; margin-top: .9em; opacity: .92; }
   #clock.ck-flip .cards { display: flex; gap: .1em; justify-content: center; }
   #clock.ck-flip .cards b { position: relative; width: 1.02em; height: .98em; line-height: .96em; border-radius: .12em; overflow: hidden; background: linear-gradient(#2b2b31 0 50%, #1c1c21 50%); box-shadow: 0 .04em .14em rgba(0,0,0,.45), inset 0 .008em 0 rgba(255,255,255,.18); text-shadow: none; font-size: 1em; }
   #clock.ck-flip .cards b span { display: block; line-height: 1.22; font-size: .78em; font-variant-numeric: tabular-nums; }
   #clock.ck-flip .cards b::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: .012em; background: rgba(0,0,0,.75); }
   #clock svg { display: block; margin: 0 auto; overflow: visible; }
-  #clock.ck-stack { display: none; } #clock.ck-stack .n { font-size: 1.02em; font-weight: 900; line-height: .84; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  #clock.ck-stack { display: none; } #clock.ck-stack .n { font-size: 1.02em; font-weight: calc(900 * var(--ck)); line-height: .84; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
   #clock.ck-stack .m { color: var(--accent); } #clock.ck-stack .row { display: flex; align-items: center; justify-content: center; gap: .1em; }
-  #clock.ck-stack .side { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .115em; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
-  #clock.ck-words { text-align: left; } #clock.ck-words p { margin: 0; font-size: .36em; line-height: 1.12; font-weight: 300; } #clock.ck-words p b { line-height: 1.12; font-weight: 800; color: var(--accent); }
+  #clock.ck-stack .side { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .115em; font-weight: calc(600 * var(--ck)); letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+  #clock.ck-words { text-align: left; } #clock.ck-words p { margin: 0; font-size: .36em; line-height: 1.12; font-weight: calc(300 * var(--ck)); } #clock.ck-words p b { line-height: 1.12; font-weight: calc(800 * var(--ck)); color: var(--accent); }
   #clock.ck-words .d { margin-top: 1em; }
-  #clock.ck-ring { position: absolute; } #clock.ck-ring .in { position: absolute; left: 0; right: 0; top: .54em; } #clock.ck-ring .in b { font-size: .5em; font-weight: 600; } #clock.ck-ring .in .d { font-size: .105em; margin-top: .7em; }
-  #clock.ck-neon b { font-weight: 800; letter-spacing: .01em; color: transparent; -webkit-text-stroke: .016em #fff; text-shadow: 0 0 .06em var(--accent), 0 0 .2em var(--accent); }
+  #clock.ck-ring { position: absolute; } #clock.ck-ring .in { position: absolute; left: 0; right: 0; top: .54em; } #clock.ck-ring .in b { font-size: .5em; font-weight: calc(600 * var(--ck)); } #clock.ck-ring .in .d { font-size: .105em; margin-top: .7em; }
+  #clock.ck-neon b { font-weight: calc(800 * var(--ck)); letter-spacing: .01em; color: transparent; -webkit-text-stroke: calc(.016em * var(--ck) * var(--ck)) #fff; text-shadow: 0 0 .06em var(--accent), 0 0 .2em var(--accent); }
   #clock.ck-neon .d { letter-spacing: .42em; margin-right: -.42em; text-transform: uppercase; font-size: .12em; margin-top: .6em; }
   #clock.ck-month .card { display: flex; gap: .16em; align-items: center; padding: .13em .17em; border-radius: .16em; background: rgba(16,16,22,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); text-shadow: none; }
-  #clock.ck-month .l { text-align: left; } #clock.ck-month .l b { font-size: .56em; font-weight: 700; } #clock.ck-month .l .d { font-size: .115em; margin-top: .5em; }
+  #clock.ck-month .l { text-align: left; } #clock.ck-month .l b { font-size: .56em; font-weight: calc(700 * var(--ck)); } #clock.ck-month .l .d { font-size: .115em; margin-top: .5em; }
   #clock.ck-month table { border-collapse: collapse; font-size: .078em; font-weight: 500; } #clock.ck-month td, #clock.ck-month th { width: 2em; height: 1.75em; padding: 0; text-align: center; } #clock.ck-month th { opacity: .55; font-weight: 600; } #clock.ck-month td.t { background: var(--accent); color: var(--on); border-radius: 1em; font-weight: 800; }
   /* --accent: the one colour of the clock, music and lyrics (white until you pick one in Appearance); --on: black or white, readable on it */
-  :root { --accent: #fff; --on: #111; }
+  :root { --accent: #fff; --on: #111; --ck: 1; }
   #vid, #world, #film, #ascii, #fx { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
   /* Edge glow: a small canvas stretched over the screen (the stretching makes it soft); drawn by edgeFrame in scene-view.js */
   #edge { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
@@ -311,8 +325,8 @@ const FACES = {
   flip(n, date) { const [a, b] = hm(n).split(':'); return '<div class="cards"><b><span>' + a + '</span></b><b><span>' + b + '</span></b></div><div class="d">' + date + '</div>'; },
   analog(n, date) {
     let t = ''; for (let i = 0; i < 60; i++) t += '<line x1="50" y1="' + (i % 5 ? 6 : 5) + '" x2="50" y2="' + (i % 5 ? 8 : 12) + '" stroke="currentColor" stroke-width="' + (i % 5 ? .5 : 1.4) + '" stroke-linecap="round" opacity="' + (i % 5 ? .5 : 1) + '" transform="rotate(' + i * 6 + ' 50 50)"/>';
-    const s = n.getSeconds(), m = n.getMinutes() + s / 60, h = n.getHours() % 12 + m / 60;
-    const hand = (a, len, w, c, tail) => '<line x1="50" y1="' + (50 + tail) + '" x2="50" y2="' + (50 - len) + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" transform="rotate(' + a.toFixed(1) + ' 50 50)"/>';
+    const k = clockLook.thick, s = n.getSeconds(), m = n.getMinutes() + s / 60, h = n.getHours() % 12 + m / 60;
+    const hand = (a, len, w, c, tail) => '<line x1="50" y1="' + (50 + tail) + '" x2="50" y2="' + (50 - len) + '" stroke="' + c + '" stroke-width="' + (w * k * k).toFixed(2) + '" stroke-linecap="round" transform="rotate(' + a.toFixed(1) + ' 50 50)"/>';
     return '<svg viewBox="0 0 100 100" width="1.65em" height="1.65em"><circle cx="50" cy="50" r="48.5" fill="rgba(12,12,18,.5)" stroke="rgba(255,255,255,.3)" stroke-width=".7"/>' + t
       + hand(h * 30, 24, 3.4, 'currentColor', 0) + hand(m * 6, 36, 2.2, 'currentColor', 0) + hand(s * 6, 40, .8, 'var(--accent)', 8) + '<circle cx="50" cy="50" r="2.4" fill="var(--accent)"/></svg><div class="d">' + date + '</div>';
   },
@@ -333,7 +347,16 @@ const FACES = {
 };
 const FACE_H = { glass: 1.08, flip: 1.4, analog: 2, stack: 1.8, words: 1.5, ring: 1.8, neon: 1.4, month: 1.2 };   // how far down the "clock line" lyric sits
 const EACH_SECOND = { analog: 1, ring: 1 };
-let clockStyle = 'glass';
+let clockStyle = 'glass', clockLook = { font: '', thick: 1, light: 1 };
+// The clock's letters (Settings > Wallpaper and clock > Date and time). A font counts for the canvas only once it is loaded, so the glass is cut again then.
+window.setClockLook = (font, thick, light) => {
+  const s = document.documentElement.style; clockLook = { font: font ? 'ck-' + font : '', thick: thick || 1, light: light || 1 };
+  if (font) s.setProperty('--cf', 'ck-' + font + ', "Segoe UI", sans-serif'); else s.removeProperty('--cf'); s.setProperty('--ck', clockLook.thick); s.setProperty('--cd', font === 'book' || font === 'curl' ? '.2em' : '0em');
+  const l = clockLook.light, f = e => l === 1 ? '' : l < 1 ? 'opacity(' + l + ')' : 'brightness(' + (e === canvas ? l : 1 + (l - 1) * .3) + ') drop-shadow(0 0 ' + ((l - 1) * innerWidth * .02 * pos.s).toFixed(1) + 'px var(--accent))';
+  for (const e of [canvas, face, document.getElementById('date')]) e.style.filter = f(e);
+  if (font) document.fonts.load(clockFont(40)).then(() => { if (clockStyle === 'glass') draw(); }).catch(() => {});
+};
+const clockFont = size => Math.min(1000, Math.round(700 * clockLook.thick)) + ' ' + size + 'px ' + (clockLook.font ? clockLook.font + ', ' : '"Segoe UI Variable Display", ') + '"Segoe UI", sans-serif';
 window.setClockStyle = s => { s = FACES[s] ? s : 'glass'; if (s !== clockStyle) { clockStyle = s; faceShown = ''; tick(); } };
 
 // During a drag the glass clock is only moved; its glass is cut again when you let go (cutting it takes longer than a screen refresh).
@@ -365,18 +388,20 @@ function draw() {
 
   // The canvas only covers the digits and their shadow (it used to be the whole screen, times three)
   const size = css * dpr, W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
-  const w = Math.ceil(size * 3), h = Math.ceil(size * 1.6), ox = Math.round(W * pos.x - w / 2), oy = Math.round(H * pos.y - size * 0.2);
+  const font = clockFont(size), more = Math.max(0, clockLook.thick - 1) * .11 * size; ctx.font = font;   // more: how much wider than the font's own boldest
+  const w = Math.ceil(Math.max(size * 3, ctx.measureText(text).width + more + size * .6)), h = Math.ceil(size * 1.6), ox = Math.round(W * pos.x - w / 2), oy = Math.round(H * pos.y - size * 0.2);
   canvas.width = w; canvas.height = h;
   canvas.style.left = ox / dpr + 'px'; canvas.style.top = oy / dpr + 'px'; canvas.style.width = w / dpr + 'px'; canvas.style.height = h / dpr + 'px';
   const x = W * pos.x - ox, y = H * pos.y - oy;
-  const font = '700 ' + size + 'px "Segoe UI Variable Display", "Segoe UI", sans-serif';
   const setText = c => { c.font = font; c.textAlign = 'center'; c.textBaseline = 'top'; };
+  let solid = null; if (more) { solid = layer(w, h); const c = solid.getContext('2d'); setText(c); c.lineJoin = 'round'; c.lineWidth = more; c.fillText(text, x, y); c.strokeText(text, x, y); }   // the thickened letters in one piece, to cut with
+  const put = (c, py) => solid ? c.drawImage(solid, 0, py - y) : c.fillText(text, x, py);
 
   // 1. soft shadow only (letters drawn far off-canvas, shadow offset back into place)
   ctx.save(); setText(ctx);
   const far = h + size * 2;
   ctx.shadowColor = 'rgba(0, 15, 40, .32)'; ctx.shadowBlur = size * 0.16; ctx.shadowOffsetY = far + size * 0.05;
-  ctx.fillStyle = '#000'; ctx.fillText(text, x, y - far);
+  ctx.fillStyle = '#000'; put(ctx, y - far);
   ctx.restore();
 
   const glassInk = window.GERMU_INK || '255,255,255', tone = a => 'rgba(' + glassInk + ',' + a + ')';   // your accent colour, or white
@@ -388,20 +413,24 @@ function draw() {
   tint.addColorStop(0, tone(.30)); tint.addColorStop(.55, tone(.10)); tint.addColorStop(1, tone(.16));
   gc.fillStyle = tint; gc.fillRect(0, 0, w, h);
   if (glassInk !== '255,255,255') { gc.fillStyle = tone(.3); gc.fillRect(0, 0, w, h); }   // coloured glass needs more colour than white glass to show
-  gc.globalCompositeOperation = 'destination-in'; setText(gc); gc.fillStyle = '#000'; gc.fillText(text, x, y);
+  gc.globalCompositeOperation = 'destination-in'; setText(gc); gc.fillStyle = '#000'; put(gc, y);
   ctx.drawImage(g, 0, 0);
 
   // 3. inner edge: thin darker line nudged down-right, gives the letters thickness
   ctx.save(); setText(ctx);
   ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1, size * 0.012);
-  ctx.strokeStyle = 'rgba(0, 20, 50, .18)'; ctx.translate(size * 0.006, size * 0.008); ctx.strokeText(text, x, y);
+  ctx.strokeStyle = 'rgba(0, 20, 50, .18)'; ctx.translate(size * 0.006, size * 0.008); if (!more) ctx.strokeText(text, x, y);
   ctx.restore();
 
   // 4. rim light: bright top-left fading to faint bottom-right, like a cut crystal edge
   ctx.save(); setText(ctx);
   const rim = ctx.createLinearGradient(x - size * 1.6, y, x + size * 1.6, y + size);
   rim.addColorStop(0, tone(.95)); rim.addColorStop(.45, tone(.55)); rim.addColorStop(1, tone(.22));
-  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1, size * 0.011); ctx.strokeStyle = rim; ctx.strokeText(text, x, y);
+  const line = Math.max(1, size * 0.011);
+  if (more) {   // the rim runs round the thickened letters: a wider stroke with the letters taken out of it
+    gc.globalCompositeOperation = 'source-over'; gc.clearRect(0, 0, w, h); setText(gc); gc.lineJoin = 'round'; gc.lineWidth = more + line * 2; gc.strokeStyle = rim; gc.strokeText(text, x, y);
+    gc.globalCompositeOperation = 'destination-out'; gc.fillStyle = '#000'; put(gc, y); ctx.drawImage(g, 0, 0);
+  } else { ctx.lineJoin = 'round'; ctx.lineWidth = line; ctx.strokeStyle = rim; ctx.strokeText(text, x, y); }
   ctx.restore();
 
   // 5. sheen: soft white glint across the upper part of the letters only
@@ -409,9 +438,9 @@ function draw() {
   const sheen = gc.createLinearGradient(0, y, 0, y + size * 0.55);
   sheen.addColorStop(0, tone(.28)); sheen.addColorStop(1, 'rgba(255,255,255,0)');
   gc.fillStyle = sheen; gc.fillRect(0, y, w, size * 0.55);
-  gc.globalCompositeOperation = 'destination-in'; setText(gc); gc.fillStyle = '#000'; gc.fillText(text, x, y);
+  gc.globalCompositeOperation = 'destination-in'; setText(gc); gc.fillStyle = '#000'; put(gc, y);
   ctx.drawImage(g, 0, 0);
-  g.width = g.height = 0;
+  g.width = g.height = 0; if (solid) solid.width = solid.height = 0;
 }
 function tick() {
   if (window.GERMU_RESTING) return;   // starts again when you can see the desktop

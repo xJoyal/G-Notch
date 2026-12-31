@@ -20,6 +20,8 @@ With **Photo of the day**, **Next photo** brings another one at once. Downloaded
 
 Eight looks: Crystal, Flip cards, Analog, Stacked, In words, Seconds ring, Neon outline and Month card. The clock is white, or your colour once you pick one.
 
+Each look comes in twelve fonts, such as Road sign, Book, Typed, Poster, Handwritten and Narrow. **Thickness** makes the digits, or the hands of the analog clock, thinner or bolder, and **Brightness** lets the clock fade into the wallpaper or glow. A look you save keeps them as well.
+
 ## Place and size
 
 Hold the clock, the music or the lyrics on the desktop and drag. **Ctrl + scroll** changes the size. In the **Stage** scene the clock, words, song list, covers and player move and resize one by one. **Edit layout** shows a frame around each piece, and **Reset** puts the ones you see back.

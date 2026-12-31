@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.15
+
+#### Added
+
+- The clock on the desktop in twelve fonts, for all eight styles, with sliders for thickness and brightness.
+
+#### Changed
+
+- **What shows where**, **Extras** and **Alerts** in the Notch settings are folded to one line each; the arrow opens them.
+- While it listens and nobody speaks, the voice picture in the notch is drawn 30 times a second instead of at the full speed of the screen.
+
 ### v6.14
 
 #### Added

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -82,6 +82,9 @@ static class Scene
     internal static string One(string key, string[] of) { string v = Settings.Get(key, ""); return Array.IndexOf(of, v) > 0 ? v : ""; }
     public static string Paint { get { string p = Settings.Get("music.paint", ""); return p == "colour" || p == "accent" ? p : ""; } }
     public static bool OwnWords { get { string t = Settings.Get("music.tpl", "off"); return t == "half" || t == "cascade" || t == "stage" || t == "desk"; } }
+    // the clock's letters; the page knows them as ck- and the same names (index.html), all of them come with Windows
+    public static readonly string[] ClockFonts = { "", "road", "book", "fine", "soft", "mono", "poster", "hand", "script", "fun", "curl", "slim" }, ClockFontNames = { "Its own", "Road sign", "Book", "Elegant", "Friendly", "Typed", "Poster", "Handwritten", "Script", "Playful", "Curly", "Narrow" }, ClockFaces = { "Segoe UI Semibold", "Bahnschrift", "Georgia", "Cambria", "Trebuchet MS", "Cascadia Mono", "Impact", "Ink Free", "Segoe Script", "Comic Sans MS", "Gabriola", "Bahnschrift Condensed" };
+    public static double ClockThick { get { return Settings.Num("clock.thick", 1, .4, 1.6); } } public static double ClockLight { get { return Settings.Num("clock.light", 1, .3, 1.7); } }
     public static readonly string[] Clocks = { "glass", "flip", "analog", "stack", "words", "ring", "neon", "month" };
     public static readonly string[] Styles = { "off", "kinetic", "fisheye", "code", "chat", "stars", "clock", "page", "poster", "roll", "lens", "wheel", "corner", "echoes", "fill", "tilt", "thrown", "prism", "focus", "hinge", "stamp", "rush", "tiles", "glide", "wake", "elastic", "arc", "recoil", "iris", "spiral", "typeset", "cuttings", "silver", "portal", "frames", "handwritten", "cutscene" };
     static string lastScene = "", lastMusic = "", artFile = "";
@@ -182,7 +185,7 @@ static class Scene
                 { "video", video }, { "world", world }, { "sky", SkyFor(world) }, { "calm", !Settings.Bool("world.smooth", true) }, { "season", Season.OnDesk }, { "much", Season.Much }, { "here", world.Length > 0 && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "lettered", Stage.Letters }, { "worlds", Settings.Bool("music.worlds", true) }, { "kinds", Settings.Bool("music.kinds", true) }, { "tone", Tone(Settings.Get("music.letters.tone", ""), a) }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
                 { "accent", string.Format("#{0:X2}{1:X2}{2:X2}", a.R, a.G, a.B) },
                 { "ink", Theme.DeskInk() },
-                { "glow", Glow }, { "tint", One("music.tint", Tints) }, { "font", One("words.font", Fonts) }, { "halo", One("words.halo", Halos) }, { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Bool("clock.on", true) ? Settings.Get("clock.style", "glass") : "off" }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
+                { "glow", Glow }, { "tint", One("music.tint", Tints) }, { "font", One("words.font", Fonts) }, { "halo", One("words.halo", Halos) }, { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Bool("clock.on", true) ? Settings.Get("clock.style", "glass") : "off" }, { "clockfont", One("clock.font", ClockFonts) }, { "clockthick", ClockThick }, { "clocklight", ClockLight }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
             };
             string js = "window.GERMU_PACE = " + LightMode.Now + "; window.GERMU_SCENE = " + new JavaScriptSerializer().Serialize(scene) + ";";
             if (js == lastScene) return;

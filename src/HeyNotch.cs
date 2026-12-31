@@ -438,7 +438,7 @@ class HeyFace : OsdAct
     internal bool Step(double dt)
     {
         loud *= Math.Exp(-dt * 3.2); shown += (loud - shown) * Math.Min(1, dt * 14); if (Motions.Any) t += dt * (.7 + 2.4 * shown); for (double left = dt; left > 0; left -= .004) { double d = Math.Min(.004, left); Notch.Step(ref y, ref v, 0, d, 260, 21); Notch.Step(ref open, ref vo, leaving ? 0 : 1, d, 360, 38); }
-        rise.Y = y; Opacity = Math.Max(0, Math.Min(1, open)); light.Set(t, .16 + .84 * shown); return leaving ? open > .01 : Motions.Any && IsVisible && (!Calm || shown > .03) || Math.Abs(y) > .05;
+        rise.Y = y; Opacity = Math.Max(0, Math.Min(1, open)); light.Set(t, .16 + .84 * shown); run.Least = !leaving && shown < .06 && loud < .06 && Math.Abs(y) < .05 && Math.Abs(open - 1) < .01 ? .03 : 0; return leaving ? open > .01 : Motions.Any && IsVisible && (!Calm || shown > .03) || Math.Abs(y) > .05;
     }
     internal class Ribbon : FrameworkElement
     {

@@ -50,7 +50,7 @@ function applyScene() {
   if (sc.ascii) { asc.style.display = 'block'; if (sc.ascii !== asciiId) load('ascii.js', prepareAscii); }
   else { asc.style.display = 'none'; grid = null; asciiId = ''; cells = []; lit = null; stillKey = ''; asc.width = asc.height = fx.width = fx.height = 0; }
   window.GERMU_COVERED = !!(sc.video || sc.ascii || sc.world);   // the glass clock stops cutting the photo when something else is behind it
-  showPhoto(); draw(); setClockStyle(sc.clock); document.body.classList.toggle('no-clock', sc.clock === 'off'); listen(sc.beat || '');
+  setClockLook(sc.clockfont, sc.clockthick, sc.clocklight); showPhoto(); draw(); setClockStyle(sc.clock); document.body.classList.toggle('no-clock', sc.clock === 'off'); listen(sc.beat || '');
   document.body.dataset.tpl = sc.template || 'off'; document.body.dataset.sty = sc.style || 'off';
   buildTemplate(); lineAt = -2; go();
 }
