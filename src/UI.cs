@@ -93,6 +93,10 @@ static class UI
         el.BeginAnimation(p, new DoubleAnimation(to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 
+    // nobody at the PC for a minute: what only turns for the eye stands still, in every window
+    static bool Alone; static event Action Left;
+    internal static void Look(double idle) { if (idle > 60 == Alone) return; Alone = !Alone; if (Left != null) Left(); }
+
     // Germu's Island G (black pill, white G, accent dot) in "Prism" glass: rainbow light slowly turning inside the pill.
     // Drawn in the logo's own 88x40 units (same shape as Theme.DrawIcon), scaled to the given width.
     public static FrameworkElement PrismLogo(double width)
@@ -116,7 +120,7 @@ static class UI
         // shortcut: each frame redraws the notch's whole transparent window, so the light turns at 8 fps (4.5 degrees a step, soft enough to look smooth); a separate small window for the logo would allow more
         Timeline.SetDesiredFrameRate(anim, 8);
         // only turns while on screen: a forever animation would otherwise keep WPF redrawing when hidden
-        bool rests = false; Action turn = () => spin.BeginAnimation(RotateTransform.AngleProperty, pill.IsVisible && !rests ? anim : null); pill.IsVisibleChanged += (s, e) => turn();
+        Action turn = () => spin.BeginAnimation(RotateTransform.AngleProperty, pill.IsVisible && !Alone ? anim : null); pill.IsVisibleChanged += (s, e) => { Left -= turn; if (pill.IsVisible) Left += turn; turn(); };
         var g = new System.Windows.Shapes.Path
         {
             Data = Geometry.Parse("M38.72 11 A14 14 0 1 0 40.12 27 L40 26 L32 26"),   // the logo's G, moved by (-4,-28) into the pill
@@ -129,7 +133,7 @@ static class UI
         inner.Children.Add(light);
         var marks = new Canvas(); marks.Children.Add(g); marks.Children.Add(dot); inner.Children.Add(marks); inner.Children.Add(rim);
         pill.Child = inner;
-        return new Viewbox { Width = width, Child = pill, VerticalAlignment = VerticalAlignment.Center, Tag = new Action<bool>(r => { if (r != rests) { rests = r; turn(); } }) };   // Tag: let it rest, or go on
+        return new Viewbox { Width = width, Child = pill, VerticalAlignment = VerticalAlignment.Center };
     }
 
     // Transparent, borderless, topmost tool window: the shared base for notch, dock and panels.

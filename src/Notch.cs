@@ -688,7 +688,6 @@ partial class Notch : Window
     // a green bolt while charging, otherwise idle with a blink every few seconds and eyes following the cursor.
     void UpdateMascot(DateTime now)
     {
-        ((Action<bool>)dot.Tag)(Native.IdleSeconds() > 60);   // nobody there: the logo's light stands still
         if (mascot.Visibility != Visibility.Visible) return;
         // one puppy, many acts: a new look and mood every 25-60 s, from the day or the night set
         bool night = Mascot.Night(now);
@@ -722,7 +721,7 @@ partial class Notch : Window
     void Tick()
     {
         var now = DateTime.Now;
-        time.Text = now.ToString("h:mm");
+        UI.Look(Native.IdleSeconds()); time.Text = now.ToString("h:mm");
         if (hop || treatAt != DateTime.MinValue) Hop(now); if (!expanded && !hidden) UpdateMascot(now);
         // lyric line in the collapsed notch: the pill resizes to each line
         // the desktop's word-by-word lyrics replace the notch line: one place for lyrics at a time
