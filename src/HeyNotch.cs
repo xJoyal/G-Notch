@@ -253,7 +253,7 @@ static class HeyNotch
 
     // ---- what the words mean ----
     internal class Step { public string Says; public Action Act, No; public Func<string> Hand; /* the same as a person would do it, for hands-free; not on the UI thread, and it tells what went wrong */ public bool Ask, Opens; }
-    static async Task<string> Perform(Step s) { if (s.Hand == null || s.Act != null && !Person.On) { s.Act(); return null; } string bad = await Task.Run(() => Person.Do(s.Hand)); if (bad == null || Person.Halted || s.Act == null) return bad; App.Log("person: " + bad + ", so the direct way"); s.Act(); return null; }
+    static async Task<string> Perform(Step s) { if (s.Hand == null || s.Act != null && !Person.On) { s.Act(); return null; } string bad = await Task.Run(() => Person.Do(s.Hand)); if (bad == null || Person.Halted || s.Act == null || bad == Person.Wall && !s.Opens /* the direct way ends there too, and nobody would know */) return bad; App.Log("person: " + bad + ", so the direct way"); s.Act(); return null; }
     static Step By(Step s, Func<string> hand) { s.Hand = hand; return s; }
     static Step Do(string says, Action act) { return new Step { Says = says, Act = act }; }
     static readonly string[] ones = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".Split(' '), tens = "twenty thirty forty fifty sixty seventy eighty ninety".Split(' ');

@@ -20,6 +20,8 @@ static class Person
     public static bool Halted { get { return halt; } }
     // from the keyboard hook: a key that you pressed yourself
     public static void Touch() { if (busy > 0) Interlocked.Exchange(ref touched, DateTime.UtcNow.Ticks); }
+    internal const string Wall = "Windows lets me do nothing in a window of the administrator";
+    static bool Walled(IntPtr w) { uint pid; return w != IntPtr.Zero && Native.GetWindowThreadProcessId(w, out pid) != 0 && AltDrag.Above(pid); }
     internal const string Told = "the user told it to stop"; const int Still = 2000;
 
     // one thing after another, with the mouse where it is now. null: done, or what went wrong
@@ -42,18 +44,18 @@ static class Person
     // w: the window it has to be in, or zero
     internal static string Click(double x, double y, IntPtr w, uint button = 2, int times = 1)
     {
-        if (!Move(x, y) || !Wait(80)) return Told; if (w != IntPtr.Zero && GetAncestor(WindowFromPoint(new POINT { X = (int)x, Y = (int)y }), 2) != w) return "something lies over it"; POINT p; GetCursorPos(out p); if (Math.Abs(p.X - x) + Math.Abs(p.Y - y) > 8) return "the mouse was moved";
+        if (!Move(x, y) || !Wait(80)) return Told; if (Walled(GetAncestor(WindowFromPoint(new POINT { X = (int)x, Y = (int)y }), 2))) return Wall; if (w != IntPtr.Zero && GetAncestor(WindowFromPoint(new POINT { X = (int)x, Y = (int)y }), 2) != w) return "something lies over it"; POINT p; GetCursorPos(out p); if (Math.Abs(p.X - x) + Math.Abs(p.Y - y) > 8) return "the mouse was moved";
         for (int i = 0; i < times; i++) { mouse_event(button, 0, 0, 0, IntPtr.Zero); Thread.Sleep(45); mouse_event(button * 2, 0, 0, 0, IntPtr.Zero); Thread.Sleep(60); } return null;
     }
     internal static string Click(UIA.AutomationElement e, IntPtr w, uint button = 2, int times = 1) { var r = e.Current.BoundingRectangle; return r.IsEmpty ? "it is not on the screen" : Click(r.Left + r.Width / 2, r.Top + Math.Min(r.Height / 2, 300), w, button, times); }
-    internal static string Keys(params int[] k) { if (!Free()) return Told; foreach (int x in k) Expander.Press(x, false); Thread.Sleep(30); foreach (int x in k.Reverse()) Expander.Press(x, true); Thread.Sleep(60); return null; }
+    internal static string Keys(params int[] k) { if (!Free()) return Told; if (Walled(Native.GetForegroundWindow())) return Wall; foreach (int x in k) Expander.Press(x, false); Thread.Sleep(30); foreach (int x in k.Reverse()) Expander.Press(x, true); Thread.Sleep(60); return null; }
 
     // ---- writing ----
     internal const int Long = 300;   // longer ones are pasted
     // Windows' own text fields (Notepad too) get each letter at the cursor: Notepad loses keys that a program presses, however slowly. Everything else gets the real keys of your keyboard; what has no key is pasted
     internal static string Type(string s)
     {
-        s = s.Replace("\r", ""); if (s.Length > Long) return !Free() ? Told : Expander.Exact(s) ? null : "another window came to the front while typing"; IntPtr to = Native.GetForegroundWindow(); uint pid; IntPtr lay = GetKeyboardLayout(Native.GetWindowThreadProcessId(to, out pid));
+        if (Walled(Native.GetForegroundWindow())) return Wall; s = s.Replace("\r", ""); if (s.Length > Long) return !Free() ? Told : Expander.Exact(s) ? null : "another window came to the front while typing"; IntPtr to = Native.GetForegroundWindow(); uint pid; IntPtr lay = GetKeyboardLayout(Native.GetWindowThreadProcessId(to, out pid));
         IntPtr field = Field();
         for (int i = 0; i < s.Length; i++)
         {

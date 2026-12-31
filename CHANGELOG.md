@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.32
+
+#### Fixed
+
+- Hands-free says so when the window in front belongs to the administrator (Task Manager), where Windows lets no other app type or click, instead of saying that it is done.
+
 ### v6.31
 
 #### Fixed
