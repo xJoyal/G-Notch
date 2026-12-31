@@ -104,10 +104,14 @@ static class Router
     internal static string Talk(string url, string key, string model, string about, string words, string picture, int ms)
     {
         string id = url + "|" + model; var more = Quick(url, model); bool q, p; lock (took) { q = more != null && !plain.Contains(id); p = picture != null && !blind.Contains(id); } var ways = new List<bool[]> { new[] { q, p } }; if (p) ways.Add(new[] { q, false }); if (q && p) ways.Add(new[] { false, true }); if (q) ways.Add(new[] { false, false });
-        for (int i = 0; ; i++)
+        bool twice = false; for (int i = 0; ; i++)
         {
             var clock = System.Diagnostics.Stopwatch.StartNew(); string t; try { t = Post(url, key, Body(model, about, words, ways[i][1] ? picture : null, ways[i][0] ? more : null), ms); }
-            catch (Problem e) { if (i + 1 < ways.Count && (e.Code == 400 || e.Code == 415 || e.Code == 422 || e.Code == 404 && ways[i][1])) continue; throw; }
+            catch (Problem e)
+            {
+                if (!twice && e.Code >= 502 && e.Code <= 504) { twice = true; System.Threading.Thread.Sleep(1200); i--; continue; }   /* the router lost the AI behind it for a moment: not a reason to give up a task half done */
+                if (i + 1 < ways.Count && (e.Code == 400 || e.Code == 415 || e.Code == 422 || e.Code == 404 && ways[i][1])) continue; throw;
+            }
             double s = clock.ElapsedMilliseconds / 1000.0, was; lock (took) { if (q && !ways[i][0]) plain.Add(id); if (p && !ways[i][1]) blind.Add(id); took[id] = took.TryGetValue(id, out was) ? was * .6 + s * .4 : s; } App.Log("router: answered after " + s.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s" + (ways[i][1] ? ", with a picture" : "")); return t;
         }
     }
@@ -193,8 +197,8 @@ static class Router
         Func<string> send = () => { try { var a = Send("http://127.0.0.1:" + port + "/v1", "k-1", Body("m", "s", "hello")); return a.Say; } catch (Exception e) { return "! " + Why(e); } };
         try { string ok = send(); check("router: asks the right place, with the key, and reads other scripts", ok == "\u0928\u092E\u0938\u094D\u0924\u0947" && got.Contains("/v1/chat/completions Bearer k-1 {") && got.StartsWith("POST")); code = 401; string no = send(); code = 400; back = "{\"error\":{\"message\":\"model is required\"}}"; string need = send(); code = 302; asked = 0; string moved = send(); check("router: says what is wrong, and never takes the key to another address (" + no + ", " + need + ", " + moved + ")", no.Contains("API key") && need == "! model is required" && moved.Contains("another address") && asked == 1); }
         finally { h.Stop(); }
-        { var l = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0); l.Start(); port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop(); } int n = 0; string ways = ""; h = new Http(IPAddress.Loopback, port, "router test", (q, a) => { n++; string t = q.Text(); bool pic = t.Contains("image_url"), think = t.Contains("thinking"); ways += (pic ? "p" : "") + (think ? "t" : "") + " "; var x = Http.Res.Of(pic ? "{\"error\":\"no pictures\"}" : "{\"choices\":[{\"message\":{\"content\":\"fine\"}}]}", "application/json"); x.Code = pic ? 400 : 200; return x; });
-        try { string u = "http://127.0.0.1:" + port + "/v1", one = Talk(u, "", "glm-x", "s", "w", "QUJD", 5000), two = Talk(u, "", "glm-x", "s", "w", "QUJD", 5000); check("router: an AI that can't see is asked again without the picture, once (" + ways.Trim() + ")", one == "fine" && two == "fine" && ways == "pt t t "); } finally { h.Stop(); }
+        { var l = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0); l.Start(); port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop(); } int n = 0; string ways = ""; h = new Http(IPAddress.Loopback, port, "router test", (q, a) => { n++; string t = q.Text(); bool pic = t.Contains("image_url"), think = t.Contains("thinking"); ways += (pic ? "p" : "") + (think ? "t" : "") + " "; var x = Http.Res.Of(pic ? "{\"error\":\"no pictures\"}" : "{\"choices\":[{\"message\":{\"content\":\"fine\"}}]}", "application/json"); x.Code = n == 1 ? 502 : pic ? 400 : 200; return x; });
+        try { string u = "http://127.0.0.1:" + port + "/v1", one = Talk(u, "", "glm-x", "s", "w", "QUJD", 5000), two = Talk(u, "", "glm-x", "s", "w", "QUJD", 5000); check("router: an AI that can't see is asked again without the picture, once, and a 502 is tried again (" + ways.Trim() + ")", one == "fine" && two == "fine" && ways == "pt pt t t "); } finally { h.Stop(); }
         { var l = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0); l.Start(); port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop(); } check("router: nobody there", Regex.IsMatch(send(), "reached|too long"));
         bool had = File.Exists(KeyFile); if (!had) { Keep("sk-test"); bool there = Key == "sk-test" && !Encoding.UTF8.GetString(File.ReadAllBytes(KeyFile)).Contains("sk-test"); Keep(""); check("router: the key is locked on the disk, and gone when deleted", there && !File.Exists(KeyFile) && Key == ""); }
     }

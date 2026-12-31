@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.28
+
+#### Fixed
+
+- When your AI router fails for a moment (502, 503, 504), G-Notch asks once more instead of giving up a task half done.
+
 ### v6.27
 
 #### Fixed
