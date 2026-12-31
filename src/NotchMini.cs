@@ -158,7 +158,7 @@ partial class Notch
     // What the closed pill shows in this style; called from Layout after the Classic choices.
     void MiniPill(bool music)
     {
-        dot.Visibility = colorDot.Visibility = Visibility.Collapsed;   // Germu stays: she steps aside only for a song, as in Classic
+        colorDot.Visibility = Visibility.Collapsed;   // Germu, or the G logo while she is off, stays and steps aside only for a song, as in Classic
         Show(miniArt, music); Show(miniTitle, music); Show(weatherBox, !music && Shown.Top("weather") && weatherText.Text.Length > 0); Show(callBox, InCall); Show(time, Shown.Top("clock"));
     }
 

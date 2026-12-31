@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.18
+
+#### Fixed
+
+- With Germu turned off, the G-Notch logo takes her place in every notch style, not only in Classic.
+
 ### v6.17
 
 #### Changed
