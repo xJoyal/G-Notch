@@ -1,4 +1,4 @@
-# Voice
+﻿# Voice
 
 > Say it instead of clicking it. No account and no cost; an AI only if you connect your own.
 
@@ -25,7 +25,7 @@ Most of what the [search bar](control-center.md) does works by voice too. Severa
 
 **Listen while sound plays** (with Whisper) is off at first: songs and videos on this PC can't wake it, and it rests while they play.
 
-**Answer aloud** speaks the answers with a voice of Windows.
+**Answer aloud** speaks the answers with a voice of Windows. Talk over it and it stops and listens, usually within one or two seconds: “stop” makes it quiet, anything else is your next order. Say short orders again if it did not catch them under its own voice. Over a song it needs its name, and with Windows' own speech recognition it can't be interrupted.
 
 ## Hands-free
 
@@ -33,16 +33,27 @@ Say “Hey G-Notch, hands-free” (or “freefall mode”), or press **Start** i
 
 While a song or a video plays on this PC, it wants its name first, so that the song gives no orders: “Hey G-Notch, pause”. It is deaf while the PC is locked and goes on afterwards. It is still on after a restart, until you end it.
 
+### It works like a person
+
+In hands-free mode you see what G-Notch does: the cursor travels to what it clicks, an app is opened from the Start menu by its name, a page in a new tab by its address, and text is typed letter by letter. Texts over 300 letters are pasted. Volume, songs, timers and the weather need no mouse and happen at once.
+
+- **Your hand comes first.** Move the mouse or press a key and it lets go, waits until you have been still for two seconds, and goes on.
+- **Edit what stands there:** “clear the text”, “delete the last sentence”, “delete the last word”, “replace cats with dogs”, “undo”. With your own AI also “make the second paragraph shorter”. Say “clear that” while it is writing and it stops and clears.
+- Where a way through the Start menu or a button can't be found, it takes the direct way instead.
+
+## Your own wake words
+
+**Settings > Voice > Your own wake words** takes up to five words or names besides “Hey G-Notch”, such as “computer” or “hey jarvis”. They need at least four letters. Rare ones work best: a word that you say all day wakes it all day.
+
 ## Dictation
 
 Press **Ctrl+Alt+D**, speak, and press it again. What you said is written where the cursor is. It needs “Better hearing” (Whisper).
 
-- Speak as quietly as you like: a whisper is made louder before it is read.
+- Speak quietly or loudly: a whisper is made louder before it is read. Its shortcut is listed in **Settings > Shortcuts**.
 - A pause does not end it. You can speak for up to ten minutes, and the notch shows the words as they come.
 - “Hey G-Notch, start dictation” begins it too, and “stop dictation” ends it. “Cancel dictation” throws it away.
 - “New line” and “new paragraph” do what they say. “Um” and doubled words are left out.
 - It never presses Enter, so nothing is sent before you have read it. With no text field in front, the text is copied instead.
-- With an AI of your own connected, it corrects misheard words, grammar and punctuation first. The text goes to that address; **Correct what I dictate** turns it off. If the AI does not answer, or answers instead of correcting, your own words are written.
 
 ## Your own AI
 
@@ -61,9 +72,11 @@ Press **Test** to see if it answers, and how fast. G-Notch asks models that thin
 
 ### Let it see and use the window in front
 
-With this switch on, your AI can work in any app: “reply that I'm ten minutes late”, “what does this page say about the price?”, “turn on captions here”. G-Notch reads the text, buttons and fields of the window in front, your AI names the next click or key, G-Notch does it and looks again, until it is done or after 16 rounds. Say “stop” at any time, or add something while it works.
+With this switch on, your AI can work in any app: “reply that I'm ten minutes late”, “what does this page say about the price?”, “turn on captions here”. G-Notch reads the text, buttons and fields of the window in front, your AI names the next click or key, G-Notch does it and looks again, until it is done or after 16 rounds. Say “stop” at any time, which ends all tasks.
 
-- **It asks before anything that counts:** sending, posting, buying, deleting, installing, signing in, agreeing, and everything in a command line. G-Notch checks that itself, by the words on the button; the AI can't skip it. The check knows English buttons and asks for all buttons in other alphabets.
+**Several things at once:** give the next task while it still thinks about the first, up to four. What G-Notch can do alone (“open Chrome”, “next song”) happens at once. Each task stays with its own window, and they take turns with mouse and keyboard; it waits until you have not typed for a second. To change the running task instead, begin with “no”, “actually”, “make it …” or “and then …”.
+
+- **It asks before anything that counts:** sending, posting, buying, deleting, installing, signing in, agreeing, closing a window you did not ask to have closed, and everything in a command line. G-Notch checks that itself, by the words on the button; the AI can't skip it. The check knows English buttons and asks for all buttons in other alphabets.
 - **What is on the screen can't give orders.** A page that says “click here now” is only text to it. An AI can still be fooled, so read the question before you say yes.
 - **Never:** password fields, key combinations like Windows+R, or G-Notch's own settings.
 - What stands in that window goes to your AI's address. Close what is private first, or use an AI on this PC, such as Ollama.

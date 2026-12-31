@@ -114,7 +114,7 @@ static class Router
     internal static Reply Send(string url, string key, string body) { return Split(Post(url, key, body, 25000)); }
     static string Post(string url, string key, string body, int ms)
     {
-        var q = (HttpWebRequest)WebRequest.Create(url + "/chat/completions"); q.Method = "POST"; q.ContentType = "application/json"; q.UserAgent = "G-Notch"; q.Timeout = q.ReadWriteTimeout = ms; q.ServicePoint.Expect100Continue = false;
+        var q = (HttpWebRequest)WebRequest.Create(url + "/chat/completions"); q.Method = "POST"; q.ContentType = "application/json"; q.UserAgent = "G-Notch"; q.Timeout = q.ReadWriteTimeout = ms; q.ServicePoint.Expect100Continue = false; q.ServicePoint.ConnectionLimit = 8;   /* several tasks ask at once; else only two would */
         q.AllowAutoRedirect = false;   // the key goes to the address you typed and nowhere else
         try
         {

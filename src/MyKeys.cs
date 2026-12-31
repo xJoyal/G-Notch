@@ -151,7 +151,7 @@ static class MyKeys
         uint mine; int mark = ++puts; Action loud = () => { if (mark == puts) { Quiet = false; back = null; } };   // twice in a row: what was there before the first is what comes back
         try { bool lost = false; if (!Quiet) back = Keep(out lost); if (lost) { if (tell) Tell(i, "Not pasted, it would lose what you copied"); return false; } Quiet = true; Clipboard.SetDataObject(Hidden(new DataObject(DataFormats.UnicodeText, i.Arg)), true); mine = GetClipboardSequenceNumber(); }
         catch (Exception) { try { if (Quiet && back != null) Clipboard.SetDataObject(Hidden(back), true); else if (Quiet) Clipboard.Clear(); } catch (Exception) { } if (tell) Tell(i, "The clipboard is busy, try again"); Soon(300, loud); return false; }   // it can fail after the text is already on it
-        Native.PressKeys(0x11, 0x56); if (tell) Tell(i, "Pasted");
+        System.Threading.Thread.Sleep(40);   /* who watches the clipboard reads it now, and while that lasts nobody can paste */ Native.PressKeys(0x11, 0x56); if (tell) Tell(i, "Pasted");
         Soon(700, () => { if (mark != puts) return; try { if (GetClipboardSequenceNumber() == mine) { if (back == null) Clipboard.Clear(); else Clipboard.SetDataObject(Hidden(back), true); } } catch (Exception) { } Soon(300, loud); }); return true;   // the app has read it by now: what you had copied is back
     }
     static void Soon(int ms, Action a) { var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) }; t.Tick += (s, e) => { t.Stop(); a(); }; t.Start(); }

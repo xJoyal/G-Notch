@@ -903,7 +903,7 @@ class ConfigWindow : Window
 
     void Keys(StackPanel p)
     {
-        var c = Set.Card(p); Set.SwitchRow(c, "Keyboard shortcuts", "Alt+Space, Ctrl+Alt+F, Ctrl+Alt+D, Ctrl+Alt+Shift+M and your own.", "hotkeys", Settings.Hotkeys);
+        var c = Set.Card(p); Set.SwitchRow(c, "Keyboard shortcuts", "Alt+Space, Ctrl+Alt+F, Ctrl+Alt+D, Ctrl+Alt+Shift+M and your own.", "hotkeys", Settings.Hotkeys); Scribe.Rows(c);
         Set.SwitchRow(c, "Click the desktop to see it", "A click on an empty place of the desktop puts all windows away, another brings them back.", "desk.click", Settings.Bool("desk.click", false));
         Set.SwitchRow(c, "Glance at files with Space", "In Explorer and on the desktop: pictures, films, text, folders, zips. The arrows go on to the next.", "glance.on", Settings.Bool("glance.on", true));
         Set.SwitchRow(c, "Darken what is behind", "The window you work in stays bright, the rest steps back.", "haze.on", Haze.On);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -72,7 +72,7 @@ static class Numbers
     public static void Click(int n)
     {
         if (on == null || n > on.Count) { Osd.Show("\uE783", "There is no number " + n, -1); return; } var e = on[n - 1]; Hide();
-        Task.Run(() => { bool done = false; try { done = Press(e); } catch (Exception x) { App.Log("numbers: " + x.Message); } if (!done) App.UI.BeginInvoke(new Action(() => Osd.Show("\uE783", "Number " + n + " can't be pressed", -1))); });
+        Task.Run(() => { bool done = false; try { done = Person.On ? Person.Do(() => Person.Click(e, IntPtr.Zero)) == null : Press(e); } catch (Exception x) { App.Log("numbers: " + x.Message); } if (!done) App.UI.BeginInvoke(new Action(() => Osd.Show("\uE783", "Number " + n + " can't be pressed", -1))); });
     }
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, uint flags);
 

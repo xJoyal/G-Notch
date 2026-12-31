@@ -18,7 +18,7 @@ sealed class Ears : IDisposable
     internal const int Rate = 16000, Piece = 800; const int Keep = Rate * 14;   // 50 ms at a time, the last 14 s
     readonly short[] ring = new short[Keep]; readonly object gate = new object(); readonly Queue<double> lately = new Queue<double>(); Thread mic, follow; volatile bool gone; long total, voiced, onset; int run; double high, before, floor = 60;
     long from = -1; bool open, first; int round, loud;   // open: listening without the name. first: the name is in this one
-    public Action Named, Lost, Hushed; public Func<bool> Playing; public Func<string, bool> Known;   // Known: an order that needs no second opinion
+    public Action Named, Lost, Hushed; public Func<bool> Playing; public volatile bool Own; public Func<string, int> Over; /* Own: G-Notch is speaking. Over: what is heard meanwhile. 0: only itself, 1: "stop", 2: you have something else to say, 3: perhaps, if it is so again */ public Action<bool> Over_; /* it is so: only "stop"? */ public Func<string, bool> Known;   // Known: an order that needs no second opinion
     public Action<string> Live, Done; public Action<byte[], bool> Raw; /* dictation: the sound itself, and whether a voice is in it */ public Action<double> Level; public Action<string> Trace;
 
     // source: made-up sound for the tests, or null for the microphone
@@ -48,6 +48,7 @@ sealed class Ears : IDisposable
     // listen without the name, or only for the name again
     public void Listen(bool on) { lock (gate) { if (on == open) return; open = on; round++; from = -1; voiced = 0; } }
     // what was said up to now doesn't count: it was doing something, or speaking itself
+    public bool Hearing { get { lock (gate) return open && from >= 0; } }   // somebody is in the middle of a sentence
     public void Skip() { lock (gate) { from = -1; voiced = 0; run = 0; round++; } }
     // the PC's own songs and videos are no orders. Listening already: a short chime doesn't end it, a second of sound does
     // Stay: hands-free. It listens until it is told to stop; only over a song or a video it wants its name again, and then has 15 s
@@ -68,9 +69,15 @@ sealed class Ears : IDisposable
     }
     void Follow()
     {
-        string last = "", guess = "", was = "", found = ""; long tried = 0, looked = 0, heard = 0, late = 0; int mine = -1, bad = 0, misses = 0; bool steady = false, weak = false; while (!gone)
+        string last = "", guess = "", was = "", found = ""; long over_ = 0, ownAt = -1; int maybe = 0; long tried = 0, looked = 0, heard = 0, late = 0; int mine = -1, bad = 0, misses = 0; bool steady = false, weak = false; while (!gone)
         {
-            Thread.Sleep(open ? 30 : 60); if (Scribe.On || Song()) { Whisper.Quick.Rest(); Whisper.Good.Rest(); Tongue.Rest(); lock (gate) { voiced = 0; run = 0; looked = total; } continue; } long a, end, now, since; bool one, enough; lock (gate)
+            Thread.Sleep(open ? 30 : 60); if (Own && !Scribe.On)
+            {
+                // it hears itself too: the last 2.5 seconds, every 0.6, only for words it does not say
+                long n; lock (gate) { n = total; if (ownAt < 0) { ownAt = n; maybe = 0; } if (n - ownAt < Rate * 12 / 10 || voiced < n - Rate || n - over_ < Rate * 6 / 10) continue; } over_ = n; double k; string t = Whisper.Quick.Hear(Cut(n - Rate * 25 / 10, n), out k); int what = t == null || k < -1.2 || Over == null ? 0 : Over(t); if (Trace != null) Trace((n / (double)Rate).ToString("0.0") + " s, over its own voice: " + what + ", " + k.ToString("0.00") + " " + t); maybe = what == 3 ? maybe + 1 : 0; if (what == 0 || what == 3 && maybe < 2) continue;
+                lock (gate) { Own = false; open = true; first = false; round++; from = what == 1 ? -1 : Math.Max(0, n - Rate * 25 / 10); if (what == 1) { voiced = 0; run = 0; } } namedAt = Environment.TickCount; ownAt = -1; if (Over_ != null) Over_(what == 1); continue;
+            }
+            ownAt = -1; if (Scribe.On || Song()) { Whisper.Quick.Rest(); Whisper.Good.Rest(); Tongue.Rest(); lock (gate) { voiced = 0; run = 0; looked = total; } continue; } long a, end, now, since; bool one, enough; lock (gate)
             {
                 if (from < 0 && open && voiced > 0 && voiced > total - Rate / 5) { from = Math.Max(0, voiced - Rate * 45 / 100); first = false; round++; }
                 a = from; end = voiced; now = total; one = first; since = onset; enough = loud >= 4; if (mine != round) { mine = round; last = guess = was = found = ""; bad = 0; steady = weak = false; heard = a; tried = a; }
@@ -82,7 +89,7 @@ sealed class Ears : IDisposable
                 bool missed = late > 0 && end > late; if (!missed && (end == 0 || !enough || looked >= end + Rate / 5 || now - since < Rate * 7 / 10 || !(now - looked > Rate * (now - since > 20 * Rate ? 20 : 12) / 10 || now - end > Rate / 4))) continue;
                 // people talk to each other: a longer piece every 2.5 seconds finds the name as well, for less than half the work
                 if (now - looked > Rate * 8) misses = 0; bool chat = misses >= 5; if (chat && now - looked < Rate * 25 / 10) continue;
-                long b = chat ? now - Rate * 36 / 10 : Math.Max(since - Rate * 4 / 10, now - Rate * 28 / 10); if (missed) b = Math.Max(late - Rate, now - Rate * 6); late = 0; double k = 0; bool yes = false; string n = ""; if (Tongue.On) { string own = Tongue.Hear(Cut(b, now), Tongue.Lang); if (Trace != null) Trace(Tongue.Lang + ", the name? " + own + " after " + (total - now) / 16 + " ms"); yes = own != null && Tongue.Named(own); if (yes || own != null && Tongue.Mixed(own)) n = own; }   /* in another language Whisper misses the name and babbles for up to nine seconds: it is asked only about what sounds English */ if (n.Length == 0) n = Whisper.Quick.Hear(Cut(b, now), out k); looked = now; if (total - now > Rate * 3 / 2) late = now;   /* on some noises it babbles for seconds: what was said meanwhile is heard next */ if (n == null) { Thread.Sleep(3000); continue; }
+                long b = chat ? now - Rate * 36 / 10 : Math.Max(since - Rate * 4 / 10, now - Rate * 28 / 10); if (missed) b = Math.Max(late - Rate, now - Rate * 6); late = 0; double k = 0; bool yes = false; string n = ""; if (Tongue.On) { string own = Tongue.Hear(Cut(b, now), Tongue.Lang); if (Trace != null) Trace(Tongue.Lang + ", the name? " + own + " after " + (total - now) / 16 + " ms"); yes = own != null && (Tongue.Named(own) || HeyNotch.Named(own)); if (yes || own != null && Tongue.Mixed(own)) n = own; }   /* in another language Whisper misses the name and babbles for up to nine seconds: it is asked only about what sounds English */ if (n.Length == 0) n = Whisper.Quick.Hear(Cut(b, now), out k); looked = now; if (total - now > Rate * 3 / 2) late = now;   /* on some noises it babbles for seconds: what was said meanwhile is heard next */ if (n == null) { Thread.Sleep(3000); continue; }
                 yes = yes || k >= Least && HeyNotch.Named(n); if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, the name? " + (yes ? "yes " : "no ") + k.ToString("0.00") + (yes ? ": " + n : "")); misses = yes ? 0 : misses + 1; if (!yes) continue;
                 lock (gate) { if (mine != round) continue; open = first = true; from = Math.Max(0, b - (Tongue.On ? Rate / 2 : 0)); round++; } namedAt = Environment.TickCount; if (Named != null) Named(); continue;
             }

@@ -4,6 +4,28 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.25
+
+#### Added
+
+- Hands-free works like a person at the PC: you see the cursor go to what it clicks, apps open from the Start menu, pages in a new tab, and text is typed letter by letter. Touch the mouse or a key and it waits for you. "Clear the text", "delete the last sentence" and "replace cats with dogs" edit what stands there, and your own AI can change a part of a text.
+- Your own wake words, up to five, in Settings > Voice.
+
+#### Changed
+
+- Dictation is now in Settings > Shortcuts.
+
+#### Removed
+
+- "Correct what I dictate": dictation writes what you say, and no longer sends it to your AI.
+
+### v6.24
+
+#### Added
+
+- Several tasks at once: while your AI works on one, give the next. Simple orders happen at once, up to four AI tasks think side by side, each in its own window. The notch no longer writes over your words while it waits for an answer, and no longer forgets a sentence when a task finishes in the middle of it.
+- Talk over it: when you speak while G-Notch reads an answer aloud, it stops and listens. "Stop" makes it quiet, anything else is taken as your next order.
+
 ### v6.23
 
 #### Fixed
