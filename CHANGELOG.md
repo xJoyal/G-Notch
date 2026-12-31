@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.11
+
+#### Fixed
+
+- Eclipse: the bead goes on along the edge while the song plays muted or on another device.
+
 ### v6.10
 
 #### Added

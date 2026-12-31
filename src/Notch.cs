@@ -322,7 +322,7 @@ partial class Notch : Window
     void MoveBars()
     {
         if (!Beat.Bars(barNow)) for (int i = 0; i < 4; i++) barNow[i] *= 0.8;   // nothing to hear (another device, muted): they rest
-        if (Is("pulse") || NotchShape.Alive(Style)) shape.Level = (barNow[0] + barNow[1] + barNow[2] + barNow[3]) / 4;
+        if (Is("pulse") || NotchShape.Alive(Style)) shape.Level = (barNow[0] + barNow[1] + barNow[2] + barNow[3]) / 4; if (Is("eclipse")) shape.Pass();
         for (int i = 0; i < barZoom.Count; i++) { double y = Math.Round((0.2 + 0.8 * barNow[i]) * 16) / 16; if (y != barZoom[i].ScaleY) barZoom[i].ScaleY = y; }   // whole pixels, redrawn only when one changes
     }
     void BuildOsd()

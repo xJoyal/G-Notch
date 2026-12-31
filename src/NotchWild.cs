@@ -16,6 +16,7 @@ partial class NotchShape
     const int Cols = 40; readonly double[] wat = new double[Cols], wv = new double[Cols], spike = new double[Cols], sv = new double[Cols]; readonly Random dice = new Random(7);
     double t, wait, energy, foldL = 1, foldR = 1, vL, vR, tip, vT, fly = 1, cell = .6; bool wide, plugged; SpringRun moves; int seed;
     public double Cell { set { if (Math.Abs(cell - value) < .004) return; cell = value; Stir(.25); } } public bool Plugged { set { if (plugged == value) return; plugged = value; Stir(.8); } }
+    int passed; public void Pass() { int now = Environment.TickCount; if (now - passed < 1000) return; passed = now; InvalidateVisual(); }   // the bead goes on when nothing is to be heard
     public void Fly() { if (look != "origami" || !Motions.Any) return; fly = 0; Stir(.2); }
     internal void Pretend() { if (!Alive(look)) return; still = true; foldL = foldR = 1; level = .55; tip = 1; t = 2; if (moves != null) moves.Stop(); InvalidateVisual(); } bool still;   // for a picture
     public void Stir(double k)
@@ -141,6 +142,10 @@ partial class NotchShape
         }
         check("wild styles: they stay in shape, at every size", ok); s.Look("tide", UI.B(0xFF101014), false, false); s.Fit(300, 120); for (int i = 0; i < 20; i++) s.Level = 0; int steps = 0; s.energy = 1; while (s.Move(.033) && steps < 2000) steps++; check("wild styles: they come to rest by themselves", steps > 20 && steps < 400);
         s.wide = false; s.Fit(120, 30); for (int i = 0; i < 300; i++) s.Move(.033); s.Fit(420, 150); double high = 0; for (int i = 0; i < 40; i++) { s.Move(.02); high = Math.Max(high, s.wat.Max(x => Math.Abs(x))); } check("tide: opening makes a splash", high > 3); Point p; Vector o; s.Edge(0, 28, out p, out o); bool ends = p.X == M && p.Y == 0; s.Edge(1, 28, out p, out o); check("eclipse: the bead runs from end to end", ends && Math.Abs(p.X - M - 420) < .01 && Math.Abs(p.Y) < .01); s.moves = null;
+        foreach (string l in new[] { "tide", "origami", "eclipse", "ferro" })
+        {
+            s.Look(l, UI.B(0xFF101014), false, false); s.Fit(540, 200); var clock = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 120; i++) { s.t += .016; var v = new DrawingVisual(); using (var c = v.RenderOpen()) s.Living(c); } double ms = clock.Elapsed.TotalMilliseconds / 120; check("wild styles: " + l + " is drawn quickly (" + ms.ToString("0.00") + " ms)", ms < 4);
+        }
         check("styles: every one has a name and words", global::Notch.Styles.Length == global::Notch.StyleNames.Length && global::Notch.Styles.Length == global::Notch.StyleSays.Length && global::Notch.StyleSays.Select((x, i) => x.StartsWith(global::Notch.StyleNames[i] + ":")).All(x => x));
     }
 }
