@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -43,8 +43,8 @@ battery.less 0 0 0 1
 desk.keep 1 1 1 0".Split('\n').Select(l => l.Trim().Split(' ')).ToArray();
     static bool Off(string v) { return v == "" || v == "0" || v.Equals("off", StringComparison.OrdinalIgnoreCase); }
     static bool Fits(string want, string has) { return want == "=" || (want[0] == '*' ? !Off(has) : want == has); }
-    // which one these settings are; 3: none of them
-    internal static int Of(Func<string, string, string> get, bool ears) { for (int m = 0; m < 3; m++) if (all.All(a => a[0] == "voice.on" && m == 1 && !ears || Fits(a[m + 2], Has(get, a)))) return m; return 3; }
+    // which one these settings are; 3: none of them. A PC where nothing was ever changed is Normal
+    internal static int Of(Func<string, string, string> get, bool ears) { if (all.All(a => Has(get, a) == a[1])) return 0; for (int m = 0; m < 3; m++) if (all.All(a => a[0] == "voice.on" && m == 1 && !ears || Fits(a[m + 2], Has(get, a)))) return m; return 3; }
     static string Has(Func<string, string, string> get, string[] a) { string v = get(a[0], a[1]); return v == "" ? a[1] : v; }
     internal static int Now { get { return Of(Settings.Get, Whisper.Here); } }
     static Dictionary<string, string> Own(string kept) { return kept.Split(';').Select(x => x.Split('=')).Where(x => x.Length == 2 && all.Any(a => a[0] == x[0])).ToDictionary(x => x[0], x => x[1]); }
@@ -79,7 +79,7 @@ desk.keep 1 1 1 0".Split('\n').Select(l => l.Trim().Split(' ')).ToArray();
     {
         var s = new Dictionary<string, string> { { "live.on", "1" }, { "music.tpl", "half" }, { "music.style", "kinetic" }, { "season.mode", "Off" }, { "voice.on", "1" } }; Func<string, string, string> get = (k, d) => { string v; return s.TryGetValue(k, out v) ? v : d; }; Action<int> go = n => { var l = Change(n, get, true); for (int i = 0; i < l.Count; i += 2) s[(string)l[i]] = (string)l[i + 1]; };
         bool ok = Of(get, true) == 3; var was = all.ToDictionary(a => a[0], a => Has(get, a)); for (int m = 0; m < 3; m++) { go(m); ok &= Of(get, true) == m; if (m == 1) ok &= s["music.tpl"] == "half" && s["season.mode"] == "Automatic"; } go(3); check("mode: each one is recognised, Expert takes your own music template, and yours comes back as it was", ok && all.All(a => Has(get, a) == was[a[0]]));
-        go(1); s["ring.on"] = "0"; go(0); go(3); check("mode: a changed mode is yours, and an untouched PC is none but yours or Normal", s["ring.on"] == "0" && s["toss.on"] == "1" && Of((k, d) => k == "season.mode" ? "Off" : d, false) == 0);
+        go(1); s["ring.on"] = "0"; go(0); go(3); check("mode: a changed mode is yours, and an untouched PC is Normal", s["ring.on"] == "0" && s["toss.on"] == "1" && Of((k, d) => k == "season.mode" ? "Off" : d, false) == 0 && Of((k, d) => d, false) == 0);
         check("mode: every value is one its setting knows", all.All(a => a.Length == 5) && Scene.Templates.Contains("planet") && Scene.Styles.Contains("kinetic") && AutoStandby.Minutes.Contains(5));
     }
 }

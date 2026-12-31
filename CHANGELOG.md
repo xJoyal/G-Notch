@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.07
+
+#### Fixed
+
+- Settings > General > Mode: a new G-Notch shows Normal, not Yours.
+
 ### v6.06
 
 #### Added
