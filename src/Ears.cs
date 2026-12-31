@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -55,10 +55,12 @@ sealed class Ears : IDisposable
         if (Playing == null) return false; int now = Environment.TickCount; if (now - askedAt > 250) { askedAt = now; if (Playing()) { if (now - heardAt > 1500) since_ = now; heardAt = now; } }
         if (heardAt == 0 || now - heardAt > 1500) return false; if (!open) return true; if (now - since_ < 1000) return false; Listen(false); if (Hushed != null) Hushed(); return true;
     }
-    // an order: in Hindi or Malayalam by tinyasr, else by Whisper. Whisper found the name already, and tinyasr has no letters for it
+    // an order: in Hindi or Malayalam by tinyasr, else by Whisper. tinyasr writes each word in its own alphabet, so a sentence without a word in the other one is English, and Whisper spells that better
     string Words(Whisper w, short[] s, bool named, out double sure)
     {
-        string t = Tongue.On ? Tongue.Hear(s, Tongue.Lang) : null; if (t == null) return w.Hear(s, out sure, true); if (Trace != null) Trace(Tongue.Lang + ": " + t); sure = t.Length > 0 ? 0 : -9; return named && t.Length > 0 ? "Hey G-Notch, " + Tongue.Unnamed(t) : t;
+        string t = Tongue.On ? Tongue.Hear(s, Tongue.Lang) : null; if (t == null) return w.Hear(s, out sure, true); if (Trace != null) Trace(Tongue.Lang + ": " + t);
+        if (t.Length > 0 && !Tongue.Mixed(t)) { string en = w.Hear(s, out sure, true); if (Trace != null) Trace("en: " + sure.ToString("0.00") + " " + en); if (!string.IsNullOrEmpty(en) && sure >= Least) return en; }
+        sure = t.Length > 0 ? 0 : -9; return named && t.Length > 0 ? "Hey G-Notch, " + Tongue.Unnamed(t) : t;
     }
     void Follow()
     {

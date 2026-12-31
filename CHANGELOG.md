@@ -2,6 +2,19 @@
 
 All changes to G-Notch, newest first, grouped by date.
 
+## 2026-12-31
+
+### v6.06
+
+#### Added
+
+- Settings > General > Mode: Normal, Expert or Battery saver, each with one tap. Your own mix is kept as Yours, so you can always go back. It takes the place of "Keep everything running on battery".
+
+#### Improved
+
+- Voice: with Hindi or Malayalam chosen you can also speak English, or mix both in one sentence, such as "Chrome open cheyyu".
+- Settings > General is sorted into topics: basics, standby and screens, learn and update, fix a problem, your data.
+
 ## 2026-12-30
 
 ### v6.05

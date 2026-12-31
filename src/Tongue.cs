@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 // Orders in Hindi or Malayalam: Whisper still listens for the name, tinyasr hears the words after it, and Meaning turns them into the English order G-Notch knows.
 static class Tongue
 {
-    internal static readonly string[] Codes = { "", "hi", "ml" }, Names = { "English", "Hindi", "Malayalam" };
+    internal static readonly string[] Codes = { "", "hi", "ml" }, Names = { "English", "Hindi + English", "Malayalam + English" };
     internal static string Lang { get { string l = Settings.Get("voice.lang", ""); return Array.IndexOf(Codes, l) > 0 ? l : ""; } }
     static readonly string Base = AppDomain.CurrentDomain.BaseDirectory, Dir = Path.Combine(Base, "tiny"), Vad = Path.Combine(Dir, "vad.onnx");
     static string Model(string l) { return Path.Combine(Dir, l + ".tzf"); }
@@ -103,7 +103,7 @@ static class Tongue
         new[] { "शटडाउन|शट डाउन|shut ?down|" + hp + ".*(?:बंद|off)", "shut down" }, new[] { "रीस्टार्ट|रिस्टार्ट|restart", "restart" }, new[] { hp + ".*(?:लॉक|lock)|^(?:लॉक|lock)( |$)", "lock" }, new[] { "^(?:नीचे|स्क्रोल डाउन)|^(?:पेज|page) नीचे", "scroll down" }, new[] { "^(?:ऊपर|स्क्रोल अप)|^(?:पेज|page) ऊपर", "scroll up" },
         new[] { "मिनिमाइज|minimize|छोटा क", "minimize" }, new[] { "मैक्सिमाइज|maximize|बडा क", "maximize" }, new[] { "^(?:विंडो|window|इसे|इसको|यह|ये)(?: विंडो| window)? .*(?:बंद|close|क्लोज)", "close this window" },
         new[] { "^(?:यूट्यूब|youtube) (?:पर|में|पे) (.+) (?:" + hf + "|चला|बजा|लगा|play)", "search youtube for {0}" }, new[] { "^(?:गूगल|google) (?:पर|में|पे) (.+) " + hf, "search for {0}" }, new[] { "^(.+?)(?: को| के बारे में)? " + hf, "search for {0}" },
-        new[] { "^(.+?)(?: को)? (?:खोल|open|ओपन|चालू|स्टार्ट|start)", "open {1}" }, new[] { "^(.+?)(?: को)? (?:बंद|close|क्लोज)", "close {1}" }, new[] { "^(.+) (?:चला|बजा|लगा|play|प्ले)", "play {0} on youtube" }
+        new[] { "^(?:open|ओपन) (?:कर[^ ]* )?(.+?)(?: कर[^ ]*)?$", "open {1}" }, new[] { "^(?:close|क्लोज) (?:कर[^ ]* )?(.+?)(?: कर[^ ]*)?$", "close {1}" }, new[] { "^(.+?)(?: को)? (?:खोल|open|ओपन|चालू|स्टार्ट|start)", "open {1}" }, new[] { "^(.+?)(?: को)? (?:बंद|close|क्लोज)", "close {1}" }, new[] { "^(.+) (?:चला|बजा|लगा|play|प्ले)", "play {0} on youtube" }
     };
     static readonly string[][] malayalam =
     {
@@ -115,8 +115,14 @@ static class Tongue
         new[] { "ഷട്ട് ?ഡൗൺ|shut ?down|" + mp + ".*(?:ഓഫ്|അണ|അട|off)", "shut down" }, new[] { "റീസ്റ്റാർട്ട്|restart", "restart" }, new[] { mp + ".*(?:ലോക്ക്|lock)|^(?:ലോക്ക്|lock)( |$)", "lock" }, new[] { "താഴേക്ക്|താഴോട്ട്", "scroll down" }, new[] { "മുകളിലേക്ക്|മുകളിലോട്ട്|മേലേക്ക്", "scroll up" },
         new[] { "ചെറുതാക്ക|മിനിമൈസ്|minimize", "minimize" }, new[] { "വലുതാക്ക|മാക്സിമൈസ്|maximize", "maximize" }, new[] { "^(?:ഈ )?(?:വിൻഡോ|window|ഇത്) .*(?:അട|ക്ലോസ്|close)", "close this window" },
         new[] { "^(?:യൂട്യൂബിൽ|youtube ?ൽ|youtube) (.+) (?:" + mf + "|" + mo + ")", "search youtube for {0}" }, new[] { "^(?:ഗൂഗിളിൽ|google ?ൽ|google) (.+) (?:" + mf + "|നോക്ക)", "search for {0}" }, new[] { "^(.+?) " + mf, "search for {0}" },
-        new[] { "^(.+?) (?:തുറ|ഓപ്പൺ|ഓപ്പൻ|open|സ്റ്റാർട്ട്)", "open {1}" }, new[] { "^(.+?) (?:അട|ക്ലോസ്|close|ഓഫ്)", "close {1}" }, new[] { "^(.+) " + mo, "play {0} on youtube" }
+        new[] { "^(?:open|ഓപ്പൺ|ഓപ്പൻ) (?:ചെയ്[^ ]* )?(.+?)(?: ചെയ്[^ ]*)?$", "open {1}" }, new[] { "^(?:close|ക്ലോസ്) (?:ചെയ്[^ ]* )?(.+?)(?: ചെയ്[^ ]*)?$", "close {1}" }, new[] { "^(.+?) (?:തുറ|ഓപ്പൺ|ഓപ്പൻ|open|സ്റ്റാർട്ട്)", "open {1}" }, new[] { "^(.+?) (?:അട|ക്ലോസ്|close|ഓഫ്)", "close {1}" }, new[] { "^(.+) " + mo, "play {0} on youtube" }
     };
+    // Manglish and Hinglish: an English order with one of their words for "do" around it, and those words when they come in Latin letters
+    static readonly Regex Do = new Regex("(?:^| )(?:ഒന്ന്|ഒന്നു|ചെയ്|ആക്ക|പ്ലീസ്|ज़रा|जरा|प्लीज|कर|करो|करें|कीजिए|दो|दीजिए)[^ ]*(?= |$)");
+    static readonly string[] typed = "che(?:yy?|d[iy])\\w* ചെയ്യൂ aakk\\w* ആക്കൂ th?ura(?:kk|nn)\\w* തുറക്കൂ adakk\\w* അടയ്ക്കൂ koo?tt?[ou]+ കൂട്ടൂ k[uo]ra(?:kk|ykk|chh?)\\w* കുറയ്ക്കൂ ve(?:kk|ykk)\\w* വെക്കൂ nirth?\\w* നിർത്തൂ edukk\\w* എടുക്കൂ paatt?u പാട്ട് adutha അടുത്ത khol\\w* खोलो karo करो chalao चलाओ gaana गाना".Split(' ');
+    static string Typed(string s) { for (int i = 0; i < typed.Length; i += 2) s = Regex.Replace(s, "\\b(?:" + typed[i] + ")\\b", typed[i + 1], RegexOptions.IgnoreCase); return s; }
+    static bool Native(string s) { return s.Any(c => c >= 0x900 && c < 0xD80); }
+    internal static bool Mixed(string s) { return Native(Typed(Unnamed(s))); }
     // the English order for it, or the words themselves when it is no order in one of the two
     internal static string Meaning(string said)
     {
@@ -124,18 +130,19 @@ static class Tongue
     }
     static string One(string said)
     {
-        if (!said.Any(c => c >= 0x900 && c < 0xD80)) return null; string s = Tidy(said.ToLowerInvariant()).Normalize(NormalizationForm.FormD).Replace("\u093C", "").Normalize(NormalizationForm.FormC); s = string.Join(" ", s.Split(' ').Select(w => digits.ContainsKey(w) ? digits[w] : w)); bool mal = s.Any(c => c >= 0xD00);
+        said = On ? Typed(said) : said; if (!Native(said)) return null; string plain = Tidy(Do.Replace(said, "")).ToLowerInvariant(), s = Tidy(said.ToLowerInvariant()).Normalize(NormalizationForm.FormD).Replace("\u093C", "").Normalize(NormalizationForm.FormC); s = string.Join(" ", s.Split(' ').Select(w => digits.ContainsKey(w) ? digits[w] : w)); bool mal = s.Any(c => c >= 0xD00);
         foreach (var r in mal ? malayalam : hindi)
         {
             var m = Regex.Match(s, r[0]); if (!m.Success) continue; var n = Regex.Match(s, "[0-9]+"); if (r[1].Contains("#")) { if (n.Success) return r[1].Replace("#", n.Value); continue; } string x = m.Groups.Count > 1 ? m.Groups[1].Value.Trim() : ""; return string.Format(r[1], x, Latin(x));
         }
-        return null;
+        return plain.Length > 0 && !Native(plain) && HeyNotch.Steps(plain) != null ? plain : null;
     }
 
     internal static void Test(Action<string, bool> check)
     {
-        foreach (string x in new[] { "കാൽക്കുലേറ്റർ തുറക്കൂ.'.|open kalkkuletar", "ശബ്ദം കുറയ്ക്കൂ|volume down", "അടുത്ത പാട്ട് വെക്കൂ|next song", "സ്ക്രീൻഷോട്ട് എടുക്കൂ|take a screenshot", "ഹെജിനോജ് ക്രോം തുറക്കൂ.|open krom", "ശബ്ദം മുപ്പത് ആക്കൂ|volume 30", "പത്ത് മിനിറ്റ് ടൈമർ വെക്കൂ|set a timer for 10 minutes", "ഹലോ എല്ലാവർക്കും|ഹലോ എല്ലാവർക്കും", "Calculator खोलो.|open calculator", "आवाज़ काम करो.|volume down", "अगला गाना चलाओ.|next song", "Screenshot लो.|take a screenshot", "हे जीनोज़ क्रोम खोलो.|open krom", "हे जी नॉच क्रोम बंद करो|close krom", "यूट्यूब पर पुराने गाने चलाओ|search youtube for पुराने गाने", "कंप्यूटर बंद करो|shut down", "हाँ|yes", "क्रोम खोलो और आवाज़ कम करो|open krom and volume down", "ക്രോം തുറക്കൂ എന്നിട്ട് ശബ്ദം കുറയ്ക്കൂ|open krom and volume down", "राम और श्याम|राम और श्याम", "मौसम कैसा है|weather", "टाइमर बंद करो|stop timer", "ഇന്ന് മഴ പെയ്യുമോ|will it rain", "ബാറ്ററി എത്രയുണ്ട്|battery", "ഡാർക്ക് മോഡ് ഓഫ് ചെയ്യൂ|turn off dark mode", "नमस्ते दोस्तों|नमस्ते दोस्तों", "open chrome|open chrome" })
+        foreach (string x in new[] { "കാൽക്കുലേറ്റർ തുറക്കൂ.'.|open kalkkuletar", "ശബ്ദം കുറയ്ക്കൂ|volume down", "അടുത്ത പാട്ട് വെക്കൂ|next song", "സ്ക്രീൻഷോട്ട് എടുക്കൂ|take a screenshot", "ഹെജിനോജ് ക്രോം തുറക്കൂ.|open krom", "ശബ്ദം മുപ്പത് ആക്കൂ|volume 30", "പത്ത് മിനിറ്റ് ടൈമർ വെക്കൂ|set a timer for 10 minutes", "ഹലോ എല്ലാവർക്കും|ഹലോ എല്ലാവർക്കും", "Calculator खोलो.|open calculator", "आवाज़ काम करो.|volume down", "अगला गाना चलाओ.|next song", "Screenshot लो.|take a screenshot", "हे जीनोज़ क्रोम खोलो.|open krom", "हे जी नॉच क्रोम बंद करो|close krom", "यूट्यूब पर पुराने गाने चलाओ|search youtube for पुराने गाने", "कंप्यूटर बंद करो|shut down", "हाँ|yes", "क्रोम खोलो और आवाज़ कम करो|open krom and volume down", "ക്രോം തുറക്കൂ എന്നിട്ട് ശബ്ദം കുറയ്ക്കൂ|open krom and volume down", "राम और श्याम|राम और श्याम", "मौसम कैसा है|weather", "टाइमर बंद करो|stop timer", "ഇന്ന് മഴ പെയ്യുമോ|will it rain", "ബാറ്ററി എത്രയുണ്ട്|battery", "ഡാർക്ക് മോഡ് ഓഫ് ചെയ്യൂ|turn off dark mode", "नमस्ते दोस्तों|नमस्ते दोस्तों", "Chrome open ചെയ്യൂ|open chrome", "Open ചെയ്യൂ Chrome|open chrome", "Chrome തുറക്കൂ|open chrome", "Volume up ചെയ്യൂ|volume up", "YouTube open ചെയ്യൂ|open youtube", "Volume കൂട്ടൂ|volume up", "Music pause ചെയ്യൂ|pause", "Next song play ചെയ്യൂ|next song", "Timer 10 minutes വെക്കൂ|set a timer for 10 minutes", "Take a screenshot ചെയ്യൂ|take a screenshot", "Dark mode off ആക്കൂ|turn off dark mode", "Chrome open ചെയ്യൂ പിന്നെ volume കുറയ്ക്കൂ|open chrome and volume down", "Chrome open करो|open chrome", "Volume down कर दो|volume down", "open chrome|open chrome" })
         { var p = x.Split('|'); string got = Meaning(Unnamed(Tidy(p[0]))); check("voice: “" + p[0] + "” means “" + p[1] + "”" + (got == p[1] ? "" : ", not “" + got + "”"), got == p[1]); }
+        check("voice: English, and Manglish however it is written", !Mixed("Heji nuch open Chrome and close Spotify") && !Mixed("Hey ji notch search for running shoes") && Mixed("Heji nuch Chrome open cheyyu") && Mixed("volume koottu") && Mixed("Chrome തുറക്കൂ") && Typed("Chrome thurakku") == "Chrome തുറക്കൂ" && !Mixed("play Bandits and Karoline"));
         var lost = hindi.Concat(malayalam).Select(r => r[1].Replace("#", "5")).Where(x => !x.Contains("{") && !Regex.IsMatch(x, "^(yes|no|thank you)$") && HeyNotch.Steps(x) == null).Distinct().ToArray(); check("voice: every order they are turned into is one it knows " + string.Join(", ", lost), lost.Length == 0);
         check("voice: its name in other alphabets, and not a person's", Named("ഹെ ജീനോജ് ക്രോം തുറക്കൂ") && Named("हे जीनोज़ क्रोम") && !Named("ജിനോജ് വന്നു") && !Named("आज नाच देखा") && !Named("हे भगवान"));
         check("voice: apps by their sound in other alphabets", HeyNotch.Sound(Latin("ക്രോം")) == HeyNotch.Sound("chrome") && HeyNotch.Sound(Latin("കാൽക്കുലേറ്റർ")) == HeyNotch.Sound("calculator") && HeyNotch.Sound(Latin("यूट्यूब")) == HeyNotch.Sound("youtube") && HeyNotch.Sound(Latin("സ്പോട്ടിഫൈ")) == HeyNotch.Sound("spotify"));

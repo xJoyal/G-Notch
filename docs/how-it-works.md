@@ -35,6 +35,7 @@ flowchart LR
 | `Media.cs`, `Beat.cs`, `Liked.cs` | The song, the beat, and the Chrome helper |
 | `Stage.cs` | The Stage scene: video, recent songs, clicks |
 | `Fps.cs` | Frame rate, from Windows' own event log |
+| `Mode.cs` | Normal, Expert, Battery saver and Yours |
 | `Remove.cs` | The Danger zone |
 | `Phone.cs`, `PhoneFx.cs`, `Qr.cs`, `Http.cs` | Phone sharing, effects, the code, the small web server |
 | `PhoneShow.cs`, `effects/` | The effects drawn by the graphics card (WebGL) in a see-through WebView2 window |

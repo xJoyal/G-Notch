@@ -8,7 +8,7 @@
 
 | Page | What you change |
 |---|---|
-| **General** | App on or off, start at sign-in, run on battery, standby by itself, the screen G-Notch lives on (with two or more), updates, guide, changes, data folder, removal |
+| **General** | Mode (Normal, Expert, Battery saver or Yours), app on or off, start at sign-in, standby by itself, the screen G-Notch lives on (with two or more), updates, guide, changes, data folder, removal |
 | **Appearance** | Your colour, the notch's surface and its brightness, dark mode by time, calm movement |
 | **Music and lyrics** | Desktop scene, lyric style, the player to follow, lyrics in the notch, your own music server, Chrome helper |
 | **Phone sharing** | On or off, firewall, code, send zone, effect, remote |
