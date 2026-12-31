@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.33
+
+#### Added
+
+- When something keeps moving with nobody at the PC, the log also names the animations that run.
+
+#### Fixed
+
+- G-Notch no longer interrupts itself when it hears one of its own words cut off in the middle.
+
 ### v6.32
 
 #### Fixed

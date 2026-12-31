@@ -26,8 +26,18 @@ static class Freezes
     internal static void Count(string what) { if (busy == null) return; int n; busy.TryGetValue(what, out n); busy[what] = n + 1; }
     static void Restless()
     {
-        int n = did - before; before = did; if (busy != null) { bool back = Native.IdleSeconds() < 120; if (back) restless = DateTime.MinValue;   /* somebody came back meanwhile: what moved was for them, so it counts again another time */ App.UI.BeginInvoke(new Action(() => { var b = busy; busy = null; if (b != null && !back) App.Log("restless: " + string.Join("; ", b.OrderByDescending(x => x.Value).Take(6).Select(x => x.Value + " " + x.Key))); })); return; }
+        int n = did - before; before = did; if (busy != null) { bool back = Native.IdleSeconds() < 120; if (back) restless = DateTime.MinValue;   /* somebody came back meanwhile: what moved was for them, so it counts again another time */ App.UI.BeginInvoke(new Action(() => { var b = busy; busy = null; if (b != null && !back) App.Log("restless: " + string.Join("; ", b.OrderByDescending(x => x.Value).Take(6).Select(x => x.Value + " " + x.Key)) + "; animations: " + Running()); })); return; }
         if (n < 600 || Native.IdleSeconds() < 120 || DateTime.UtcNow - restless < TimeSpan.FromMinutes(30)) return; restless = DateTime.UtcNow; App.UI.BeginInvoke(new Action(() => busy = new Dictionary<string, int>()));
+    }
+    // the animations that are running now, from WPF's own list: it gives them no name in the queue
+    internal static string Running()
+    {
+        try
+        {
+            const BindingFlags F = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public; var core = typeof(System.Windows.Media.Animation.Clock).Assembly; var c = core.GetType("System.Windows.Media.MediaContext"); object media = c.GetMethod("From", F).Invoke(null, new object[] { Dispatcher.CurrentDispatcher }), time = c.GetProperty("TimeManager", F).GetValue(media, null), root = time.GetType().GetField("_timeManagerClock", F).GetValue(time);
+            var all = (IEnumerable<WeakReference>)root.GetType().GetProperty("InternalRootChildren", F).GetValue(root, null); return string.Join(", ", all.Select(w => w.Target as System.Windows.Media.Animation.Clock).Where(k => k != null && k.CurrentState == System.Windows.Media.Animation.ClockState.Active).Select(k => { var t = k.Timeline; var d = t as System.Windows.Media.Animation.DoubleAnimation; return t.GetType().Name + (d == null ? "" : " " + d.From + ">" + d.To) + " " + t.Duration + (t.RepeatBehavior == System.Windows.Media.Animation.RepeatBehavior.Forever ? " forever" : "") + " " + System.Windows.Media.Animation.Timeline.GetDesiredFrameRate(t); }).GroupBy(x => x).OrderByDescending(g => g.Count()).Take(8).Select(g => g.Count() + "x " + g.Key));
+        }
+        catch (Exception e) { return e.GetType().Name; }
     }
     static void Watch(Dispatcher ui)
     {
@@ -54,6 +64,7 @@ static class Freezes
     internal static void Test(Action<string, bool> check)
     {
         var ui = Dispatcher.CurrentDispatcher; Watch(ui); string heard = ""; Action<string> on = s => heard += s; Found += on; ui.BeginInvoke(new Action(Slowly)); Soak.Pump(700); string first = heard; ui.BeginInvoke(new Action(() => Soak.Pump(600))); Soak.Pump(800); Found -= on;
+        { var b = new System.Windows.Controls.Border(); b.BeginAnimation(System.Windows.UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(.25, .75, TimeSpan.FromSeconds(9))); Soak.Pump(150); string runs = Running(); b.BeginAnimation(System.Windows.UIElement.OpacityProperty, null); check("freezes: a running animation is named (" + runs + ")", runs.Contains("0.25>0.75")); }
         check("memory: only what is unusual is written down", Weighs(150, 40, 1) == null && Weighs(600, 410, 18.25) == "memory: 600 MB, of it .NET 410 MB, new 18.3 MB a second");
         check("freezes: work that blocks is written down with its name, waiting is not (" + first + ")", first.Contains("Freezes.Slowly") && heard == first);
     }
