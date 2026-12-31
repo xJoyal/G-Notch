@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.20
+
+#### Changed
+
+- The light in the G-Notch logo stands still while nobody is at the PC.
+
 ### v6.19
 
 #### Added

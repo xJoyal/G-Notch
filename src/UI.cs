@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -116,7 +116,7 @@ static class UI
         // shortcut: each frame redraws the notch's whole transparent window, so the light turns at 8 fps (4.5 degrees a step, soft enough to look smooth); a separate small window for the logo would allow more
         Timeline.SetDesiredFrameRate(anim, 8);
         // only turns while on screen: a forever animation would otherwise keep WPF redrawing when hidden
-        pill.IsVisibleChanged += (s, e) => spin.BeginAnimation(RotateTransform.AngleProperty, pill.IsVisible ? anim : null);
+        bool rests = false; Action turn = () => spin.BeginAnimation(RotateTransform.AngleProperty, pill.IsVisible && !rests ? anim : null); pill.IsVisibleChanged += (s, e) => turn();
         var g = new System.Windows.Shapes.Path
         {
             Data = Geometry.Parse("M38.72 11 A14 14 0 1 0 40.12 27 L40 26 L32 26"),   // the logo's G, moved by (-4,-28) into the pill
@@ -129,7 +129,7 @@ static class UI
         inner.Children.Add(light);
         var marks = new Canvas(); marks.Children.Add(g); marks.Children.Add(dot); inner.Children.Add(marks); inner.Children.Add(rim);
         pill.Child = inner;
-        return new Viewbox { Width = width, Child = pill, VerticalAlignment = VerticalAlignment.Center };
+        return new Viewbox { Width = width, Child = pill, VerticalAlignment = VerticalAlignment.Center, Tag = new Action<bool>(r => { if (r != rests) { rests = r; turn(); } }) };   // Tag: let it rest, or go on
     }
 
     // Transparent, borderless, topmost tool window: the shared base for notch, dock and panels.

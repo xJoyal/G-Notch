@@ -688,6 +688,7 @@ partial class Notch : Window
     // a green bolt while charging, otherwise idle with a blink every few seconds and eyes following the cursor.
     void UpdateMascot(DateTime now)
     {
+        ((Action<bool>)dot.Tag)(Native.IdleSeconds() > 60);   // nobody there: the logo's light stands still
         if (mascot.Visibility != Visibility.Visible) return;
         // one puppy, many acts: a new look and mood every 25-60 s, from the day or the night set
         bool night = Mascot.Night(now);
