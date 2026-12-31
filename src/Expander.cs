@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -46,11 +46,23 @@ static class Expander
     internal static void Press(int vk, bool up) { bool far = vk >= 0x21 && vk <= 0x2E && vk != 0x2C || vk >= 0x5B && vk <= 0x5D || vk == 0xA3 || vk == 0xA5 || vk == 0x6F || vk == 0x90 || vk >= 0xAD && vk <= 0xB3; SendInput(1, new[] { new INPUT { Type = 1, Key = new KEY { Vk = (ushort)vk, Scan = (ushort)MapVirtualKey((uint)vk, 0), Flags = (up ? 2u : 0) | (far ? 1u : 0), Extra = (IntPtr)0x474E } } }, Marshal.SizeOf(typeof(INPUT))); }
     [DllImport("user32.dll")] static extern uint MapVirtualKey(uint vk, uint how);
     internal static void Type(string s) { if (!Soak.On) Send(0, s, ""); }
+    // Notepad mixes up letters that are sent to it, also slowly: "Sentence 1" came as "Sentence  ". So everything is pasted, and only sent when what was copied could not be brought back
+    // exactly these letters, not from the UI thread. False: another window came to the front
+    internal static bool Exact(string s)
+    {
+        if (Soak.On) return true; s = s.Replace("\r", ""); if (s.Length > 1 && (bool)App.UI.Invoke(new Func<bool>(() => MyKeys.Whole(s.Replace("\n", "\r\n"))))) return true;
+        IntPtr to = Native.GetForegroundWindow(); foreach (char c in s) { if (Native.GetForegroundWindow() != to) return false; var l = new List<INPUT>(); Letter(l, c); SendInput((uint)l.Count, l.ToArray(), Marshal.SizeOf(typeof(INPUT))); System.Threading.Thread.Sleep(20); } return true;
+    }
+    static void Letter(List<INPUT> l, char c)
+    {
+        Action<ushort, ushort, uint> add = (k, scan, f) => l.Add(new INPUT { Type = 1, Key = new KEY { Vk = k, Scan = scan, Flags = f, Extra = (IntPtr)0x474E } });
+        if (c == '\n') { add(0xA0, 0, 0); add(0x0D, 0, 0); add(0x0D, 0, 2); add(0xA0, 0, 2); } else if (c == '\t') { add(9, 0, 0); add(9, 0, 2); } else { add(0, c, 4); add(0, c, 6); }   // a new line with Shift: chats send at Enter alone
+    }
     static void Send(int back, string text, string tail)
     {
         int from; text = Fill(text.Replace("\r", ""), DateTime.Now, () => { try { return Clipboard.ContainsText() ? Clipboard.GetText().Replace("\r", "") : ""; } catch (Exception) { return ""; } }, out from); if (text.Length > 4000) text = text.Substring(0, 4000); if (from > 0) tail = ""; var l = new List<INPUT>(); Action<ushort, uint> vk = (k, f) => l.Add(new INPUT { Type = 1, Key = new KEY { Vk = k, Flags = f, Extra = (IntPtr)0x474E } }); Action<ushort> tap = k => { vk(k, 0); vk(k, 2); }; bool shift = (GetAsyncKeyState(0x10) & 0x8000) != 0; if (shift) { vk(0xA0, 2); vk(0xA1, 2); } for (int i = 0; i < back; i++) tap(8);
-        foreach (char c in text + tail) { if (c == '\n') { vk(0xA0, 0); tap(0x0D); vk(0xA0, 2); continue; } if (c == '\t') { tap(9); continue; } l.Add(new INPUT { Type = 1, Key = new KEY { Scan = c, Flags = 4, Extra = (IntPtr)0x474E } }); l.Add(new INPUT { Type = 1, Key = new KEY { Scan = c, Flags = 6, Extra = (IntPtr)0x474E } }); } for (int i = 0; i < Math.Min(from, 2000); i++) { vk(0x25, 1); vk(0x25, 3); }   // a new line with Shift: chats send at Enter alone
-        for (int i = 0; i < l.Count; i += 200) { var part = l.Skip(i).Take(200).ToArray(); SendInput((uint)part.Length, part, Marshal.SizeOf(typeof(INPUT))); }
+        Action go = () => { for (int i = 0; i < l.Count; i += 200) { var part = l.Skip(i).Take(200).ToArray(); SendInput((uint)part.Length, part, Marshal.SizeOf(typeof(INPUT))); } l.Clear(); };
+        bool one = text.Length + tail.Length < 2; if (!one) go(); if (one || !MyKeys.Whole((text + tail).Replace("\n", "\r\n"))) foreach (char c in text + tail) Letter(l, c); for (int i = 0; i < Math.Min(from, 2000); i++) { vk(0x25, 1); vk(0x25, 3); } go();
     }
     public static string State { get { return !On ? "Off" : All.Count == 0 ? "Short words to long" : All.Count + (All.Count == 1 ? " word" : " words"); } }
     public static IEnumerable<Orders.Order> Say(string q)

@@ -1,8 +1,20 @@
-# Changelog
+﻿# Changelog
 
 All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
+
+### v6.23
+
+#### Fixed
+
+- A text written by your AI, your voice or the text expander arrives as it should: it is pasted in one go, and what you had copied comes back. Before, Notepad could turn it into dots. Your AI may write 20,000 letters instead of 3,000 and reads 12,000 of a window instead of 5,000.
+
+### v6.22
+
+#### Fixed
+
+- The log's note that something keeps moving while nobody is at the PC is no longer written when somebody came back meanwhile.
 
 ### v6.21
 

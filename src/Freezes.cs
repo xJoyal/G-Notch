@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -26,7 +26,7 @@ static class Freezes
     internal static void Count(string what) { if (busy == null) return; int n; busy.TryGetValue(what, out n); busy[what] = n + 1; }
     static void Restless()
     {
-        int n = did - before; before = did; if (busy != null) { App.UI.BeginInvoke(new Action(() => { var b = busy; busy = null; if (b != null) App.Log("restless: " + string.Join("; ", b.OrderByDescending(x => x.Value).Take(6).Select(x => x.Value + " " + x.Key))); })); return; }
+        int n = did - before; before = did; if (busy != null) { bool back = Native.IdleSeconds() < 120; if (back) restless = DateTime.MinValue;   /* somebody came back meanwhile: what moved was for them, so it counts again another time */ App.UI.BeginInvoke(new Action(() => { var b = busy; busy = null; if (b != null && !back) App.Log("restless: " + string.Join("; ", b.OrderByDescending(x => x.Value).Take(6).Select(x => x.Value + " " + x.Key))); })); return; }
         if (n < 600 || Native.IdleSeconds() < 120 || DateTime.UtcNow - restless < TimeSpan.FromMinutes(30)) return; restless = DateTime.UtcNow; App.UI.BeginInvoke(new Action(() => busy = new Dictionary<string, int>()));
     }
     static void Watch(Dispatcher ui)
