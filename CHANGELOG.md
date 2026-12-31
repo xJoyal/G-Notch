@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.17
+
+#### Changed
+
+- Germu's face in the notch moves at 60 pictures a second instead of the full speed of the screen, and she blinks only while somebody is at the PC.
+
 ### v6.16
 
 #### Changed

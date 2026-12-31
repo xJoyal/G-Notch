@@ -703,7 +703,7 @@ partial class Notch : Window
         else if (now.Hour >= 23 || now.Hour < 6 || Native.IdleSeconds() > 300) mood = Mood.Sleep;
         else if (charging) mood = Mood.Charge;
         else if (act != Mood.Idle) mood = act;   // acting: no blinking over it
-        else if (now >= nextBlink) { mood = Mood.Blink; if (now >= nextBlink.AddMilliseconds(200)) nextBlink = now.AddMilliseconds(2500 + rnd.Next(3000)); }
+        else if (now >= nextBlink && Native.IdleSeconds() < 60) { mood = Mood.Blink;   /* nobody there, nobody to blink at */ if (now >= nextBlink.AddMilliseconds(200)) nextBlink = now.AddMilliseconds(2500 + rnd.Next(3000)); }
         else mood = Mood.Idle;
         int look = 0;
         if (mood == Mood.Idle || mood == Mood.Charge || mood == Mood.Tilt || mood == Mood.Treat)

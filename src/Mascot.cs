@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -115,7 +115,7 @@ static partial class Mascot
 class Pup : FrameworkElement
 {
     public bool Solid; const double Plays = 9; double[] now, speed, goal; Mood mood; Mascot.On ground; double t = .55, left; readonly SpringRun run; readonly DispatcherTimer slow = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(55) };
-    public Pup() { IsHitTestVisible = false; run = new SpringRun(Move); slow.Tick += (s, e) => { t += .055; left -= .055; if (left <= 0 && Math.Abs(t % Mascot.Round_(mood) - .55) < .06 || left < -5 || !IsVisible) { slow.Stop(); t = .55; } InvalidateVisual(); }; IsVisibleChanged += (s, e) => { if (!IsVisible) slow.Stop(); }; Unloaded += (s, e) => slow.Stop(); }
+    public Pup() { IsHitTestVisible = false; run = new SpringRun(Move) { Least = .0155 }; /* 60 a second are enough for a face this small */ slow.Tick += (s, e) => { t += .055; left -= .055; if (left <= 0 && Math.Abs(t % Mascot.Round_(mood) - .55) < .06 || left < -5 || !IsVisible) { slow.Stop(); t = .55; } InvalidateVisual(); }; IsVisibleChanged += (s, e) => { if (!IsVisible) slow.Stop(); }; Unloaded += (s, e) => slow.Stop(); }
     public void Show(Mood m, int look, Mascot.On on)
     {
         goal = Mascot.Of(m, look).Numbers(); ground = on; if (now == null || !Motions.Any) { now = (double[])goal.Clone(); speed = new double[goal.Length]; } if (m != mood || t == 0) { mood = m; t = 0; left = Plays; } slow.Stop(); if (Mascot.Round_(m) > 0 && left > 0 && Motions.Full) slow.Start(); else t = .55; InvalidateVisual(); run.Go();
