@@ -4,6 +4,18 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.10
+
+#### Added
+
+- Four new notch styles, each with a dock of its own: **Tide**, a glass tank with real waves and your battery as the water level; **Origami**, folded paper that opens flap by flap; **Eclipse**, a black moon with a burning edge; **Ferro**, liquid metal that grows spikes to the beat.
+- Voice: **Hands-free**. Say "Hey G-Notch, hands-free" and it goes on listening, without its name, until you say "stop listening". A small light under the notch shows that it is on.
+- Voice: your own AI can see and use the window in front, if you allow it: it reads the text and buttons, clicks and types, and G-Notch asks you before anything is sent, bought, deleted or agreed to.
+
+#### Changed
+
+- Settings > Notch: the styles are folded into one row. **Change** shows them all.
+
 ### v6.09
 
 #### Fixed

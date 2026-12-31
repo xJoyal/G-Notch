@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -238,10 +238,10 @@ partial class Notch : Window
     void ApplySurface()
     {
         int i = Surface();
-        pill.Background = Is("horizon") ? Brushes.Transparent : UI.B(Fill(i));   // Horizon's glass is drawn behind it (NotchShape)
+        pill.Background = Is("horizon") || NotchShape.Alive(Style) ? Brushes.Transparent : UI.B(Fill(i));   // Horizon's glass is drawn behind it (NotchShape)
         bool glassy = (SurfaceFill[i] >> 24) < 0xFF;
-        rim = Is("horizon") ? null : glassy ? UI.B(0x40FFFFFF) : SurfaceLight[i] ? UI.B(0x22000000) : null;   // see-through surfaces get a thin light edge
-        Brush nf = SurfaceLight[i] ? UI.B(0xFF1E1A22) : UI.White, nf2 = SurfaceLight[i] ? UI.B(0xFF5A5560) : Is("horizon") ? UI.B(0xFFD2D4DC) : UI.Grey;   // brighter on clear glass
+        rim = Is("horizon") || NotchShape.Alive(Style) ? null : glassy ? UI.B(0x40FFFFFF) : SurfaceLight[i] ? UI.B(0x22000000) : null;   // see-through surfaces get a thin light edge
+        Brush nf = SurfaceLight[i] ? UI.B(0xFF1E1A22) : UI.White, nf2 = SurfaceLight[i] ? UI.B(0xFF5A5560) : Is("horizon") || Is("tide") ? UI.B(0xFFD2D4DC) : UI.Grey;   // brighter on clear glass
         Wear(nf, nf2, SurfaceLight[i] ? UI.AccentInk : UI.Accent, SurfaceLight[i] ? PaleTile : UI.Tile); Glow_(false);
     }
 
@@ -322,7 +322,7 @@ partial class Notch : Window
     void MoveBars()
     {
         if (!Beat.Bars(barNow)) for (int i = 0; i < 4; i++) barNow[i] *= 0.8;   // nothing to hear (another device, muted): they rest
-        if (Is("pulse")) shape.Level = (barNow[0] + barNow[1] + barNow[2] + barNow[3]) / 4;
+        if (Is("pulse") || NotchShape.Alive(Style)) shape.Level = (barNow[0] + barNow[1] + barNow[2] + barNow[3]) / 4;
         for (int i = 0; i < barZoom.Count; i++) { double y = Math.Round((0.2 + 0.8 * barNow[i]) * 16) / 16; if (y != barZoom[i].ScaleY) barZoom[i].ScaleY = y; }   // whole pixels, redrawn only when one changes
     }
     void BuildOsd()
@@ -369,7 +369,7 @@ partial class Notch : Window
         if (dismiss) noteShown = null;
         if (notes.Count == 0) { noteShown = null; noteUntil = DateTime.MinValue; Layout(); return; }
         var it = notes.Dequeue();
-        noteShown = it;
+        noteShown = it; shape.Fly();
         noteTitle.Text = it.Title; noteBody.Text = it.Body; NeonNote.Draw(); NeonSound.Play();
         noteBody.Visibility = it.Body.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         bool own = it.AppId != null && it.AppId.StartsWith("germu.");   // Germu's own cards: a glyph, no app icon
@@ -668,7 +668,7 @@ partial class Notch : Window
         charging = !none && ps.PowerLineStatus == WF.PowerLineStatus.Online;
         if (none) return;
         int pct = (int)Math.Round(ps.BatteryLifePercent * 100);
-        weak = pct <= 15;
+        weak = pct <= 15; shape.Cell = pct / 100.0; shape.Plugged = charging;
         Brush c = charging ? UI.B(SurfaceCharge[Surface()]) : pct <= 15 ? UI.B(0xFFFF6B6B) : fg;
         bat.Now(pct, charging, c, fg); pcBat.Now(pct, charging, c, fg);
     }
@@ -891,7 +891,7 @@ partial class Notch : Window
         if (!mini) pill.CornerRadius = paper.CornerRadius = paperShade.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); else if (!springing) Round(h);
         pill.BorderBrush = dragOver ? UI.Accent : rim; pill.BorderThickness = new Thickness(dragOver ? 2 : rim != null ? 1 : 0);
         Split((music || FocusTimer.Active || SleepTimer.On && m) && !expanded && !showOsd && !showNote && !dragOver && !play && !lyricMode && !hidden);
-        bool beats = Is("pulse") && music; if (!beats && !barTimer.IsEnabled) shape.Level = 0;
+        bool beats = (Is("pulse") || NotchShape.Alive(Style) && !Is("origami")) && music; if (!beats && !barTimer.IsEnabled) shape.Level = 0;
         SetBars((bars.Visibility == Visibility.Visible || beats) && (!expanded || beats) && !showOsd && !hidden && !minimal && !lyricMode && !play);
         bool cover = mini && Media.Art != null && !showOsd && !showNote && !dragOver && !play && !minimal && (expanded ? tab == Tab.Music : music);
         UI.Animate(tint, OpacityProperty, cover && !(expanded && Papered) ? 0.5 : 0, 300); UI.Animate(paper, OpacityProperty, expanded && Papered && !dragOver ? 1 : 0, 260);

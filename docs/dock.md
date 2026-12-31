@@ -21,6 +21,10 @@
 | **Droplet** | A string of wet drops, one per icon. A drop swells under the cursor and lifts the icon; clicked icons jump |
 | **Nook** | A shelf on the edge of the screen with a niche for every icon. Icons grow like under a lens and the others make room |
 | **Pulse** | A neon sign: dark, with cut corners and a glowing outline. Light along its foot follows the cursor, and sweeps by when a new song starts |
+| **Tide** | A tank whose water rises to the cursor |
+| **Origami** | A folded strip; the folds light up in your colour under the cursor |
+| **Eclipse** | Black, with the sun's glow behind its top edge, brightest at the cursor |
+| **Ferro** | Liquid metal that reaches for the cursor in spikes |
 
 ## Liquid glass
 

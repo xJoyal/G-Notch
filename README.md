@@ -7,7 +7,7 @@
 **A living island at the top of Windows 11.**<br>
 Music, timers, messages and quick tools in one small notch, with a dock and a desktop that move with your day.
 
-<img src="https://img.shields.io/badge/version-6.09-FFD60A?style=flat-square" alt="Version 6.09">
+<img src="https://img.shields.io/badge/version-6.10-FFD60A?style=flat-square" alt="Version 6.10">
 <img src="https://img.shields.io/badge/Windows-11-0A84FF?style=flat-square" alt="Windows 11">
 <img src="https://img.shields.io/badge/channel-beta-FF9F0A?style=flat-square" alt="Beta">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-34C759?style=flat-square" alt="Licence: GPL-3.0"></a>
@@ -22,7 +22,7 @@ Music, timers, messages and quick tools in one small notch, with a dock and a de
 
 | | |
 |---|---|
-| **Notch** | Song, timer, battery, weather, downloads, meetings and messages. Seven styles. |
+| **Notch** | Song, timer, battery, weather, downloads, meetings and messages. Eleven styles. |
 | **Dock** | Replaces the taskbar if you like: live previews, groups, folders, volume for each app. |
 | **Music** | Nine desktop scenes that move with the sound, and lyrics word by word. |
 | **Wallpaper** | Eighteen living scenes, moving wallpapers, and seasons with snow you can play with. |
@@ -96,7 +96,7 @@ On our 16-thread laptop v4.15 takes about 150 MB, and under half a percent of th
 |---|---|
 | [Getting started](docs/getting-started.md) | From download to a running notch in a minute. |
 | [Setup](docs/setup.md) | Chrome helper, phone, frame rate and calendar, step by step. |
-| [The notch](docs/notch.md) | One island at the top of the screen, in seven styles. |
+| [The notch](docs/notch.md) | One island at the top of the screen, in eleven styles. |
 | [The dock](docs/dock.md) | An app bar of liquid glass, at the bottom, left or right. |
 | [Wallpaper and clock](docs/desktop.md) | What is behind your icons: a photo, a video or text art, with a clock on top. |
 | [Music and lyrics](docs/music-and-lyrics.md) | Scenes on the desktop that move with the real sound, and words as they are sung. |

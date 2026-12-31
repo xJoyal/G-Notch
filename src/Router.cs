@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -47,25 +47,33 @@ static class Router
         var d = new Dictionary<string, object>(); if (model.Length > 0) d["model"] = model; d["messages"] = new[] { new { role = "system", content = system }, new { role = "user", content = words } }; d["stream"] = false; return new JavaScriptSerializer().Serialize(d);
     }
     // the answer out of what came back. Models put words, or ```json, around it; one that only talks is fine too
-    internal static Reply Read(string json)
+    static string Content(string json)
     {
         var d = new JavaScriptSerializer { MaxJsonLength = 1 << 20 }.DeserializeObject(json) as Dictionary<string, object>; object o; if (d == null || !d.TryGetValue("choices", out o) || !(o is object[]) || ((object[])o).Length == 0) throw new Problem("The router sent no answer");
         var m = Under(((object[])o)[0], "message") as Dictionary<string, object>; object c = Under(m, "content"); string t = c as string ?? (c is object[] ? string.Concat(((object[])c).Select(x => Under(x, "text") as string)) : "") ?? ""; t = Regex.Replace(t, "(?s)<think>.*?</think>", "").Trim();
+        if (t.Length == 0) throw new Problem("The router sent an empty answer"); return t;
+    }
+    internal static Reply Read(string json) { return Split(Content(json)); }
+    static Reply Split(string t)
+    {
         int a = t.IndexOf('{'), b = t.LastIndexOf('}'); if (a >= 0 && b > a) try { var r = new JavaScriptSerializer().DeserializeObject(t.Substring(a, b - a + 1)) as Dictionary<string, object>; if (r != null && (r.ContainsKey("say") || r.ContainsKey("do"))) return new Reply { Say = Line(Under(r, "say")), Do = Line(Under(r, "do")) }; } catch (ArgumentException) { }
-        if (t.Length == 0) throw new Problem("The router sent an empty answer"); return new Reply { Say = Line(t) };
+        return new Reply { Say = Line(t) };
     }
     static object Under(object d, string key) { object o; var x = d as Dictionary<string, object>; return x != null && x.TryGetValue(key, out o) ? o : null; }
-    static string Line(object o) { string s = Regex.Replace(o as string ?? "", @"[\s*`#]+", " ").Trim(); return s.Length > 280 ? s.Substring(0, 279) + "\u2026" : s; }
+    internal static string Line(object o) { string s = Regex.Replace(o as string ?? "", @"[\s*`#]+", " ").Trim(); return s.Length > 280 ? s.Substring(0, 279) + "\u2026" : s; }
 
     public static Task<Reply> Ask(string words) { string url = Address, model = Settings.Get("ai.model", ""), key = Key, about = Task_; return Task.Run(() => Send(url, key, Body(model, about, words))); }
-    internal static Reply Send(string url, string key, string body)
+    // the same address for something else to ask: the bare answer
+    public static Task<string> Raw(string about, string words, int ms) { string url = Address, model = Settings.Get("ai.model", ""), key = Key; return Task.Run(() => Post(url, key, Body(model, about, words), ms)); }
+    internal static Reply Send(string url, string key, string body) { return Split(Post(url, key, body, 25000)); }
+    static string Post(string url, string key, string body, int ms)
     {
-        var q = (HttpWebRequest)WebRequest.Create(url + "/chat/completions"); q.Method = "POST"; q.ContentType = "application/json"; q.UserAgent = "G-Notch"; q.Timeout = q.ReadWriteTimeout = 25000; q.ServicePoint.Expect100Continue = false;
+        var q = (HttpWebRequest)WebRequest.Create(url + "/chat/completions"); q.Method = "POST"; q.ContentType = "application/json"; q.UserAgent = "G-Notch"; q.Timeout = q.ReadWriteTimeout = ms; q.ServicePoint.Expect100Continue = false;
         q.AllowAutoRedirect = false;   // the key goes to the address you typed and nowhere else
         try
         {
             if (key.Length > 0) q.Headers["Authorization"] = "Bearer " + key; var b = Encoding.UTF8.GetBytes(body); using (var o = q.GetRequestStream()) o.Write(b, 0, b.Length);
-            using (var r = (HttpWebResponse)q.GetResponse()) { if ((int)r.StatusCode >= 300) throw new Problem("The router sends to another address: type that one"); return Read(Text(r)); }
+            using (var r = (HttpWebResponse)q.GetResponse()) { if ((int)r.StatusCode >= 300) throw new Problem("The router sends to another address: type that one"); return Content(Text(r)); }
         }
         catch (WebException e)
         {
@@ -101,7 +109,8 @@ static class Router
             if (busy || !keep()) return; if (!On) { says.Text = "Type a base URL first"; return; } busy = true; says.Text = "Asking\u2026"; var w = System.Diagnostics.Stopwatch.StartNew(); try { await Ask("Say hello in three words."); says.Text = "It works, " + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s"; } catch (Exception e) { says.Text = Why(e); } finally { busy = false; }
         }, true); test.Margin = new Thickness(0);
         Set.Row(c, "Try it", "Asks it one short question.", new StackPanel { Orientation = Orientation.Horizontal, Children = { says, test } });
-        p.Children.Add(Set.Note("G-Notch does what it knows by itself, as before. Only what it doesn't know goes to this address: the words, never the sound, your screen or your files. The AI can answer, or use the orders below. Your service may charge for it."));
+        Set.SwitchRow(c, "Let it see and use the window in front", "For what G-Notch can't do itself: \u201CReply that I'm late\u201D, \u201CWhat does this page say?\u201D. Your AI gets the text and buttons of the window in front, step by step, never what is in a password field. Before it sends, buys, deletes or agrees to anything, G-Notch asks you.", "ai.screen", Settings.Bool("ai.screen", false));
+        p.Children.Add(Set.Note("G-Notch does what it knows by itself, as before. Only what it doesn't know goes to this address: the words, never the sound or your files, and your screen only with the switch above. In hands-free mode that is everything said near the microphone that isn't an order. The AI can answer, or use the orders below. Your service may charge for it."));
     }
 
     internal static void Test(Action<string, bool> check)

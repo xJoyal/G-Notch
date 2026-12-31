@@ -528,9 +528,11 @@ class ConfigWindow : Window
 
     void Notch(StackPanel p)
     {
-        p.Children.Add(Set.Head("Style"));
-        int now = Array.IndexOf(global::Notch.Styles, global::Notch.Style); Set.Gallery(p, 3, global::Notch.StyleNames, NotchPicture, now, n => { Settings.Set("notch.style", global::Notch.Styles[n]); Again(); }, .6);
-        p.Children.Add(Set.Note(global::Notch.StyleSays[now] + (now > 0 ? " Scroll over the open notch to change page." : "")));
+        // folded: the one you have. Unfolded it stays so, to try one after the other
+        p.Children.Add(Set.Head("Style")); int now = Array.IndexOf(global::Notch.Styles, global::Notch.Style); var one = Set.Card(p);
+        var row = (DockPanel)Set.Row(one, global::Notch.StyleNames[now], global::Notch.StyleSays[now].Substring(global::Notch.StyleNames[now].Length + 2) + (now > 0 ? " Scroll over the open notch to change page." : ""), Set.Button(stylesOpen ? "Done" : "Change", () => { stylesOpen = !stylesOpen; Again(); }, !stylesOpen));
+        if (stylesOpen) Set.Gallery(p, 4, global::Notch.StyleNames, i => new Viewbox { Stretch = Stretch.UniformToFill, Child = new Grid { Width = 215, Height = 129, Children = { NotchPicture(i) } } }, now, n => { Settings.Set("notch.style", global::Notch.Styles[n]); Again(); }, .6);
+        else { var pic = new Border { Width = 132, Height = 80, CornerRadius = new CornerRadius(11), Child = new Viewbox { Child = new Grid { Width = 215, Height = 130, Children = { NotchPicture(now) } } }, Margin = new Thickness(0, 0, 16, 0), Clip = new RectangleGeometry(new Rect(0, 0, 132, 80), 11, 11) }; DockPanel.SetDock(pic, System.Windows.Controls.Dock.Left); row.Children.Insert(1, pic); }
         var c = Set.Card(p);
         Set.Row(c, "Show it now", null, Set.Button("Open the notch", App.ShowNotch));
         Set.Row(c, "Size", null, Set.Choice(new[] { "Small", "Medium", "Large", "Extra large" }, Math.Max(0, Array.FindIndex(NotchSizes, x => Math.Abs(x - Settings.NotchSize) < .01)), n => Settings.Set("notch.size", NotchSizes[n])));
@@ -628,9 +630,10 @@ class ConfigWindow : Window
         }
     }
     // the notch styles, each open over its own dock, drawn small
+    static bool stylesOpen;
     internal static UIElement NotchPicture(int n)
     {
-        Brush black = UI.B(0xFF0B0B0F), glass = UI.B(0x90101420); bool hz = n == 2; double w = new double[] { 128, 122, 158, 126, 168, 122, 176 }[n], h = new double[] { 24, 50, 54, 48, 52, 44, 56 }[n], r = new double[] { 12, 17, 14, 24, 17, 10, 14 }[n];
+        Brush black = UI.B(0xFF0B0B0F), glass = UI.B(0x90101420); bool hz = n == 2; bool wild = n > 6; double w = wild ? 136 : new double[] { 128, 122, 158, 126, 168, 122, 176 }[n], h = wild ? 50 : new double[] { 24, 50, 54, 48, 52, 44, 56 }[n], r = wild ? 14 : new double[] { 12, 17, 14, 24, 17, 10, 14 }[n];
         var inside = new Grid();
         if (n == 0)
         {
@@ -653,8 +656,10 @@ class ConfigWindow : Window
             }
             if (n == 4) inside.Children.Add(new Rectangle { Width = 58, Stroke = UI.B(0x66FFFFFF), StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 2 }, RadiusX = 9, RadiusY = 9, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 7, 8, 7) });
         }
-        var notch = new Border { Width = w, Height = h, Background = hz ? glass : black, CornerRadius = n == 3 ? new CornerRadius(r) : new CornerRadius(0, 0, r, r), Margin = new Thickness(0, n == 3 ? 5 : 0, 0, 0), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center, Child = inside, BorderBrush = hz ? UI.B(0x66FFFFFF) : n == 5 ? UI.Accent : null, BorderThickness = new Thickness(hz || n == 5 ? 1 : 0, 0, hz || n == 5 ? 1 : 0, hz ? 1 : n == 5 ? 2 : 0) };
+        var notch = new Border { Width = w, Height = h, Background = wild ? Brushes.Transparent : hz ? glass : black, CornerRadius = n == 3 ? new CornerRadius(r) : new CornerRadius(0, 0, r, r), Margin = new Thickness(0, n == 3 ? 5 : 0, 0, 0), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center, Child = inside, BorderBrush = hz ? UI.B(0x66FFFFFF) : n == 5 ? UI.Accent : null, BorderThickness = new Thickness(hz || n == 5 ? 1 : 0, 0, hz || n == 5 ? 1 : 0, hz ? 1 : n == 5 ? 2 : 0) };
         if (hz) { notch.Child = null; notch.Child = new Grid { Children = { inside, new Border { Width = 26, Height = 5, CornerRadius = new CornerRadius(2.5), Background = Brushes.Black, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0) } } }; }
+        // the four drawn ones are the real thing, small
+        NotchShape live = null; if (wild) { live = new NotchShape { LayoutTransform = new ScaleTransform(.6, .6) }; live.Look(global::Notch.Styles[n], black, false, false); live.Cell = .55; live.Fit(w / .6, h / .6); live.Pretend(); }
         // the dock
         var icons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, hz ? 3 : 8) }; uint[] cols = { 0xFF4CC9FF, 0xFFFFB02E, 0xFFFF5C9A, 0xFF7BE39A, 0xFFB98CFF };
         for (int i = 0; i < 5; i++) { double s = n == 4 ? new double[] { 10, 13, 18, 13, 10 }[i] : 10; icons.Children.Add(new Border { Width = s, Height = s, CornerRadius = new CornerRadius(s * .28), Background = UI.B(cols[i]), Margin = new Thickness(2.5, 0, 2.5, n == 3 && i == 2 ? 8 : 0), VerticalAlignment = VerticalAlignment.Bottom }); }
@@ -666,6 +671,7 @@ class ConfigWindow : Window
             var drops = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 4) }; for (int i = 0; i < 5; i++) drops.Children.Add(new Ellipse { Width = 18, Height = 18, Fill = black, Margin = new Thickness(-1.5, 0, -1.5, 0) });
             return Set.Screen(notch, new Ellipse { Width = 30, Height = 26, Fill = black, VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 5) }, drops, icons);
         }
+        if (wild) { var sit = new Grid { Height = 74, ClipToBounds = false, VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center, Children = { live, notch } }; return Set.Screen(sit, bar, icons); }
         return Set.Screen(notch, bar, icons);
     }
 

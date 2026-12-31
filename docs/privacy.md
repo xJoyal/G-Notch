@@ -36,7 +36,7 @@
 | Text you translate | mymemory.translated.net | Only when you press a language |
 | Exchange rates | ecb.europa.eu | Only when you convert money, at most twice a day |
 | New versions | api.github.com and github.com | When you open Settings > General, at most every 6 hours, or press **Check** |
-| Your own AI, for the voice control | The address you type in | Only when you set it up in Settings > Voice, and then only for sentences G-Notch does not know: the words, the date and the time, with your API key. Never the sound |
+| Your own AI, for the voice control | The address you type in | Only when you set it up in Settings > Voice, and then only for sentences G-Notch does not know: the words, the date and the time, with your API key. Never the sound. With **Let it see and use the window in front** also the text, buttons and fields of that window, never password fields. In hands-free mode, everything said near the microphone that is not an order |
 | Whisper, for better hearing | github.com and huggingface.co | Only when you press **Get it** in Settings > Voice. Your voice is never sent |
 | The Hindi or Malayalam speech model | github.com | Only when you press **Get it** beside the language in Settings > Voice. Your voice is never sent |
 | Your music server | The address you type, in your browser | Only when you press its button |

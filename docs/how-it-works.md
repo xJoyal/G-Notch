@@ -26,7 +26,7 @@ flowchart LR
 | File | Job |
 |---|---|
 | `App.cs` | Start-up order, tray icon, self-test |
-| `Notch.cs`, `NotchMini.cs`, `NotchLooks.cs` | The Classic notch, the pages of the others, and what each style looks like |
+| `Notch.cs`, `NotchMini.cs`, `NotchLooks.cs`, `NotchWild.cs` | The Classic notch, the pages of the others, and what each style looks like |
 | `DockLooks.cs`, `DockGlass.cs` | The dock of each style |
 | `Glide.cs` | Smooth scrolling |
 | `Dock.cs`, `Zoom.cs` | The dock, and minimizing into it |
@@ -35,6 +35,7 @@ flowchart LR
 | `Media.cs`, `Beat.cs`, `Liked.cs` | The song, the beat, and the Chrome helper |
 | `Stage.cs` | The Stage scene: video, recent songs, clicks |
 | `Fps.cs` | Frame rate, from Windows' own event log |
+| `Pilot.cs` | Your AI works in the window in front: what it reads, what it may do, what is asked first |
 | `Mode.cs` | Normal, Expert, Battery saver and Yours |
 | `Remove.cs` | The Danger zone |
 | `Phone.cs`, `PhoneFx.cs`, `Qr.cs`, `Http.cs` | Phone sharing, effects, the code, the small web server |

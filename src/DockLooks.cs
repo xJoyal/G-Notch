@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -121,7 +121,7 @@ partial class DockBar
     void Rest()
     {
         row.RenderTransformOrigin = new Point(.5, 1); row.RenderTransform = rowSize; if (look != "mini") { open = 1; wantOpen = true; } nearAt = DateTime.Now; ShowOpen(); lens = double.NaN; glass.Grow(0, 0);
-        double foot = look == "horizon" || look == "droplet" || look == "nook" || look == "pulse" || look == "cards" ? (Base - 38) / 2 : 9; rowShift = 0;
+        double foot = look == "horizon" || look == "droplet" || look == "nook" || look == "pulse" || look == "cards" || NotchShape.Alive(look) ? (Base - 38) / 2 : 9; rowShift = 0;
         if (startTile != null) { startTile.RenderTransform = Transform.Identity; startTile.Margin = new Thickness(6, 0, 6, foot); } if (searchTile != null) { searchTile.LayoutTransform = new RotateTransform(-Angle(side)); searchTile.RenderTransform = Transform.Identity; searchTile.Margin = new Thickness(0, 0, 6, foot); } DressTiles(); divider.RenderTransform = new TranslateTransform(); divider.Margin = new Thickness(4, 0, 4, look == "horizon" ? (Base - 32) / 2 : 12);
         bool hz = look == "horizon"; barLeft.Visibility = barRight.Visibility = hz ? Visibility.Visible : Visibility.Collapsed; if (hz && cells.Count > 0) DressBar();   // first call: the parts are not there yet
     }
@@ -245,6 +245,7 @@ partial class DockGlass
     void Draw(DrawingContext c, double w, double h)
     {
         double a = Math.Max(0, Math.Min(1, up)); light = Theme.Accent; var white = pale ? Colors.Black : Colors.White;
+        if (NotchShape.Alive(Look)) { Wild(c, w, h, a); return; }
         if (Look == "mini")
         {
             double o = Math.Max(0, Open), ww = 96 + (w - 96) * o, hh = Math.Max(4, 5 + (h - Head - 5) * o), r = Math.Min(hh / 2, 22); var bar = new Rect((w - ww) / 2, h - hh - (1 - Math.Min(1, o)) * 2, ww, hh);

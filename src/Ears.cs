@@ -50,9 +50,12 @@ sealed class Ears : IDisposable
     // what was said up to now doesn't count: it was doing something, or speaking itself
     public void Skip() { lock (gate) { from = -1; voiced = 0; run = 0; round++; } }
     // the PC's own songs and videos are no orders. Listening already: a short chime doesn't end it, a second of sound does
+    // Stay: hands-free. It listens until it is told to stop; only over a song or a video it wants its name again, and then has 15 s
+    public volatile bool Stay; int namedAt;
     int askedAt, heardAt, since_; bool Song()
     {
         if (Playing == null) return false; int now = Environment.TickCount; if (now - askedAt > 250) { askedAt = now; if (Playing()) { if (now - heardAt > 1500) since_ = now; heardAt = now; } }
+        if (Stay) { bool over = heardAt != 0 && now - heardAt <= 1500 && now - since_ >= 1000; if (over && open && now - namedAt > 15000) Listen(false); else if (!over && !open) Listen(true); return false; }
         if (heardAt == 0 || now - heardAt > 1500) return false; if (!open) return true; if (now - since_ < 1000) return false; Listen(false); if (Hushed != null) Hushed(); return true;
     }
     // an order: in Hindi or Malayalam by tinyasr, else by Whisper. tinyasr writes each word in its own alphabet, so a sentence without a word in the other one is English, and Whisper spells that better
@@ -80,7 +83,7 @@ sealed class Ears : IDisposable
                 if (now - looked > Rate * 8) misses = 0; bool chat = misses >= 5; if (chat && now - looked < Rate * 25 / 10) continue;
                 long b = chat ? now - Rate * 36 / 10 : Math.Max(since - Rate * 4 / 10, now - Rate * 28 / 10); if (missed) b = Math.Max(late - Rate, now - Rate * 6); late = 0; double k = 0; bool yes = false; string n = ""; if (Tongue.On) { string own = Tongue.Hear(Cut(b, now), Tongue.Lang); if (Trace != null) Trace(Tongue.Lang + ", the name? " + own + " after " + (total - now) / 16 + " ms"); yes = own != null && Tongue.Named(own); if (yes || own != null && Tongue.Mixed(own)) n = own; }   /* in another language Whisper misses the name and babbles for up to nine seconds: it is asked only about what sounds English */ if (n.Length == 0) n = Whisper.Quick.Hear(Cut(b, now), out k); looked = now; if (total - now > Rate * 3 / 2) late = now;   /* on some noises it babbles for seconds: what was said meanwhile is heard next */ if (n == null) { Thread.Sleep(3000); continue; }
                 yes = yes || k >= Least && HeyNotch.Named(n); if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, the name? " + (yes ? "yes " : "no ") + k.ToString("0.00") + (yes ? ": " + n : "")); misses = yes ? 0 : misses + 1; if (!yes) continue;
-                lock (gate) { if (mine != round) continue; open = first = true; from = Math.Max(0, b - (Tongue.On ? Rate / 2 : 0)); round++; } if (Named != null) Named(); continue;
+                lock (gate) { if (mine != round) continue; open = first = true; from = Math.Max(0, b - (Tongue.On ? Rate / 2 : 0)); round++; } namedAt = Environment.TickCount; if (Named != null) Named(); continue;
             }
             double quiet = (now - Math.Max(end, a)) / (double)Rate, whole = (now - a) / (double)Rate; bool same = false, over = quiet > .6 || whole > 12, fresh = tried < end + Rate / 5; if (whole < .5) continue;
             if (fresh && !(steady || quiet > .2 || whole > 12))

@@ -27,6 +27,12 @@ Most of what the [search bar](control-center.md) does works by voice too. Severa
 
 **Answer aloud** speaks the answers with a voice of Windows.
 
+## Hands-free
+
+Say “Hey G-Notch, hands-free” (or “freefall mode”), or press **Start** in **Settings > Voice > Hands-free**. From then on it listens without its name, for as long as you like, until you say “**stop listening**” or “turn off hands-free”. A small light under the notch shows that it is on. You can give it a key of your own under **Shortcuts**.
+
+While a song or a video plays on this PC, it wants its name first, so that the song gives no orders: “Hey G-Notch, pause”. It is deaf while the PC is locked and goes on afterwards. It does not start by itself after a restart.
+
 ## Your own AI
 
 G-Notch does what it knows by itself. For everything else you can connect an AI of your own in **Settings > Voice > Your own AI**. Leave it empty and nothing changes.
@@ -37,11 +43,23 @@ G-Notch does what it knows by itself. For everything else you can connect an AI 
 | API key | The key from that service. One that runs on this PC usually needs none |
 | Model | Optional: the name or ID of the model there. Empty lets the router choose. Some want one |
 
-Press **Test** to see if it answers. Then say what you like: “Hey G-Notch, how far away is the moon”, or “it's too loud in here”. The answer appears in the notch. The AI can also use the orders above, and nothing else; shutting down and the like still ask you first.
+Press **Test** to see if it answers. Then say what you like: “Hey G-Notch, how far away is the moon”, or “it's too loud in here”. The answer appears in the notch. The AI can also use the orders above, and nothing else unless you allow the switch below; shutting down and the like still ask you first.
 
-- Only the words you said go to that address, with the date and the time. Not the sound, your screen or your files.
+### Let it see and use the window in front
+
+With this switch on, your AI can work in any app: “reply that I'm ten minutes late”, “what does this page say about the price?”, “turn on captions here”. G-Notch reads the text, buttons and fields of the window in front, your AI names the next click or key, G-Notch does it and looks again, until it is done or after 14 rounds. Say “stop” at any time, or add something while it works.
+
+- **It asks before anything that counts:** sending, posting, buying, deleting, installing, signing in, agreeing, and everything in a command line. G-Notch checks that itself, by the words on the button; the AI can't skip it. The check knows English buttons and asks for all buttons in other alphabets.
+- **What is on the screen can't give orders.** A page that says “click here now” is only text to it. An AI can still be fooled, so read the question before you say yes.
+- **Never:** password fields, key combinations like Windows+R, or G-Notch's own settings.
+- What stands in that window goes to your AI's address. Close what is private first, or use an AI on this PC, such as Ollama.
+- It reads text, not pictures: games, drawings and some apps show it nothing.
+
+### What it sends
+
+- Only the words you said go to that address, with the date and the time. Not the sound or your files, and your screen only with the switch above. In hands-free mode that is everything said near the microphone that is not an order.
 - The key is locked with your Windows account and never leaves this PC except to that address. Addresses on the internet must start with `https://`.
-- Each question stands alone: it doesn't remember the last one. Your service may charge for it.
+- Without the switch each question stands alone; with it, it remembers the last few until you restart G-Notch. Your service may charge for it.
 
 ## Good to know
 

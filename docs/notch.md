@@ -1,6 +1,6 @@
 # The notch
 
-> One island at the top of the screen, in seven styles, each with its own dock.
+> One island at the top of the screen, in eleven styles, each with its own dock.
 
 ![Notch settings](images/settings-notch.webp)
 
@@ -15,8 +15,12 @@
 | **Nook** | A wide panel that rolls down, with a tray for files beside every page |
 | **Pulse** | A thin notch whose edge glows and beats with the music |
 | **Cards** | A front page of cards: your song, a living sky, the month in dots, your week. Drag a card onto another to swap them, right-click for more cards (PC, tasks, timer, world clocks, devices, countdown, water, your photo) or to hide one. Horizon can show them on its front page too |
+| **Tide** | A glass tank: the water stands as high as your battery, splashes when the notch opens and makes waves with the music |
+| **Origami** | Folded paper that opens flap by flap; a paper plane leaves with every message |
+| **Eclipse** | A black moon with a burning edge that flares with the music; the bead on it is how far your song is |
+| **Ferro** | Liquid metal that grows spikes to the beat |
 
-Choose in **Settings > Notch > Style**. They hang from the edge or float (Droplet always floats), in four sizes (**Settings > Notch**) and 11 surfaces (**Settings > Appearance**).
+Choose in **Settings > Notch > Style > Change**. They hang from the edge or float (Droplet always floats), in four sizes (**Settings > Notch**) and 11 surfaces (**Settings > Appearance**).
 
 ## Open it
 
@@ -59,6 +63,14 @@ They have the same pages as Minimal. What is different:
 - **Droplet:** the small drop shows how far the song or timer is. Click it to pause.
 - **Nook:** drop files on it at any time. Drag them out of the tray again, or click the tray for the whole shelf.
 - **Pulse:** two lights run up its edge when it opens or changes page.
+
+## Tide, Origami, Eclipse and Ferro
+
+They have the same pages too, and move only while something happens; at rest they stand still and cost nothing.
+
+- **Tide:** the water is blue, green while charging, and red when the battery is nearly empty.
+- **Origami:** the folded corners show the back of the paper, in your colour.
+- **Eclipse** and **Ferro** dance to the sound of the PC. On a light surface Ferro turns into quicksilver.
 
 ## What shows where
 
