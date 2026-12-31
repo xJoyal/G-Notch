@@ -131,6 +131,7 @@ static class MyKeys
     static bool Down(int k) { return (GetAsyncKeyState(k) & 0x8000) != 0; }
     // a text chosen in a panel: call it once the panel is closed, and it goes to the app that was in front before
     public static void PasteText(string text) { var i = new Item { Kind = "text", Arg = text }; var to = DropPanel.Before; if (to == IntPtr.Zero) Tell(i, "Click where the text should go first"); else Paste(i, to); }
+    public static void PasteHere(string text) { Paste(new Item { Kind = "text", Arg = text }, IntPtr.Zero); }
     // into: the window that gets it, brought back to the front first; none: the one in front
     static void Paste(Item i, IntPtr into)
     {

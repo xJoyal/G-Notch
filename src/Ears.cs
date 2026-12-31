@@ -19,14 +19,14 @@ sealed class Ears : IDisposable
     readonly short[] ring = new short[Keep]; readonly object gate = new object(); readonly Queue<double> lately = new Queue<double>(); Thread mic, follow; volatile bool gone; long total, voiced, onset; int run; double high, before, floor = 60;
     long from = -1; bool open, first; int round, loud;   // open: listening without the name. first: the name is in this one
     public Action Named, Lost, Hushed; public Func<bool> Playing; public Func<string, bool> Known;   // Known: an order that needs no second opinion
-    public Action<string> Live, Done; public Action<double> Level; public Action<string> Trace;
+    public Action<string> Live, Done; public Action<byte[], bool> Raw; /* dictation: the sound itself, and whether a voice is in it */ public Action<double> Level; public Action<string> Trace;
 
     // source: made-up sound for the tests, or null for the microphone
     public void Open(Action<Action<byte[]>> source)
     {
         string bad = null; var ready = new ManualResetEvent(false);
         mic = new Thread(() => { try { if (source != null) { ready.Set(); source(Take); } else bad = Microphone(() => ready.Set()); } catch (Exception x) { App.Log("voice: " + x.Message); bad = "The microphone doesn't answer"; } finally { bool mine = gone; gone = true; ready.Set(); if (!mine && Lost != null) Lost(); } }) { IsBackground = true, Name = "voice-ears" };
-        mic.Start(); ready.WaitOne(4000); if (bad != null) { gone = true; throw new InvalidOperationException(bad); } follow = new Thread(Follow) { IsBackground = true, Name = "voice-words" }; follow.Start();
+        mic.Start(); ready.WaitOne(4000); if (bad != null) { gone = true; throw new InvalidOperationException(bad); } if (Raw != null) return; follow = new Thread(Follow) { IsBackground = true, Name = "voice-words" }; follow.Start();
     }
     public void Dispose() { gone = true; }
     // Windows' recogniser learns from all it hears and keeps that for good: hours of room noise made it worse day by day
@@ -39,7 +39,7 @@ sealed class Ears : IDisposable
         {
             for (int i = 0; i < n; i++) { short v = BitConverter.ToInt16(b, i * 2); ring[(int)(total % Keep)] = v; total++; high = .94 * (high + v - before); before = v; sum += high * high; }   // without the rumble of fans and desks
             double k = Math.Sqrt(sum / Math.Max(1, n)); lately.Enqueue(k); while (lately.Count > 80) lately.Dequeue(); if (lately.Count % 10 == 0 || lately.Count == 80) floor = lately.OrderBy(x => x).ElementAt(lately.Count / 5);
-            if (k > floor * 1.8 + 12) { if (++run >= 2) { if (total - voiced > Rate * 6 / 10) { onset = total; loud = 0; } loud++; voiced = total; } } else run = 0; if (Level != null) Level(Math.Min(1, Math.Max(0, (k - floor) / (floor * 5 + 400))));
+            if (k > floor * 1.8 + 12) { if (++run >= 2) { if (total - voiced > Rate * 6 / 10) { onset = total; loud = 0; } loud++; voiced = total; } } else run = 0; if (Level != null) Level(Math.Min(1, Math.Max(0, (k - floor) / (floor * 5 + 400)))); if (Raw != null) Raw(b, k > floor * 1.8 + 12);
         }
     }
     short[] Cut(long a, long b) { lock (gate) { a = Math.Max(Math.Max(0, a), total - Keep); b = Math.Min(b, total); var o = new short[Math.Max(0, b - a)]; for (int i = 0; i < o.Length; i++) o[i] = ring[(int)((a + i) % Keep)]; return o; } }
@@ -59,10 +59,11 @@ sealed class Ears : IDisposable
         if (heardAt == 0 || now - heardAt > 1500) return false; if (!open) return true; if (now - since_ < 1000) return false; Listen(false); if (Hushed != null) Hushed(); return true;
     }
     // an order: in Hindi or Malayalam by tinyasr, else by Whisper. tinyasr writes each word in its own alphabet, so a sentence without a word in the other one is English, and Whisper spells that better
-    string Words(Whisper w, short[] s, bool named, out double sure)
+    string Words(Whisper w, short[] s, bool named, out double sure) { return Words(w, s, named, out sure, Trace, true); }
+    internal static string Words(Whisper w, short[] s, bool named, out double sure, Action<string> Trace, bool order)
     {
-        string t = Tongue.On ? Tongue.Hear(s, Tongue.Lang) : null; if (t == null) return w.Hear(s, out sure, true); if (Trace != null) Trace(Tongue.Lang + ": " + t);
-        if (t.Length > 0 && !Tongue.Mixed(t)) { string en = w.Hear(s, out sure, true); if (Trace != null) Trace("en: " + sure.ToString("0.00") + " " + en); if (!string.IsNullOrEmpty(en) && sure >= Least) return en; }
+        string t = Tongue.On ? Tongue.Hear(s, Tongue.Lang) : null; if (t == null) return w.Hear(s, out sure, order); if (Trace != null) Trace(Tongue.Lang + ": " + t);
+        bool own = Tongue.Mixed(t); if (t.Length > 0 && (!own || Tongue.Foreign(t))) { string en = w.Hear(s, out sure, order); if (Trace != null) Trace("en: " + sure.ToString("0.00") + " " + en); if (!string.IsNullOrEmpty(en) && (own ? Tongue.English(t, en) : sure >= Least)) { if (own) sure = Math.Max(sure, -.3); return en; } }   /* two engines heard the same: sure enough */
         sure = t.Length > 0 ? 0 : -9; return named && t.Length > 0 ? "Hey G-Notch, " + Tongue.Unnamed(t) : t;
     }
     void Follow()
@@ -97,6 +98,7 @@ sealed class Ears : IDisposable
                 // a pause: the quick model hears all of it. Only an order it is sure of counts
                 double sure; string t = Words(Whisper.Quick, Cut(a, now), one, out sure); tried = now; if (Trace != null) Trace((now / (double)Rate).ToString("0.0") + " s, " + sure.ToString("0.00") + " quick: " + t); string rest = t == null ? "" : HeyNotch.Rest(t);
                 bool name = t != null && HeyNotch.Named(t); weak = t == null || sure < (one && name && HeyNotch.Sure(rest) ? -.95 : -.5) || one && !name || !(one && rest.Length == 0) && (Known == null || !Known(rest)); last = weak ? "" : t; lock (gate) if (mine != round) continue; if (!weak && Live != null) Live(rest); if (weak && t != null && t == was && found.Length > 0) { last = found; weak = false; over = same = true; } was = t ?? "";   // the same words as before the good one answered: it was only a noise
+                lock (gate) over = over || onset > Math.Max(end, a) || total - Math.Max(voiced, a) > Rate * 6 / 10;   // the pause came while it was thinking
                 if (!over && (weak || !steady)) { steady = false; continue; }
             }
             else if (!over) continue;
@@ -108,7 +110,7 @@ sealed class Ears : IDisposable
                 if (last.Length == 0) { if (++bad > 1) { lock (gate) { if (mine != round) continue; from = -1; voiced = 0; round++; } Thread.Sleep(800); Skip(); } continue; }   // noise, not words: no use to hear it again and again
                 if (Live != null) Live(HeyNotch.Rest(last));
             }
-            lock (gate) { if (mine != round || !same && voiced > Math.Max(end, a) + Rate * 3 / 10 && whole < 12) continue; from = -1; voiced = 0; round++; }   // you went on talking while it was thinking: all of it is heard again
+            bool next; lock (gate) { next = onset > Math.Max(end, a) && voiced > end; if (mine != round || !next && !same && voiced > Math.Max(end, a) + Rate * 3 / 10 && whole < 12) continue; from = next ? Math.Max(0, onset - Rate * 45 / 100) : -1; if (!next) voiced = 0; first = false; round++; }   // you went on talking while it was thinking: all of it is heard again; after a pause it is the next sentence
             if (Done != null && last.Length > 0) Done(one && !HeyNotch.Named(last) ? "" : HeyNotch.Rest(last));   // the name wasn't in it after all: nothing is done
         }
     }
@@ -205,7 +207,7 @@ sealed class Whisper
             var q = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/inference"); q.Proxy = null; q.Method = "POST"; q.Timeout = q.ReadWriteTimeout = 15000; q.ServicePoint.Expect100Continue = false; q.ContentType = "multipart/form-data; boundary=" + edge; q.ContentLength = m.Length; using (var o = q.GetRequestStream()) m.WriteTo(o);
             string j; using (var r = q.GetResponse()) using (var i = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) j = i.ReadToEnd(); used = DateTime.UtcNow;
             var d = (Dictionary<string, object>)new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(j); object seg; if (d.TryGetValue("segments", out seg)) foreach (Dictionary<string, object> x in (object[])seg) sure = Math.Max(sure, Convert.ToDouble(x["avg_logprob"]));
-            return Regex.Replace(Regex.Replace((string)d["text"], @"\[[^\]]*\]|\([^)]*\)|[*♪]", " "), @"\s+", " ").Trim();
+            return Regex.Replace(Regex.Replace(Regex.Replace((string)d["text"], @"\[[^\]]*\]|\([^)]*\)|[*♪]", " "), @"\s+", " ").Trim(), @"^((?:\S+ ){2,}\S+[.!?])(?: \1)+$", "$1", RegexOptions.IgnoreCase);   // now and then it writes a whole sentence twice
         }
         catch (Exception e) { App.Log("whisper: " + e.Message); lock (one) Down(); return null; }
     }

@@ -81,7 +81,7 @@ Press **Ctrl+Alt+F**, type, and press Enter. `help` opens **Discover**, a list o
 | `candle for Grandma` | A candle burns on your screen for an hour |
 | `germu runs`, `zoomies` | A little game, or Germu gallops along your dock |
 | `listen`, `what can I say` | Tell G-Notch what to do by voice, see [Voice](voice.md) |
-| `dictate` | Type by voice, with Windows' own voice typing |
+| `dictate` | [Dictation](voice.md#dictation), or Windows' own voice typing without Whisper |
 | `game`, `2048`, `trivia`, `five letters`, `sudoku`, `piano` | A short break |
 | `spent 250 on lunch`, `money` | Note what you spent, or see the month |
 | `attendance` | How many classes you can still miss |

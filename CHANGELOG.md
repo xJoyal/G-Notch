@@ -4,6 +4,18 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.12
+
+#### Added
+
+- Dictation: press **Ctrl+Alt+D**, speak aloud or quietly, and press it again. What you said is written where the cursor is; pauses don't end it, and your own AI can correct it first.
+
+#### Fixed
+
+- With Hindi or Malayalam chosen, English stays English: words written in the other alphabet are heard a second time in English, and the sounds are compared.
+- "Enable hands-free mode" is understood every time, also in Hindi and Malayalam.
+- Two orders with a pause between them are no longer taken for one.
+
 ### v6.11
 
 #### Fixed

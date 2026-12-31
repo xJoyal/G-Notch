@@ -146,7 +146,7 @@ static class Pilot
         return null;
     }
     // letters typed where no field is are shortcuts to many pages and apps
-    static bool Writes(UIA.AutomationElement f)
+    internal static bool Writes(UIA.AutomationElement f)
     {
         if (f == null) return false; var k = f.Current.ControlType; object p; return f.TryGetCurrentPattern(UIA.ValuePattern.Pattern, out p) ? !((UIA.ValuePattern)p).Current.IsReadOnly : k == UIA.ControlType.Edit || k == UIA.ControlType.Document;
     }

@@ -33,6 +33,17 @@ Say “Hey G-Notch, hands-free” (or “freefall mode”), or press **Start** i
 
 While a song or a video plays on this PC, it wants its name first, so that the song gives no orders: “Hey G-Notch, pause”. It is deaf while the PC is locked and goes on afterwards. It does not start by itself after a restart.
 
+## Dictation
+
+Press **Ctrl+Alt+D**, speak, and press it again. What you said is written where the cursor is. It needs “Better hearing” (Whisper).
+
+- Speak as quietly as you like: a whisper is made louder before it is read.
+- A pause does not end it. You can speak for up to ten minutes, and the notch shows the words as they come.
+- “Hey G-Notch, start dictation” begins it too, and “stop dictation” ends it. “Cancel dictation” throws it away.
+- “New line” and “new paragraph” do what they say. “Um” and doubled words are left out.
+- It never presses Enter, so nothing is sent before you have read it. With no text field in front, the text is copied instead.
+- With an AI of your own connected, it corrects misheard words, grammar and punctuation first. The text goes to that address; **Correct what I dictate** turns it off. If the AI does not answer, or answers instead of correcting, your own words are written.
+
 ## Your own AI
 
 G-Notch does what it knows by itself. For everything else you can connect an AI of your own in **Settings > Voice > Your own AI**. Leave it empty and nothing changes.

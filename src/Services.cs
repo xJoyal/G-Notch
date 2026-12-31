@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Management;
@@ -34,10 +34,11 @@ static class Services
 
     static void ApplyHotkeys()
     {
-        UnregisterHotKey(src.Handle, 1); UnregisterHotKey(src.Handle, 2); UnregisterHotKey(src.Handle, 3);
+        UnregisterHotKey(src.Handle, 1); UnregisterHotKey(src.Handle, 2); UnregisterHotKey(src.Handle, 3); UnregisterHotKey(src.Handle, 4);
         if (!Settings.Hotkeys || !Settings.Enabled) return;
         if (!RegisterHotKey(src.Handle, 1, MOD_ALT | MOD_NOREPEAT, 0x20)) App.Log("Alt+Space is taken by another app");            // Control Center
         if (!RegisterHotKey(src.Handle, 3, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 0x46)) App.Log("Ctrl+Alt+F is taken by another app");   // search
+        if (Whisper.Here && !RegisterHotKey(src.Handle, 4, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 0x44)) App.Log("Ctrl+Alt+D is taken by another app");   // dictation
         if (!RegisterHotKey(src.Handle, 2, MOD_CONTROL | MOD_ALT | MOD_SHIFT | MOD_NOREPEAT, 0x4D)) App.Log("Ctrl+Alt+Shift+M is taken by another app"); // mic mute (Ctrl+Alt+M was already taken on this PC)
     }
 
@@ -47,7 +48,7 @@ static class Services
         {
             if ((int)w == 1) App.ShowControlCenter();
             if ((int)w == 2) Mic.Toggle();
-            if ((int)w == 3) App.Open(new SearchPanel()); MyKeys.Heard((int)w);
+            if ((int)w == 3) App.Open(new SearchPanel()); if ((int)w == 4) Scribe.Toggle(); MyKeys.Heard((int)w);
             handled = true;
         }
         if (msg == TypingLanguage.Message) TypingLanguage.Heard((int)w);

@@ -35,6 +35,7 @@ Move over the wheel to try a colour everywhere, click to keep it. **Automatic** 
 |---|---|
 | **Alt+Space** | Control Center |
 | **Ctrl+Alt+F** | Search |
+| **Ctrl+Alt+D** | [Dictation](voice.md#dictation): begin and finish |
 | **Ctrl+Alt+Shift+M** | Microphone off or on |
 | **Ctrl+Alt+R** | The [ring around the cursor](control-center.md#ring), once it is turned on |
 | **Alt+Tab** | Switch windows, with live pictures |
