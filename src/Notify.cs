@@ -215,7 +215,7 @@ static class Notify
     // Called on quit: waits (up to 3 s) so Do not disturb is off before Germu closes.
     public static void DndOffNow()
     {
-        if (!Settings.Bool("dnd.ours", false)) return;
+        dndWanted = false; if (!Settings.Bool("dnd.ours", false)) return;
         var t = new System.Threading.Thread(() => { lock (dndLock) SetDnd(false); });
         t.SetApartmentState(System.Threading.ApartmentState.STA);
         t.Start(); t.Join(3000);
@@ -223,7 +223,10 @@ static class Notify
 
     static void SetDnd(bool on)
     {
-        IntPtr was = Native.GetForegroundWindow(); var at = DateTime.Now; if (!Switch(on) && on) { System.Threading.Thread.Sleep(4000); was = Native.GetForegroundWindow(); at = DateTime.Now; Switch(on); } if (!on) return;   /* one miss would mean two pop-ups for everything until the next start */
+        IntPtr was = Native.GetForegroundWindow(); var at = DateTime.Now; bool done = Switch(on); if (!on) return;
+        // Windows lets no key through while an administrator's window (Task Manager) is in front: again when another one is. One miss would mean two pop-ups for everything until the next start
+        for (int more = 0; !done && more < 3; more++) { IntPtr stuck = was; do { System.Threading.Thread.Sleep(2000); if (dndWanted != true) return; was = Native.GetForegroundWindow(); } while (was == stuck || was == IntPtr.Zero); at = DateTime.Now; done = Switch(on); }
+       
         for (int i = 0; i < 40 && Native.GetForegroundWindow() != was; i++) System.Threading.Thread.Sleep(50); App.UI.BeginInvoke(new Action(() => ConfigWindow.Reclaim(was, at)));
     }
     // Esc closes the panel, but only when it is there: else it would go to the app you work in
