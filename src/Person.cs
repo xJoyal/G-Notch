@@ -110,10 +110,12 @@ static class Person
         if (Menu() != IntPtr.Zero) { Keys(0x1B); return "it is not in the Start menu"; } Wait(400); return HeyNotch.Browses(app) ? "a web page opened instead" : null;
     }
     static IntPtr Menu() { var w = Native.GetForegroundWindow(); uint id; Native.GetWindowThreadProcessId(w, out id); try { using (var p = System.Diagnostics.Process.GetProcessById((int)id)) return Regex.IsMatch(p.ProcessName, "^(SearchHost|SearchApp|StartMenuExperienceHost|SearchUI)$", RegexOptions.IgnoreCase) ? w : IntPtr.Zero; } catch (ArgumentException) { return IntPtr.Zero; } }
+    // a tab with nothing in it yet is used, as anybody would
+    internal static bool Empty(string title) { return Regex.IsMatch(title, "^(new tab|new private tab|speed dial|start page)\\b", RegexOptions.IgnoreCase); }
     // in a new tab of the browser in front: the address, letter by letter
     internal static string Web(IntPtr w, string what)
     {
-        string bad = NewTab(w); if (bad != null) return bad; if (!Wait(350)) return Told; bad = Keys(0x11, 0x4C) ?? Type(what); if (bad != null) return bad; return Keys(0x2E) ?? Keys(0x0D);   // Delete: without what the browser adds by itself
+        string bad = Empty(Pilot.TitleOf(w)) ? null : NewTab(w); if (bad != null) return bad; if (!Wait(350)) return Told; bad = Keys(0x11, 0x4C) ?? Type(what); if (bad != null) return bad; return Keys(0x2E) ?? Keys(0x0D);   // Delete: without what the browser adds by itself
     }
 
     [StructLayout(LayoutKind.Sequential)] struct GUI { public int Size, Flags; public IntPtr Active, Focus, Capture, Menu, Move, Caret; public int L, T, R, B; }
@@ -136,6 +138,7 @@ static class Person
     {
         Point a = new Point(0, 0), b = new Point(400, 0); check("person: the cursor leaves softly and arrives exactly", Way(a, b, 0) == a && (Way(a, b, 1) - b).Length < .01 && Way(a, b, .1).X < 20 && Math.Abs(Way(a, b, .5).X - 200) < 1);
         check("person: the last sentence and the last line", Tail("One. Two is 3.5 long. Three here.\r\n", "sentence") == "Three here." && Tail("One. Two is 3.5 long.", "sentence") == "Two is 3.5 long." && Tail("a\r\nb c\r\n", "line") == "b c" && Tail("", "sentence") == "");
+        check("person: an empty tab is used, one with a page is not", Empty("New tab and 1 more page - Personal - Microsoft Edge") && Empty("New Tab - Google Chrome") && !Empty("How to open a new tab - Google Chrome"));
         IntPtr us = GetKeyboardLayout(0); check("person: letters have keys, other scripts none", Key('a', us) > 0 && Key('\u0D05', us) == -1);
     }
 }

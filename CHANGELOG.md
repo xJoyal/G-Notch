@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.29
+
+#### Fixed
+
+- In hands-free mode an address goes into the empty tab that is open already, instead of another new one.
+
 ### v6.28
 
 #### Fixed
