@@ -25,7 +25,7 @@ static class HeyNotch
     public static void Start()
     {
         rest.Tick += (s, e) => { if (!busy) Rest(); }; again.Tick += (s, e) => { again.Stop(); if (on && ear == null && ears == null) Open(); };
-        Settings.Changed += Sync; AppCatalog.Came += () => { if (on && ear != null) Open(); };   // new apps have names to be called by
+        free = Settings.Bool("voice.free", false) && Settings.Bool("voice.on", false); Settings.Changed += Sync; AppCatalog.Came += () => { if (on && ear != null) Open(); };   // new apps have names to be called by
         Microsoft.Win32.SystemEvents.SessionSwitch += (s, e) => App.UI.BeginInvoke(new Action(() => { if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) locked = true; else if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) locked = false; Sync(); }));   // deaf while the PC is locked
         Sync();
     }
@@ -130,12 +130,12 @@ static class HeyNotch
     static void ears_(bool stay) { if (ears == null) return; ears.Stay = stay; if (stay) ears.Listen(true); }
     public static void Hold(bool yes)
     {
-        free = yes; missed = false; if (yes && !Settings.Bool("voice.on", false)) Settings.Set("voice.on", "1"); if (!yes) { Pilot.Stop(); ears_(false); Awake_(false); }
+        free = yes; Settings.Set("voice.free", yes ? "1" : "0"); missed = false; if (yes && !Settings.Bool("voice.on", false)) Settings.Set("voice.on", "1"); if (!yes) { Pilot.Stop(); ears_(false); Awake_(false); }
         if (on) Ready(); if (Changed != null) Changed(); Show(yes ? "Hands-free is on" : "Hands-free is off", yes ? "Say \u201Cstop listening\u201D to end it" : "Say \u201CHey G-Notch\u201D to call me", Mood.Happy, yes ? 4 : 2.5); if (yes) woke = DateTime.UtcNow;
-        if (yes && Router.On && Settings.Get("ai.screen", "").Length == 0) Offer();
+        if (yes && Router.On && (Settings.Get("ai.screen", "").Length == 0 || Pilot.On && Settings.Get("ai.eyes", "").Length == 0)) Offer();
     }
     // once: what is on the screen goes to somebody else's computer, so that is a yes of its own
-    static async void Offer() { await Task.Delay(2500); if (!free || asks != null) return; string host = new Uri(Router.Address).Host; bool yes = await Ask("May your AI read the window in front, to click and type for you? What stands in it goes to " + host); if (free) Settings.Set("ai.screen", yes ? "1" : "0"); }
+    static async void Offer() { await Task.Delay(2500); if (!free || asks != null) return; string host = new Uri(Router.Address).Host; bool yes = Pilot.On || await Ask("May your AI read the window in front, to click and type for you? What stands in it goes to " + host); if (free && !Pilot.On) Settings.Set("ai.screen", yes ? "1" : "0"); if (!free || !yes || Settings.Get("ai.eyes", "").Length > 0) return; bool eyes = await Ask("May it also see a picture of that window, for what has no text? It goes to " + host); if (free) Settings.Set("ai.eyes", eyes ? "1" : "0"); }
     // the pilot's words, questions and orders
     internal static void Tells(string big, string small, Mood m) { Show(big, small, m, 60); }
     internal static void Finished(string says, string goal, Mood m) { ears_(free); woke = DateTime.UtcNow; Awake_(true); if (says.Length == 0) { Show("Okay", "", Mood.Idle, .8); return; } Show(says, goal, m, Math.Min(18, 4 + says.Length / 14.0)); Aloud(says); }
@@ -150,8 +150,11 @@ static class HeyNotch
     }
     public static void Wake() { Drop(); missed = false; Awake_(true); Show("Listening\u2026", "Say what to do", Mood.Tilt, 8); }
     static void Awake_(bool yes) { yes |= Stays; awake = yes; if (order != null) order.Enabled = yes; if (ears != null) { ears.Skip(); ears.Listen(yes); } }
-    static void Rest() { Drop(); rest.Stop(); face = null; if (!Stays) Awake_(false); }
-    static void Show(string big, string small, Mood mood, double seconds, bool live = false) { if (face == null) face = new HeyFace(); face.Say(big, small, mood, live); rest.Stop(); rest.Interval = TimeSpan.FromSeconds(seconds); rest.Start(); Osd.Play(face, (int)(seconds * 1000) + 400); }
+    static void Rest() { Drop(); rest.Stop(); if (free && on && !locked && !Pilot.Busy) { Rests(); return; } face = null; if (!Stays) Awake_(false); }
+    // hands-free: it stays in the notch, lying still, until it is told to stop
+    internal static void Rests() { if (!on || locked) return; if (face == null) face = new HeyFace(); face.Say("Listening", "Say \u201Cstop listening\u201D to end it", Mood.Idle); face.Calm = true; Osd.Play(face, 86400000); }
+    internal static bool Calm { get { return free && face != null && face.Calm; } }
+    static void Show(string big, string small, Mood mood, double seconds, bool live = false) { if (face == null) face = new HeyFace(); face.Calm = false; face.Say(big, small, mood, live); rest.Stop(); rest.Interval = TimeSpan.FromSeconds(seconds); rest.Start(); Osd.Play(face, (int)(seconds * 1000) + 400); }
     // dictation shows itself in the same place
     internal static void Writes(string big, string small, Mood m, double seconds, bool live = false) { Show(big, small, m, seconds, live); }
     internal static void Loud(double k) { if (face != null) face.Loud(k); }
@@ -169,7 +172,7 @@ static class HeyNotch
         if (before != null) { if (Regex.IsMatch(low, "^(yes|yeah|yep|sure|do it|confirm|okay|ok)$")) { before.Act(); Show(before.No == null ? before.Says : "Okay", text, Mood.Happy, 2.5); } else { if (before.No != null) before.No(); else Show("Left alone", text, Mood.Idle, 2.5); } Awake_(false); return; }
         if (Regex.IsMatch(low, "^(stop listening|never ?mind|cancel|thank you|thanks|that's all|go to sleep|nothing|no)$")) { Show(low.StartsWith("thank") ? "You're welcome" : "Okay", text, Mood.Happy, 1.6); Awake_(false); return; }
         if (Begins.IsMatch(low)) { Hold(true); return; }
-        var steps = Steps(low) ?? Nearly(low); if (steps == null && Pilot.On) { ears_(true); Pilot.Go(text); return; } if (steps == null && Router.On)
+        var steps = Pilot.On && Pilot.Mine(low) ? null : Steps(low) ?? Nearly(low); if (steps == null && Pilot.On) { ears_(true); Pilot.Go(text); return; } if (steps == null && Router.On)
         {
             int my = turn; busy = true; Show("Thinking\u2026", text, Mood.Tilt, 27); Router.Reply r = null; string why = null; try { r = await Router.Ask(text); } catch (Exception e) { why = Router.Why(e); } finally { busy = false; }
             if (my != turn || !on) return; missed = false; if (r != null && r.Do.Length > 0) { low = Clean(r.Do); steps = Steps(low) ?? Nearly(low); if (steps != null && r.Say.Length > 0) Aloud(r.Say); }
@@ -420,19 +423,22 @@ class HeyFace : OsdAct
     const double Dog = 52, Rib = 92, H = 58; readonly Pup pup = new Pup { Width = Dog, Height = 44, VerticalAlignment = VerticalAlignment.Center }; readonly TextBlock big = UI.Text("", 14, UI.White, FontWeights.SemiBold), small = UI.Text("", 11.5, UI.Grey, FontWeights.Normal); readonly Ribbon light = new Ribbon { Width = Rib, Height = H - 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) }; readonly SpringRun run; readonly TranslateTransform rise = new TranslateTransform(); double loud, shown, t, y = 1, v, open = 1, vo; bool leaving;
     public HeyFace()
     {
-        run = new SpringRun(Step); Unloaded += (s, e) => run.Stop(); Loaded += (s, e) => run.Go(); IsHitTestVisible = false; big.MaxWidth = small.MaxWidth = 300; big.TextTrimming = small.TextTrimming = TextTrimming.CharacterEllipsis; small.Margin = new Thickness(0, 1, 0, 0);
-        Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { pup, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), MinWidth = 118, RenderTransform = rise, Children = { big, small } }, light } });
+        run = new SpringRun(Step); Unloaded += (s, e) => run.Stop(); Loaded += (s, e) => run.Go(); big.MaxWidth = small.MaxWidth = 300; big.TextTrimming = small.TextTrimming = TextTrimming.CharacterEllipsis; small.Margin = new Thickness(0, 1, 0, 0);
+        Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { pup, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), MinWidth = 118, RenderTransform = rise, Children = { big, small } }, light, stop } }); foreach (UIElement x in new UIElement[] { pup, big, small, light }) x.IsHitTestVisible = false;
+        stop.Child = new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(2.5), Background = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; stop.MouseEnter += (s, e) => stop.Background = UI.B(0xFFE5484D); stop.MouseLeave += (s, e) => stop.Background = UI.B(0x40FFFFFF); stop.MouseLeftButtonUp += (s, e) => { e.Handled = true; HeyNotch.Hold(false); }; Hands.Call(stop, "Stop listening");
     }
-    public override double Wide { get { var all = new Size(double.PositiveInfinity, double.PositiveInfinity); big.Measure(all); small.Measure(all); return Dog + 10 + Math.Max(118, Math.Max(big.DesiredSize.Width, small.DesiredSize.Width)) + 12 + Rib + 30; } }
+    // calm: hands-free with nobody speaking. It lies still, so it costs nothing
+    public bool Calm; readonly Border stop = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(14), Background = UI.B(0x40FFFFFF), Cursor = System.Windows.Input.Cursors.Hand, ToolTip = "Stop listening", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
+    public override double Wide { get { var all = new Size(double.PositiveInfinity, double.PositiveInfinity); big.Measure(all); small.Measure(all); return Dog + 10 + Math.Max(118, Math.Max(big.DesiredSize.Width, small.DesiredSize.Width)) + 12 + Rib + 30 + (stop.Visibility == Visibility.Visible ? 38 : 0); } }
     public override double Tall { get { big.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); return Math.Max(H, big.DesiredSize.Height + 38); } }   // an answer of the AI can take five lines
-    public void Say(string a, string b, Mood m, bool live = false) { bool other = big.Text != a && !live; big.Text = a; small.Text = b; bool much = a.Length > 44; big.TextWrapping = much ? TextWrapping.Wrap : TextWrapping.NoWrap; big.MaxWidth = small.MaxWidth = much ? 380 : 300; big.MaxHeight = 104; big.FontSize = much ? 13 : 14; pup.Show(m, 0, Mascot.On.Any); if (other && Motions.Full) { y = 10; v = 0; } leaving = false; run.Go(); }
-    public void Loud(double k) { loud = Math.Max(loud, Math.Min(1, k * 1.8)); run.Go(); }
+    public void Say(string a, string b, Mood m, bool live = false) { stop.Visibility = HeyNotch.HandsFree || Pilot.Busy ? Visibility.Visible : Visibility.Collapsed; bool other = big.Text != a && !live; big.Text = a; small.Text = b; bool much = a.Length > 44; big.TextWrapping = much ? TextWrapping.Wrap : TextWrapping.NoWrap; big.MaxWidth = small.MaxWidth = much ? 380 : 300; big.MaxHeight = 104; big.FontSize = much ? 13 : 14; pup.Show(m, 0, Mascot.On.Any); if (other && Motions.Full) { y = 10; v = 0; } leaving = false; run.Go(); }
+    public void Loud(double k) { if (Calm && k < .12) return; loud = Math.Max(loud, Math.Min(1, k * 1.8)); run.Go(); }
     public override void Go() { run.Go(); }
     public override void Gather() { leaving = true; run.Go(); }
     internal bool Step(double dt)
     {
         loud *= Math.Exp(-dt * 3.2); shown += (loud - shown) * Math.Min(1, dt * 14); if (Motions.Any) t += dt * (.7 + 2.4 * shown); for (double left = dt; left > 0; left -= .004) { double d = Math.Min(.004, left); Notch.Step(ref y, ref v, 0, d, 260, 21); Notch.Step(ref open, ref vo, leaving ? 0 : 1, d, 360, 38); }
-        rise.Y = y; Opacity = Math.Max(0, Math.Min(1, open)); light.Set(t, .16 + .84 * shown); return leaving ? open > .01 : Motions.Any && IsVisible || Math.Abs(y) > .05;
+        rise.Y = y; Opacity = Math.Max(0, Math.Min(1, open)); light.Set(t, .16 + .84 * shown); return leaving ? open > .01 : Motions.Any && IsVisible && (!Calm || shown > .03) || Math.Abs(y) > .05;
     }
     internal class Ribbon : FrameworkElement
     {

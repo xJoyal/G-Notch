@@ -4,6 +4,23 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.14
+
+#### Added
+
+- Several routers: each is saved under its name, with its own address, key and model. **Use** switches, the arrow shows the details, **+ Add a router** adds one.
+- Your AI can also see a picture of the window in front, if you allow it, and click where there is no text. It can scroll, double-click, right-click and change tabs.
+
+#### Changed
+
+- Hands-free stays in the notch, with a stop button, until you end it, also after a restart.
+- Your AI answers sooner: up to eight steps at once, shorter pauses, and models that think for long are told not to. Settings show how long each router takes.
+
+#### Fixed
+
+- Web pages are read: G-Notch took the browser's toolbar for the whole window and did not wait for the page.
+- "Type hello in the search box" goes into the search box, and no longer to wherever the cursor is.
+
 ### v6.13
 
 #### Fixed

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -14,6 +14,7 @@ partial class Notch
     OsdAct live;
     void HearActs() { Osd.Acted += ShowAct; Closed += (s, e) => Osd.Acted -= ShowAct; }
     void ShowAct(OsdAct a, int ms) { if (expanded || !Settings.Enabled) return; NoKeys(); NoAct(); deskOn = ballsOn = false; live = a; a.HorizontalAlignment = HorizontalAlignment.Center; osd.Children.Add(a); osdUntil = DateTime.Now.AddMilliseconds(ms); a.Go(); Recolor(a, fg, fg2, fgA, tileB); Layout(); }
+    void Listens(DateTime now) { if (HeyNotch.HandsFree && now >= osdUntil && !NoteShowing && !expanded && !dragOver && Settings.Enabled) HeyNotch.Rests(); }   // after the volume or a song had its moment, the voice is back
     void NoAct() { if (live != null) osd.Children.Remove(live); live = null; }
 }
 

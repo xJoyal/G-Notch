@@ -731,7 +731,7 @@ partial class Notch : Window
         if (FocusTimer.Active) { timerText.Text = FocusTimer.Label(); ring.Data = Arc(FocusTimer.Fraction); ring.Stroke = FocusTimer.OnBreak && FocusTimer.Mode == FocusTimer.Kind.Pomodoro ? UI.B(0xFF5AC8FA) : UI.Accent; }
         Moon(); if (expanded) UpdateTiles();
         if (now.Second != extrasSecond) { extrasSecond = now.Second; if (satOn) PaintSat(); CheckWater(now); CheckCare(); Park.Look(); Extras(now); }
-        Voice(now); Tape(now); if (osdUntil != DateTime.MinValue && now >= osdUntil) { osdUntil = DateTime.MinValue; Layout(); }
+        Voice(now); Tape(now); Listens(now); if (osdUntil != DateTime.MinValue && now >= osdUntil) { osdUntil = DateTime.MinValue; Layout(); }
         PassThrough(now);
         // battery: at once on plug/unplug (event below), and re-read every 10 s by elapsed time (not by clock second, which a drifting tick can skip for minutes)
         if (batDirty || now - batRead >= TimeSpan.FromSeconds(10)) RefreshBattery(now);
@@ -766,7 +766,7 @@ partial class Notch : Window
             bool dwelt = atTop && now - topSince >= TimeSpan.FromSeconds(Settings.RevealDelay);
             bool full = Native.ForegroundIsFullscreen(), slim = Settings.Bool("notch.thin", false) && Native.ForegroundCoversScreen() && !(full && game);
             if (slim != thin) { thin = slim; Layout(); }
-            bool fs = (Settings.Bool("notch.hide", false) || full && Settings.Bool("notch.fshide", true) && !game) && now >= osdUntil && !NoteShowing && !dwelt && !expanded && !PopMenu.IsOpen;
+            bool fs = (Settings.Bool("notch.hide", false) || full && Settings.Bool("notch.fshide", true) && !game) && (now >= osdUntil || HeyNotch.Calm) && !NoteShowing && !dwelt && !expanded && !PopMenu.IsOpen;
             if (fs != hidden)
             {
                 hidden = fs; Visibility = fs ? Visibility.Hidden : Visibility.Visible; Layout();
