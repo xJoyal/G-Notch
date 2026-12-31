@@ -96,8 +96,10 @@ static class Person
     {
         try { return UIA.AutomationElement.FromHandle(w).FindAll(UIA.TreeScope.Descendants, new UIA.AndCondition(new UIA.PropertyCondition(UIA.AutomationElement.ControlTypeProperty, kind), new UIA.PropertyCondition(UIA.AutomationElement.IsOffscreenProperty, false))).Cast<UIA.AutomationElement>().FirstOrDefault(e => { var r = e.Current.BoundingRectangle; return !r.IsEmpty && r.Width > 3 && fits(e.Current.Name, r); }); } catch (Exception e) { App.Log("person: " + e.GetType().Name); return null; }
     }
-    // the button in the title bar, by its English name. shortcut: Windows in another language gets the direct way; add the names when somebody needs them
-    internal static string Bar(IntPtr w, string name) { Native.RECT at; if (!Native.GetWindowRect(w, out at)) return "it is gone"; string title = UIA.AutomationElement.FromHandle(w).Current.Name;   /* Store apps: "Close Calculator" */ var b = Find(w, UIA.ControlType.Button, (n, r) => (n.Equals(name, StringComparison.OrdinalIgnoreCase) || n.Equals(name + " " + title, StringComparison.OrdinalIgnoreCase)) && r.Top < at.Top + 60 && r.Right > at.Right - 230); return b == null ? "no button" : Click(b, w); }
+    // the cross in the title bar: the window itself says where it is, in any language. Where it doesn't (Explorer), by its English name
+    internal static string Bar(IntPtr w, string name) { Native.RECT at; if (!Native.GetWindowRect(w, out at)) return "it is gone";
+        foreach (int y in new[] { 18, 28 }) for (int x = at.Right - 16; x > at.Right - 60 && x > at.Left; x -= 8) { IntPtr hit; if (AskWindow(w, 0x84 /* WM_NCHITTEST */, IntPtr.Zero, (IntPtr)((at.Top + y) << 16 | x & 0xFFFF), 2, 200, out hit) == IntPtr.Zero) break; if ((int)hit == 20 /* HTCLOSE */) return Click(x, at.Top + y, w); }
+        string title = UIA.AutomationElement.FromHandle(w).Current.Name;   /* Store apps: "Close Calculator" */ var b = Find(w, UIA.ControlType.Button, (n, r) => (n.Equals(name, StringComparison.OrdinalIgnoreCase) || n.Equals(name + " " + title, StringComparison.OrdinalIgnoreCase)) && r.Top < at.Top + 60 && r.Right > at.Right - 230); return b == null ? "no button" : Click(b, w); }
     internal static string NewTab(IntPtr w) { var b = Find(w, UIA.ControlType.Button, (n, r) => Regex.IsMatch(n, "^(add )?new tab$", RegexOptions.IgnoreCase)); return b == null ? Keys(0x11, 0x54) : Click(b, w); }
     // Start, its name, and Enter on the best match. Windows 11 names its results to nobody, so nothing there can be clicked by name
     internal static string Start(string app)
@@ -118,6 +120,7 @@ static class Person
     [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint thread, ref GUI g);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr w, System.Text.StringBuilder s, int n);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr w, uint m, IntPtr a, string l, uint how, uint ms, out IntPtr r);
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")] static extern IntPtr AskWindow(IntPtr w, uint m, IntPtr a, IntPtr l, uint how, uint ms, out IntPtr r);
     [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
     [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);

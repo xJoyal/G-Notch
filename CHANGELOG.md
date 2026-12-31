@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.27
+
+#### Fixed
+
+- In hands-free mode the cursor finds the cross of a window in any language of Windows, also in Chrome.
+
 ### v6.26
 
 #### Fixed
