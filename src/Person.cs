@@ -20,7 +20,7 @@ static class Person
     public static bool Halted { get { return halt; } }
     // from the keyboard hook: a key that you pressed yourself
     public static void Touch() { if (busy > 0) Interlocked.Exchange(ref touched, DateTime.UtcNow.Ticks); }
-    const string Told = "the user told it to stop"; const int Still = 2000;
+    internal const string Told = "the user told it to stop"; const int Still = 2000;
 
     // one thing after another, with the mouse where it is now. null: done, or what went wrong
     internal static string Do(Func<string> what) { if (Soak.On) return null; if (busy == 0) { halt = false; GetCursorPos(out mine); Interlocked.Exchange(ref touched, 0); } busy++; try { return what(); } catch (UIA.ElementNotAvailableException) { return "it is gone"; } finally { busy--; } }

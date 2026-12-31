@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.26
+
+#### Fixed
+
+- "No, make it shorter" while your AI is writing stops the writing and goes on with your correction, instead of ending the task.
+
 ### v6.25
 
 #### Added
