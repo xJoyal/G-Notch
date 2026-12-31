@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.09
+
+#### Fixed
+
+- Settings > General > Mode: Normal leaves voice control and the touchpad as you have them. Pick Normal once more if it switched yours off.
+
 ### v6.08
 
 #### Fixed

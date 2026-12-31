@@ -11,11 +11,11 @@ static class Mode
 {
     internal static readonly string[] Names = { "Normal", "Expert", "Battery saver", "Yours" };
     static readonly string[] says = {
-        "The quiet one: your wallpaper and the clock on the desktop, songs and lyrics in the notch, no extras.",
+        "The quiet one: your wallpaper and the clock on the desktop, songs and lyrics in the notch, no extras. Voice control and the touchpad stay as you have them.",
         "Everything at once: living wallpaper, music and lyrics on the desktop, seasons, Germu out and about, the ring, window tricks, and voice control if you have its speech model. Best on a strong PC, with the charger in.",
         "As little work as possible, with or without the charger: a still desktop, plain fades, no extras and no listening for its name. Without the charger the wallpaper and music on the desktop rest.",
         "Your own mix of settings. It is kept when you try a mode, and waits here." };
-    // key, what it is when never touched, Normal, Expert, Battery saver. *: anything but off will do, yours if you had one.
+    // key, what it is when never touched, Normal, Expert, Battery saver. *: anything but off will do, yours if you had one. =: as you have it in Yours
     // Not in here: what sends something out or needs your OK (phone, frame rate), and what gets in the way of work (dimmed windows, a cursor trail)
     static readonly string[][] all = @"live.on 0 0 1 0
 ascii.on 0 0 0 0
@@ -33,8 +33,8 @@ ring.on 0 0 1 0
 toss.on 0 0 1 0
 altdrag.on 0 0 1 0
 shelf.shake 0 0 1 0
-pad.on 0 0 1 0
-voice.on 0 0 1 0
+pad.on 0 = 1 =
+voice.on 0 = 1 0
 standby.after 0 0 *5 0
 world.smooth 1 1 1 0
 motion.calm 0 0 0 0
@@ -55,12 +55,12 @@ desk.keep 1 1 1 0".Split('\n').Select(l => l.Trim().Split(' ')).ToArray();
         foreach (var a in all)
         {
             string has = Has(get, a), mine, want = to == 3 ? (own.TryGetValue(a[0], out mine) ? mine : has) : a[to + 2]; if (a[0] == "voice.on" && to == 1 && !ears) continue;
-            if (to < 3) { if (Fits(want, has)) continue; if (want[0] == '*') want = own.TryGetValue(a[0], out mine) && !Off(mine) ? mine : want.Substring(1); }
+            if (want == "=") want = own.TryGetValue(a[0], out mine) ? mine : has; else if (to < 3) { if (Fits(want, has)) continue; if (want[0] == '*') want = own.TryGetValue(a[0], out mine) && !Off(mine) ? mine : want.Substring(1); }
             if (want != has) { l.Add(a[0]); l.Add(want); }
         }
         return l;
     }
-    static void Pick(int to) { if (to == Now) return; var l = Change(to, Settings.Get, Whisper.Here); Settings.Set((string)l[0], l[1], l.Skip(2).ToArray()); }
+    static void Pick(int to) { var l = Change(to, Settings.Get, Whisper.Here); Settings.Set((string)l[0], l[1], l.Skip(2).ToArray()); }
 
     internal static void Card(StackPanel p, Action again)
     {
@@ -78,8 +78,8 @@ desk.keep 1 1 1 0".Split('\n').Select(l => l.Trim().Split(' ')).ToArray();
     internal static void Test(Action<string, bool> check)
     {
         var s = new Dictionary<string, string> { { "live.on", "1" }, { "music.tpl", "half" }, { "music.style", "kinetic" }, { "season.mode", "Off" }, { "voice.on", "1" } }; Func<string, string, string> get = (k, d) => { string v; return s.TryGetValue(k, out v) ? v : d; }; Action<int> go = n => { var l = Change(n, get, true); for (int i = 0; i < l.Count; i += 2) s[(string)l[i]] = (string)l[i + 1]; };
-        bool ok = Of(get, true) == 3; var was = all.ToDictionary(a => a[0], a => Has(get, a)); for (int m = 0; m < 3; m++) { go(m); ok &= Of(get, true) == m; if (m == 1) ok &= s["music.tpl"] == "half" && s["season.mode"] == "Automatic"; } go(3); check("mode: each one is recognised, Expert takes your own music template, and yours comes back as it was", ok && all.All(a => Has(get, a) == was[a[0]]));
-        go(1); s["ring.on"] = "0"; go(0); go(3); check("mode: a changed mode is yours, and an untouched PC is Normal", s["ring.on"] == "0" && s["toss.on"] == "1" && Of((k, d) => k == "season.mode" ? "Off" : d, false) == 0 && Of((k, d) => d, false) == 0);
+        bool ok = Of(get, true) == 3; var was = all.ToDictionary(a => a[0], a => Has(get, a)); for (int m = 0; m < 3; m++) { go(m); ok &= Of(get, true) == m; if (m == 0) ok &= s["voice.on"] == "1"; if (m == 1) ok &= s["music.tpl"] == "half" && s["season.mode"] == "Automatic"; } go(3); check("mode: each one is recognised, Expert takes your own music template, and yours comes back as it was", ok && all.All(a => Has(get, a) == was[a[0]]));
+        go(0); s["voice.on"] = "0"; go(0); check("mode: Normal picked again brings your voice control back", s["voice.on"] == "1"); go(3); go(1); s["ring.on"] = "0"; go(0); go(3); check("mode: a changed mode is yours, and an untouched PC is Normal", s["ring.on"] == "0" && s["toss.on"] == "1" && Of((k, d) => k == "season.mode" ? "Off" : d, false) == 0 && Of((k, d) => d, false) == 0);
         check("mode: every value is one its setting knows", all.All(a => a.Length == 5) && Scene.Templates.Contains("planet") && Scene.Styles.Contains("kinetic") && AutoStandby.Minutes.Contains(5));
     }
 }
