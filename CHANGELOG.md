@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.08
+
+#### Fixed
+
+- Voice: with Malayalam or Hindi chosen it hears its own name again when you say it your way, and it no longer stalls for seconds on a sentence that is not English.
+
 ### v6.07
 
 #### Fixed
