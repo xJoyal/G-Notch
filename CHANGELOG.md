@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.13
+
+#### Fixed
+
+- Dictation: voice control no longer listens along while you dictate, which was double work, and a piece the speech engine fails on is read once more instead of being left out.
+
 ### v6.12
 
 #### Added

@@ -70,7 +70,7 @@ sealed class Ears : IDisposable
     {
         string last = "", guess = "", was = "", found = ""; long tried = 0, looked = 0, heard = 0, late = 0; int mine = -1, bad = 0, misses = 0; bool steady = false, weak = false; while (!gone)
         {
-            Thread.Sleep(open ? 30 : 60); if (Song()) { Whisper.Quick.Rest(); Whisper.Good.Rest(); Tongue.Rest(); lock (gate) { voiced = 0; run = 0; looked = total; } continue; } long a, end, now, since; bool one, enough; lock (gate)
+            Thread.Sleep(open ? 30 : 60); if (Scribe.On || Song()) { Whisper.Quick.Rest(); Whisper.Good.Rest(); Tongue.Rest(); lock (gate) { voiced = 0; run = 0; looked = total; } continue; } long a, end, now, since; bool one, enough; lock (gate)
             {
                 if (from < 0 && open && voiced > 0 && voiced > total - Rate / 5) { from = Math.Max(0, voiced - Rate * 45 / 100); first = false; round++; }
                 a = from; end = voiced; now = total; one = first; since = onset; enough = loud >= 4; if (mine != round) { mine = round; last = guess = was = found = ""; bad = 0; steady = weak = false; heard = a; tried = a; }

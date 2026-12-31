@@ -67,7 +67,7 @@ static class Scribe
         if (s.Length == 0) return s; var tops = new List<int>(); for (int i = 0; i < s.Length; i += Block) { int m = 0; for (int j = i; j < Math.Min(s.Length, i + Block); j++) m = Math.Max(m, Math.Abs((int)s[j])); tops.Add(m); } tops.Sort(); double k = Math.Min(20, 9000.0 / Math.Max(1, tops[tops.Count * 9 / 10])); if (k <= 1.2) return s;
         return s.Select(x => (short)Math.Max(-32000, Math.Min(32000, x * k))).ToArray();
     }
-    static string Words(Whisper w, short[] s) { double sure; string t = Ears.Words(w, s, false, out sure, null, false); return t == null || sure < -1 ? "" : t; }
+    static string Words(Whisper w, short[] s) { double sure; string t = Ears.Words(w, s, false, out sure, null, false); if (t == null) t = Ears.Words(w, s, false, out sure, null, false);   /* it fell over and is started again: these words are not to be lost */ return t == null || sure < -1 ? "" : t; }
 
     // ---- correcting ----
     internal static bool Fixes { get { return Router.On && Settings.Bool("voice.fix", true); } }
