@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
 using System.Linq;
@@ -223,30 +223,32 @@ static class Notify
 
     static void SetDnd(bool on)
     {
-        IntPtr was = Native.GetForegroundWindow(); var at = DateTime.Now; Switch(on); if (!on) return;
+        IntPtr was = Native.GetForegroundWindow(); var at = DateTime.Now; if (!Switch(on) && on) { System.Threading.Thread.Sleep(4000); was = Native.GetForegroundWindow(); at = DateTime.Now; Switch(on); } if (!on) return;   /* one miss would mean two pop-ups for everything until the next start */
         for (int i = 0; i < 40 && Native.GetForegroundWindow() != was; i++) System.Threading.Thread.Sleep(50); App.UI.BeginInvoke(new Action(() => ConfigWindow.Reclaim(was, at)));
     }
-    static void Switch(bool on)
+    // Esc closes the panel, but only when it is there: else it would go to the app you work in
+    static void Leave(IntPtr was) { if (Native.GetForegroundWindow() != was) Native.PressKeys(0x1B); }
+    static bool Switch(bool on)
     {
-        try
+        IntPtr was = Native.GetForegroundWindow(); try
         {
             Native.PressKeys(0x5B, 0x4E);   // Win+N: the panel opens with its Do not disturb button focused
             System.Windows.Automation.AutomationElement btn = null;
             for (int i = 0; i < 40 && btn == null; i++)
             {
                 System.Threading.Thread.Sleep(50);
-                try { var f = System.Windows.Automation.AutomationElement.FocusedElement; if (f != null && f.Current.AutomationId == "DoNotDisturbButton") btn = f; }
+                try { var f = System.Windows.Automation.AutomationElement.FocusedElement; if (f != null && f.Current.AutomationId == "DoNotDisturbButton") btn = f; else if (i % 10 == 9 && Native.GetForegroundWindow() != was) btn = System.Windows.Automation.AutomationElement.FromHandle(Native.GetForegroundWindow()).FindFirst(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.AutomationIdProperty, "DoNotDisturbButton")); }
                 catch (Exception e) { if (i == 39) App.Log("do not disturb: " + e.Message); }   // Windows fails this now and then while the panel opens: the next try finds it
             }
-            if (btn == null) { App.Log("do not disturb: button not found"); Native.PressKeys(0x1B); return; }
+            if (btn == null) { App.Log("do not disturb: button not found"); Leave(was); return false; }
             var t = (System.Windows.Automation.TogglePattern)btn.GetCurrentPattern(System.Windows.Automation.TogglePattern.Pattern);
             bool isOn = t.Current.ToggleState == System.Windows.Automation.ToggleState.On;
             if (on && !isOn) { t.Toggle(); App.UI.BeginInvoke(new Action(() => Settings.Set("dnd.ours", true))); }
             else if (!on && isOn) t.Toggle();
             if (!on) App.UI.BeginInvoke(new Action(() => Settings.Set("dnd.ours", false)));
-            Native.PressKeys(0x1B);   // close the panel
+            Leave(was); return true;
         }
-        catch (Exception e) { App.Log("do not disturb: " + e.Message); Native.PressKeys(0x1B); }
+        catch (Exception e) { App.Log("do not disturb: " + e.Message); Leave(was); return false; }
     }
 
     // Click: open the app that sent it; Windows' own alerts open the notification centre instead.

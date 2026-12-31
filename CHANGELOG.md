@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.30
+
+#### Fixed
+
+- Windows' own pop-ups are switched off more reliably at the start: G-Notch tries again when the notification panel was slow, and no longer presses Esc in the app you use.
+
 ### v6.29
 
 #### Fixed
