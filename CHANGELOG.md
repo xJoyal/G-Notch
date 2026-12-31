@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.19
+
+#### Added
+
+- When your AI takes more than four seconds, the notch says which router it waits for and counts the seconds.
+
 ### v6.18
 
 #### Fixed

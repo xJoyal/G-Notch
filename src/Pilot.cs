@@ -35,7 +35,7 @@ static class Pilot
             {
                 HeyNotch.Tells(turn == 0 ? "Looking\u2026" : "Looking again\u2026", goal, Mood.Tilt); var v = await Task.Run(() => Look(Native.GetForegroundWindow())); if (my != job) return;
                 if (more.Length > 0) { Remember(more.Trim()); more = ""; }
-                string answer = await Router.Raw(Rules, string.Join("\n", past) + "\n\nThe window in front now:\n" + Write(v), 60000, v.Pic); if (my != job) return;
+                var sent = Router.Raw(Rules, string.Join("\n", past) + "\n\nThe window in front now:\n" + Write(v), 60000, v.Pic); HeyNotch.Waits(sent, goal, () => my == job); string answer = await sent; if (my != job) return;
                 var p = Read(answer); if (p.Say.Length > 0) { end = p.Say; if (!p.Done || p.Acts.Count > 0) HeyNotch.Tells(p.Say, goal, Mood.Happy); }
                 foreach (var a in p.Acts)
                 {

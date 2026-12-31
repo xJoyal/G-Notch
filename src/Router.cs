@@ -33,6 +33,8 @@ static class Router
     internal static List<Route> Parse(IEnumerable<string> lines) { return lines.Select(l => l.Split('\t')).Where(p => p.Length == 4 && p[2].Length > 0 && Regex.IsMatch(p[0], "^[a-z0-9]*$")).Select(p => new Route { Id = p[0], Name = p[1], Url = p[2], Model = p[3] }).GroupBy(x => x.Id).Select(g => g.First()).ToList(); }
     internal static string Line_(Route r) { return string.Join("\t", new[] { r.Id, r.Name, r.Url, r.Model }.Select(x => Regex.Replace(x, @"[\t\r\n]", " "))); }
     static void Write() { Settings.Write(ListFile, All.Select(Line_)); }
+    internal static string Name_ { get { var r = All.FirstOrDefault(InUse); return r != null && r.Name.Length > 0 ? r.Name : Called(Address); } }
+    internal static string Slow(string name, int seconds) { return seconds < 4 ? null : "Waiting for " + name + ", " + seconds + " s"; }
     static bool InUse(Route r) { return On && r.Id == Settings.Get("ai.now", ""); }
     static void Use(Route r) { Settings.Set("ai.now", r.Id); Settings.Set("ai.model", r.Model); Settings.Set("ai.url", r.Url); }
     static void Remove(Route r) { bool was = InUse(r); File.Delete(KeyFor(r.Id)); All.Remove(r); Write(); if (was) Use(All.FirstOrDefault() ?? new Route()); }
@@ -181,6 +183,7 @@ static class Router
 
     internal static void Test(Action<string, bool> check)
     {
+        check("router: a slow answer is named, a quick one not", Slow("Aurora", 3) == null && Slow("Aurora", 12) == "Waiting for Aurora, 12 s");
         string why; check("router: the base address as people type it", Tidy(" https://openrouter.ai/api/v1/ ", out why) == "https://openrouter.ai/api/v1" && Tidy("https://a.b/v1/chat/completions", out why) == "https://a.b/v1" && Tidy("openrouter.ai/api/v1", out why) == "https://openrouter.ai/api/v1" && Tidy("localhost:11434/v1", out why) == "http://localhost:11434/v1" && Tidy("", out why) == "" && Tidy("http://192.168.1.5:4000", out why) != null);
         check("router: no key over an open line, and no nonsense", new[] { "http://example.com/v1", "http://172.40.0.1/v1", "ftp://a.b", "https://", "https://me:pw@a.b/v1", "file:///c:/x" }.All(x => Tidy(x, out why) == null && why != null));
         Func<string, string> r = t => { var a = Read(new JavaScriptSerializer().Serialize(new { choices = new[] { new { message = new { content = t } } } })); return a.Say + "|" + a.Do; };

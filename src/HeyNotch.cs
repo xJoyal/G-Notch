@@ -155,6 +155,11 @@ static class HeyNotch
     internal static void Rests() { if (!on || locked) return; if (face == null) face = new HeyFace(); face.Say("Listening", "Say \u201Cstop listening\u201D to end it", Mood.Idle); face.Calm = true; Osd.Play(face, 86400000); }
     internal static bool Calm { get { return free && face != null && face.Calm; } }
     static void Show(string big, string small, Mood mood, double seconds, bool live = false) { if (face == null) face = new HeyFace(); face.Calm = false; face.Say(big, small, mood, live); rest.Stop(); rest.Interval = TimeSpan.FromSeconds(seconds); rest.Start(); Osd.Play(face, (int)(seconds * 1000) + 400); }
+    // an answer that takes long: says who is slow, and for how many seconds, so that it does not look stuck
+    internal static async void Waits(Task answer, string small, Func<bool> still)
+    {
+        for (int s = 1; ; s++) { await Task.Delay(1000); if (answer.IsCompleted || !still()) return; string say = Router.Slow(Router.Name_, s); if (say != null) Show(say, small, Mood.Tilt, 5, true); }
+    }
     // dictation shows itself in the same place
     internal static void Writes(string big, string small, Mood m, double seconds, bool live = false) { Show(big, small, m, seconds, live); }
     internal static void Loud(double k) { if (face != null) face.Loud(k); }
@@ -174,7 +179,7 @@ static class HeyNotch
         if (Begins.IsMatch(low)) { Hold(true); return; }
         var steps = Pilot.On && Pilot.Mine(low) ? null : Steps(low) ?? Nearly(low); if (steps == null && Pilot.On) { ears_(true); Pilot.Go(text); return; } if (steps == null && Router.On)
         {
-            int my = turn; busy = true; Show("Thinking\u2026", text, Mood.Tilt, 27); Router.Reply r = null; string why = null; try { r = await Router.Ask(text); } catch (Exception e) { why = Router.Why(e); } finally { busy = false; }
+            int my = turn; busy = true; Show("Thinking\u2026", text, Mood.Tilt, 27); Router.Reply r = null; string why = null; try { var ask = Router.Ask(text); Waits(ask, text, () => my == turn && on); r = await ask; } catch (Exception e) { why = Router.Why(e); } finally { busy = false; }
             if (my != turn || !on) return; missed = false; if (r != null && r.Do.Length > 0) { low = Clean(r.Do); steps = Steps(low) ?? Nearly(low); if (steps != null && r.Say.Length > 0) Aloud(r.Say); }
             if (steps == null) { string say = why ?? (r.Say.Length > 0 ? r.Say : "I don't know how to do that yet"); Awake_(why == null); Show(say, text, why == null ? Mood.Happy : Mood.Surprised, Math.Min(18, 4 + say.Length / 14.0)); Aloud(say); return; }
         }
