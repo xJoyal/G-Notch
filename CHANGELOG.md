@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.56
+
+#### Fixed
+
+- The self-test of the logo's light also passes on a PC nobody has touched for a minute, such as GitHub's.
+
 ### v6.55
 
 #### Changed
