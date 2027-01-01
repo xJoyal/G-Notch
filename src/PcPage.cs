@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -124,6 +124,6 @@ class SweepButton : Border
         light.RenderTransform = go; var a = Theme.Accent; light.Background = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0), GradientStops = { new GradientStop(Color.FromArgb(0, a.R, a.G, a.B), 0), new GradientStop(Color.FromArgb(150, a.R, a.G, a.B), .5), new GradientStop(Color.FromArgb(0, a.R, a.G, a.B), 1) } }; says.HorizontalAlignment = HorizontalAlignment.Center; says.VerticalAlignment = VerticalAlignment.Center;
         var g = new Grid { Children = { light, says } }; g.SizeChanged += (s, e) => g.Clip = new RectangleGeometry(new Rect(0, 0, g.ActualWidth, g.ActualHeight), 15, 15); Child = g; MouseEnter += (s, e) => Opacity = .8; MouseLeave += (s, e) => Opacity = 1; MouseLeftButtonUp += (s, e) => { e.Handled = true; if (!busy && Pressed != null) Pressed(); };
     }
-    public void Busy() { busy = true; if (back != null) back.Stop(); says.Text = "Tidying up\u2026"; if (!Motions.Any) return; light.Opacity = 1; go.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(-90, Math.Max(200, ActualWidth), TimeSpan.FromMilliseconds(760)) { RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever }); }
-    public void Done(string text) { busy = false; go.BeginAnimation(TranslateTransform.XProperty, null); light.Opacity = 0; says.Text = text; back = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) }; back.Tick += (s, e) => { back.Stop(); says.Text = "Optimize memory"; }; back.Start(); }
+    public void Busy() { busy = true; if (back != null) back.Stop(); says.Text = "Tidying up\u2026"; if (!Motions.Any) return; light.Opacity = 1; UI.Endless(go, TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(-90, Math.Max(200, ActualWidth), TimeSpan.FromMilliseconds(760))); }
+    public void Done(string text) { busy = false; UI.Endless(go, TranslateTransform.XProperty, null); light.Opacity = 0; says.Text = text; back = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) }; back.Tick += (s, e) => { back.Stop(); says.Text = "Optimize memory"; }; back.Start(); }
 }

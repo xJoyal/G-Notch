@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.34
+
+#### Fixed
+
+- The G logo really rests when nobody is at the PC. Its animation was taken off, but Windows' drawing system went on running it for hours; the same for the update, memory and song-loop animations.
+
 ### v6.33
 
 #### Added

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -93,6 +94,13 @@ static class UI
         el.BeginAnimation(p, new DoubleAnimation(to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 
+    // An animation without an end, or null to end it. Only taken off, its clock would go on ticking, and redrawing, until .NET happens to tidy up, and on a quiet PC that can take hours
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Dictionary<DependencyProperty, AnimationClock>> endless = new System.Runtime.CompilerServices.ConditionalWeakTable<object, Dictionary<DependencyProperty, AnimationClock>>();
+    internal static void Endless(IAnimatable on, DependencyProperty p, DoubleAnimation a)
+    {
+        var all = endless.GetOrCreateValue(on); AnimationClock c; if (all.TryGetValue(p, out c)) { all.Remove(p); on.ApplyAnimationClock(p, null); c.Controller.Remove(); } if (a == null) return;
+        a.RepeatBehavior = RepeatBehavior.Forever; all[p] = c = (AnimationClock)a.CreateClock(); on.ApplyAnimationClock(p, c);
+    }
     // nobody at the PC for a minute: what only turns for the eye stands still, in every window
     static bool Alone; static event Action Left;
     internal static void Look(double idle) { if (idle > 60 == Alone) return; Alone = !Alone; if (Left != null) Left(); }
@@ -116,11 +124,11 @@ static class UI
             lights.Children.Add(e);
         }
         light.Children.Add(lights);
-        var anim = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(10)) { RepeatBehavior = RepeatBehavior.Forever };
+        var anim = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(10));
         // shortcut: each frame redraws the notch's whole transparent window, so the light turns at 8 fps (4.5 degrees a step, soft enough to look smooth); a separate small window for the logo would allow more
         Timeline.SetDesiredFrameRate(anim, 8);
         // only turns while on screen: a forever animation would otherwise keep WPF redrawing when hidden
-        Action turn = () => spin.BeginAnimation(RotateTransform.AngleProperty, pill.IsVisible && !Alone ? anim : null); pill.IsVisibleChanged += (s, e) => { Left -= turn; if (pill.IsVisible) Left += turn; turn(); };
+        Action turn = () => Endless(spin, RotateTransform.AngleProperty, pill.IsVisible && !Alone ? anim : null); pill.IsVisibleChanged += (s, e) => { Left -= turn; if (pill.IsVisible) Left += turn; turn(); };
         var g = new System.Windows.Shapes.Path
         {
             Data = Geometry.Parse("M38.72 11 A14 14 0 1 0 40.12 27 L40 26 L32 26"),   // the logo's G, moved by (-4,-28) into the pill

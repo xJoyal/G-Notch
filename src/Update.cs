@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -198,7 +198,7 @@ class UpdateWindow : Window
         if (leaving) return; leaving = true; if (Still) { Motions.FadeOut(this, Close); return; } var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseIn }; var a = Move(1, 0, 170, ease); a.Completed += (s, e) => Close();
         size.BeginAnimation(ScaleTransform.ScaleXProperty, Move(1, .8, 170, ease)); size.BeginAnimation(ScaleTransform.ScaleYProperty, Move(1, .8, 170, ease)); BeginAnimation(OpacityProperty, a);
     }
-    void Turn(bool on) { if (on && !Still) spin.BeginAnimation(RotateTransform.AngleProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 360, TimeSpan.FromMilliseconds(900)) { RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever }); else spin.BeginAnimation(RotateTransform.AngleProperty, null); }
+    void Turn(bool on) { UI.Endless(spin, RotateTransform.AngleProperty, on && !Still ? new System.Windows.Media.Animation.DoubleAnimation(0, 360, TimeSpan.FromMilliseconds(900)) : null); }
     void Pop() { if (Still) return; pop.BeginAnimation(ScaleTransform.ScaleXProperty, Move(.2, 1, 420, Soft(1.4))); pop.BeginAnimation(ScaleTransform.ScaleYProperty, Move(.2, 1, 420, Soft(1.4))); }
 
     // a little desktop with the notch at its top edge, Germu in it and the logo below

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -85,8 +85,8 @@ class LoopMark : FrameworkElement
     internal static void WhenDyed(FrameworkElement e) { Dyed += e.InvalidateVisual; }
     void Show()
     {
-        bool on = SongLoop.On || SongLoop.Marking; Visibility = on ? Visibility.Visible : Visibility.Collapsed; InvalidateVisual(); if (SongLoop.Marking) { BeginAnimation(OpacityProperty, null); return; }
-        BeginAnimation(OpacityProperty, SongLoop.On && Motions.Any ? new DoubleAnimation(1, .55, TimeSpan.FromSeconds(1.1)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() } : null);
+        bool on = SongLoop.On || SongLoop.Marking; Visibility = on ? Visibility.Visible : Visibility.Collapsed; InvalidateVisual(); if (SongLoop.Marking) { UI.Endless(this, OpacityProperty, null); return; }
+        UI.Endless(this, OpacityProperty, SongLoop.On && Motions.Any ? new DoubleAnimation(1, .55, TimeSpan.FromSeconds(1.1)) { AutoReverse = true, EasingFunction = new SineEase() } : null);
     }
     protected override void OnRender(DrawingContext g)
     {
