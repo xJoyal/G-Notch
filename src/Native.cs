@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -172,6 +172,10 @@ static class Native
             try { return bad == 0 ? Marshal.PtrToStringUni(p) : System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"); } finally { Marshal.FreeCoTaskMem(p); }
         }
     }
+
+    // .NET keeps a thread's name to itself; told to Windows as well, one can see from outside which of them is at work
+    [DllImport("kernel32.dll")] static extern IntPtr GetCurrentThread(); [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int SetThreadDescription(IntPtr thread, string name);
+    public static void Named(string name) { try { SetThreadDescription(GetCurrentThread(), name); } catch (EntryPointNotFoundException) { } }   // Windows 10 from 2016 on
 
     public static double IdleSeconds()
     {

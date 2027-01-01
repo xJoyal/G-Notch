@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -71,6 +71,7 @@ static class Secret
     public static void Ask(int vk, Action<int, bool> then) { if (!runs) { runs = true; new System.Threading.Thread(Run) { IsBackground = true, Name = "germu types" }.Start(); } keys.Add(Tuple.Create(vk, then)); }
     static void Run()
     {
+        Native.Named("germu-types");
         foreach (var k in keys.GetConsumingEnumerable())
         {
             var w = Native.GetForegroundWindow(); if (w != front || unchecked(Environment.TickCount - asked) > 400) { front = w; hide = Hidden(); asked = Environment.TickCount; }

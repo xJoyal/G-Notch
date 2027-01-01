@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -45,6 +45,7 @@ class Http
 
     void Loop()
     {
+        Native.Named("http");
         while (!stopped)
             try
             {

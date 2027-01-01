@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -118,6 +118,7 @@ static class Sounds
         public void End() { end = true; }
         void Run()
         {
+        Native.Named("sound");
             IntPtr h = IntPtr.Zero, loop = IntPtr.Zero, heads = IntPtr.Zero, parts = IntPtr.Zero; int size = Marshal.SizeOf(typeof(Header)), flagAt = (int)Marshal.OffsetOf(typeof(Header), "Flags"), n = 0; const int Parts = 3;
             using (var free = new AutoResetEvent(false))
                 try

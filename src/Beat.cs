@@ -71,6 +71,7 @@ static class Beat
 
     static void Listen()
     {
+        Native.Named("beat");
         while (true)
         {
             wake.WaitOne();

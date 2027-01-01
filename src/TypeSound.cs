@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -69,6 +69,7 @@ static class TypeSound
     // the output is open only while you type: eight quiet seconds, and it is closed
     static void Run()
     {
+        Native.Named("typing");
         IntPtr h = IntPtr.Zero, heads = IntPtr.Zero, parts = IntPtr.Zero; int size = Marshal.SizeOf(typeof(Out.Header)), flagAt = (int)Marshal.OffsetOf(typeof(Out.Header), "Flags"), n = 0;
         using (var free = new AutoResetEvent(false))
             try

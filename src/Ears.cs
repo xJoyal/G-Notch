@@ -25,7 +25,7 @@ sealed class Ears : IDisposable
     public void Open(Action<Action<byte[]>> source)
     {
         string bad = null; var ready = new ManualResetEvent(false);
-        mic = new Thread(() => { try { if (source != null) { ready.Set(); source(Take); } else bad = Microphone(() => ready.Set()); } catch (Exception x) { App.Log("voice: " + x.Message); bad = "The microphone doesn't answer"; } finally { bool mine = gone; gone = true; ready.Set(); if (!mine && Lost != null) Lost(); } }) { IsBackground = true, Name = "voice-ears" };
+        mic = new Thread(() => { Native.Named("voice-ears"); try { if (source != null) { ready.Set(); source(Take); } else bad = Microphone(() => ready.Set()); } catch (Exception x) { App.Log("voice: " + x.Message); bad = "The microphone doesn't answer"; } finally { bool mine = gone; gone = true; ready.Set(); if (!mine && Lost != null) Lost(); } }) { IsBackground = true, Name = "voice-ears" };
         mic.Start(); ready.WaitOne(4000); if (bad != null) { gone = true; throw new InvalidOperationException(bad); } if (Raw != null) return; follow = new Thread(Follow) { IsBackground = true, Name = "voice-words" }; follow.Start();
     }
     public void Dispose() { gone = true; }
@@ -69,6 +69,7 @@ sealed class Ears : IDisposable
     }
     void Follow()
     {
+        Native.Named("voice-words");
         string last = "", guess = "", was = "", found = ""; long over_ = 0, ownAt = -1; int maybe = 0; long tried = 0, looked = 0, heard = 0, late = 0; int mine = -1, bad = 0, misses = 0; bool steady = false, weak = false; while (!gone)
         {
             Thread.Sleep(open ? 30 : 60); if (Own && !Scribe.On)

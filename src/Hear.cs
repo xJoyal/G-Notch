@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -9,7 +9,7 @@ class Hear : IDisposable
     public const int Rate = 48000; const int Keep = Rate * 12; readonly float[] ring = new float[Keep * 2]; long written; readonly Stopwatch clock = new Stopwatch(); volatile bool end; readonly bool mic; readonly object one = new object(); public string Wrong = ""; readonly Thread work;
     public Hear(bool mic) { this.mic = mic; work = new Thread(Run) { IsBackground = true, Priority = ThreadPriority.AboveNormal, Name = "hear" }; work.SetApartmentState(ApartmentState.MTA); work.Start(); }
     public void Zero() { lock (one) { written = 0; clock.Restart(); } } public void Dispose() { end = true; work.Join(1000); }
-    void Run() { while (!end) { try { Listen(); } catch (Exception e) { Wrong = e.Message; } for (int i = 0; i < 10 && !end; i++) Thread.Sleep(50); } }   // another output was chosen, or none is there: tries again
+    void Run() { Native.Named("hear"); while (!end) { try { Listen(); } catch (Exception e) { Wrong = e.Message; } for (int i = 0; i < 10 && !end; i++) Thread.Sleep(50); } }   // another output was chosen, or none is there: tries again
     static void Check(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); }
     void Listen()
     {

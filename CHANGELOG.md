@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.37
+
+#### Added
+
+- G-Notch's background tasks carry names that Windows can show, so that one can see which of them is at work.
+
 ### v6.36
 
 #### Faster
