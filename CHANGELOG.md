@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.45
+
+#### Added
+
+- More that hands-free does by itself: "how long is left", "pause the timer", "start a stopwatch", "record the screen", "stop recording", "show my clipboard", "change the wallpaper", "delete this line", "open history".
+
 ### v6.44
 
 #### Added

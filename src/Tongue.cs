@@ -144,8 +144,10 @@ static class Tongue
     }
     // the same few words in all three scripts, and in Latin letters: "bluetooth on aakku", "wifi band karo"
     static readonly Regex radio = new Regex("^(?:(?<b>bluetooth|ബ്ലൂ ?ടൂത്ത്|ब्लू ?टूथ)|wi-?fi|വൈ ?ഫൈ|वाई ?(?:फ\u093C?|\u095E)ाई)(?: को)? (?:(?<on>on|ഓ[ൺൻ]|ऑन|चालू)|off|ഓഫ്?|ऑफ|बंद|band)(?: (?:aa?kk?u|aa?kk?oo|che[yi]+[uo]*|kar(?:o|do| do)|ആക്ക[^ ]*|ചെയ്യ[^ ]*|कर(?:ो| ?दो|ें)?|कीजिए))?$", RegexOptions.IgnoreCase);
+    static readonly Regex cell = new Regex("^(?:battery|charge) (?:kitni|kitna|ethra|etra|ethre)(?: .*)?$", RegexOptions.IgnoreCase);
     static string One(string said)
     {
+        if (cell.IsMatch(Tidy(said))) return "how much battery do i have";
         var sw = radio.Match(Tidy(said)); if (sw.Success) return "turn " + (sw.Groups["on"].Success ? "on " : "off ") + (sw.Groups["b"].Success ? "bluetooth" : "wifi");
         said = On ? Typed(said) : said; if (!Native(said)) return null; string plain = Tidy(Do.Replace(said, "")).ToLowerInvariant(), s = Tidy(Regex.Replace(said.ToLowerInvariant(), "(?:^| )(?:പ്ലീസ്|प्लीज|प्लीज़|please)(?= |$)", "")).Normalize(NormalizationForm.FormD).Replace("\u093C", "").Normalize(NormalizationForm.FormC); s = string.Join(" ", s.Split(' ').Select(w => digits.ContainsKey(w) ? digits[w] : w)); bool mal = s.Any(c => c >= 0xD00);
         foreach (var r in mal ? malayalam : hindi)
