@@ -19,6 +19,9 @@ static class Native
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll", EntryPoint = "GetWindowTextLengthW")] static extern int Titled(IntPtr h);
+    // the window you would say is in front: a browser's "find on page" box is a nameless window of its own, and belongs to the browser's
+    public static IntPtr InFront() { var w = GetForegroundWindow(); if (w == IntPtr.Zero || Titled(w) > 0) return w; var of = GetWindow(w, 4 /* owner */); return of != IntPtr.Zero && IsWindowVisible(of) && Titled(of) > 0 ? of : w; }
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint cmd);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);

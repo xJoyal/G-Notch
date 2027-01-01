@@ -35,35 +35,35 @@ static class Pilot
     public static async void Go(string goal)
     {
         if (jobs.Count >= Most) { HeyNotch.Tells("Four tasks at once are enough", "Say it again when one is done", Mood.Surprised); return; }
-        var j = new Job { Goal = goal, W = Native.GetForegroundWindow(), Past = past.ToList(), Old = past.Count }; jobs.Add(j); if (jobs.Count > 1) Apart(); string typed = "", end = null; Remember(j, "The user says: " + goal); Mood mood = Mood.Happy; bool held = false; int moved = 0;
+        var j = new Job { Goal = goal, W = Native.InFront(), Past = past.ToList(), Old = past.Count }; jobs.Add(j); if (jobs.Count > 1) Apart(); string typed = "", end = null; Remember(j, "The user says: " + goal); Mood mood = Mood.Happy; bool held = false; int moved = 0;
         try
         {
             for (int turn = 0; turn < Turns; turn++)
             {
-                if (!j.Apart || !IsWindow(j.W)) j.W = Native.GetForegroundWindow(); HeyNotch.Tells(turn == 0 ? "Looking\u2026" : "Looking again\u2026", goal, Mood.Tilt); var at = j.W; var v = await Task.Run(() => Look(at)); if (j.Off) return;
+                if (!j.Apart || !IsWindow(j.W)) j.W = Native.InFront(); HeyNotch.Tells(turn == 0 ? "Looking\u2026" : "Looking again\u2026", goal, Mood.Tilt); var at = j.W; var v = await Task.Run(() => Look(at)); if (j.Off) return;
                 if (j.More.Length > 0) { Remember(j, j.More.Trim()); j.More = ""; }
                 string others = string.Concat(jobs.Where(x => x != j).Select(x => "\nAnother task does this already, leave it alone: " + x.Goal)), so_far = string.Join("\n", j.Past);
                 var sent = Router.Raw(Rules, so_far + others + "\n\nThe window in front now:\n" + Write(v), 120000, v.Pic); HeyNotch.Waits(sent, goal, () => !j.Off && jobs.LastOrDefault() == j); string answer = await sent; if (j.Off) return;
                 var p = Read(answer); if (p.Say.Length > 0) { end = p.Say; if (!p.Done || p.Acts.Count > 0) HeyNotch.Tells(p.Say, goal, Mood.Happy); }
                 bool again = false; if (p.Acts.Count > 0)
                 {
-                    await Hands.WaitAsync(); held = true; if (j.Off) return; trusted = j.Trusted; IntPtr yours = Native.GetForegroundWindow();
+                    await Hands.WaitAsync(); held = true; if (j.Off) return; trusted = j.Trusted; IntPtr yours = Native.InFront();
                     if (j.Apart && p.Acts[0].Kind != "order" && yours != v.W && IsWindow(v.W)) { for (int i = 0; i < 40 && Native.IdleSeconds() < 1; i++) await Task.Delay(250); /* not into what you type */ if (j.Off) return; App.Bring(v.W); await Task.Delay(400); if (j.Off) return; }
                     if (p.Acts[0].Kind != "order" && moved < 2 && Bare(TitleOf(v.W)) != Bare(v.Head)) { moved++; again = true; p.Acts.Clear(); Remember(j, "The window shows something else now, nothing was done yet."); }   // another tab, while it was thinking
                     foreach (var a in p.Acts)
                     {
                         string ask, no = Refuse(a, v); if (no != null) { Remember(j, "Not allowed: " + no); break; }
-                        if (a.Kind != "order" && Native.GetForegroundWindow() != v.W) { Remember(j, "Another window came to the front before \"" + Says(a, v) + "\"; it was not done."); break; }
+                        if (a.Kind != "order" && Native.InFront() != v.W) { Remember(j, "Another window came to the front before \"" + Says(a, v) + "\"; it was not done."); break; }
                         ask = Risk(a, v, typed) ?? Shuts(a, j.Goal, v); if (ask != null)
                         {
                             bool yes = await HeyNotch.Ask(ask); if (j.Off) return; if (!yes) { Remember(j, "The user said no to: " + ask); end = "Left alone"; return; } if (a.Kind == "spot") j.Trusted = trusted = v.W;
-                            if (a.Kind != "order" && Native.GetForegroundWindow() != v.W) App.Bring(v.W); await Task.Delay(250); if (j.Off) return; if (a.Kind != "order" && Native.GetForegroundWindow() != v.W) { Remember(j, "The window was gone."); break; }
+                            if (a.Kind != "order" && Native.InFront() != v.W) App.Bring(v.W); await Task.Delay(250); if (j.Off) return; if (a.Kind != "order" && Native.InFront() != v.W) { Remember(j, "The window was gone."); break; }
                         }
-                        var was = Native.GetForegroundWindow(); HeyNotch.Tells(Says(a, v), goal, Mood.Happy); string bad = null; if (a.Kind == "order") bad = await HeyNotch.Order(a.Text); else bad = await Task.Run(() => { try { return Do(a, v); } catch (Exception e) { return e.GetType().Name; } }); if (j.Off) return;
+                        var was = Native.InFront(); HeyNotch.Tells(Says(a, v), goal, Mood.Happy); string bad = null; if (a.Kind == "order") bad = await HeyNotch.Order(a.Text); else bad = await Task.Run(() => { try { return Do(a, v); } catch (Exception e) { return e.GetType().Name; } }); if (j.Off) return;
                         if (a.Kind == "type") typed = a.Text; Remember(j, "Done: " + Says(a, v) + (bad == null ? "" : ". It did not work: " + bad)); await Task.Delay(a.Kind == "order" ? 1000 : a.Kind == "type" ? 300 : 250); if (j.Off) return; if (bad == Person.Told && j.More.Length == 0) { end = ""; return; }   /* "clear that" in the middle of it: the user goes on from here. "No, make it shorter" is in More, and it goes on with that */ if (bad != null) break;
-                        if (a.Kind == "order" && Regex.IsMatch(a.Text, "^(open|launch|start) ")) { for (int i = 0; i < 20 && Native.GetForegroundWindow() == was; i++) await Task.Delay(100); if (j.Off) return; }   // an app that takes its time
+                        if (a.Kind == "order" && Regex.IsMatch(a.Text, "^(open|launch|start) ")) { for (int i = 0; i < 20 && Native.InFront() == was; i++) await Task.Delay(100); if (j.Off) return; }   // an app that takes its time
                     }
-                    await Task.Delay(200); if (j.Off) return; var now = Native.GetForegroundWindow(); if (now != yours) j.W = now; if (j.Apart && now == v.W && yours != now && IsWindow(yours) && jobs.Count > 0) App.Bring(yours);   // back to where you were
+                    await Task.Delay(200); if (j.Off) return; var now = Native.InFront(); if (now != yours) j.W = now; if (j.Apart && now == v.W && yours != now && IsWindow(yours) && jobs.Count > 0) App.Bring(yours);   // back to where you were
                     Hands.Release(); held = false;
                 }
                 if (again) continue; if (p.Done && j.More.Length == 0) { if (end == null && p.Acts.Count == 0 && turn == 0) end = ""; return; }
@@ -106,7 +106,7 @@ static class Pilot
             v.All = found.OrderBy(x => x.Field ? 0 : 1).GroupBy(x => x.Kind + "|" + x.Name + "|" + (int)(x.At.Top / 8) + "|" + (int)(x.At.Left / 8)).Select(g => g.First()).Take(MostThings).OrderBy(x => Math.Round(x.At.Top / 12)).ThenBy(x => x.At.Left).ToList(); v.Text = text.ToString();
             if (web ? Filled(found, v.Text) : v.All.Count > 5 || go > 0) break; System.Threading.Thread.Sleep(web ? 250 : 500);   // the toolbar of a browser is there at once, the page takes a second after somebody asks for the first time
         }
-        if (Settings.Bool("ai.eyes", false) && Router.Sees && Native.GetForegroundWindow() == w /* else it would be a picture of what lies over it */) try { Snap(v); } catch (Exception e) { App.Log("pilot, the picture: " + e.Message); } return v;
+        if (Settings.Bool("ai.eyes", false) && Router.Sees && Native.InFront() == w /* else it would be a picture of what lies over it */) try { Snap(v); } catch (Exception e) { App.Log("pilot, the picture: " + e.Message); } return v;
     }
     // is there anything in the page, or only the browser around it?
     internal static bool Filled(List<Thing> all, string text) { var page = all.Where(x => x.Kind == "document").OrderByDescending(x => x.At.Width * x.At.Height).FirstOrDefault(); return page != null && (text.Length > 60 || all.Any(x => x != page && page.At.Contains(new Point(x.At.Left + x.At.Width / 2, x.At.Top + x.At.Height / 2)))); }
@@ -241,7 +241,7 @@ static class Pilot
     // for a test by hand: --pilot look tells how much of the window in front it can read, --pilot <address> <words> does what the AI there says
     internal static void Try(string at, string words)
     {
-        if (at == "look") { var w = System.Diagnostics.Stopwatch.StartNew(); var v = Look(Native.GetForegroundWindow()); File.WriteAllText("pilot.txt", v.App + ": " + v.All.Count + " things, " + v.All.Count(x => x.Field) + " fields, " + v.Text.Length + " letters of text, " + v.All.Count(x => x.Kind == "document") + " pages, " + w.ElapsedMilliseconds + " ms"); return; }
+        if (at == "look") { var w = System.Diagnostics.Stopwatch.StartNew(); var v = Look(Native.InFront()); File.WriteAllText("pilot.txt", v.App + ": " + v.All.Count + " things, " + v.All.Count(x => x.Field) + " fields, " + v.Text.Length + " letters of text, " + v.All.Count(x => x.Kind == "document") + " pages, " + w.ElapsedMilliseconds + " ms"); return; }
         AppCatalog.All(); App.UI = System.Windows.Threading.Dispatcher.CurrentDispatcher; System.Threading.SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext()); new Application(); Settings.Hold("ai.url", at); Settings.Hold("ai.screen", "1"); if (words.StartsWith("hand ")) { Person.Try_ = true; words = words.Substring(5); } var both = Regex.Split(words, @" \|\| "); Go(both[0]); if (both.Length > 1) { var u = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; u.Tick += (s, e) => { u.Stop(); if (both[1].StartsWith("say ")) HeyNotch.Run(both[1].Substring(4)); else Go(both[1]); }; u.Start(); } var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; var end = DateTime.UtcNow.AddSeconds(40); t.Tick += (s, e) => { if (Busy && DateTime.UtcNow < end) return; if (t.Interval.TotalSeconds < 1) { t.Interval = TimeSpan.FromSeconds(1.5); return; }   /* what was copied comes back first */ t.Stop(); File.WriteAllLines("pilot.txt", past); System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown(); }; t.Start(); System.Windows.Threading.Dispatcher.Run();
     }
     internal static void Test(Action<string, bool> check)

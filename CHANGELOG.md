@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.43
+
+#### Fixed
+
+- Hands-free keeps seeing the browser while its "find on page" box is open. It took the box for an empty window: the AI was told that nothing is on the screen.
+
 ### v6.42
 
 #### Added
