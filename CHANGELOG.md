@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.44
+
+#### Added
+
+- Malayalam and Hindi switch Wi-Fi and Bluetooth, ask for the battery and for the song that plays, at once and without an AI. Bluetooth and Wi-Fi also in Latin letters: "bluetooth on aakku", "wifi band karo".
+
 ### v6.43
 
 #### Fixed
