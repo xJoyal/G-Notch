@@ -4,6 +4,18 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.41
+
+#### Added
+
+- Reminders and tasks understand spoken times: "call mom at 5 pm", "pay rent tomorrow at 9", "check the oven in 10 minutes".
+- Hands-free knows more by itself: "right click on report", "double click on report", "scroll down a little", "copy everything", "find cat in this page", "go to the next line".
+- "Write about cats" or "write an email to my boss" lets the AI write it; these words themselves were typed before.
+
+#### Fixed
+
+- Hands-free takes sentences apart as you mean them: "type hello and press enter" presses Enter, "open a new tab and go to gmail.com" opens Gmail and no made-up address, "select all and copy" copies, "open YouTube and search for lofi" searches YouTube.
+
 ### v6.40
 
 #### Fixed

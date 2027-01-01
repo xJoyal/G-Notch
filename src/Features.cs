@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -123,17 +123,16 @@ static class Today
     // "Call mom 18:30" -> reminder at 18:30 today (or tomorrow if that time has passed).
     public static TaskItem Add(string input) { var t = Parse(input, DateTime.Now); Tasks.Add(t); Save(); return t; }
 
+    // also "call mom at 5 pm", "pay rent tomorrow at 9", "check the oven in 10 minutes"
     public static TaskItem Parse(string input, DateTime now)
     {
-        var m = Regex.Match(input, @"^(.*?)\s*(?:@|at\s+)?(\d{1,2})[:.](\d{2})\s*$");
-        var t = new TaskItem { Text = input.Trim() };
-        if (m.Success && int.Parse(m.Groups[2].Value) < 24 && int.Parse(m.Groups[3].Value) < 60 && m.Groups[1].Value.Trim().Length > 0)
-        {
-            var at = now.Date.AddHours(int.Parse(m.Groups[2].Value)).AddMinutes(int.Parse(m.Groups[3].Value));
-            if (at < now) at = at.AddDays(1);
-            t.Text = m.Groups[1].Value.Trim(); t.At = at;
-        }
-        return t;
+        var t = new TaskItem { Text = input.Trim() }; var o = RegexOptions.IgnoreCase; var m = Regex.Match(t.Text, @"^(.+?)\s+in\s+(\d{1,3}|an?|half an)\s*(min|mins|minutes?|h|hours?)$", o);
+        if (m.Success) { string n = m.Groups[2].Value.ToLowerInvariant(); double x = n.StartsWith("half") ? .5 : n.StartsWith("a") ? 1 : int.Parse(n); t.Text = m.Groups[1].Value; t.At = now.AddMinutes(x * (char.ToLowerInvariant(m.Groups[3].Value[0]) == 'h' ? 60 : 1)); return t; }
+        m = Regex.Match(t.Text, @"^(.+?)(?:\s+(tomorrow|today|tonight))?\s*(?<=\s)(@\s*|at\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(?:([ap])\.?m\.?)?(?:\s+(tomorrow|today|tonight))?$", o); if (!m.Success || !m.Groups[3].Success && !m.Groups[5].Success && !m.Groups[6].Success) return t;
+        string day = (m.Groups[2].Value + m.Groups[7].Value).ToLowerInvariant(), half = m.Groups[6].Value.ToLowerInvariant(); int h = int.Parse(m.Groups[4].Value), min = m.Groups[5].Success ? int.Parse(m.Groups[5].Value) : 0; if (h > 23 || min > 59 || half.Length > 0 && (h < 1 || h > 12)) return t;
+        if (half.Length > 0) h = h % 12 + (half == "p" ? 12 : 0); else if (day == "tonight" && h < 12) h += 12;
+        var at = now.Date.AddHours(h).AddMinutes(min); if (day == "tomorrow") at = at.AddDays(1); else if (at < now) at = at.AddHours(half.Length == 0 && !m.Groups[5].Success && h > 0 && h < 12 && at.AddHours(12) > now ? 12 : 24);   // "at 5", said at noon, is this afternoon
+        t.Text = m.Groups[1].Value.Trim(); t.At = at; return t;
     }
 
     static void Remind()

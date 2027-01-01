@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v6.40";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v6.41";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -588,6 +588,7 @@ static class SelfTest
         check("task time today", r1.Text == "Call mom" && r1.At == new DateTime(2026, 1, 1, 18, 30, 0));
         var r2 = Today.Parse("Standup at 9.15", noon);
         check("past time -> tomorrow", r2.Text == "Standup" && r2.At == new DateTime(2026, 1, 2, 9, 15, 0));
+        { Func<string, string> when = x => { var q = Today.Parse(x, noon); return q.Text + "|" + (q.At.HasValue ? (q.At.Value - noon.Date).TotalHours.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "-"); }; string times = string.Join(", ", new[] { "call mom at 5 pm", "pay rent tomorrow at 9", "check the oven in 10 minutes", "stretch in half an hour", "call dad at 5", "sleep at 11 tonight", "wake up 7:30 am", "buy 3 eggs", "read chapter 5" }.Select(when)); check("tasks: times as they are said (" + times + ")", noon.Hour == 12 && times == "call mom|17, pay rent|33, check the oven|12.17, stretch|12.5, call dad|17, sleep|23, wake up|31.5, buy 3 eggs|-, read chapter 5|-"); }
         var r3 = Today.Parse("Buy milk", noon);
         check("task without time", r3.Text == "Buy milk" && !r3.At.HasValue);
         check("25:00 is not a time", !Today.Parse("Score 25:00", noon).At.HasValue);

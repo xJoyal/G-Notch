@@ -48,6 +48,7 @@ static class Person
         for (int i = 0; i < times; i++) { mouse_event(button, 0, 0, 0, IntPtr.Zero); Thread.Sleep(45); mouse_event(button * 2, 0, 0, 0, IntPtr.Zero); Thread.Sleep(60); } return null;
     }
     internal static string Click(UIA.AutomationElement e, IntPtr w, uint button = 2, int times = 1) { var r = e.Current.BoundingRectangle; return r.IsEmpty ? "it is not on the screen" : Click(r.Left + r.Width / 2, r.Top + Math.Min(r.Height / 2, 300), w, button, times); }
+    internal static void Wheel(int notches) { if (!Soak.On) mouse_event(0x800, 0, 0, (uint)(notches * 120), IntPtr.Zero); }
     internal static string Keys(params int[] k) { if (!Free()) return Told; if (Walled(Native.GetForegroundWindow())) return Wall; foreach (int x in k) Expander.Press(x, false); Thread.Sleep(30); foreach (int x in k.Reverse()) Expander.Press(x, true); Thread.Sleep(60); return null; }
 
     // ---- writing ----
