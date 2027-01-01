@@ -161,7 +161,7 @@ static class Pilot
     // never, also not with a yes
     internal static string Refuse(Act a, View v)
     {
-        var t = At(a, v); if (a.Kind == "order") return Regex.IsMatch(a.Text, @"(^|\b(then|and) )(type|write|dictate|press|hit|click|tap|select) ") ? "use click, type or key for that" : null;
+        var t = At(a, v); if (a.Kind == "order") return Regex.IsMatch(a.Text, @"(^|\b(then|and) )(type|write|dictate|press|hit|click|tap|select(?! (the |this |that )?(last word|line|all)$)) ") ? "use click, type or key for that" : null;
         if (a.Kind == "scroll") return null; if (a.Kind == "spot") return v.Pic == null || a.X < 0 || a.Y < 0 || a.X >= v.Box.Width * v.Scale || a.Y >= v.Box.Height * v.Scale ? "there is nothing at that place" : null;
         if (Clicks(a)) return t == null ? "there is no number " + a.N : null; if (a.Kind == "key") return keys.Contains(a.Text) ? null : "the key " + a.Text;
         if (a.Kind == "replace") return a.Text.Trim().Length == 0 || a.Text.Length > MostType || a.With.Length > MostType ? "that change" : null;

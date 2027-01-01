@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.46
+
+#### Added
+
+- Hands-free understands more ways to say the same: "a bit louder", "go back to the previous page", "save this file", "go back to Chrome", "make the text bigger", "reset the zoom".
+
+#### Fixed
+
+- "Search for cats on YouTube and play the first video" searched for the whole sentence, and "click the first link" looked for a button named first. With an AI, it now looks which one is the first. "Select the last word" selects it.
+
 ### v6.45
 
 #### Added
