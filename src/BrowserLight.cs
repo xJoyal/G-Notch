@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -24,7 +24,7 @@ static class BrowserLight
         string b = Browser(app); if (b != null) return b; app = (app ?? "").Trim(); if (Regex.IsMatch(app, @"zunemusic", RegexOptions.IgnoreCase)) return "microsoft.media.player"; int cut = app.LastIndexOf('!'); if (cut >= 0) app = app.Substring(cut + 1); app = app.Substring(app.LastIndexOf('\\') + 1); if (app.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) app = app.Substring(0, app.Length - 4); app = app.ToLowerInvariant(); return Regex.IsMatch(app, @"^[a-z0-9][a-z0-9 ._-]{1,40}$") && app != "app" && !Optimize.Leave(app, false, false) ? app : "";
     }
     static string Player() { return On && Settings.Enabled && Media.HasSession && Media.Playing ? Program(Media.App) : ""; }
-    static string Ahead() { uint id; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out id); try { using (var p = Process.GetProcessById((int)id)) return p.ProcessName.ToLowerInvariant(); } catch (Exception) { return ""; } }
+    static string Ahead() { uint id; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out id); return Native.ProgramOf(id); }
     // idle: under six thousandths of one core since the last look, and holding enough to be worth it
     internal static bool Idle(double msUsed, double msPassed, long bytes) { return msPassed > 0 && msUsed / msPassed < .006 && bytes > 30L << 20; }
     // 5 is what every program has, 2 is what Windows takes from first

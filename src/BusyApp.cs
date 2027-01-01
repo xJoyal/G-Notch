@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -46,7 +46,7 @@ static class BusyApp
         }
         public bool Full(double part, DateTime now) { full = part >= .93 ? full + 1 : 0; return full >= 3 && Fresh("*memory", now); }
     }
-    static string Front() { uint id; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out id); try { using (var p = Process.GetProcessById((int)id)) return p.ProcessName.ToLowerInvariant(); } catch (Exception) { return ""; } }
+    static string Front() { uint id; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out id); return Native.ProgramOf(id); }
     static void Look()
     {
         if (!On || busy) return; if (Native.ForegroundIsFullscreen()) { before.Clear(); return; } busy = true; string front = Front(), plays = (Media.HasSession && Media.Playing ? Media.App : "").ToLowerInvariant(); var was = before; var since = at;

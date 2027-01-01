@@ -138,7 +138,7 @@ static class Person
         if (!Wait(1100)) { Keys(0x1B); return Told; } if (Menu() == IntPtr.Zero) return "the Start menu closed"; bad = Keys(0x0D); if (bad != null) return bad; for (int i = 0; i < 40 && (Menu() != IntPtr.Zero || Native.GetForegroundWindow() == IntPtr.Zero); i++) if (!Wait(100)) return Told;
         if (Menu() != IntPtr.Zero) { Keys(0x1B); return "it is not in the Start menu"; } Wait(400); return HeyNotch.Browses(app) ? "a web page opened instead" : null;
     }
-    static IntPtr Menu() { var w = Native.GetForegroundWindow(); uint id; Native.GetWindowThreadProcessId(w, out id); try { using (var p = System.Diagnostics.Process.GetProcessById((int)id)) return Regex.IsMatch(p.ProcessName, "^(SearchHost|SearchApp|StartMenuExperienceHost|SearchUI)$", RegexOptions.IgnoreCase) ? w : IntPtr.Zero; } catch (ArgumentException) { return IntPtr.Zero; } }
+    static IntPtr Menu() { var w = Native.GetForegroundWindow(); uint id; Native.GetWindowThreadProcessId(w, out id); return Regex.IsMatch(Native.ProgramOf(id), "^(searchhost|searchapp|startmenuexperiencehost|searchui)$") ? w : IntPtr.Zero; }
     // a tab with nothing in it yet is used, as anybody would
     internal static bool Empty(string title) { return Regex.IsMatch(title, "^(new tab|new private tab|speed dial|start page)\\b", RegexOptions.IgnoreCase); }
     // in a new tab of the browser in front: the address, letter by letter

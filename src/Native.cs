@@ -84,6 +84,8 @@ static class Native
         SetWindowLong(h, GWL_EXSTYLE, ex);
     }
 
+    // its name in small letters, "" when Windows does not tell. Process.GetProcessById(..).ProcessName lists everything that runs, 3 ms for each answer
+    public static string ProgramOf(uint pid) { return (System.IO.Path.GetFileNameWithoutExtension(ProcessPath(pid) ?? "") ?? "").ToLowerInvariant(); }
     public static string ProcessPath(uint pid)
     {
         IntPtr ph = OpenProcess(0x1000, false, pid);   // PROCESS_QUERY_LIMITED_INFORMATION

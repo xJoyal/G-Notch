@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -129,7 +129,7 @@ static class ClaudeCode
     public static bool Waits { get { return all.Values.Any(s => s.Now == State.Waiting); } }
     internal static string Took(TimeSpan t) { return t.TotalSeconds < 60 ? (int)t.TotalSeconds + "s" : t.TotalMinutes < 60 ? (int)t.TotalMinutes + "m" : (int)t.TotalHours + "h " + t.Minutes + "m"; }
     static readonly string[] Homes = { "claude", "windowsterminal", "code", "cursor", "powershell", "pwsh", "cmd", "wezterm-gui", "alacritty" };
-    static bool InFront() { try { uint pid; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out pid); using (var p = System.Diagnostics.Process.GetProcessById((int)pid)) return Homes.Contains(p.ProcessName.ToLowerInvariant()); } catch (Exception) { return false; } }
+    static bool InFront() { uint pid; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out pid); return Homes.Contains(Native.ProgramOf(pid)); }
     // shortcut: brings the first app that can hold a session, not the exact tab, until Claude Code tells which window it runs in
     public static void Open() { foreach (var n in Homes) foreach (var p in System.Diagnostics.Process.GetProcessesByName(n)) using (p) if (p.MainWindowHandle != IntPtr.Zero) { DockBar.Bring(p.MainWindowHandle); return; } }
 }

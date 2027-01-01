@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.49
+
+#### Fixed
+
+- With two maximized programs open, G-Notch asked Windows for the list of all running programs again and again, up to four times a second, and used three to five times as much processor. It now asks for the one name it needs.
+
 ### v6.48
 
 #### Fixed
