@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.65
+
+#### Fixed
+
+- Removing the mode that is on now turns it off first: your look from before and the windows it had minimized come back.
+
 ### v6.64
 
 #### Added

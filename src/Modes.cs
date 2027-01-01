@@ -48,7 +48,7 @@ static class Modes
         if (On == "") Take(Before); Take(name); if (Workspaces.Save(Space(name)) == 0) Workspaces.Delete(Space(name)); Settings.Set("mode.now", name); return "";
     }
     public static void Rename(string from, string to) { to = Clean(to); var o = Mine.FirstOrDefault(x => x.Name == from); if (o == null || to.Length == 0 || to == from || Mode.Names.Contains(to, StringComparer.OrdinalIgnoreCase) || Mine.Any(x => x != o && string.Equals(x.Name, to, StringComparison.CurrentCultureIgnoreCase))) return; bool on = On == from; Workspaces.Rename(Space(from), Space(to)); o.Name = to; Keep(); if (on) Settings.Set("mode.now", to); }
-    public static void Remove(string name) { if (On == name) Settings.Set("mode.now", ""); All.RemoveAll(o => o.Name == name); Workspaces.Delete(Space(name)); Keep(); }
+    public static void Remove(string name) { if (On == name) Off(false); All.RemoveAll(o => o.Name == name); Workspaces.Delete(Space(name)); Keep(); }
 
     static void Wear(Own o)
     {
@@ -99,6 +99,7 @@ static class Modes
         var o = new Own { Name = "School", Pic = "1.jpg" }; o.Has["live.on"] = "1"; o.Has["notch.style"] = "tide"; var r = Read(Write(o)); check("modes: kept and read back, other settings and foreign paths are not taken", r.Name == "School" && r.Pic == "1.jpg" && r.Has.Count == 2 && r.Has["notch.style"] == "tide" && Read("A\t..\\x.jpg\tphone.token=1\tlive.on=0").Pic == "" && !Read("A\t\tphone.token=1").Has.ContainsKey("phone.token") && Read("nothing") == null);
         var s = new Dictionary<string, string> { { "live.on", "0" }, { "accent.custom", "#FF0000" }, { "notch.style", "tide" }, { "phone.on", "1" } }; var l = Change(s, o); var to = Enumerable.Range(0, l.Count / 2).ToDictionary(i => (string)l[2 * i], i => (string)l[2 * i + 1]);
         check("modes: only what differs is written, and what a mode does not name goes back", to.Count == 2 && to["live.on"] == "1" && to["accent.custom"] == ""); check("modes: names are short and clean", Clean(" a\tb ") == "a b" && Clean(new string('x', 50)).Length == 20);
+        string was = Settings.Get("accent.custom", ""), now = Settings.Get("mode.now", ""); if (now == "") { string e = Save("Self test"); Settings.Set("accent.custom", was == "#123456" ? "#654321" : "#123456"); bool on = e == "" && On == "Self test"; Remove("Self test"); check("modes: removing the one that is on brings back how it was before", on && On == "" && Settings.Get("accent.custom", "") == was && !All.Any(x => x.Name == Before || x.Name == "Self test")); Settings.Set("accent.custom", was); }
         check("modes: by voice or in the search", Say("battery saver mode").Count() == 1 && Say("switch to normal mode").Count() == 1 && Say("dark mode").Count() == 0 && Say("modes").Count() == 1 && Say("modern").Count() == 0);
     }
 }
