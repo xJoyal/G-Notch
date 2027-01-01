@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.66
+
+#### Added
+
+- The matching cursor also covers resizing in all four directions, moving and "not allowed", in every notch style.
+
+#### Fixed
+
+- The cursor of Tide no longer flickers, and Classic's no longer jumps when its light starts again.
+
 ### v6.65
 
 #### Fixed

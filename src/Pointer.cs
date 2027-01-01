@@ -20,8 +20,8 @@ static class Pointer
     [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint what, uint a, IntPtr b, uint how);
 
     internal const int Cell = 96, Idle = 48, Click = 24, Across = 12; const uint ARROW = 32512, BEAM = 32513, WAIT = 32514, HAND = 32649, STARTING = 32650;
-    static readonly string[] shapes = { "arrow", "hand", "beam" }; static readonly uint[] ids = { ARROW, HAND, BEAM };
-    static readonly double[][] tips = { new[] { .320, .247 }, new[] { .490, .237 }, new[] { .5, .5 } };   // where each one points, as a part of its picture
+    static readonly string[] shapes = { "arrow", "hand", "beam", "ns", "we", "nwse", "nesw", "move", "no" }; static readonly uint[] ids = { ARROW, HAND, BEAM, 32645, 32644, 32642, 32643, 32646, 32648 }; const int Pressing = 3;   // the first three answer a click, the others only move
+    static readonly double[][] tips = { new[] { .320, .247 }, new[] { .490, .237 }, new[] { .5, .5 } }; static double[] Tip(int n) { return tips[Math.Min(n, 2)]; }   // where each one points, as a part of its picture
     static readonly object gate = new object(); static readonly Timer back = new Timer(x => Quiet()), again = new Timer(x => Fit(true)); static string made; static volatile bool live, clicks; static int clicked = -1;
 
     public static bool On { get { return Settings.Enabled && Settings.Bool("cursor.match", false); } }
@@ -57,8 +57,8 @@ static class Pointer
             string look = Look, ink = Seen(Theme.DeskInk()); bool calm = LightMode.Low, still = LightMode.On;   // read in here: two changes in a row may come in the other order
             if (!On) { if (live) Windows(); live = clicks = false; made = null; return; }
             int size = Size(); string want = look + ink + size + calm + still; if (want == made && !force) return;
-            if (want != made) for (int i = 0; i < 3; i++) Make(look, i, ink, size, calm, still);
-            made = want; live = true; clicks = !still; clicked = -1; for (int i = 0; i < 3; i++) Put(shapes[i], "idle", ids[i], size);
+            if (want != made) for (int i = 0; i < shapes.Length; i++) Make(look, i, ink, size, calm, still);
+            made = want; live = true; clicks = !still; clicked = -1; for (int i = 0; i < shapes.Length; i++) Put(shapes[i], "idle", ids[i], size);
             if (!still) { Put("arrow", "wait", WAIT, size); Put("arrow", "wait", STARTING, size); }
         }
         catch (Exception e) { App.Log("cursor: " + e.Message); if (live) Windows(); live = clicks = false; made = null; } });
@@ -76,7 +76,7 @@ static class Pointer
         lock (gate) try
         {
             if (!clicks) return; var i = new INFO(); i.Size = Marshal.SizeOf(i); if (!GetCursorInfo(ref i) || i.Flags != 1) return;
-            int n = Array.FindIndex(ids, id => LoadCursor(IntPtr.Zero, (IntPtr)id) == i.Cursor); if (n < 0) return; if (clicked >= 0 && clicked != n) Put(shapes[clicked], "idle", ids[clicked], Size());
+            int n = Array.FindIndex(ids, id => LoadCursor(IntPtr.Zero, (IntPtr)id) == i.Cursor); if (n < 0 || n >= Pressing) return; if (clicked >= 0 && clicked != n) Put(shapes[clicked], "idle", ids[clicked], Size());
             clicked = n; Put(shapes[n], "click", ids[n], Size()); back.Change(Click * 1000 / 30, -1);
         }
         catch (Exception e) { App.Log("cursor: " + e.Message); clicks = false; }
@@ -88,8 +88,8 @@ static class Pointer
         Directory.CreateDirectory(Path.Combine(Settings.DataDir, "cursors")); string s = shapes[n];
         using (var sheet = new Bitmap(Sheet(look, s)))
         {
-            Func<int, byte[]> one = f => Frame(sheet, f, ink, size, tips[n]);
-            File.WriteAllBytes(Ours(s, "idle"), Ani(Frames(0, Idle, still ? Idle : calm ? 2 : 1), one, calm ? 6 : 3)); if (still) return;   // 20 pictures a second, 10 on battery
+            Func<int, byte[]> one = f => Frame(sheet, f, ink, size, Tip(n));
+            File.WriteAllBytes(Ours(s, "idle"), Ani(n < Pressing ? Frames(0, Idle, still ? Idle : calm ? 2 : 1) : Frames(0, Idle / 2, still ? Idle : 1), one, calm || n >= Pressing ? 6 : 3)); if (still || n >= Pressing) return;   // 20 pictures a second, 10 on battery
             var click = Frames(Idle, Click, 1); File.WriteAllBytes(Ours(s, "click"), Ani(click, one, 2)); if (n == 0) File.WriteAllBytes(Ours(s, "wait"), Ani(click, one, calm ? 5 : 3));
         }
     }
@@ -122,11 +122,11 @@ static class Pointer
     // every style, shape and a few moments of it, as Windows draws them (marker only-cursors)
     internal static void Picture(string file)
     {
-        int size = Fitting(32, 1.25), z = size + 12; var fs = new[] { 0, 24, Idle + 2, Idle + 4, Idle + 8 }; var inks = new[] { "#FFFFFF", "#FF8040", "#4DB8FF" };
-        using (var b = new Bitmap(z * 15, z * Notch.Styles.Length)) { using (var g = Graphics.FromImage(b)) for (int r = 0; r < Notch.Styles.Length; r++) for (int n = 0; n < 3; n++) for (int k = 0; k < fs.Length; k++)
+        int size = Fitting(32, 1.25), z = size + 12; var fs = new[] { 0, 24, Idle + 2, Idle + 4, Idle + 8 }; int across = Pressing * 5 + shapes.Length - Pressing; var inks = new[] { "#FFFFFF", "#FF8040", "#4DB8FF" };
+        using (var b = new Bitmap(z * across, z * Notch.Styles.Length)) { using (var g = Graphics.FromImage(b)) for (int r = 0; r < Notch.Styles.Length; r++) for (int c = 0; c < across; c++)
         {
-            string p = Sheet(Notch.Styles[r], shapes[n]); var on = (n * 5 + k) % 2 == 0 ? Color.FromArgb(34, 40, 56) : Color.FromArgb(240, 241, 244); int x = (n * 5 + k) * z, y = r * z; using (var br = new SolidBrush(on)) g.FillRectangle(br, x, y, z, z); if (!File.Exists(p)) continue;
-            File.WriteAllBytes(file + ".ani", Ani(new List<int> { fs[k] }, f => { using (var sheet = new Bitmap(p)) return Frame(sheet, f, inks[r % 3], size, tips[n]); }, 3)); var h = LoadImage(IntPtr.Zero, file + ".ani", 2, size, size, 0x10); using (var d = Drawn(h, 0, size, on)) g.DrawImageUnscaled(d, x + 6, y + 6); DestroyCursor(h);
+            int n = c < Pressing * 5 ? c / 5 : c - Pressing * 4, k = c < Pressing * 5 ? c % 5 : 0; string p = Sheet(Notch.Styles[r], shapes[n]); var on = c % 2 == 0 ? Color.FromArgb(34, 40, 56) : Color.FromArgb(240, 241, 244); int x = c * z, y = r * z; using (var br = new SolidBrush(on)) g.FillRectangle(br, x, y, z, z); if (!File.Exists(p)) continue;
+            File.WriteAllBytes(file + ".ani", Ani(new List<int> { fs[k] }, f => { using (var sheet = new Bitmap(p)) return Frame(sheet, f, inks[r % 3], size, Tip(n)); }, 3)); var h = LoadImage(IntPtr.Zero, file + ".ani", 2, size, size, 0x10); using (var d = Drawn(h, 0, size, on)) g.DrawImageUnscaled(d, x + 6, y + 6); DestroyCursor(h);
         } b.Save(file); } File.Delete(file + ".ani");
     }
     [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr dc); [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc, IntPtr o); [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc); [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr o);
@@ -140,14 +140,14 @@ static class Pointer
     internal static void Test(Action<string, bool> check)
     {
         bool all = true, seen = true, moves = true; string file = Path.Combine(Path.GetTempPath(), "germu-cursor.ani"); int size = Fitting(32, 1.25);
-        foreach (string look in Notch.Styles) for (int n = 0; n < 3; n++)
+        foreach (string look in Notch.Styles) for (int n = 0; n < shapes.Length; n++)
         {
             string p = Sheet(look, shapes[n]); if (!File.Exists(p)) { all = false; continue; } using (var sheet = new Bitmap(p))
             {
-                if (sheet.Width != Cell * Across || sheet.Height != Cell * (Idle + Click) / Across) { all = false; continue; }
-                File.WriteAllBytes(file, Ani(new List<int> { 0, 12, Idle + 4 }, f => Frame(sheet, f, "#FF8040", size, tips[n]), 3)); var h = LoadImage(IntPtr.Zero, file, 2, size, size, 0x10); int rate, steps = 0; if (h != IntPtr.Zero) GetCursorFrameInfo(h, IntPtr.Zero, 0, out rate, out steps); if (steps != 3) { all = false; continue; }
+                if (sheet.Width != Cell * Across || sheet.Height != Cell * (n < Pressing ? Idle + Click : Idle / 2) / Across) { all = false; continue; }
+                File.WriteAllBytes(file, Ani(new List<int> { 0, 12, n < Pressing ? Idle + 4 : 18 }, f => Frame(sheet, f, "#FF8040", size, Tip(n)), 3)); var h = LoadImage(IntPtr.Zero, file, 2, size, size, 0x10); int rate, steps = 0; if (h != IntPtr.Zero) GetCursorFrameInfo(h, IntPtr.Zero, 0, out rate, out steps); if (steps != 3) { all = false; continue; }
                 var drawn = new int[2]; for (int k = 0; k < 2; k++) using (var b = Drawn(h, k * 2, size, Color.Gray)) { int hash = 0, differ = 0; for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) { var q = b.GetPixel(x, y); hash = hash * 31 + q.ToArgb(); if (Math.Abs(q.R - 128) + Math.Abs(q.B - 128) > 60) differ++; } drawn[k] = hash; if (differ < 25) seen = false; }
-                if (drawn[0] == drawn[1]) moves = false; DestroyCursor(h);
+                if (n < Pressing && drawn[0] == drawn[1]) moves = false; DestroyCursor(h);
             }
         }
         try { File.Delete(file); } catch (IOException) { }
