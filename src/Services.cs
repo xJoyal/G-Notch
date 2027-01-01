@@ -29,7 +29,7 @@ static class Services
         Settings.Changed += ApplyHotkeys;
         Osd.Start();
         VolumeKeys.Start();
-        TypingLanguage.Start(src.Handle); MyKeys.Start(src.Handle); ClipPins.Start();
+        TypingLanguage.Start(); MyKeys.Start(src.Handle); ClipPins.Start();
     }
 
     static void ApplyHotkeys()
@@ -51,7 +51,6 @@ static class Services
             if ((int)w == 3) App.Open(new SearchPanel()); if ((int)w == 4) Scribe.Toggle(); MyKeys.Heard((int)w);
             handled = true;
         }
-        if (msg == TypingLanguage.Message) TypingLanguage.Heard((int)w);
         if (msg == 0x219) Drives.Heard(w, l);
         if (msg == WM_CLIPBOARDUPDATE) ClipHistory.Capture();
         return IntPtr.Zero;
@@ -77,6 +76,7 @@ static class VolumeKeys
     static IntPtr Hook_(int code, IntPtr w, IntPtr l)
     {
         Untouched.Heard(); if (code >= 0 && (Marshal.ReadInt32(l, 8) & 0x10) == 0) Person.Touch(); if (code >= 0 && Remap.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN, (Marshal.ReadInt32(l, 8) & 0x10) != 0, Marshal.ReadInt64(l, 16) == 0x474E)) return (IntPtr)1; if (code >= 0) { if (Pulse.On) Pulse.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN); FindCursor.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN); TypeSound.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN); Paws.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN); } if (code >= 0 && MyKeys.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN)) return (IntPtr)1;
+        if (code >= 0) TypingLanguage.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN);
         if (code >= 0) PadControl.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN);
         if (code >= 0 && Expander.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN, l)) return (IntPtr)1;
         if (code >= 0 && Glance.Key_(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN)) return (IntPtr)1;

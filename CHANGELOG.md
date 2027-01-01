@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.57
+
+#### Changed
+
+- Windows no longer wakes the notch for every window whose title changes (17 times a second with a terminal at work). A change of the typing language shows as before.
+
 ### v6.56
 
 #### Fixed

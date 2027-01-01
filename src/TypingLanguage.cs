@@ -3,7 +3,8 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 
-// Says which typing language is on when it changes. Windows' shell messages (another window in front, another language) say when to look; keys are never looked at.
+// Says which typing language is on when it changes. It looks once a second, and when a key that can switch it (Win, Alt, Ctrl) is let go; other keys are not looked at.
+// Windows' shell messages would say it too, but they also come for every new window title: 17 a second with a terminal at work.
 // shortcut: two layouts of one language (US and Dvorak) show the same name; read the layout's own name from the registry if someone uses such a pair
 static class TypingLanguage
 {
@@ -11,21 +12,17 @@ static class TypingLanguage
     [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint thread, ref GUITHREAD g);
     [DllImport("user32.dll")] static extern IntPtr GetKeyboardLayout(uint thread);
     [DllImport("user32.dll")] static extern int GetKeyboardLayoutList(int n, IntPtr[] list);
-    [DllImport("user32.dll")] static extern bool RegisterShellHookWindow(IntPtr h);
-    [DllImport("user32.dll")] static extern bool DeregisterShellHookWindow(IntPtr h);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int RegisterWindowMessage(string name);
-    static readonly DispatcherTimer soon = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };   // a window that just came to the front takes over the language a moment later
-    static IntPtr window; static bool hears; static long last; public static int Message = -1;
+    static readonly DispatcherTimer soon = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };   // the window takes over the language a moment later
+    static bool hears; static long last;
 
     static bool On { get { return Settings.Enabled && Settings.Bool("lang.on", true); } }
-    public static void Start(IntPtr w) { window = w; soon.Tick += (s, e) => { soon.Stop(); Look(); }; Sync(); Settings.Changed += Sync; }
+    public static void Start() { soon.Tick += (s, e) => { soon.Stop(); Look(); }; Sync(); Settings.Changed += Sync; }
     static void Sync()
     {
-        if (On == hears) return; hears = On; last = 0; if (!hears) { soon.Stop(); DeregisterShellHookWindow(window); return; }
-        Message = RegisterWindowMessage("SHELLHOOK"); if (!RegisterShellHookWindow(window)) App.Log("typing language: no shell messages"); Look();
+        if (On == hears) return; hears = On; last = 0; if (hears) Look(); else soon.Stop();
     }
-    public static void Heard(int what) { what &= 0x7FFF; if (hears && (what == 4 || what == 8)) { soon.Stop(); soon.Start(); } }   // HSHELL_WINDOWACTIVATED, HSHELL_LANGUAGE
-    // Also once a second from the notch's own tick, for apps that change it without a message
+    internal static bool Switches(int vk) { return vk == 0x5B || vk == 0x5C || vk >= 0xA2 && vk <= 0xA5; }   // Win, Ctrl, Alt
+    public static void Key(int vk, bool down) { if (hears && !down && Switches(vk)) { soon.Stop(); soon.Start(); } }
     public static void Look()
     {
         if (!hears || GetKeyboardLayoutList(0, null) < 2) return; IntPtr w = Native.GetForegroundWindow(); if (w == IntPtr.Zero) return;

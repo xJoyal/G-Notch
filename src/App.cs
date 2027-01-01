@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v6.56";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v6.57";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -779,7 +779,7 @@ static class SelfTest
         check("stage: search words can't leave the address", !Stage.Address("a&b=c #d", "").Contains("&b=") && !Stage.Address("a&b=c #d", "").Contains("#"));
         check("phone: names", Phone.Kind("Mozilla/5.0 (iPhone; CPU iPhone OS 19_0)") == "iPhone" && Phone.Kind("Mozilla/5.0 (Linux; Android 16)") == "Android phone" && Phone.Kind(null) == "Device");
         check("private notch: open and new windows are left out of captures, and come back", Private.Test());
-        check("typing language: short and full name", TypingLanguage.Says(0x409).StartsWith("ENG \u00B7 ") && TypingLanguage.Says(0x44C).StartsWith("MAL \u00B7 ") && TypingLanguage.Says(0xFFFF) == null);
+        check("typing language: short and full name", TypingLanguage.Says(0x409).StartsWith("ENG \u00B7 ") && TypingLanguage.Says(0x44C).StartsWith("MAL \u00B7 ") && TypingLanguage.Says(0xFFFF) == null && TypingLanguage.Switches(0x5B) && TypingLanguage.Switches(0xA4) && !TypingLanguage.Switches(0x41) && !TypingLanguage.Switches(0x20));
         { int st9 = 0; var cards = new List<int>(); foreach (int b9 in new[] { 40, 22, 20, 18, 12, 10, 8, 12, 19, 25, 60, 20, 5 }) { int n9 = Gear.Step(st9, b9); if (n9 != st9 && n9 > 0) cards.Add(b9); st9 = n9; } check("device batteries: one card at 20%, one at 10%, again after a charge", cards.SequenceEqual(new[] { 20, 10, 20, 5 })); }
         { Func<string, ScriptShow.Item> say9 = q => ScriptShow.Parse(q.Split('|')); var p9 = say9("--progress|140%|--show| Back\u202Eup\n |--text|" + new string('x', 99));
           check("scripts: words are cut and cleaned, numbers kept in range", p9.Name == "Back up" && p9.Percent == 100 && p9.Text.Length == 60 && !p9.Done && say9("--show|a|--done").Done && say9("--show|a|--progress|-5").Percent == 0);
