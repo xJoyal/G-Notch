@@ -82,7 +82,7 @@ static class Set
         return b;
     }
     // click, or Tab to it and press Space or Enter
-    static void Keys(Tap b, double radius, Action click, Func<bool> on = null)
+    internal static void Keys(Tap b, double radius, Action click, Func<bool> on = null)
     {
         b.MouseLeftButtonUp += (s, e) => { e.Handled = true; click(); };
         b.Hands.Press = click; b.Hands.On = on; b.Hands.Give(b, radius, Skin.Pick);
@@ -244,11 +244,19 @@ static class Set
     static readonly Brush Dusk = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromRgb(40, 42, 102), 0), new GradientStop(Color.FromRgb(150, 82, 142), .55), new GradientStop(Color.FromRgb(244, 164, 128), 1) }, 12);
 }
 
+// A film player nobody has watched for a while: let go, with its 20 threads and 20 to 40 MB. It takes two rounds, the first only finds it.
+sealed class Spare
+{
+    readonly DispatcherTimer t = new DispatcherTimer(); readonly Func<bool> gone; bool found;
+    public Spare(Func<bool> gone) { this.gone = gone; t.Tick += (s, e) => { if (found) t.Stop(); else if (!this.gone()) { t.Stop(); return; } found = true; t.Interval = TimeSpan.FromSeconds(5); GC.Collect(2, GCCollectionMode.Forced, false); }; }   // not blocking: nothing stops moving for it
+    public void Wait(double seconds = 40) { found = false; t.Interval = TimeSpan.FromSeconds(seconds); t.Stop(); t.Start(); }
+}
+
 // The picture under the cursor comes alive: one small film at a time, without sound, in a loop, over the still one
 static class Peek
 {
     // One player for all of them: a closed one keeps its threads and up to 40 MB until .NET cleans up, and ten in a row came to 480 MB
-    static Grid at; static MediaElement one; public static MediaElement Now { get { return at == null ? null : one; } }
+    static readonly Spare spare = new Spare(() => { if (at != null || one == null) return false; one = null; return true; }); static Grid at; static MediaElement one; public static MediaElement Now { get { return at == null ? null : one; } }
     public static void Play(Grid g, int layer, string file, Transform zoom)
     {
         Stop(at); if (one == null) one = Make(); at = g; one.BeginAnimation(UIElement.OpacityProperty, null); one.Opacity = 0; one.RenderTransform = zoom ?? Transform.Identity; one.Source = new Uri(file); g.Children.Insert(layer, one); one.Play();
@@ -266,7 +274,7 @@ static class Peek
         w.Close();
     }
     // only when it plays in this one: the next picture may have begun already
-    public static void Stop(Grid g) { if (at == null || at != g) return; one.Close(); one.Source = null; at.Children.Remove(one); at = null; }
+    public static void Stop(Grid g) { if (at == null || at != g) return; one.Close(); one.Source = null; at.Children.Remove(one); at = null; spare.Wait(); }
 }
 
 // As wide as there is room, and that times Ratio high, whatever is inside.

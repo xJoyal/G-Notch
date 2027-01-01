@@ -246,7 +246,7 @@ class ConfigWindow : Window
     // ---- pages ----
     void General(StackPanel p)
     {
-        Mode.Card(p, Again);
+        Mode.Card(p);
         p.Children.Add(Set.Head("Basics")); var c = Set.Card(p);
         Set.Row(c, App.FullName, "Notch, dock and shortcuts. Off, Windows' own taskbar and volume pop-up are back and the app waits in the tray.", Set.Switch(Settings.Enabled, App.SetEnabled));
         Set.SwitchRow(c, "Notifications", "Messages from your apps come in at the notch. Off, Windows shows its own pop-ups again.", "notch.notify", true);
@@ -542,7 +542,7 @@ class ConfigWindow : Window
         Set.Row(c, "At rest", "Thin and hidden come back when the cursor rests at the top edge.", Set.Choice(thin ? new[] { "Shown", "Thin line", "Hidden" } : new[] { "Shown", "Hidden" }, thin ? rest : rest / 2, n => { if (!thin) n *= 2; Settings.Set("notch.hide", n == 2); if (thin) Settings.Set("notch.minimal", n == 1); }));
         Set.Row(c, "Over full-screen apps", "The thin line is also there over maximized ones.", Set.Choice(new[] { "Shown", "Thin line", "Hidden" }, over, n => { Settings.Set("notch.thin", n == 1); Settings.Set("notch.fshide", n == 2); }));
         Set.SwitchRow(c, "Pull a timer out", "Press on the notch and pull down: the further, the longer.", "notch.cord", Settings.Bool("notch.cord", true));
-        Set.Row(c, "On battery", "Full: everything moves as with the charger. Less: plain fades instead of springs, half as many pictures on the desktop, and no snow unless you picked it.", Set.Choice(new[] { "Full animation", "Less" }, LightMode.Less ? 1 : 0, n => { if (n == 0) Wallpaper.KeepRunning(true); Settings.Set("battery.less", n == 1); }));
+        Set.Row(c, "On battery", "Full: everything moves as with the charger. Lower: all animations stay, the notch, wallpaper and music with fewer pictures a second. Less: plain fades, and no snow unless you picked it. Also while Windows' battery saver is on.", Set.Choice(new[] { "Full", "Lower", "Less" }, LightMode.Less ? 2 : LightMode.Calm ? 1 : 0, n => { if (n == 0) Wallpaper.KeepRunning(true); Settings.Set("battery.less", n == 2, "battery.calm", n > 0); }));
         Set.SlideRow(c, "Opens after", "How long the cursor rests on the notch, or on the edge of a hidden dock.", "reveal.delay", Settings.RevealDelay, 0, 6, .5, x => x == 0 ? "At once" : x + " s", null);
         Set.Row(c, "Light", "Runs around the notch when something happens. For a message a wave of it goes down the screen.", Set.Choice(Halo.Styles, Math.Max(0, Array.IndexOf(Halo.Styles, Halo.Style)), v => { Settings.Set("halo.style", Halo.Styles[v]); if (v > 0) Halo.Flash(true); }));
 

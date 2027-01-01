@@ -93,6 +93,9 @@ static class Wallpaper
         if (Directory.GetFiles(Pool, "*.jpg").Length < MinPool) await Refill();
     }
 
+    // a picture from elsewhere, copied in and put on
+    public static void Bring(string file) { string was = Current(), dest = Path.Combine(Live, "wp-" + DateTime.UtcNow.Ticks + ".jpg"); File.Copy(file, dest); File.SetCreationTimeUtc(dest, DateTime.UtcNow); Apply(dest); if (was != null) try { File.Delete(was); } catch (IOException) { } }
+
     public static void Apply(string path)
     {
         Remember(false);

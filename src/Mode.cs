@@ -10,6 +10,7 @@ using System.Windows.Shapes;
 static class Mode
 {
     internal static readonly string[] Names = { "Normal", "Expert", "Battery saver", "Yours" };
+    internal static readonly string[] Short = { "Your wallpaper, the clock and your songs", "Everything at once, best with the charger in", "Everything still, for the longest battery", "Your own mix of settings" };
     static readonly string[] says = {
         "The quiet one: your wallpaper and the clock on the desktop, songs and lyrics in the notch, no extras. Voice control and the touchpad stay as you have them.",
         "Everything at once: living wallpaper, music and lyrics on the desktop, seasons, Germu out and about, the ring, window tricks, and voice control if you have its speech model. Best on a strong PC, with the charger in.",
@@ -60,20 +61,15 @@ desk.keep 1 1 1 0".Split('\n').Select(l => l.Trim().Split(' ')).ToArray();
         }
         return l;
     }
-    static void Pick(int to) { var l = Change(to, Settings.Get, Whisper.Here); Settings.Set((string)l[0], l[1], l.Skip(2).ToArray()); }
+    internal static bool Knows(string key) { return all.Any(a => a[0] == key); }
+    internal static void Pick(int to) { var l = Change(to, Settings.Get, Whisper.Here); Settings.Set((string)l[0], l[1], l.Skip(2).ToArray()); }
 
-    internal static void Card(StackPanel p, Action again)
+    // Modes live in the notch (Modes.cs); here stands which one is on
+    internal static void Card(StackPanel p)
     {
-        int now = Now; p.Children.Add(Set.Head("Mode")); Set.Gallery(p, 4, now == 3 || Settings.Get("mode.own", "") != "" ? Names : Names.Take(3).ToArray(), Picture, now, n => { Pick(n); again(); }, .62); p.Children.Add(Set.Note(says[now]));
+        string on = Modes.On; int now = Now; p.Children.Add(Set.Head("Mode")); Set.Row(Set.Card(p), on == "" ? Names[now] : on, on == "" ? says[now] : "Your own mode: its apps, wallpaper and look.", Set.Button("Modes", () => App.Open(new ModesPanel()), true));
     }
-    static UIElement Picture(int n)
-    {
-        var notch = new Border { Width = 44, Height = 9, CornerRadius = new CornerRadius(0, 0, 5, 5), Background = Brushes.Black, VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center };
-        if (n == 1) { var g = new Grid { Children = { Set.Thumb("music-planet"), notch } }; return g; }
-        if (n == 0) return Set.Screen(new TextBlock { Text = "9:41", FontSize = 24, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, notch);
-        var icon = UI.Glyph(n == 2 ? "\uE83F" : "\uE77B", 26, n == 2 ? new SolidColorBrush(Color.FromRgb(52, 199, 89)) : Brushes.White); if (n == 3) return Set.Screen(icon, notch);
-        return new Grid { Background = new SolidColorBrush(Color.FromRgb(16, 18, 20)), Children = { icon, notch } };
-    }
+    internal static UIElement Picture(int n) { return n < 3 ? Set.Thumb(new[] { "mode-normal", "mode-expert", "mode-saver" }[n]) : Set.Screen(); }
 
     internal static void Test(Action<string, bool> check)
     {

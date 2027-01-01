@@ -187,7 +187,7 @@ static class Scene
                 { "ink", Theme.DeskInk() },
                 { "glow", Glow }, { "tint", One("music.tint", Tints) }, { "font", One("words.font", Fonts) }, { "halo", One("words.halo", Halos) }, { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Bool("clock.on", true) ? Settings.Get("clock.style", "glass") : "off" }, { "clockfont", One("clock.font", ClockFonts) }, { "clockthick", ClockThick }, { "clocklight", ClockLight }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }
             };
-            string js = "window.GERMU_PACE = " + LightMode.Now + "; window.GERMU_SCENE = " + new JavaScriptSerializer().Serialize(scene) + ";";
+            string js = "window.GERMU_PACE = " + LightMode.Now + "; window.GERMU_LOW = " + (LightMode.Low ? "true" : "false") + "; window.GERMU_SCENE = " + new JavaScriptSerializer().Serialize(scene) + ";";
             if (js == lastScene) return;
             lastScene = js;
             File.WriteAllText(Path.Combine(Dir, "scene.js"), js);

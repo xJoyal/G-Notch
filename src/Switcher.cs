@@ -146,6 +146,7 @@ static class Workspaces
     static void Keep() { Settings.Write(File_, Format(Read())); }
     public static List<string> All() { return Read().Select(w => w.Item1).ToList(); }
     public static List<Win> Of(string name) { var w = Read().FirstOrDefault(x => x.Item1 == name); return w == null ? new List<Win>() : w.Item2; }
+    public static void Rename(string from, string to) { int i = Read().FindIndex(w => w.Item1 == from); if (i < 0) return; all[i] = Tuple.Create(to, all[i].Item2); Keep(); }
     public static void Delete(string name) { Read().RemoveAll(w => w.Item1 == name); Keep(); }
 
     public static int Save(string name)

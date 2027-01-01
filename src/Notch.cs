@@ -443,6 +443,7 @@ partial class Notch : Window
 
     static void Modules(Panel t)
     {
+        Page(t, "\uE945", "Modes", () => new ModesPanel());
         Page(t, "\uECA5", "Widgets", () => new Widgets());
         Page(t, "\uE9D5", "Tasks, notes, water", () => new TodayPanel());
         Page(t, "\uE916", "Timer, Pomodoro, stopwatch", () => new FocusPanel());

@@ -42,7 +42,7 @@ function applyScene() {
   if (sc.video && !sc.ascii) {
     const src = (inLetters ? 'https://desk.g-notch/' : '') + sc.video;   // the page may only read a video's colours when it comes from an address of its own (Desk maps it to this folder)
     if (decodeURI(vid.getAttribute('src') || '') !== src) { if (inLetters) vid.crossOrigin = 'anonymous'; else vid.removeAttribute('crossorigin'); vid.src = src; }
-    vid.style.display = 'block'; vid.play().catch(() => {});
+    vid.style.display = 'block'; vid.defaultPlaybackRate = vid.playbackRate = window.GERMU_LOW ? .6 : 1; vid.play().catch(() => {});
   } else if (vid.getAttribute('src')) { vid.pause(); vid.removeAttribute('src'); vid.load(); vid.style.display = 'none'; }
   if (inLetters) filmStart(sc); else filmStop();
   window.GERMU_HERE = sc.here || null; window.GERMU_SKY = sc.sky; window.GERMU_CALM = sc.calm; if (sc.world) worldStart(sc.world); else worldStop(); seasonSet(sc.season || '', sc.much);

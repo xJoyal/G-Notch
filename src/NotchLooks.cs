@@ -311,7 +311,7 @@ partial class Notch
     void BuildMore()
     {
         Action<string, string, Func<Window>> add = (g, tip, make) => { var b = UI.IconButton(g, 13.5, () => App.Open(make()), tip); b.Margin = new Thickness(1, 0, 1, 0); more.Children.Add(b); };
-        add("\uECA5", "Widgets", () => new Widgets()); add("\uE9D5", "Tasks, notes, water", () => new TodayPanel()); add("\uE77F", "Clipboard history", () => new ClipboardPanel()); add("\uE7B8", "Shelf", () => new ShelfPanel()); add("\uE90F", "Tools", () => new ToolsPanel()); add("\uE713", "Control Center", () => new ControlCenter());
+        add("\uE945", "Modes", () => new ModesPanel()); add("\uECA5", "Widgets", () => new Widgets()); add("\uE9D5", "Tasks, notes, water", () => new TodayPanel()); add("\uE77F", "Clipboard history", () => new ClipboardPanel()); add("\uE7B8", "Shelf", () => new ShelfPanel()); add("\uE90F", "Tools", () => new ToolsPanel()); add("\uE713", "Control Center", () => new ControlCenter());
         var c = UI.IconButton("\uE790", 13.5, () => { Expand(false); ConfigWindow.OpenPage("Appearance"); }, "Colours"); more.Children.Add(c); more.Opacity = .72;
         wideVol.Changed += v => { Audio.Volume = v; if (Audio.Muted) Audio.Muted = false; }; wideVol.IconClick = () => { Audio.Muted = !Audio.Muted; wideVol.Value = Audio.Muted ? 0 : Audio.Volume; };
     }

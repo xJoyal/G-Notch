@@ -2,6 +2,24 @@
 
 All changes to G-Notch, newest first, grouped by date.
 
+## 2027-01-02
+
+### v6.62
+
+#### Fixed
+
+- Moving previews in the settings and films in Glance no longer hold on to their memory. Half a minute after the last one it is free again: 72 MB instead of 147 MB in a test with three films.
+
+### v6.61
+
+#### Added
+
+- **Modes**, a new page in the notch: your open apps, your wallpaper and how G-Notch looks, kept under a name like School or Gaming and changed with one click. Windows that don't belong are minimized, never closed, and Turn off brings everything back. Normal, Expert and Battery saver are there too, each with a moving picture. Also by voice: "gaming mode".
+
+#### Changed
+
+- **On battery everything still moves, only calmer.** The notch, the music, the living wallpapers and live videos show fewer pictures a second without the charger, and while Windows' battery saver is on. Settings > Notch > On battery: Full, Lower or Less.
+
 ## 2027-01-01
 
 ### v6.60

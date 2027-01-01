@@ -11,10 +11,12 @@ static class LightMode
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevices(string device, uint n, ref DISPLAY d, uint flags);
     public static readonly string[] Names = { "By itself", "On", "Off" }; public static int Choice { get { return (int)Settings.Num("light.mode", 0, 0, 2); } }
     static readonly double gb = Math.Round(new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory / 1073741824.0); static readonly bool drawn = Drawn(), weak = Weak(Environment.ProcessorCount, gb, drawn), plain = Array.Exists(Environment.GetCommandLineArgs(), a => a == "--selftest" || a == "--render");
-    static bool on; static void Read() { on = Choice == 1 || Choice == 0 && weak && !plain; less = Less; } static LightMode() { Read(); Settings.Changed += Read; } public static bool On { get { return on || less && cell; } }   // kept: asked many times a second
+    static bool on; static void Read() { on = Choice == 1 || Choice == 0 && weak && !plain; less = Less; calm = Calm; } static LightMode() { Read(); Settings.Changed += Read; } public static bool On { get { return on || less && cell; } }   // kept: asked many times a second
     // on battery as you choose: everything as with the charger, or as little movement as in light mode
     static volatile bool less; public static bool Less { get { return Settings.Bool("battery.less", false); } }
-    static volatile bool cell, crowd; public static bool Saving { get { return !On && Aside; } }
+    // or, unless you chose otherwise, everything still moves, with fewer pictures a second
+    static volatile bool calm; public static bool Calm { get { return Settings.Bool("battery.calm", true); } } public static bool Low { get { return calm && cell && !On; } }
+    static volatile bool cell, crowd; public static bool Saving { get { return !On && (Aside || Low); } }
     // fewer pictures a second while other programs need the processor, a render or a game that loads: G-Notch steps aside, and comes back when there is room again
     public static bool Aside { get { return crowd && Settings.Bool("light.crowd", true); } }
     internal class Crowd { int over, under; public bool On; public bool Hear(double part) { over = part >= .8 ? over + 1 : 0; under = part < .6 ? under + 1 : 0; if (over >= 3) On = true; else if (under >= 3) On = false; return On; } }   // three looks in a row, five seconds apart
@@ -23,11 +25,12 @@ static class LightMode
     static void Gone() { bool now = Left(Native.IdleSeconds(), Media.Playing); if (now == gone) return; gone = now; App.UI.BeginInvoke(new Action(Tell)); }
     [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user); static long idle_, all_; static System.Threading.Timer look_; static readonly Crowd ear = new Crowd();
     static void Hear() { long i, k, u; if (!GetSystemTimes(out i, out k, out u)) return; long all = k + u, d = all - all_, rest = i - idle_; bool first = all_ == 0; all_ = all; idle_ = i; if (first || d <= 0) return; bool now = ear.Hear(1 - (double)rest / d); if (now == crowd) return; crowd = now; App.UI.BeginInvoke(new Action(Tell)); }   // the kernel's time holds the idle time
-    public static void Start() { Cell(); look_ = new System.Threading.Timer(x => { Hear(); Gone(); }, null, 5000, 5000); Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode != Microsoft.Win32.PowerModes.StatusChange) return; Cell(); App.UI.BeginInvoke(new Action(Tell)); }; Settings.Changed += Tell; Untouched.Woke += Gone; Tell(); }
-    static int told = 26; static void Tell() { if (told == Now) return; told = Now; Scene.Paced(); }
+    public static void Start() { Cell(); look_ = new System.Threading.Timer(x => { Hear(); Gone(); bool was = cell; Cell(); if (was != cell) App.UI.BeginInvoke(new Action(Tell)); }, null, 5000, 5000); Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode != Microsoft.Win32.PowerModes.StatusChange) return; Cell(); App.UI.BeginInvoke(new Action(Tell)); }; Settings.Changed += Tell; Untouched.Woke += Gone; Tell(); }
+    static int told = 26; static bool toldLow; static void Tell() { if (told == Now && toldLow == Low) return; told = Now; toldLow = Low; Scene.Paced(); }
     public static bool Sparing { get { return less && cell; } }   // on battery, and you chose less
     internal static void Pretend(bool? battery) { Read(); if (battery == null) Cell(); else cell = battery.Value; }
-    static void Cell() { cell = System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline; }
+    [StructLayout(LayoutKind.Sequential)] struct POWER { public byte Line, Flag, Percent, Saver; public int Left, Full; } [DllImport("kernel32.dll")] static extern bool GetSystemPowerStatus(out POWER p);
+    static void Cell() { POWER p; cell = GetSystemPowerStatus(out p) && (p.Line == 0 || p.Saver == 1); }   // without the charger, or Windows' battery saver is on
     // the milliseconds between two pictures on the desktop
     internal static int Pace(bool light, bool saving, bool strong) { return light ? 59 : saving ? 42 : strong ? 11 : 26; } public static int Now { get { return Pace(On || gone, Saving, Strong && !cell); } }   // 11: every picture of a 60 Hz screen, every second one of 144 Hz, plugged in only
     // drawn: Windows has no driver for a graphics chip, so the processor paints the whole screen
