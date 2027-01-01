@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.50
+
+#### Fixed
+
+- "Set a timer for one hour and thirty minutes" started two timers and rang after 30 minutes. "Half an hour", "two and a half minutes" and "wake me up in 20 minutes" work too, and "search for shoes in a new tab" searches for shoes.
+
 ### v6.49
 
 #### Fixed
