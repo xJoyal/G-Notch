@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.58
+
+#### Fixed
+
+- Voice: alarms and reminders in Malayalam and Hindi. "Set an alarm for five o'clock" searched YouTube in both languages. Now hours, half and quarter hours, morning to night, tomorrow, every day and "in ten minutes" are understood, also in Latin letters for alarms, and alarms can be switched off.
+
 ### v6.57
 
 #### Changed
