@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.64
+
+#### Added
+
+- **Matching cursor**: the mouse cursor in the style of your notch, as arrow, hand, text and waiting cursor, for all eleven styles. It moves quietly by itself and answers a click: Ferro shoots out spikes, Tide splashes, Cards fan out. In your accent colour, or white; a dark accent colour is made light enough to see. Windows plays it itself, so nothing lags and it costs nothing at rest; on battery it moves half as often. Settings > Notch > Matching cursor.
+
 ### v6.63
 
 #### Fixed

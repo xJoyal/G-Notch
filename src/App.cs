@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v6.63";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v6.64";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -239,7 +239,7 @@ static class App
             app.DispatcherUnhandledException += (s, e) => { Log("ui error: " + e.Exception); e.Handled = true; }; AppDomain.CurrentDomain.UnhandledException += (s, e) => Log("ended by: " + e.ExceptionObject);   // in the background nothing can be saved, but the log says why; Windows starts G-Notch again
             app.Startup += (s, e) => Start(args.Contains("--startup"), args.Contains("--quiet"));
             app.SessionEnding += (s, e) => { VoiceNote.Stop(); Evening.Quit(); ReadAloud.Quit(); SleepTimer.Quit(); Recorder.Finish(2500); VoiceNote.Finish(1500); };   // signing out: Windows ends a program that takes longer than 5 seconds
-            app.Exit += (s, e) => { Evening.Quit(); ReadAloud.Quit(); SleepTimer.Quit(); Recorder.Finish(10000); VoiceNote.Finish(5000); Park.AllBack(true); Fps.Stop(); NetApps.Stop(); Tiler.Stop(); Notify.DndOffNow(); if (dock != null) dock.Close(); if (tray != null) tray.Dispose(); };
+            app.Exit += (s, e) => { Pointer.Quit(); Evening.Quit(); ReadAloud.Quit(); SleepTimer.Quit(); Recorder.Finish(10000); VoiceNote.Finish(5000); Park.AllBack(true); Fps.Stop(); NetApps.Stop(); Tiler.Stop(); Notify.DndOffNow(); if (dock != null) dock.Close(); if (tray != null) tray.Dispose(); };
             // Drawn by the processor: the graphics driver alone takes 60 to 100 MB in here, and the notch opens just as smoothly without it (--bench measures it).
             // shortcut: a full-screen effect needs most of one core this way, so bigger screens keep the graphics card
             var screen = Scr.Px;
@@ -279,7 +279,7 @@ static class App
         then(Liked.Start); then(ClaudeCode.Start); then(Tiler.Start);
         then(Desk.Start);
         then(DeskWidgets.Start);
-        then(ScreenTime.Start); then(Recap.Start); then(Sounds.Start); then(Shield.Start); then(VoiceNote.Start); then(HeyNotch.Start); then(AutoStandby.Start); then(ScriptShow.Start); then(Corners.Start); then(PadControl.Start); then(AutoDark.Start); then(Looks.Start); then(BrowserLight.Start); then(BusyApp.Start); then(CopyShow.Start); then(PinTop.Start); then(LightMode.Start); then(Blackout.Start); then(Freezes.Start); then(ConfigWindow.MendStartup); then(Backup.Start); then(SearchWarm.Start); then(Zoomies.Start); then(PrayerTell.Start); then(RainSoon.Start); then(Candle.Start); then(Reopen.Start); then(Shake.Start); then(Ring.Start); then(Desktops.Start);
+        then(ScreenTime.Start); then(Recap.Start); then(Sounds.Start); then(Shield.Start); then(VoiceNote.Start); then(HeyNotch.Start); then(AutoStandby.Start); then(ScriptShow.Start); then(Corners.Start); then(PadControl.Start); then(AutoDark.Start); then(Looks.Start); then(BrowserLight.Start); then(BusyApp.Start); then(CopyShow.Start); then(PinTop.Start); then(LightMode.Start); then(Pointer.Start); then(Blackout.Start); then(Freezes.Start); then(ConfigWindow.MendStartup); then(Backup.Start); then(SearchWarm.Start); then(Zoomies.Start); then(PrayerTell.Start); then(RainSoon.Start); then(Candle.Start); then(Reopen.Start); then(Shake.Start); then(Ring.Start); then(Desktops.Start);
         then(Outside.Start); then(Paws.Start); then(EdgeLight.Start); then(Season.Start); then(Confetti.Start); then(Fireworks.Start); then(Toss.Start); then(CursorTrail.Start); then(TitleCard.Start); then(Scores.Start); then(Station.Start); then(Scene.Hand); then(Scene.Listen); then(Halo.Start); then(Walls.Start); if (Environment.GetCommandLineArgs().Contains("--bench")) then(Bench);
         if (Tracing) then(() => { string ask = Path.Combine(Path.GetTempPath(), "germu-open.txt"); var look = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; look.Tick += (s, e) => { if (!File.Exists(ask)) return; string w = File.ReadAllText(ask).Trim(); File.Delete(ask); Show_(w); }; look.Start(); });   // for tests: opens a panel by name
         then(() => Task.Delay(5000).ContinueWith(x => System.Runtime.ProfileOptimization.StartProfile(null)));   // saves it now: Windows only does so when the app closes, and a sign-out ends it before that
@@ -418,6 +418,7 @@ static class App
                 if (File.Exists(Path.Combine(dir, "only-rain"))) { Snap(new System.Windows.Window { Content = new RainCell.Film() }, 420, Path.Combine(dir, "rain.png")); app.Shutdown(); return; }
                 if (File.Exists(Path.Combine(dir, "only-paws"))) { Paws.Pictures(dir, (w, d, f) => Snap(w, d, f)); app.Shutdown(); return; }
                 if (File.Exists(Path.Combine(dir, "only-slow"))) { Snap(new SlowPanel(SlowPanel.Sample()), 470, Path.Combine(dir, "slow.png")); Snap(new MarksPanel(TimeMarks.Sample()), 440, Path.Combine(dir, "marks.png")); Snap(new Happened(Happened.Sample()), 470, Path.Combine(dir, "happened.png")); Snap(new SlowPanel(SlowPanel.Look()), 470, Path.Combine(dir, "slow-now.png")); app.Shutdown(); return; }
+                if (File.Exists(Path.Combine(dir, "only-cursors"))) { Pointer.Picture(Path.Combine(dir, "cursors.png")); app.Shutdown(); return; }
                 if (File.Exists(Path.Combine(dir, "only-modes"))) { Snap(new ModesPanel(), 768, Path.Combine(dir, "modes.png")); app.Shutdown(); return; }
                 if (File.Exists(Path.Combine(dir, "only-notch"))) { Notch.Pictures(dir, (w, d, f) => Snap(w, d, f)); if (Costume.Now != null) DockBar.Pictures(dir, (w, d, f) => Snap(w, d, f)); if (Costume.Now != null) Snap(new DropWindow(new Drops.Offer { Id = "sample", Name = "Red Moon", About = "A scroll that unrolls under a red moon, a lake of lanterns behind your icons.", Size = 31 << 20 }), 672, Path.Combine(dir, "drop.png")); app.Shutdown(); return; }
                 if (File.Exists(Path.Combine(dir, "only-tray"))) { Snap(new TrayPop(BgApps.Read(), 300, 300), 400, Path.Combine(dir, "tray.png")); app.Shutdown(); return; }
