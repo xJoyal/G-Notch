@@ -73,7 +73,8 @@ static class VolumeKeys
 
     public static void Start() { hook = SetWindowsHookEx(WH_KEYBOARD_LL, proc, GetModuleHandle(null), 0); if (hook == IntPtr.Zero) App.Log("volume key hook failed"); }
 
-    static IntPtr Hook(int code, IntPtr w, IntPtr l)
+    static IntPtr Hook(int code, IntPtr w, IntPtr l) { WhoWorks.Key(true); try { return Hook_(code, w, l); } finally { WhoWorks.Key(false); } }
+    static IntPtr Hook_(int code, IntPtr w, IntPtr l)
     {
         Untouched.Heard(); if (code >= 0 && (Marshal.ReadInt32(l, 8) & 0x10) == 0) Person.Touch(); if (code >= 0 && Remap.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN, (Marshal.ReadInt32(l, 8) & 0x10) != 0, Marshal.ReadInt64(l, 16) == 0x474E)) return (IntPtr)1; if (code >= 0) { if (Pulse.On) Pulse.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN); FindCursor.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN); TypeSound.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN); Paws.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN); } if (code >= 0 && MyKeys.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN)) return (IntPtr)1;
         if (code >= 0) PadControl.Key(Marshal.ReadInt32(l), (int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN);

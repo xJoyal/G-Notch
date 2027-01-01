@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.54
+
+#### Changed
+
+- The note about what used the processor also says what woke the window and what was moving at that time.
+
+#### Fixed
+
+- A change of network could hold up the notch for more than half a second while Windows was asked for the new address.
+
 ### v6.53
 
 #### Changed

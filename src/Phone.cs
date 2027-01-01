@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -60,15 +60,16 @@ static class Phone
     public static void Start()
     {
         Settings.Changed += () => { if (On != (srv != null) || On && Settings.Get("phone.token", "") != token) Sync(); };   // not at every save: asking Windows for the address takes 30 to 120 ms
-        NetworkChange.NetworkAddressChanged += (s, e) => App.UI.BeginInvoke(new Action(Sync));   // another Wi-Fi: a new address, so a new code
+        NetworkChange.NetworkAddressChanged += (s, e) => { if (!On) return; IPAddress at, m; Address(out at, out m); App.UI.BeginInvoke(new Action(() => Sync(at, m))); };   // another Wi-Fi: a new address, so a new code. Asked here, beside the window: Windows once took 0.6 s
         Sync();
     }
 
-    static void Sync()
+    static void Sync() { IPAddress at = null, m = null; if (On) Address(out at, out m); Sync(at, m); }
+    static void Sync(IPAddress at, IPAddress m)
     {
         lock (gate)
         {
-            IPAddress at = null, m = null; if (On) Address(out at, out m);
+            if (!On) at = m = null;
             if (On && Settings.Get("phone.token", "").Length != 20) { Settings.Set("phone.token", Http.Secret()); return; }   // saving calls Sync again
             string t = Settings.Get("phone.token", "");
             if (Equals(at, me) && t == token && (srv != null) == (at != null)) return;
