@@ -25,7 +25,7 @@ static class Pointer
     static readonly object gate = new object(); static readonly Timer back = new Timer(x => Quiet()), again = new Timer(x => Fit(true)); static string made; static volatile bool live, clicks; static int clicked = -1;
 
     public static bool On { get { return Settings.Enabled && Settings.Bool("cursor.match", false); } }
-static string Look { get { string t = Settings.Get("notch.theme", ""); return Array.IndexOf(Notch.Styles, Notch.Style) >= 0 ? Notch.Style : Costume.Now != null && Array.TrueForAll(shapes, x => File.Exists(Sheet(Theme_ + t, x))) ? Theme_ + t : "classic"; } } const string Theme_ = "theme ";   // a limited-time theme brings its own, or points with Classic's
+    static string Look { get { string t = Settings.Get("notch.theme", ""); return Array.IndexOf(Notch.Styles, Notch.Style) >= 0 ? Notch.Style : Costume.Now != null && Array.TrueForAll(shapes, x => File.Exists(Sheet(Theme_ + t, x))) ? Theme_ + t : "classic"; } } const string Theme_ = "theme ";   // a limited-time theme brings its own, or points with Classic's
     static string Sheet(string look, string shape) { return look.StartsWith(Theme_) ? Path.Combine(Costume.Dir, look.Substring(Theme_.Length), "cursor" + shape + ".png") : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "effects", "cursors", look + "-" + shape + ".png"); }
     static string Ours(string shape, string what) { return Path.Combine(Settings.DataDir, "cursors", shape + "-" + what + ".ani"); }
     // as large as Windows' own at your size (Settings > Accessibility), with room around it for what a click does

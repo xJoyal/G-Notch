@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.68
+
+#### Fixed
+
+- A limited-time theme could come up looking like Classic while the matching cursor was on: both read the theme at the same moment.
+
 ### v6.67
 
 #### Added

@@ -18,9 +18,9 @@ class Costume
     internal const double K = .8;   // made for a screen 1920 wide at 125%
     internal static string Dir { get { return Path.Combine(Settings.DataDir, "themes"); } }
 
-    static Costume now; static string asked = "";
+    static Costume now; static string asked = ""; static readonly object gate = new object(); internal static string Asked { get { return asked; } }   // the cursor asks from another thread, and may ask while it is still being read
     // the theme that is on, or null
-    public static Costume Now { get { string id = Settings.Get("notch.theme", ""); if (id == asked) return now; asked = id; now = null; if (id.Length > 0) try { now = Load(Path.Combine(Dir, id)); } catch (Exception e) { App.Log("theme " + id + ": " + e.Message); } return now; } }
+    public static Costume Now { get { string id = Settings.Get("notch.theme", ""); lock (gate) { if (id == asked) return now; asked = id; now = null; if (id.Length > 0) try { now = Load(Path.Combine(Dir, id)); } catch (Exception e) { App.Log("theme " + id + ": " + e.Message); } return now; } } }
 
     internal static Costume Load(string dir)
     {
@@ -69,7 +69,7 @@ partial class NotchShape
     }
     internal static void TestTheme(Action<string, bool> check, string temp)
     {
-        string dir = Path.Combine(temp, "theme-try"); Directory.CreateDirectory(dir);
+        string dir = Path.Combine(Costume.Dir, "theme-try"); Directory.CreateDirectory(dir);
         try
         {
             foreach (string n in "open card shut tray slot hang0 spin0".Split(' ')) { var b = new WriteableBitmap(n == "open" ? 950 : 300, n == "open" ? 560 : 300, 96, 96, PixelFormats.Bgra32, null); using (var f = File.Create(Path.Combine(dir, n + ".png"))) { var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(b)); e.Save(f); } }
@@ -78,6 +78,7 @@ partial class NotchShape
             check("theme: blocks stay whole at every width", Enumerable.Range(40, 600).All(w => { double one = Costume.Block(528, 48, w), n = w / one; return Math.Abs(n - Math.Round(n)) < 1e-6 && one > 24 && one < 80; }) && Math.Abs(200 / Costume.Block(187.2, 48, 200) % 1 - .9) < 1e-6);
             bool no = false; try { Costume.Load(Path.Combine(dir, "..", "Try me")); } catch (InvalidDataException) { no = true; } check("theme: a wrong name is refused", no);
             { var f = new NotchShape(); f.Look("theme", Brushes.Black, false, false); bool own = f.IsHitTestVisible; f.Fit(230, 34); f.Level = 1; bool shut = f.Move(.04); f.Fit(470, 160); f.Level = 0; f.Level = 1; check("theme: music moves it only while it is open", !shut && f.Move(.04)); f.Look("ice", Brushes.Black, false, false); check("theme: only a theme's frame takes the cursor", own && !f.IsHitTestVisible && f.Around.Top == 0); }
+            string worn = Settings.Get("notch.theme", ""); Settings.Hold("notch.theme", "theme-try"); Costume first = null, second = null; var other = new System.Threading.Thread(() => first = Costume.Now); other.Start(); while (Costume.Asked != "theme-try") System.Threading.Thread.Sleep(0); second = Costume.Now; other.Join(); Settings.Hold("notch.theme", worn); check("theme: asked for from two sides at once, both get it", first != null && first == second);
             var clock = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 120; i++) { var v = new DrawingVisual(); using (var c = v.RenderOpen()) Costume.Draw(c, s.Open, new Rect(100, 0, 400 + i, 100 + i)); } double ms = clock.Elapsed.TotalMilliseconds / 120; check("theme: the frame is drawn quickly (" + ms.ToString("0.00") + " ms)", ms < 2);
             var q = new NotchShape(); q.Swung(400, 150); double most = 0; int steps = 0; while (q.Swinging(.033) && steps < 2000) { steps++; most = Math.Max(most, Math.Abs(q.swing)); } check("theme: what hangs swings when it opens and comes to rest (" + steps + ")", most > .08 && steps > 20 && steps < 300);
         }
