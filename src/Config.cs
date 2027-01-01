@@ -530,9 +530,11 @@ class ConfigWindow : Window
     {
         // folded: the one you have. Unfolded it stays so, to try one after the other
         p.Children.Add(Set.Head("Style")); int now = Array.IndexOf(global::Notch.Styles, global::Notch.Style); var one = Set.Card(p);
+        if (now < 0) Set.Row(one, Costume.Now.Name, "A limited-time theme, and the style it stands in front of.", Set.Button("Take off", () => { Drops.TakeOff(); Again(); }, false)); now = Math.Max(0, now);
         var row = (DockPanel)Set.Row(one, global::Notch.StyleNames[now], global::Notch.StyleSays[now].Substring(global::Notch.StyleNames[now].Length + 2) + (now > 0 ? " Scroll over the open notch to change page." : ""), Set.Button(stylesOpen ? "Done" : "Change", () => { stylesOpen = !stylesOpen; Again(); }, !stylesOpen));
         if (stylesOpen) Set.Gallery(p, 4, global::Notch.StyleNames, i => new Viewbox { Stretch = Stretch.UniformToFill, Child = new Grid { Width = 215, Height = 129, Children = { NotchPicture(i) } } }, now, n => { Settings.Set("notch.style", global::Notch.Styles[n]); Again(); }, .6);
         else { var pic = new Border { Width = 132, Height = 80, CornerRadius = new CornerRadius(11), Child = new Viewbox { Child = new Grid { Width = 215, Height = 130, Children = { NotchPicture(now) } } }, Margin = new Thickness(0, 0, 16, 0), Clip = new RectangleGeometry(new Rect(0, 0, 132, 80), 11, 11) }; DockPanel.SetDock(pic, System.Windows.Controls.Dock.Left); row.Children.Insert(1, pic); }
+        Drops.Rows(p, Again); p.Children.Add(Set.Head("Behaviour"));
         var c = Set.Card(p);
         Set.Row(c, "Show it now", null, Set.Button("Open the notch", App.ShowNotch));
         Set.Row(c, "Size", null, Set.Choice(new[] { "Small", "Medium", "Large", "Extra large" }, Math.Max(0, Array.FindIndex(NotchSizes, x => Math.Abs(x - Settings.NotchSize) < .01)), n => Settings.Set("notch.size", NotchSizes[n])));
@@ -686,7 +688,7 @@ class ConfigWindow : Window
         Set.Row(c, "How windows go when you minimize them", "Snow settles on what is below.", Set.Choice(Morph.Names, Morph.Style, n => Settings.Set("dock.leave", n)));
         Set.Row(c, "Hide it over full-screen and maximized apps", null, Set.Switch(Settings.DockAutoHide, v => { Settings.Set("dock.autohide", v); after(); }));
         if (global::Notch.Style == "horizon") Set.Row(c, "What shows in the bar", "Battery, Wi-Fi, volume, time, weather and more, here or in the notch.", Set.Button("Choose", () => OpenPage("Notch")));
-        p.Children.Add(Set.Head("Look")); p.Children.Add(Set.Note("The dock follows the notch style: " + global::Notch.StyleNames[Array.IndexOf(global::Notch.Styles, global::Notch.Style)] + ".")); c = Set.Card(p);
+        p.Children.Add(Set.Head("Look")); p.Children.Add(Set.Note("The dock follows the notch style: " + (global::Notch.Style == "theme" ? Costume.Now.Name : global::Notch.StyleNames[Array.IndexOf(global::Notch.Styles, global::Notch.Style)]) + ".")); c = Set.Card(p);
         if (!global::Notch.Mini) Set.SwitchRow(c, "Liquid glass", "The glass swells and lights up under your cursor, and the icons ride the wave.", "dock.glass", Settings.Bool("dock.glass", true));
         Set.SlideRow(c, "Icon size", null, "dock.icon", Settings.DockIcon, 24, 44, 1, x => x.ToString("0"), after);
         if (!global::Notch.Mini || global::Notch.Style == "nook") Set.SlideRow(c, "Zoom under the cursor", null, "dock.zoom", Settings.DockZoom, 1, 2, .05, x => x < 1.01 ? "Off" : Math.Round(x * 100) + "%", after);

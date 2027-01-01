@@ -116,9 +116,12 @@ partial class Notch : Window
         Microsoft.Win32.SystemEvents.PowerModeChanged += power;
         Closed += (s, e) => Microsoft.Win32.SystemEvents.PowerModeChanged -= power;   // static event: unhook so the window can go
         pill.LayoutTransform = zoom;
-        pill.MouseEnter += (s, e) => { collapseTimer.Stop(); if (expanded) return; openTimer.Interval = TimeSpan.FromSeconds(Settings.RevealDelay); openTimer.Start(); };
-        pill.MouseLeave += (s, e) => { openTimer.Stop(); if (expanded) collapseTimer.Start(); };
-        pill.MouseLeftButtonUp += (s, e) => { openTimer.Stop(); if (NoteShowing) { var it = noteShown; NextNote(true); Notify.Open(it); return; } if (!expanded) Expand(true); };
+        foreach (UIElement at in new UIElement[] { pill, shape })   // a theme's frame belongs to the notch: at the screen's edge the cursor is on it
+        {
+            at.MouseEnter += (s, e) => { collapseTimer.Stop(); if (expanded) return; openTimer.Interval = TimeSpan.FromSeconds(Settings.RevealDelay); openTimer.Start(); };
+            at.MouseLeave += (s, e) => { openTimer.Stop(); if (expanded) collapseTimer.Start(); };
+            at.MouseLeftButtonUp += (s, e) => { openTimer.Stop(); if (NoteShowing) { var it = noteShown; NextNote(true); Notify.Open(it); return; } if (!expanded) Expand(true); };
+        }
         BuildFlick(); BuildCord(); shrink.Tick += (s, e) => { shrink.Stop(); if (!expanded && !Caring && !dragOver && !NoteShowing) Height = SmallH; };
         pill.MouseRightButtonUp += (s, e) =>
         {
@@ -137,10 +140,13 @@ partial class Notch : Window
         clock.Tick += (s, e) => { Tick(); int sec = DateTime.Now.Second; if (sec != fitSecond) { fitSecond = sec; Refit(); Ice(); Second.Each(); } }; clock.Start();
 
         AllowDrop = true;
-        pill.DragEnter += (s, e) => { if (Is("nook") && e.Data.GetDataPresent(DataFormats.FileDrop)) { if (!expanded) Expand(true); Glow_(true); return; } if (e.Data.GetDataPresent(DataFormats.FileDrop)) Pick(e); };
-        pill.DragOver += (s, e) => { if (!dragOver) return; pockets.Over(e.GetPosition(pockets).X); e.Effects = (e.AllowedEffects & DragDropEffects.Copy) != 0 ? DragDropEffects.Copy : e.AllowedEffects & DragDropEffects.Link; e.Handled = true; };
-        pill.DragLeave += (s, e) => { Glow_(false); if (expanded) collapseTimer.Start(); Leave(); };
-        pill.Drop += (s, e) => { Glow_(false); if (expanded) collapseTimer.Start(); if (dragOver) { Fall(e); return; } if (e.Data.GetDataPresent(DataFormats.FileDrop)) Shelf.Add((string[])e.Data.GetData(DataFormats.FileDrop)); Layout(); };
+        foreach (UIElement at in new UIElement[] { pill, shape })
+        {
+            at.DragEnter += (s, e) => { if (Is("nook") && e.Data.GetDataPresent(DataFormats.FileDrop)) { if (!expanded) Expand(true); Glow_(true); return; } if (e.Data.GetDataPresent(DataFormats.FileDrop)) Pick(e); };
+            at.DragOver += (s, e) => { if (!dragOver) return; pockets.Over(e.GetPosition(pockets).X); e.Effects = (e.AllowedEffects & DragDropEffects.Copy) != 0 ? DragDropEffects.Copy : e.AllowedEffects & DragDropEffects.Link; e.Handled = true; };
+            at.DragLeave += (s, e) => { Glow_(false); if (expanded) collapseTimer.Start(); Leave(); };
+            at.Drop += (s, e) => { Glow_(false); if (expanded) collapseTimer.Start(); if (dragOver) { Fall(e); return; } if (e.Data.GetDataPresent(DataFormats.FileDrop)) Shelf.Add((string[])e.Data.GetData(DataFormats.FileDrop)); Layout(); };
+        }
 
         Media.Changed += () => { Lyrics.Track(); Refresh(); };
         FocusTimer.Changed += Layout; HearSleep();
@@ -154,17 +160,17 @@ partial class Notch : Window
     bool CursorOnPill()
     {
         if (!IsVisible) return false;
-        var m = WF.Control.MousePosition; var tl = pill.PointToScreen(new Point(0, 0)); var br = pill.PointToScreen(new Point(pill.ActualWidth, pill.ActualHeight));
+        var m = WF.Control.MousePosition; var f = shape.Around; var tl = pill.PointToScreen(new Point(-f.Left, -f.Top)); var br = pill.PointToScreen(new Point(pill.ActualWidth + f.Right, pill.ActualHeight + f.Bottom));
         return m.X >= tl.X && m.X <= br.X && m.Y >= tl.Y - 2 && m.Y <= br.Y;
     }
 
     // where the open notch ends, for the list that hangs below it and leaves the arrow in sight; 0 when it is closed
-    static Notch here; internal static double Below { get { var n = here; if (n == null || !n.expanded || Mini || !n.IsVisible) return 0; return n.pill.PointToScreen(new Point(0, n.pill.ActualHeight)).Y / Scr.K; } }
+    static Notch here; internal static double Below { get { var n = here; if (n == null || !n.expanded || Mini || !n.IsVisible) return 0; return n.pill.PointToScreen(new Point(0, n.pill.ActualHeight + n.shape.Around.Bottom)).Y / Scr.K; } }
     // where the notch is now, for the light around it; false while it isn't there
     internal static bool Shape(out Rect r, out double round, out bool floats)
     {
         r = Rect.Empty; round = 0; floats = Floats; var n = here; if (n == null || !n.IsVisible || !n.pill.IsVisible || n.pill.Opacity < .3 || n.pill.ActualHeight < 14) return false;
-        var a = n.pill.PointToScreen(new Point(0, 0)); var b = n.pill.PointToScreen(new Point(n.pill.ActualWidth, n.pill.ActualHeight)); r = new Rect(new Point(a.X / Scr.K, a.Y / Scr.K), new Point(b.X / Scr.K, b.Y / Scr.K)); round = n.pill.CornerRadius.BottomLeft; return true;
+        var f = n.shape.Around; var a = n.pill.PointToScreen(new Point(-f.Left, -f.Top)); var b = n.pill.PointToScreen(new Point(n.pill.ActualWidth + f.Right, n.pill.ActualHeight + f.Bottom)); r = new Rect(new Point(a.X / Scr.K, a.Y / Scr.K), new Point(b.X / Scr.K, b.Y / Scr.K)); round = n.pill.CornerRadius.BottomLeft; return true;
     }
     DateTime keepOpenUntil;
 
@@ -231,7 +237,7 @@ partial class Notch : Window
         return (c & 0xFF000000) | ch(16) | ch(8) | ch(0);
     }
 
-    public static int Surface() { return Face >= 0 ? Face : Math.Max(0, Array.IndexOf(SurfaceNames, Settings.Get("notch.surface", "Black"))); }
+    public static int Surface() { if (Style == "theme") return Costume.Now.PaleShut ? 2 : 0; return Face >= 0 ? Face : Math.Max(0, Array.IndexOf(SurfaceNames, Settings.Get("notch.surface", "Black"))); }
     static Mascot.On Ground { get { int i = Surface(); return SurfaceLight[i] ? Mascot.On.Pale : i < 2 ? Mascot.On.Black : Mascot.On.Any; } }
     Brush fg = UI.White, fg2 = UI.Grey, rim;
 
@@ -271,7 +277,7 @@ partial class Notch : Window
     string styled = "";   // what the glass was made for: another setting, saved while the notch is open, leaves it as it is
     void ApplyStyle()
     {
-        string now = Style + "|" + Surface() + "|" + Settings.Get("notch.bright", "") + "|" + Settings.NotchFloating + "|" + Settings.Get("accent.custom", ""); bool same = expanded && now == styled; styled = now; if (!same) ApplySurface(); Steps(); batDirty = true;   // battery text and charging colour follow the surface
+        string now = Style + Settings.Get("notch.theme", "") + "|" + Surface() + "|" + Settings.Get("notch.bright", "") + "|" + Settings.NotchFloating + "|" + Settings.Get("accent.custom", ""); bool same = expanded && now == styled; styled = now; if (!same) ApplySurface(); Steps(); batDirty = true;   // battery text and charging colour follow the surface
         Top = Scr.T + (Floats ? 8 : 0);
         zoom.ScaleX = zoom.ScaleY = Math.Max(0.7, Math.Min(1.4, Settings.NotchSize));
         Dress(same); if (expanded && (Papered || Paper != "")) { Frost(); Layout(); }
@@ -816,7 +822,7 @@ partial class Notch : Window
 
     void Expand(bool on)
     {
-        if (on && !expanded) Frost(); else if (!on && expanded && Papered) ApplySurface(); expanded = on;
+        if (on && !expanded) Frost(); else if (!on && expanded && (Papered || Is("theme"))) ApplySurface(); expanded = on;
         if (Mini) { if (on) MiniOpened(); else MiniClosed(); }
         if (on && Is("pulse")) shape.Sweep(700); if (on && Is("horizon")) wideVol.Value = Audio.Muted ? 0 : Audio.Volume;
         if (on && !Media.HasSession) Weather.RefreshIfOld();
@@ -885,7 +891,7 @@ partial class Notch : Window
         // Every redraw copies the whole transparent window, so it is only tall while the notch is open or closing
         shrink.Stop();
         bool springs = mini && SystemParameters.ClientAreaAnimation;   // the spring shortens the window itself once it has settled
-        if (showNote && !caring) Height = Math.Max(Height, h * 1.1 * zoom.ScaleY + 44); else if (caring || dragOver) Height = Math.Max(Height, h * 1.1 * zoom.ScaleY + 10); else if (expanded) Height = mini ? Math.Max(Height, h * 1.1 * zoom.ScaleY + 10) : WinH; else if (Height > SmallH && !springs) shrink.Start();
+        if (showNote && !caring) Height = Math.Max(Height, h * 1.1 * zoom.ScaleY + 44); else if (caring || dragOver) Height = Math.Max(Height, h * 1.1 * zoom.ScaleY + 10); else if (expanded) Height = mini ? Math.Max(Height, h * 1.1 * zoom.ScaleY + (Is("theme") ? 120 : 10)) : WinH; else if (Height > SmallH && !springs) shrink.Start();
         Move(w, h);
         double r = expanded || caring || dragOver ? 30 : h / 2;
         if (!mini) pill.CornerRadius = paper.CornerRadius = paperShade.CornerRadius = Floats ? new CornerRadius(r) : new CornerRadius(0, 0, r, r); else if (!springing) Round(h);

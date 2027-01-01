@@ -145,7 +145,7 @@ static class Scr
 partial class Notch
 {
     readonly TranslateTransform house = new TranslateTransform(); readonly ScaleTransform stretch = new ScaleTransform(1, 1);
-    void HearScreens() { ((FrameworkElement)Content).RenderTransform = new TransformGroup { Children = { stretch, house } }; Action<bool> to = far => Rehome(far); Scr.Moved += to; Closed += (s, e) => Scr.Moved -= to; }
+    void HearScreens() { ((FrameworkElement)Content).RenderTransform = new TransformGroup { Children = { lift, stretch, house } }; Action<bool> to = far => Rehome(far); Scr.Moved += to; Closed += (s, e) => Scr.Moved -= to; }
     internal void Rehome(bool far)
     {
         if (far && expanded) Expand(false); Action place = () => { Left = Scr.Mid - WinW / 2; Top = Scr.T + (Floats ? 8 : 0); }; if (!far || !Motions.Full || !IsVisible) { place(); return; }

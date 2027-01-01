@@ -19,7 +19,7 @@ using Windows.Devices.Radios;
 partial class Notch
 {
     public static bool Mini { get { return Style != "classic"; } }   // every style but Classic uses these pages (see NotchLooks.cs)
-    internal static bool Floats { get { return Settings.NotchFloating || Style == "droplet"; } }   // a drop never touches the edge
+    internal static bool Floats { get { return Style != "theme" && Settings.NotchFloating || Style == "droplet"; } }   // a drop never touches the edge
     enum Tab { Music, Timer, Quick, Notes, Call, Phone, More, Home, Pc }
     static readonly string[] TabGlyphs = { "\uE8D6", "\uE916", "\uE706", "\uEA8F", "\uE717", "\uE8EA", "\uE712", "\uE80F", "\uE950" }, TabTips = { "Music", "Timer", "Quick controls", "Notifications", "Call", "Phone sharing", "Everything else", "Dashboard", "PC and Bluetooth" };
     const double Drawer = 232;

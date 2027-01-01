@@ -79,13 +79,13 @@ partial class DockBar
     // Start and search belong to the bar they are in
     void DressTiles()
     {
-        bool pale = global::Notch.SurfaceLight[global::Notch.Surface()]; Fg.Color = pale ? Color.FromRgb(0x1E, 0x1A, 0x22) : Colors.White; Fg2.Color = pale ? Color.FromRgb(0x5A, 0x55, 0x60) : Color.FromRgb(0xA1, 0xA1, 0xAA); this.pale = pale; divider.Fill = pale ? UI.B(0x40000000) : UI.B(0x55FFFFFF); Brush ink = look == "pulse" ? FgA : look == "nook" ? (pale ? UI.B(0xFF1E1A22) : UI.White) : UI.B(0xFF1A1A1A);
+        bool themed = look == "theme" && Costume.Now != null, pale = !themed && global::Notch.SurfaceLight[global::Notch.Surface()]; /* every theme's tray is dark, its slots may be light */ Fg.Color = pale ? Color.FromRgb(0x1E, 0x1A, 0x22) : Colors.White; Fg2.Color = pale ? Color.FromRgb(0x5A, 0x55, 0x60) : Color.FromRgb(0xA1, 0xA1, 0xAA); this.pale = pale; divider.Fill = pale ? UI.B(0x40000000) : UI.B(0x55FFFFFF); Brush ink = themed ? Costume.Now.SlotPale ? UI.B(0xFF1E1A22) : UI.White : look == "pulse" ? FgA : look == "nook" ? (pale ? UI.B(0xFF1E1A22) : UI.White) : UI.B(0xFF1A1A1A);
         foreach (var t in new[] { startTile, searchTile }) if (t != null)
         {
-            t.CornerRadius = new CornerRadius(look == "droplet" ? 19 : look == "pulse" ? 4 : 10); t.Background = look == "nook" || look == "cards" ? Brushes.Transparent : look == "pulse" ? UI.B(0x14FFFFFF) : UI.B(0xE6FFFFFF);
+            t.CornerRadius = new CornerRadius(look == "droplet" ? 19 : look == "pulse" ? 4 : 10); t.Background = themed || look == "nook" || look == "cards" ? Brushes.Transparent : look == "pulse" ? UI.B(0x14FFFFFF) : UI.B(0xE6FFFFFF);
             t.BorderBrush = FgA; t.BorderThickness = new Thickness(look == "pulse" ? 1 : 0);
         }
-        if (startTile != null) foreach (Shape q in ((Panel)startTile.Child).Children) q.Fill = look == "pulse" || look == "nook" || look == "cards" ? FgA : Skin.Light(Theme.Accent) > 190 ? UI.AccentInk : UI.Accent;   // the others have a white tile
+        if (startTile != null) foreach (Shape q in ((Panel)startTile.Child).Children) q.Fill = themed ? ink : look == "pulse" || look == "nook" || look == "cards" ? FgA : Skin.Light(Theme.Accent) > 190 ? UI.AccentInk : UI.Accent;   // the others have a white tile
         bSky.Foreground = bCount.Foreground = FgA; foreach (var it in items) it.Dot.Fill = DotInk; if (searchTile != null) ((TextBlock)searchTile.Child).Foreground = ink; divider.Opacity = look == "droplet" ? 0 : 1;
     }
     double DividerShift(double[] x, double[] at) { double d = divider.TranslatePoint(new Point(0, 0), row).X - divider.RenderTransform.Value.OffsetX; for (int i = 0; i < at.Length; i++) if (at[i] > d) return i == 0 ? x[0] : (x[i - 1] + x[i]) / 2; return x[x.Length - 1]; }
@@ -218,7 +218,7 @@ partial class DockBar
     // the dock of each style, resting and with the cursor on it, as pictures
     public static void Pictures(string dir, Action<Window, double, string> snap)
     {
-        foreach (var s in global::Notch.Styles)
+        foreach (var s in Costume.Now != null ? new[] { "theme" } : global::Notch.Styles)
         {
             global::Notch.Force = s; var d = new DockBar(); d.watch.Stop(); d.poll.Stop();
             foreach (bool on in new[] { false, true })

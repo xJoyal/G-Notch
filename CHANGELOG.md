@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.60
+
+#### Added
+
+- Limited-time themes: now and then a theme with its own 3D notch, dock and moving world comes by, at another time for everyone. You have three days to take it, and then it is yours for good, on or off whenever you like
+
+#### Fixed
+
+- The notch no longer stops for a moment when the PC changes to another network while the phone page is on
+
 ### v6.59
 
 #### Fixed

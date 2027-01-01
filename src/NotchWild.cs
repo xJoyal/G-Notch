@@ -12,7 +12,7 @@ using System.Windows.Media;
 // They move only while something happens, at 30 pictures a second at rest and 60 open, and then stand still: no work at all.
 partial class NotchShape
 {
-    internal static bool Alive(string s) { return s == "tide" || s == "origami" || s == "eclipse" || s == "ferro"; }
+    internal static bool Alive(string s) { return s == "theme" || s == "tide" || s == "origami" || s == "eclipse" || s == "ferro"; }
     const int Cols = 40; readonly double[] wat = new double[Cols], wv = new double[Cols], spike = new double[Cols], sv = new double[Cols]; readonly Random dice = new Random(7);
     double t, wait, energy, foldL = 1, foldR = 1, vL, vR, tip, vT, fly = 1, cell = .6; bool wide, plugged; SpringRun moves; int seed;
     public double Cell { set { if (Math.Abs(cell - value) < .004) return; cell = value; Stir(.25); } } public bool Plugged { set { if (plugged == value) return; plugged = value; Stir(.8); } }
@@ -21,17 +21,18 @@ partial class NotchShape
     internal void Pretend() { if (!Alive(look)) return; still = true; foldL = foldR = 1; level = .55; tip = 1; t = 2; if (moves != null) moves.Stop(); InvalidateVisual(); } bool still;   // for a picture
     public void Stir(double k)
     {
-        if (!Alive(look) || still) return; energy = Math.Max(energy, k); if (!Motions.Any || global::Notch.Force != null) { InvalidateVisual(); return; } if (moves == null) { moves = new SpringRun(Move); Unloaded += (s, e) => moves.Stop(); } moves.Go();
+        if (!Alive(look) || still || look == "theme" && k == 0 && Wide(h) <= 0) return; energy = Math.Max(energy, k); if (!Motions.Any || global::Notch.Force != null) { InvalidateVisual(); return; } if (moves == null) { moves = new SpringRun(Move); Unloaded += (s, e) => moves.Stop(); } moves.Go();
     }
     void Grown(double dw, double dh)
     {
         bool now = h > 66; if (now != wide) { wide = now; if (now && look == "origami" && Motions.Any && global::Notch.Force == null) { foldL = .05; foldR = -.25; vL = vR = 0; tip = 0; } Stir(1); }
-        if (look == "tide") { double push = Math.Max(-60, Math.Min(60, dw * .16 + dh * .2)); for (int i = 0; i < Cols; i++) wv[i] += push * (Math.Abs(i - Cols / 2.0) / Cols - .25) * 2; } if (Math.Abs(dw) + Math.Abs(dh) > 1) Stir(.6);
+        if (look == "tide") { double push = Math.Max(-60, Math.Min(60, dw * .16 + dh * .2)); for (int i = 0; i < Cols; i++) wv[i] += push * (Math.Abs(i - Cols / 2.0) / Cols - .25) * 2; } if (look == "theme") Swung(dw, dh); if (Math.Abs(dw) + Math.Abs(dh) > 1) Stir(.6);
     }
     static void Pull(ref double x, ref double v, double goal, double k, double d, double dt) { v += ((goal - x) * k - v * d) * dt; x += v * dt; }
     bool Move(double dt)
     {
-        wait += dt; if (wait < (wide || fly < 1 ? .0155 : .032)) return true; dt = Math.Min(.05, wait); wait = 0; t += dt; energy *= Math.Exp(-dt * .9); if (fly < 1) fly = Math.Min(1, fly + dt / 1.5);
+        if (look == "theme" && Wide(h) <= 0) { swing = vSwing = vTurn = energy = 0; InvalidateVisual(); return false; }   // closed, nothing hangs there: music must not redraw it
+        wait += dt; if (wait < ((look == "theme" ? energy > .15 : wide) || fly < 1 ? .0155 : .032)) return true; dt = Math.Min(.05, wait); wait = 0; t += dt; energy *= Math.Exp(-dt * .9); if (fly < 1) fly = Math.Min(1, fly + dt / 1.5);
         if (level > lastLevel + .06) seed++; lastLevel += (level - lastLevel) * Math.Min(1, dt * 9);
         if (look == "tide") for (int go = 0; go < 2; go++)
         {
@@ -40,7 +41,7 @@ partial class NotchShape
         }
         if (look == "origami") { foldR = Math.Max(foldR, foldR < 0 ? foldR + dt * 2.4 : -1); Pull(ref foldL, ref vL, 1, 150, 15, dt); if (foldR >= 0) Pull(ref foldR, ref vR, 1, 150, 15, dt); Pull(ref tip, ref vT, wide && foldR > .8 ? 1 : 0, 200, 14, dt); }
         if (look == "ferro") for (int i = 0; i < Cols; i++) Pull(ref spike[i], ref sv[i], Want(i), 420, 17, dt);
-        InvalidateVisual(); return level > .02 || energy > .02 || fly < 1 || Math.Abs(tip - (wide ? 1 : 0)) > .01 && look == "origami" || foldL < .99 || foldR < .99;
+        bool rest = look == "theme" && Swinging(dt); InvalidateVisual(); if (look == "theme") return rest || level > .02; return level > .02 || energy > .02 || fly < 1 || Math.Abs(tip - (wide ? 1 : 0)) > .01 && look == "origami" || foldL < .99 || foldR < .99;
     }
     double lastLevel; double Want(int i) { double n = Math.Abs(Math.Sin(i * 2.31 + seed * 1.27) * Math.Sin(i * .73 + seed * .41)); return .16 + (.25 + .75 * n) * Math.Min(1, level * 1.15 + energy * .5 * (wide ? 1 : .4)); }
 
@@ -50,7 +51,7 @@ partial class NotchShape
     static LinearGradientBrush Down(Color a, Color b) { return new LinearGradientBrush(a, b, 90); }
     Color Base { get { var f = fill as SolidColorBrush; return f == null ? Colors.Black : Color.FromRgb(f.Color.R, f.Color.G, f.Color.B); } }
     Geometry Tank(double r, double ear) { return floats ? new RectangleGeometry(new Rect(M, .5, w, h), r, r) : Outline(M, w, h, r, ear, true); }
-    void Living(DrawingContext c) { if (look == "tide") Tide(c); else if (look == "origami") Origami(c); else if (look == "eclipse") Eclipse(c); else Ferro(c); }
+    void Living(DrawingContext c) { if (look == "theme") Themed(c); else if (look == "tide") Tide(c); else if (look == "origami") Origami(c); else if (look == "eclipse") Eclipse(c); else Ferro(c); }
 
     // ---- Tide ----
     internal static Color Sea(double cell, bool plugged) { return cell <= .15 && !plugged ? C(0xFF5A4E) : plugged ? C(0x1FB8A0) : C(0x2B86F0); }
@@ -141,7 +142,7 @@ partial class NotchShape
             s.Look(l, UI.B(0xFF101014), f, f); s.Fit(z.Width, z.Height); s.Level = 1; for (int i = 0; i < 240; i++) s.Move(.016); ok &= s.wat.Concat(s.spike).Concat(new[] { s.foldL, s.foldR, s.tip }).All(x => !double.IsNaN(x) && Math.Abs(x) < 40); s.Measure(new Size(900, 400)); s.Arrange(new Rect(0, 0, 900, 400));
         }
         check("wild styles: they stay in shape, at every size", ok); s.Look("tide", UI.B(0xFF101014), false, false); s.Fit(300, 120); for (int i = 0; i < 20; i++) s.Level = 0; int steps = 0; s.energy = 1; while (s.Move(.033) && steps < 2000) steps++; check("wild styles: they come to rest by themselves", steps > 20 && steps < 400);
-        s.wide = false; s.Fit(120, 30); for (int i = 0; i < 300; i++) s.Move(.033); s.Fit(420, 150); double high = 0; for (int i = 0; i < 40; i++) { s.Move(.02); high = Math.Max(high, s.wat.Max(x => Math.Abs(x))); } check("tide: opening makes a splash", high > 3); Point p; Vector o; s.Edge(0, 28, out p, out o); bool ends = p.X == M && p.Y == 0; s.Edge(1, 28, out p, out o); check("eclipse: the bead runs from end to end", ends && Math.Abs(p.X - M - 420) < .01 && Math.Abs(p.Y) < .01); s.moves = null;
+        s.wide = false; s.Fit(120, 30); for (int i = 0; i < 300; i++) s.Move(.033); s.Fit(420, 150); double high = 0; for (int i = 0; i < 40; i++) { s.Move(.02); high = Math.Max(high, s.wat.Max(x => Math.Abs(x))); } check("tide: opening makes a splash", high > 3); Point p; Vector o; s.Edge(0, 28, out p, out o); bool ends = p.X == s.M && p.Y == 0; s.Edge(1, 28, out p, out o); check("eclipse: the bead runs from end to end", ends && Math.Abs(p.X - s.M - 420) < .01 && Math.Abs(p.Y) < .01); s.moves = null;
         foreach (string l in new[] { "tide", "origami", "eclipse", "ferro" })
         {
             s.Look(l, UI.B(0xFF101014), false, false); s.Fit(540, 200); var clock = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 120; i++) { s.t += .016; var v = new DrawingVisual(); using (var c = v.RenderOpen()) s.Living(c); } double ms = clock.Elapsed.TotalMilliseconds / 120; check("wild styles: " + l + " is drawn quickly (" + ms.ToString("0.00") + " ms)", ms < 4);
@@ -157,6 +158,11 @@ partial class DockGlass
     void Wild(DrawingContext c, double w, double h, double a)
     {
         double top = Head, tall = h - Head, r = Math.Min(tall / 2, 20); var body = new Rect(0, top, w, tall); var plate = new RectangleGeometry(body, r, r); var at = ((SolidColorBrush)Solid_()).Color; Func<double, double> bell = px => Math.Exp(-Math.Pow((px - x) / 62, 2)) * a; Func<double, IEnumerable<double>> along = gap => Enumerable.Range(0, (int)(w / gap) + 2).Select(i => Math.Min(w, i * gap));
+        if (Look == "theme")
+        {
+            var s = Costume.Now; if (s == null) return; Costume.Draw(c, s.Tray, new Rect(s.Tray.In[0], top + s.Tray.In[1], Math.Max(1, w - s.Tray.In[0] - s.Tray.In[2]), Math.Max(1, tall - s.Tray.In[1] - s.Tray.In[3])));
+            double foot = top + (tall + Icon) / 2, q = s.SlotPic.PixelHeight / (double)s.SlotPic.PixelWidth; for (int i = 0; i < SpotX.Length; i++) { double b = Icon * SpotS[i] * s.Slot; c.DrawImage(s.SlotPic, new Rect(SpotX[i] - b / 2, foot - Icon * SpotS[i] / 2 - b * q / 2, b, b * q)); } return;
+        }
         if (Look == "tide")
         {
             var sea = NotchShape.Sea(.6, false); c.DrawGeometry(new SolidColorBrush(Alpha(at, .87)), null, plate); c.PushClip(plate);

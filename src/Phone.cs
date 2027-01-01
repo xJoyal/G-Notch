@@ -60,7 +60,7 @@ static class Phone
     public static void Start()
     {
         Settings.Changed += () => { if (On != (srv != null) || On && Settings.Get("phone.token", "") != token) Sync(); };   // not at every save: asking Windows for the address takes 30 to 120 ms
-        NetworkChange.NetworkAddressChanged += (s, e) => { if (!On) return; IPAddress at, m; Address(out at, out m); App.UI.BeginInvoke(new Action(() => Sync(at, m))); };   // another Wi-Fi: a new address, so a new code. Asked here, beside the window: Windows once took 0.6 s
+        NetworkChange.NetworkAddressChanged += (s, e) => { if (!On) return; IPAddress at, m; Address(out at, out m); Sync(at, m); };   // another Wi-Fi: a new address, so a new code. All of it here, beside the window: Windows once took 0.6 s for the address, and once for the port
         Sync();
     }
 
@@ -80,7 +80,7 @@ static class Phone
                 try { srv = new Http(at, Port, "phone", Answer); Url = "http://" + at + ":" + Port + "/" + token + "/"; }
                 catch (SocketException e) { Problem = "Couldn't start: " + e.Message; App.Log("phone: " + e.Message); }
         }
-        Changed.Each();
+        if (App.UI.CheckAccess()) Changed.Each(); else App.UI.BeginInvoke(new Action(() => Changed.Each()));
     }
     public static void NewCode() { PhoneOut.Clear(); lock (devices) devices.Clear(); Settings.Set("phone.token", Http.Secret()); }
 

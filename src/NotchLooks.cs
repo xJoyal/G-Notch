@@ -32,7 +32,7 @@ partial class Notch
         "Eclipse: a black moon with a burning edge that flares with the music. The bright bead on it is how far your song is. Its dock glows like the sun behind it.",
         "Ferro: liquid metal that hangs from the screen and grows spikes to the beat. In its dock the metal reaches for the cursor." };
     internal static string Force;   // only for the pictures --render makes
-    public static string Style { get { string s = Force ?? Settings.Get("notch.style", "classic"); return Array.IndexOf(Styles, s) < 0 ? "classic" : s; } }
+    public static string Style { get { string s = Force ?? Settings.Get("notch.style", "classic"); return s == "theme" && Costume.Now != null ? s : Array.IndexOf(Styles, s) < 0 ? "classic" : s; } }   // "theme": a limited-time theme (Costume.cs), not one of the list
     static bool Is(string s) { return Style == s; }
 
     public static string Headphones = "";                         // for Horizon's dock
@@ -40,20 +40,20 @@ partial class Notch
     public void OpenNotes() { Open(); if (Mini) Choose(Tab.Notes); }
 
     double WinW = 640;
-    readonly NotchShape shape = new NotchShape();
+    readonly NotchShape shape = new NotchShape(); readonly TranslateTransform lift = new TranslateTransform();
     readonly StackPanel tabBar = new StackPanel { Orientation = Orientation.Horizontal }, more = new StackPanel { Orientation = Orientation.Horizontal };
     readonly Border[] tabButton = new Border[TabGlyphs.Length];
     readonly Ellipse tabDot = new Ellipse { Width = 4, Height = 4, Fill = UI.Accent, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, RenderTransform = new TranslateTransform(), IsHitTestVisible = false };
     string dressed = "";
 
-    readonly IceEdge ice = new IceEdge(); void Ice() { ice.Fit(pill.ActualWidth, pill.ActualHeight, Floats, Season.Snowing && Force == null && !game); }   // frost round the notch while it snows
+    readonly IceEdge ice = new IceEdge(); void Ice() { ice.Fit(pill.ActualWidth, pill.ActualHeight, Floats, Season.Snowing && Force == null && !game && !Is("theme")); }   // frost round the notch while it snows
     // hands-free: as long as it is there, the microphone listens to everything
     readonly Border micLight = new Border { Width = 30, Height = 3.5, CornerRadius = new CornerRadius(1.75), BorderBrush = UI.B(0x66000000), BorderThickness = new Thickness(.5), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, RenderTransform = new TranslateTransform(), Visibility = Visibility.Collapsed };
     void BuildLooks(Grid root)
     {
         var behind = new Grid { LayoutTransform = zoom, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
         behind.Children.Add(sat); behind.Children.Add(shape); root.Children.Insert(0, behind); root.Children.Add(new Grid { LayoutTransform = zoom, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, Children = { ice, micLight } }); Action heard = () => { Show(micLight, HeyNotch.HandsFree); micLight.Background = UI.Accent; }; HeyNotch.Changed += heard; Closed += (s, e) => HeyNotch.Changed -= heard; heard();
-        pill.SizeChanged += (s, e) => { shape.Fit(pill.ActualWidth, pill.ActualHeight); Ice(); PlaceSat(); }; pill.MouseMove += (s, e) => ice.Rub(e.GetPosition(pill)); pill.SizeChanged += (s, e) => ((TranslateTransform)micLight.RenderTransform).Y = pill.ActualHeight + 4;
+        pill.SizeChanged += (s, e) => { shape.Fit(pill.ActualWidth, pill.ActualHeight); lift.Y = shape.Lift * zoom.ScaleY; Ice(); PlaceSat(); }; pill.MouseMove += (s, e) => ice.Rub(e.GetPosition(pill)); pill.SizeChanged += (s, e) => ((TranslateTransform)micLight.RenderTransform).Y = pill.ActualHeight + 4;
         sat.Child = new Grid { Children = { satTrack, satLine, satGlyph } };
         sat.MouseLeftButtonUp += (s, e) => { e.Handled = true; if (!FocusTimer.Active) Media.PlayPause(); else if (FocusTimer.Running) FocusTimer.Pause(); else FocusTimer.Resume(); PaintSat(); };
     }
@@ -64,6 +64,7 @@ partial class Notch
     int frostNo;
     void Frost()
     {
+        if (Is("theme")) { var on = Costume.Now; if (on.PaleOpen) Wear(UI.B(0xFF1B171A), UI.B(0xFF564E4C), UI.B(0xFFA8281C), UI.B(0x24000000)); else Wear(UI.White, UI.B(0xFFD2D4DC), UI.Accent, UI.Tile); return; }   // paper: dark writing
         PutPaper(); if (Papered) { frostNo++; Wear(UI.White, UI.B(0xFFDCDEE6), UI.Accent, UI.Tile); return; }
         if (!Is("horizon") || Force != null) return;
         shape.Frosted(null, 0, 0, 0, SurfaceLight[Surface()]); int no = ++frostNo; double k = Scr.K, wide = WinW, tall = 420; var tint = ((SolidColorBrush)UI.B(Fill(Surface()))).Color;
@@ -97,9 +98,9 @@ partial class Notch
     void Dress(bool same = false)
     {
         string s = Style; bool hz = s == "horizon", nk = s == "nook", cd = s == "cards", deck = Decked;
-        double width = Math.Max(640, ((deck ? 800 : nk ? 660 : hz ? 580 : 500) + 60) * zoom.ScaleX);
+        double width = Math.Max(640, ((deck ? 800 : nk ? 660 : hz ? 580 : 500) + (s == "theme" ? 230 : 60)) * zoom.ScaleX);
         if (Math.Abs(width - WinW) > .5 || Math.Abs(Width - WinW) > .5) { WinW = width; Width = WinW; Left = Scr.Mid - WinW / 2; }
-        if (!same) { frostNo++; shape.Frosted(null, 0, 0, 0, SurfaceLight[Surface()]); shape.Look(s, UI.B(Solid(Fill(Surface()), hz ? 0xA6u : 0xFFu)), SurfaceLight[Surface()], Settings.NotchFloating); }
+        if (!same) { frostNo++; shape.Frosted(null, 0, 0, 0, SurfaceLight[Surface()]); shape.Look(s, UI.B(Solid(Fill(Surface()), hz ? 0xA6u : 0xFFu)), SurfaceLight[Surface()], Settings.NotchFloating); lift.Y = shape.Lift * zoom.ScaleY; }
         if (hz || NotchShape.Alive(s)) pill.Background = Brushes.Transparent; else if (s == "droplet") pill.Background = UI.B(Solid(Fill(Surface()), 0xFF));
         if (hz || s == "pulse" || s == "droplet" || NotchShape.Alive(s)) rim = null;
         sat.Background = pill.Background; satLine.Stroke = fgA;
@@ -332,7 +333,7 @@ partial class Notch
     // the notch, closed and on every page, as pictures
     public static void Pictures(string dir, Action<Window, double, string> snap)
     {
-        foreach (var s in Styles.Skip(1))
+        foreach (var s in Costume.Now != null ? new[] { "theme" } : Styles.Skip(1))
         {
             Force = s;
             if (s == "mini") foreach (var v in new[] { "82|0|0|3:46", "30|1|0|3:46", "9|0|0|3:46", "100|1|0|12:46", "55|0|1|3:46", "64|1|1|12:46" }) { var a = v.Split('|'); int p = int.Parse(a[0]); var n = new Notch(); n.time.Text = a[3]; n.pill.BeginAnimation(OpacityProperty, null); n.UpdateBattery(); n.bat.Visibility = Visibility.Visible; n.bat.Now(p, a[1] == "1", a[1] == "1" ? UI.B(SurfaceCharge[Surface()]) : p <= 15 ? UI.B(0xFFFF6B6B) : n.fg, n.fg); if (a[2] == "1") n.Buds(new List<Earbuds.Device> { new Earbuds.Device { Name = "Buds", Battery = 64, Connected = true } }); n.time.Text = a[3]; n.Layout(); n.UpdateMascot(DateTime.Now); if (n.springing) { CompositionTarget.Rendering -= n.Spring; n.springing = false; } n.pill.BeginAnimation(WidthProperty, null); n.pill.BeginAnimation(HeightProperty, null); n.pill.Width = n.goalW; n.pill.Height = n.goalH; n.Round(n.goalH); n.shape.Fit(n.goalW, n.goalH); foreach (var e in new UIElement[] { n.collapsed, n.open, n.strip, n.osd, n.note, n.expandedMedia, n.expandedIdle }) { e.BeginAnimation(OpacityProperty, null); e.Opacity = e == n.collapsed ? 1 : 0; } ((Grid)n.Content).Height = 50; snap(n, 300, System.IO.Path.Combine(dir, "battery-" + a[0] + ".png")); n.clock.Stop(); n.Close(); }
@@ -347,7 +348,7 @@ partial class Notch
                 n.pill.BeginAnimation(WidthProperty, null); n.pill.BeginAnimation(HeightProperty, null); n.pill.Width = n.goalW; n.pill.Height = n.goalH; n.Round(n.goalH); n.shape.Fit(n.goalW, n.goalH); n.shape.Pretend(); n.satMoving = false; CompositionTarget.Rendering -= n.SatStep; n.satGap = n.satOn ? 9 : -36; n.sat.Visibility = n.satOn ? Visibility.Visible : Visibility.Collapsed; ((Grid)n.Content).UpdateLayout(); n.PlaceSat();
                 foreach (var e in new UIElement[] { n.collapsed, n.open, n.strip, n.osd, n.note, n.expandedMedia, n.expandedIdle }) { e.BeginAnimation(OpacityProperty, null); e.Opacity = e == (i >= 0 ? (UIElement)n.open : i == -2 ? null : n.collapsed) ? 1 : 0; } n.pockets.BeginAnimation(OpacityProperty, null); n.pockets.Opacity = i == -2 ? 1 : 0;
                 for (int k = 0; k < n.page.Length; k++) { n.page[k].BeginAnimation(OpacityProperty, null); n.page[k].Opacity = k == i ? 1 : 0; n.page[k].Effect = null; }
-                ((Grid)n.Content).Height = i == -1 ? 70 : n.goalH + 40; snap(n, s == "cards" ? 900 : 720, System.IO.Path.Combine(dir, "style-" + s + (i == -2 ? "-pockets" : i < 0 ? "" : "-" + (Tab)i) + ".png")); n.clock.Stop(); n.Close();
+                if (s == "theme") { if (i >= 0) n.Frost(); n.lift.Y = n.shape.Lift; var all = (Grid)n.Content; n.Content = null; n.Content = new Grid { Children = { all } }; } ((Grid)n.Content).Height = i == -1 ? 70 : n.goalH + (s == "theme" ? 150 : 40); snap(n, s == "cards" ? 900 : 720, System.IO.Path.Combine(dir, "style-" + s + (i == -2 ? "-pockets" : i < 0 ? "" : "-" + (Tab)i) + ".png")); n.clock.Stop(); n.Close();
             }
         }
         Force = null;
@@ -380,10 +381,10 @@ static class Glass
 // What a style draws behind the notch: Horizon's glass, Droplet's neck between its two drops, Pulse's glowing edge.
 partial class NotchShape : FrameworkElement
 {
-    const double M = 44;   // room around the notch for the glow and the round inner corners
+    double M { get { return look == "theme" ? 100 : 44; } }   // room around the notch for the glow and the round inner corners
     string look = ""; Brush fill; bool light, floats; double w, h, level, neck = 99;
     public NotchShape() { IsHitTestVisible = false; HorizontalAlignment = HorizontalAlignment.Center; VerticalAlignment = VerticalAlignment.Top; }
-    public void Look(string s, Brush b, bool pale, bool floating) { if (look != s) { foldL = foldR = 1; if (moves != null) moves.Stop(); } look = s; fill = b; light = pale; floats = floating; Fit(w, h); InvalidateVisual(); }
+    public void Look(string s, Brush b, bool pale, bool floating) { if (look != s) { foldL = foldR = 1; if (moves != null) moves.Stop(); } if (s != look) RenderOptions.SetEdgeMode(this, s == "theme" ? EdgeMode.Aliased : EdgeMode.Unspecified); look = s; IsHitTestVisible = s == "theme"; fill = b; light = pale; floats = floating; Fit(w, h); InvalidateVisual(); }
     public void Fit(double width, double height) { double dw = width - w, dh = height - h; w = width; h = height; if (Alive(look)) Grown(dw, dh); Width = w + 2 * M; Height = h + M; if (look == "horizon" || look == "pulse" || neck < 20 || Alive(look)) InvalidateVisual(); }
     BitmapSource frost; double frostW, frostH, frostTop;
     public void Frosted(BitmapSource pic, double width, double height, double top, bool pale) { frost = pic; frostW = width; frostH = height; frostTop = top; light = pale; InvalidateVisual(); }

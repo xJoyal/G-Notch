@@ -144,7 +144,7 @@ partial class DockBar : Window
     {
         look = global::Notch.Style; bool edge = look == "horizon";
         IconSize = Settings.DockIcon; MaxScale = look == "nook" ? Math.Max(1.6, Settings.DockZoom) : look == "classic" ? Settings.DockZoom : 1.24; Slot = IconSize + (look == "nook" ? 16 : 20); Reach = IconSize * 3.3; Base = IconSize + (edge ? 20 : 26); MaxIcon = IconSize * MaxScale;
-        glass.Look = look; bool low = edge || look == "nook"; glass.Margin = new Thickness(0, 0, 0, low ? 0 : 6); row.Margin = new Thickness(6, 0, 6, edge ? 0 : 6);
+        glass.Look = look; RenderOptions.SetEdgeMode(glass, look == "theme" ? EdgeMode.Aliased : EdgeMode.Unspecified); bool low = edge || look == "nook"; glass.Margin = new Thickness(0, 0, 0, low ? 0 : 6); row.Margin = new Thickness(6, 0, 6, edge ? 0 : 6);
         double thick = Base + MaxIcon + 20;
         side = Settings.DockSide; turn.Angle = Angle(side);
         if (side == 0) { Height = thick; Top = Scr.B - Height; }
