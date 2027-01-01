@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2026-12-31
 
+### v6.35
+
+#### Added
+
+- When something holds G-Notch up, the log says how much of that time was its own work, so that a busy PC can be told from a slow piece of code.
+
 ### v6.34
 
 #### Fixed

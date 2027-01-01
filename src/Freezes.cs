@@ -39,17 +39,20 @@ static class Freezes
         }
         catch (Exception e) { return e.GetType().Name; }
     }
+    // how long this thread really worked: a freeze with little of the first was not our work, but a wait
+    static readonly Stack<long> work = new Stack<long>(); [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentThread(); [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GetThreadTimes(IntPtr t, out long born, out long died, out long kernel, out long user);
+    static long Worked() { long a, b, k, u; return GetThreadTimes(GetCurrentThread(), out a, out b, out k, out u) ? k + u : 0; }
     static void Watch(Dispatcher ui)
     {
-        ui.Hooks.OperationStarted += (s, e) => { at.Push(Stopwatch.GetTimestamp()); pumped = false; did++; if (busy != null) Count(Name(e.Operation)); };
-        ui.Hooks.OperationCompleted += (s, e) => { if (at.Count == 0) return; double ms = (Stopwatch.GetTimestamp() - at.Pop()) * 1000.0 / Stopwatch.Frequency; if (!pumped && ms > Long && ms < 30000) Tell(Name(e.Operation), ms); pumped = at.Count > 0; };   // one that let others run meanwhile, a drag or a menu, froze nothing
+        ui.Hooks.OperationStarted += (s, e) => { at.Push(Stopwatch.GetTimestamp()); work.Push(Worked()); pumped = false; did++; if (busy != null) Count(Name(e.Operation)); };
+        ui.Hooks.OperationCompleted += (s, e) => { if (at.Count == 0) return; double ms = (Stopwatch.GetTimestamp() - at.Pop()) * 1000.0 / Stopwatch.Frequency; long had = work.Pop(); if (!pumped && ms > Long && ms < 30000) Tell(Name(e.Operation), ms, (Worked() - had) / 10000); pumped = at.Count > 0; };   // one that let others run meanwhile, a drag or a menu, froze nothing
     }
     // one listener of an event, begun at that time
     internal static void Took(Delegate one, long from) { double ms = (Stopwatch.GetTimestamp() - from) * 1000.0 / Stopwatch.Frequency; if (ms > Long && ms < 30000) Tell(Full(one), ms); }
-    static void Tell(string name, double ms)
+    static void Tell(string name, double ms, long busy_ = -1)
     {
         DateTime was; if (DateTime.UtcNow < quiet || told.TryGetValue(name, out was) && DateTime.UtcNow - was < TimeSpan.FromMinutes(10)) return; told[name] = DateTime.UtcNow;
-        string say = "froze for " + (int)ms + " ms: " + name; App.Log(say); var f = Found; if (f != null) f(say);
+        string say = "froze for " + (int)ms + " ms: " + name + (busy_ < 0 ? "" : ", " + busy_ + " ms of it work"); App.Log(say); var f = Found; if (f != null) f(say);
     }
     static string Name(DispatcherOperation o)
     {
@@ -67,7 +70,7 @@ static class Freezes
         { var b = new System.Windows.Controls.Border(); b.BeginAnimation(System.Windows.UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(.25, .75, TimeSpan.FromSeconds(9))); Soak.Pump(150); string runs = Running(); b.BeginAnimation(System.Windows.UIElement.OpacityProperty, null); check("freezes: a running animation is named (" + runs + ")", runs.Contains("0.25>0.75")); }
         { Func<string, bool> still = x => Running().Contains(x); var t = new System.Windows.Media.RotateTransform(); var p = System.Windows.Media.RotateTransform.AngleProperty; t.BeginAnimation(p, new System.Windows.Media.Animation.DoubleAnimation(0, 31, TimeSpan.FromSeconds(9))); Soak.Pump(100); t.BeginAnimation(p, null); Soak.Pump(100); bool old = still("0>31"); UI.Endless(t, p, new System.Windows.Media.Animation.DoubleAnimation(0, 32, TimeSpan.FromSeconds(9))); Soak.Pump(100); bool runs = still("0>32"); UI.Endless(t, p, null); Soak.Pump(100); check("freezes: an endless animation really ends (only taken off, it runs on: " + old + ")", runs && !still("0>32")); }
         check("memory: only what is unusual is written down", Weighs(150, 40, 1) == null && Weighs(600, 410, 18.25) == "memory: 600 MB, of it .NET 410 MB, new 18.3 MB a second");
-        check("freezes: work that blocks is written down with its name, waiting is not (" + first + ")", first.Contains("Freezes.Slowly") && heard == first);
+        check("freezes: work that blocks is written down with its name, waiting is not (" + first + ")", first.Contains("Freezes.Slowly") && System.Text.RegularExpressions.Regex.IsMatch(first, @", \d\d? ms of it work$") && heard == first);
     }
     static void Slowly() { System.Threading.Thread.Sleep(560); }
 }
