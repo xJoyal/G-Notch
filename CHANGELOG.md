@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.52
+
+#### Added
+
+- When G-Notch uses more than 6 % of a core for half a minute, it writes into its log which part of it was working, so that the cause can be found and made cheaper.
+
 ### v6.51
 
 #### Fixed

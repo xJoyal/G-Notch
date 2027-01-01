@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Windows.Threading;
 
-// For finding what to make cheaper: which jobs of the drawing thread took how long, written to the log. Only with "trace".
+// For finding what to make cheaper: which jobs of the drawing thread took how long, written to the log. With "trace", and by itself when much is used (Freezes.Hungry).
 static class WhoWorks
 {
     public static void Look(int seconds)

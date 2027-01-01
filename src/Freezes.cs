@@ -11,7 +11,7 @@ static class Freezes
     const double Long = 500; static readonly Stack<long> at = new Stack<long>(); static bool pumped; static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> told = new System.Collections.Concurrent.ConcurrentDictionary<string, DateTime>(); static DateTime quiet;
     const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic; static readonly FieldInfo method = typeof(DispatcherOperation).GetField("_method", Any);
     internal static event Action<string> Found;
-    public static void Start() { quiet = DateTime.UtcNow.AddSeconds(20); Watch(Dispatcher.CurrentDispatcher); AppDomain.MonitoringIsEnabled = true; heap = new System.Threading.Timer(x => { try { Heap(); Restless(); } catch (Exception) { } }, null, 60000, 30000); }   // the start has a trace of its own
+    public static void Start() { quiet = DateTime.UtcNow.AddSeconds(20); Watch(Dispatcher.CurrentDispatcher); AppDomain.MonitoringIsEnabled = true; heap = new System.Threading.Timer(x => { try { Heap(); Restless(); Hungry(); } catch (Exception) { } }, null, 60000, 30000); }   // the start has a trace of its own
     // and what is unusual in memory: how much of it is .NET's, and how much new data arises in a second, at most every ten minutes
     static System.Threading.Timer heap; static long made; static DateTime madeAt, heavy;
     internal static string Weighs(double all, double net, double perSecond) { return all < 350 ? null : "memory: " + Math.Round(all) + " MB, of it .NET " + Math.Round(net) + " MB, new " + perSecond.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " MB a second"; }
@@ -28,6 +28,14 @@ static class Freezes
     {
         int n = did - before; before = did; if (busy != null) { bool back = Native.IdleSeconds() < 120; if (back) restless = DateTime.MinValue;   /* somebody came back meanwhile: what moved was for them, so it counts again another time */ App.UI.BeginInvoke(new Action(() => { var b = busy; busy = null; if (b != null && !back) App.Log("restless: " + string.Join("; ", b.OrderByDescending(x => x.Value).Take(6).Select(x => x.Value + " " + x.Key)) + "; animations: " + Running()); })); return; }
         if (n < 600 || Native.IdleSeconds() < 120 || DateTime.UtcNow - restless < TimeSpan.FromMinutes(30)) return; restless = DateTime.UtcNow; App.UI.BeginInvoke(new Action(() => busy = new Dictionary<string, int>()));
+    }
+    // more than 6 % of a core for half a minute: the next half minute is written down by name, at most every hour
+    static double spent; static DateTime spentAt, fed;
+    internal static bool Much(double ms, double seconds) { return seconds > 5 && seconds < 90 && ms / seconds > 60; }   // longer than that: the PC slept in between
+    static void Hungry()
+    {
+        double all; using (var me = Process.GetCurrentProcess()) all = me.TotalProcessorTime.TotalMilliseconds; var now = DateTime.UtcNow; double ms = all - spent, s = (now - spentAt).TotalSeconds; spent = all; spentAt = now; if (!Much(ms, s) || now < quiet.AddMinutes(2) || now - fed < TimeSpan.FromHours(1)) return; fed = now;
+        App.Log("hungry: " + (ms / s / 10).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " % of a core, " + (Native.IdleSeconds() < 30 ? "in use" : "nobody here") + (Media.Playing ? ", music" : "")); App.UI.BeginInvoke(new Action(() => WhoWorks.Look(30)));
     }
     // the animations that are running now, from WPF's own list: it gives them no name in the queue
     internal static string Running()
@@ -69,6 +77,7 @@ static class Freezes
         var ui = Dispatcher.CurrentDispatcher; Watch(ui); string heard = ""; Action<string> on = s => heard += s; Found += on; ui.BeginInvoke(new Action(Slowly)); Soak.Pump(700); string first = heard; ui.BeginInvoke(new Action(() => Soak.Pump(600))); Soak.Pump(800); Found -= on;
         { var b = new System.Windows.Controls.Border(); b.BeginAnimation(System.Windows.UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(.25, .75, TimeSpan.FromSeconds(9))); Soak.Pump(150); string runs = Running(); b.BeginAnimation(System.Windows.UIElement.OpacityProperty, null); check("freezes: a running animation is named (" + runs + ")", runs.Contains("0.25>0.75")); }
         { Func<string, bool> still = x => Running().Contains(x); var t = new System.Windows.Media.RotateTransform(); var p = System.Windows.Media.RotateTransform.AngleProperty; t.BeginAnimation(p, new System.Windows.Media.Animation.DoubleAnimation(0, 31, TimeSpan.FromSeconds(9))); Soak.Pump(100); t.BeginAnimation(p, null); Soak.Pump(100); bool old = still("0>31"); UI.Endless(t, p, new System.Windows.Media.Animation.DoubleAnimation(0, 32, TimeSpan.FromSeconds(9))); Soak.Pump(100); bool runs = still("0>32"); UI.Endless(t, p, null); Soak.Pump(100); check("freezes: an endless animation really ends (only taken off, it runs on: " + old + ")", runs && !still("0>32")); }
+        check("speed: only real hunger is written down", Much(2800, 30) && !Much(600, 30) && !Much(90000, 3600) && !Much(500, 1));
         check("memory: only what is unusual is written down", Weighs(150, 40, 1) == null && Weighs(600, 410, 18.25) == "memory: 600 MB, of it .NET 410 MB, new 18.3 MB a second");
         check("freezes: work that blocks is written down with its name, waiting is not (" + first + ")", first.Contains("Freezes.Slowly") && System.Text.RegularExpressions.Regex.IsMatch(first, @", \d\d? ms of it work$") && heard == first);
     }
