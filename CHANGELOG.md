@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.47
+
+#### Added
+
+- Malayalam and Hindi: type, save, copy, paste, undo, select all, clear, go back, press Enter, take a note, open downloads and settings, and ask how long the timer still runs, all without an AI.
+
+#### Fixed
+
+- What hands-free types keeps its capitals and punctuation: "type Hello, how are you?" became "hello how are you".
+- "Open Notepad and type hello" in Malayalam and Hindi only opened Notepad, and "minimize all windows" minimized one.
+
 ### v6.46
 
 #### Added
