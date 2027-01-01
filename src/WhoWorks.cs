@@ -29,9 +29,11 @@ static class WhoWorks
     static ulong Cycles() { ulong c; return QueryThreadCycleTime((IntPtr)(-2), out c) ? c : 0; }
     static void Next(string what) { ulong now = Cycles(); if (last != null) { double[] v; if (!woke.TryGetValue(last, out v)) woke[last] = v = new double[2]; v[0] += now - lastAt; v[1]++; } last = what; lastAt = now; }
     internal static void Key(bool begins) { if (woke != null) Next(begins ? "a key" : "after a key"); }
+    // some messages are for the thread, not for a window
+    internal static bool Test() { var was = woke; var l = last; woke = new Dictionary<string, double[]>(); try { var m = new System.Windows.Interop.MSG { message = 0x400 }; bool done = false; Woke(ref m, ref done); return !done; } catch (ArgumentException) { return false; } finally { woke = was; last = l; } }
     static void Woke(ref System.Windows.Interop.MSG m, ref bool handled)
     {
-        var s = new System.Text.StringBuilder(80); var w = System.Windows.Interop.HwndSource.FromHwnd(m.hwnd); string who = w != null && w.RootVisual != null ? w.RootVisual.GetType().Name : null; if (who == null) { GetClassName(m.hwnd, s, 80); who = System.Text.RegularExpressions.Regex.Replace(s.ToString(), @"\[.*", ""); } Next("message " + m.message.ToString("x") + " " + who);
+        var s = new System.Text.StringBuilder(80); var w = m.hwnd == IntPtr.Zero ? null : System.Windows.Interop.HwndSource.FromHwnd(m.hwnd); string who = w != null && w.RootVisual != null ? w.RootVisual.GetType().Name : null; if (who == null) { GetClassName(m.hwnd, s, 80); who = System.Text.RegularExpressions.Regex.Replace(s.ToString(), @"\[.*", ""); } Next("message " + m.message.ToString("x") + " " + (who.Length == 0 ? "no window" : who));
     }
     public static void Look(int seconds)
     {

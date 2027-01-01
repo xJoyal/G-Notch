@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.63
+
+#### Fixed
+
+- G-Notch could end and start again while it measured its own processor use, when Windows sent a message that belongs to no window.
+
 ### v6.62
 
 #### Fixed
