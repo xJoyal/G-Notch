@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.67
+
+#### Added
+
+- Each limited-time theme has its own matching cursor: blocks that hop, petals, a small moon in orbit, running bulbs, a signal, and a strip of film.
+- Settings > Notch shows the matching cursor in your style and colour before you turn it on. It moves under the mouse and answers a click.
+
 ### v6.66
 
 #### Added

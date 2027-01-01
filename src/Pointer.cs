@@ -25,8 +25,8 @@ static class Pointer
     static readonly object gate = new object(); static readonly Timer back = new Timer(x => Quiet()), again = new Timer(x => Fit(true)); static string made; static volatile bool live, clicks; static int clicked = -1;
 
     public static bool On { get { return Settings.Enabled && Settings.Bool("cursor.match", false); } }
-    static string Look { get { return Array.IndexOf(Notch.Styles, Notch.Style) < 0 ? "classic" : Notch.Style; } }   // shortcut: limited-time themes point with Classic's, until they have their own
-    static string Sheet(string look, string shape) { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "effects", "cursors", look + "-" + shape + ".png"); }
+static string Look { get { string t = Settings.Get("notch.theme", ""); return Array.IndexOf(Notch.Styles, Notch.Style) >= 0 ? Notch.Style : Costume.Now != null && Array.TrueForAll(shapes, x => File.Exists(Sheet(Theme_ + t, x))) ? Theme_ + t : "classic"; } } const string Theme_ = "theme ";   // a limited-time theme brings its own, or points with Classic's
+    static string Sheet(string look, string shape) { return look.StartsWith(Theme_) ? Path.Combine(Costume.Dir, look.Substring(Theme_.Length), "cursor" + shape + ".png") : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "effects", "cursors", look + "-" + shape + ".png"); }
     static string Ours(string shape, string what) { return Path.Combine(Settings.DataDir, "cursors", shape + "-" + what + ".ani"); }
     // as large as Windows' own at your size (Settings > Accessibility), with room around it for what a click does
     static int Size() { object b = Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Control Panel\Cursors", "CursorBaseSize", 32); using (var g = Graphics.FromHwnd(IntPtr.Zero)) return Fitting(b is int ? (int)b : 32, g.DpiX / 96); }
@@ -95,15 +95,22 @@ static class Pointer
     }
     static List<int> Frames(int from, int count, int step) { var l = new List<int>(); for (int i = 0; i < count; i += step) l.Add(from + i); return l; }
 
-    // one picture of the sheet as a Windows cursor: white times your colour, its dark edge stays dark
+    // one picture of the sheet: white times your colour, its dark edge stays dark
+    static Bitmap Cut(Bitmap sheet, int f, string ink, int size)
+    {
+        var c = ColorTranslator.FromHtml(ink); var tint = new ColorMatrix { Matrix00 = c.R / 255f, Matrix11 = c.G / 255f, Matrix22 = c.B / 255f }; var b = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+        using (var one = sheet.Clone(new Rectangle(f % Across * Cell, f / Across * Cell, Cell, Cell), PixelFormat.Format32bppArgb))   // by itself: from the sheet its neighbours leak in at the edge
+        using (var at = new ImageAttributes()) using (var g = Graphics.FromImage(b))
+        {
+            at.SetColorMatrix(tint); at.SetWrapMode(WrapMode.TileFlipXY); g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.CompositingMode = CompositingMode.SourceCopy; g.DrawImage(one, new Rectangle(0, 0, size, size), 0, 0, Cell, Cell, GraphicsUnit.Pixel, at);
+        }
+        return b;
+    }
+    // and as a Windows cursor
     internal static byte[] Frame(Bitmap sheet, int f, string ink, int size, double[] tip)
     {
-        var c = ColorTranslator.FromHtml(ink); var tint = new ColorMatrix { Matrix00 = c.R / 255f, Matrix11 = c.G / 255f, Matrix22 = c.B / 255f };
-        using (var one = sheet.Clone(new Rectangle(f % Across * Cell, f / Across * Cell, Cell, Cell), PixelFormat.Format32bppArgb))   // by itself: from the sheet its neighbours leak in at the edge
-        using (var b = new Bitmap(size, size, PixelFormat.Format32bppArgb)) using (var at = new ImageAttributes())
+        using (var b = Cut(sheet, f, ink, size))
         {
-            at.SetColorMatrix(tint); at.SetWrapMode(WrapMode.TileFlipXY);
-            using (var g = Graphics.FromImage(b)) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.CompositingMode = CompositingMode.SourceCopy; g.DrawImage(one, new Rectangle(0, 0, size, size), 0, 0, Cell, Cell, GraphicsUnit.Pixel, at); }
             var d = b.LockBits(new Rectangle(0, 0, size, size), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb); var px = new byte[size * size * 4]; for (int y = 0; y < size; y++) Marshal.Copy(d.Scan0 + y * d.Stride, px, (size - 1 - y) * size * 4, size * 4); b.UnlockBits(d);
             int mask = (size + 31) / 32 * 4 * size; var m = new MemoryStream(); var w = new BinaryWriter(m);
             w.Write((short)0); w.Write((short)2); w.Write((short)1); w.Write((byte)size); w.Write((byte)size); w.Write((short)0); w.Write((short)(tip[0] * size)); w.Write((short)(tip[1] * size)); w.Write(40 + px.Length + mask); w.Write(22);
@@ -129,6 +136,17 @@ static class Pointer
             File.WriteAllBytes(file + ".ani", Ani(new List<int> { fs[k] }, f => { using (var sheet = new Bitmap(p)) return Frame(sheet, f, inks[r % 3], size, Tip(n)); }, 3)); var h = LoadImage(IntPtr.Zero, file + ".ani", 2, size, size, 0x10); using (var d = Drawn(h, 0, size, on)) g.DrawImageUnscaled(d, x + 6, y + 6); DestroyCursor(h);
         } b.Save(file); } File.Delete(file + ".ani");
     }
+    // the one you would get, in its settings row: still, moving while the mouse is on it, and a click shows the click
+    internal static System.Windows.FrameworkElement Shown()
+    {
+        var i = new System.Windows.Controls.Image { Width = 52, Height = 52, Margin = new System.Windows.Thickness(0, -8, 14, -8) }; var b = new System.Windows.Controls.Border { Background = System.Windows.Media.Brushes.Transparent, Child = i }; Bitmap sheet = null; int f = 0; string ink = Seen(Theme.DeskInk());
+        Action<int> put = n => { using (var one = Cut(sheet, n, ink, Cell)) { var d = one.LockBits(new Rectangle(0, 0, Cell, Cell), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb); var s = System.Windows.Media.Imaging.BitmapSource.Create(Cell, Cell, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, d.Scan0, d.Stride * Cell, d.Stride); one.UnlockBits(d); s.Freeze(); i.Source = s; } };
+        Action<Action> with = a => { try { if (sheet == null) sheet = new Bitmap(Sheet(Look, "arrow")); a(); } catch (Exception e) { App.Log("cursor picture: " + e.Message); } }; with(() => put(0));
+        var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) }; Action stop = () => { t.Stop(); if (sheet != null) sheet.Dispose(); sheet = null; }; stop();
+        t.Tick += (s, e) => with(() => { f = f + 1 == Idle || f + 1 >= Idle + Click ? 0 : f + 1; if (f == 0 && !b.IsMouseOver) { put(0); stop(); } else put(f); });
+        b.MouseEnter += (s, e) => { if (!t.IsEnabled) { f = 0; t.Start(); } }; b.MouseLeftButtonDown += (s, e) => { f = Idle; t.Start(); }; b.Unloaded += (s, e) => stop(); return b;
+    }
+
     [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr dc); [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc, IntPtr o); [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc); [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr o);
     // not through Graphics.GetHdc: soft edges come out hard there
     static Bitmap Drawn(IntPtr h, int step, int size, Color on)
@@ -152,6 +170,7 @@ static class Pointer
         }
         try { File.Delete(file); } catch (IOException) { }
         check("cursors: one of each shape for every style, and Windows reads them", all); check("cursors: to be seen on grey, and a click looks different", seen && moves);
+        check("cursors: the one in the settings is drawn", ((System.Windows.Controls.Image)((System.Windows.Controls.Border)Shown()).Child).Source != null);
         check("cursors: a dark accent colour is seen", Seen("#191919") == "#FFFFFF" && Seen("#000000") == "#FFFFFF" && Seen("#FF8040") == "#FF8040" && Seen("#001A66") == "#2F64FF");
         check("cursors: as large as Windows' own", Fitting(32, 1) == 43 && Fitting(32, 1.25) == 54 && Fitting(256, 2) == 240);
     }
