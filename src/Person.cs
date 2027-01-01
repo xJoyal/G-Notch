@@ -79,10 +79,36 @@ static class Person
     static UIA.TextPattern Text(out UIA.AutomationElement f) { f = UIA.AutomationElement.FocusedElement; object p; if (f == null || f.Current.IsPassword || !Pilot.Writes(f)) return null; return f.TryGetCurrentPattern(UIA.TextPattern.Pattern, out p) ? (UIA.TextPattern)p : null; }
     internal static string Clear() { UIA.AutomationElement f; Text(out f); if (f == null || f.Current.IsPassword || !Pilot.Writes(f)) return "The cursor is in no text"; return Keys(0x11, 0x41) ?? Keys(0x2E); }
     // the words are found, marked, and written over
-    internal static string Replace(string old, string with)
+    internal static string Replace(string old, string with) { return Edit(old, r => null, r => with.Length == 0 ? Keys(0x2E) : Type(with)); }
+    // what you said has no capitals: "dog" for "Cat" is "Dog"
+    internal static string Swap(string old, string with) { return Edit(old, r => null, r => Type(Like(r, with))); }
+    internal static string Like(string was, string with) { return was.Length > 0 && with.Length > 0 && char.IsUpper(was[0]) ? char.ToUpper(with[0]) + with.Substring(1) : with; }
+    // a word goes with the space before it, or the one after it at the start of a line
+    internal static string Drop(string old)
     {
-        UIA.AutomationElement f; var p = Text(out f); if (p == null) return "The text here can't be changed that way"; var r = p.DocumentRange.FindText(old, true, false) ?? p.DocumentRange.FindText(old, true, true); if (r == null) return "\u201C" + (old.Length > 40 ? old.Substring(0, 39) + "\u2026" : old) + "\u201D is not in the text";
-        r.Select(); if (!Wait(220)) return Told; var now = p.GetSelection(); if (now.Length != 1 || !string.Equals(now[0].GetText(-1).Trim(), r.GetText(-1).Trim(), StringComparison.Ordinal)) return "It could not be marked"; return with.Length == 0 ? Keys(0x2E) : Type(with);
+        return Edit(old, r => { var a = r.Clone(); if (a.MoveEndpointByUnit(Start_, UIA.Text.TextUnit.Character, -1) != 0 && a.GetText(1) == " ") return a; a = r.Clone(); return a.MoveEndpointByUnit(End_, UIA.Text.TextUnit.Character, 1) != 0 && a.GetText(-1).EndsWith(" ") ? a : null; }, r => Keys(0x2E));
+    }
+    // writes something before or after a word
+    internal static string Beside(string old, string add, bool before) { return Edit(old, r => null, r => Keys(before ? 0x25 : 0x27) ?? Type(before ? add + " " : " " + add)); }
+    const UIA.Text.TextPatternRangeEndpoint Start_ = UIA.Text.TextPatternRangeEndpoint.Start, End_ = UIA.Text.TextPatternRangeEndpoint.End;
+    // the last one in the text that is a word of its own ("cat", not "category"); only if there is none, a part of a word
+    static UIA.Text.TextPatternRange Seek(UIA.TextPattern p, string old)
+    {
+        UIA.Text.TextPatternRange part = null; foreach (bool loose in new[] { false, true })
+        {
+            var left = p.DocumentRange; for (int i = 0; i < 60; i++)
+            {
+                var r = left.FindText(old, true, loose); if (r == null) break; part = part ?? r; var a = r.Clone(); var b = r.Clone(); bool more = a.MoveEndpointByUnit(Start_, UIA.Text.TextUnit.Character, -1) != 0, after = b.MoveEndpointByUnit(End_, UIA.Text.TextUnit.Character, 1) != 0; string x = a.GetText(-1), y = b.GetText(-1);
+                if (Alone(more && x.Length > 0 ? x[0] : ' ', r.GetText(-1), after && y.Length > 0 ? y[y.Length - 1] : ' ')) return r; left.MoveEndpointByRange(End_, r, Start_);
+            }
+        }
+        return part;
+    }
+    internal static bool Alone(char before, string word, char after) { return word.Length > 0 && !(char.IsLetterOrDigit(before) && char.IsLetterOrDigit(word[0])) && !(char.IsLetterOrDigit(after) && char.IsLetterOrDigit(word[word.Length - 1])); }
+    static string Edit(string old, Func<UIA.Text.TextPatternRange, UIA.Text.TextPatternRange> wider, Func<string, string> what)
+    {
+        UIA.AutomationElement f; var p = Text(out f); if (p == null) return "The text here can't be changed that way"; var r = Seek(p, old); if (r == null) return "\u201C" + (old.Length > 40 ? old.Substring(0, 39) + "\u2026" : old) + "\u201D is not in the text";
+        r = wider(r) ?? r; r.Select(); if (!Wait(220)) return Told; var now = p.GetSelection(); if (now.Length != 1 || !string.Equals(now[0].GetText(-1).Trim(), r.GetText(-1).Trim(), StringComparison.Ordinal)) return "It could not be marked"; return what(r.GetText(-1));
     }
     internal static string Last(string what)
     {
@@ -140,6 +166,7 @@ static class Person
     {
         Point a = new Point(0, 0), b = new Point(400, 0); check("person: the cursor leaves softly and arrives exactly", Way(a, b, 0) == a && (Way(a, b, 1) - b).Length < .01 && Way(a, b, .1).X < 20 && Math.Abs(Way(a, b, .5).X - 200) < 1);
         check("person: the last sentence and the last line", Tail("One. Two is 3.5 long. Three here.\r\n", "sentence") == "Three here." && Tail("One. Two is 3.5 long.", "sentence") == "Two is 3.5 long." && Tail("a\r\nb c\r\n", "line") == "b c" && Tail("", "sentence") == "");
+        check("person: a word of its own, and the capital of the one it replaces", Alone(' ', "cat", '.') && !Alone(' ', "cat", 'e') && !Alone('s', "cat", ' ') && Alone('a', ", b", ' ') && Like("Cat", "dog") == "Dog" && Like("cat", "dog") == "dog");
         check("person: an empty tab is used, one with a page is not", Empty("New tab and 1 more page - Personal - Microsoft Edge") && Empty("New Tab - Google Chrome") && !Empty("How to open a new tab - Google Chrome"));
         IntPtr us = GetKeyboardLayout(0); check("person: letters have keys, other scripts none", Key('a', us) > 0 && Key('\u0D05', us) == -1);
     }

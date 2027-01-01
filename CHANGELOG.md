@@ -4,6 +4,16 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.39
+
+#### Added
+
+- Hands-free edits by word, at once and without an AI: "delete the word small", "insert very before small".
+
+#### Fixed
+
+- Hands-free: "replace cat with dog" means the word, and no longer changes the letters inside "category". A capital stays a capital.
+
 ### v6.38
 
 #### Added
