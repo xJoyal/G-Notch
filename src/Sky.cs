@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Media;
@@ -23,7 +23,7 @@ class Sky : FrameworkElement
     {
         var now = DateTime.UtcNow; if ((now - look).TotalSeconds >= 1) { look = now; Look(); } if (Visibility != Visibility.Visible) return;
         if (!Bench && !wanted()) { Visibility = Visibility.Collapsed; return; }
-        double dt = Math.Min(.4, (now - last).TotalSeconds); last = now; time += dt; Move(dt); InvalidateVisual();
+        double dt = Math.Min(.4, (now - last).TotalSeconds); last = now; time += dt; Move(dt); InvalidateVisual(); if (!Bench) UI.Together();
     }
     void Look()
     {

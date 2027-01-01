@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.55
+
+#### Changed
+
+- Less processor while you use the PC: the turning light in the logo and the sky behind the clock now move in the same picture, instead of redrawing the notch twice as often.
+
 ### v6.54
 
 #### Changed
