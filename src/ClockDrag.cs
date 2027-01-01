@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System;
 using System.Globalization;
 using System.IO;
@@ -202,7 +202,7 @@ static class ClockDrag
         DeskLayout.Write(); AltDrag.Start();
         var t = new Thread(() =>
         {
-            if (SetWindowsHookEx(WH_MOUSE_LL, proc, GetModuleHandle(null), 0) == IntPtr.Zero) { App.Log("desktop drag hook failed"); return; }
+            Native.Named("desk-drag"); if (SetWindowsHookEx(WH_MOUSE_LL, proc, GetModuleHandle(null), 0) == IntPtr.Zero) { App.Log("desktop drag hook failed"); return; }
             MSG m; while (GetMessage(out m, IntPtr.Zero, 0, 0) > 0) { }
         }) { IsBackground = true, Name = "desk-drag" };
         t.Start();

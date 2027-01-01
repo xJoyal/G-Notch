@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.53
+
+#### Changed
+
+- The note about what used the processor also names the background threads: most of the work was done there.
+
 ### v6.52
 
 #### Added

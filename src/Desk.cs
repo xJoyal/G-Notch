@@ -65,7 +65,7 @@ static class Desk
         photo = Wallpaper.On && Wallpaper.Current() != null; Settings.Changed += () => noEngine = false;
         var t = new Thread(() =>
         {
-            post = new Control(); post.CreateControl(); var h = post.Handle;
+            Native.Named("desktop"); post = new Control(); post.CreateControl(); var h = post.Handle;
             look = new System.Windows.Forms.Timer { Interval = 250 };
             look.Tick += (s, e) => { try { Pace(view != null && Untouched.Now()); Look(); if ((DateTime.UtcNow - smallAt).TotalSeconds >= 10) { smallAt = DateTime.UtcNow; KeepSmall(); } } catch (Exception x) { App.Log("desk: " + x.Message); } };
             look.Start(); Untouched.Woke += () => post.BeginInvoke(new Action(() => Pace(false)));
