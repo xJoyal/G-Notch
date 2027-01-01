@@ -4,6 +4,17 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.42
+
+#### Added
+
+- Hands-free does much more by itself, at once and without an AI: "turn off Bluetooth", "turn on Wi-Fi", "make it bold", "go to tab 3", "open a private window", "next slide", "turn the volume up to 50", "how much battery do I have", "what song is this", "add a task buy milk", "what is 25 times 4", "open sound settings".
+
+#### Fixed
+
+- "Turn on Wi-Fi" showed the card that shares it, "turn on Bluetooth" the PC panel, and "bookmark this page" kept a moment of the song.
+- "Open WhatsApp and search for mom" no longer searches Google: with an AI it looks in WhatsApp.
+
 ### v6.41
 
 #### Added
