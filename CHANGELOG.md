@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.59
+
+#### Fixed
+
+- Voice: timers in Malayalam and Hindi. "30 seconds" started 30 minutes, "one hour" one minute, and "two minutes" searched YouTube. Hours, minutes, seconds, halves and both together are understood now. "Volume up by ten" in both languages no longer sets it to 10 %, and half volume and going on with the song work.
+
 ### v6.58
 
 #### Fixed
