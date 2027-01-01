@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.48
+
+#### Fixed
+
+- Buttons can be clicked by their name in Malayalam and Hindi: "click search" said there looked for a button called serchch. 50 common names are known: search, send, sign in, download, cancel, next and more.
+
 ### v6.47
 
 #### Added
