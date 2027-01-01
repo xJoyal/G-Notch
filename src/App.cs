@@ -16,7 +16,7 @@ static class App
 {
     internal static readonly string LogFile = Path.Combine(Wallpaper.Root, "germu.log");
     static readonly string DockOff = Path.Combine(Wallpaper.Root, "dock.off");
-    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v6.35";   // raise the version with every update, and add it to CHANGELOG.md
+    public const string FullName = "G-Notch", Name = "G-Notch", Version = "v6.36";   // raise the version with every update, and add it to CHANGELOG.md
     public static Dispatcher UI;
     static WF.NotifyIcon tray;
     static DockBar dock;
@@ -628,6 +628,7 @@ static class SelfTest
         var tone = new double[2048]; for (int i = 0; i < tone.Length; i++) tone[i] = 0.5 * Math.Sin(2 * Math.PI * 60 * i / 48000);
         var lv = Beat.Levels(tone, 48000); var lv0 = Beat.Levels(new double[2048], 48000);
         check("beat: a 60 Hz bass tone lights the bass bands only, silence lights none", Array.IndexOf(lv, lv.Max()) <= 3 && lv.Max() > 70 && lv.Skip(10).Max() < 25 && lv0.Max() == 0);
+        for (int i = 0; i < tone.Length; i++) tone[i] = 0.5 * Math.Sin(2 * Math.PI * 5000 * i / 48000); var hv = Beat.Levels(tone, 48000); check("beat: a 5 kHz tone lights the band it belongs to", Array.IndexOf(hv, hv.Max()) == 17 && hv.Max() > 70 && hv.Take(12).Max() < 25);
         check("dock: open apps keep their place, a new one joins at the end, a closed one leaves", string.Join(",", DockBar.Steady(new List<string> { "a", "b", "c" }, new List<string> { "d", "C", "a" })) == "a,c,d");
         double hh, ss, vv; Theme.ToHsv(Color.FromArgb(0x0A, 0x84, 0xFF), out hh, out ss, out vv); var back = Theme.FromHsv(hh, ss, vv);
         check("colour wheel: a colour comes back the same", Math.Abs(back.R - 0x0A) < 2 && Math.Abs(back.G - 0x84) < 2 && Math.Abs(back.B - 0xFF) < 2);

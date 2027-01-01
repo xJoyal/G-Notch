@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -157,37 +157,35 @@ static class Beat
     }
     static void Check(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); }
 
+    // what never changes from one look to the next, worked out once: the Hann window, the turns and the order
+    static readonly double[] hann = Enumerable.Range(0, N).Select(i => .5 - .5 * Math.Cos(2 * Math.PI * i / (N - 1))).ToArray(), co = Enumerable.Range(0, N / 2).Select(i => Math.Cos(2 * Math.PI * i / N)).ToArray(), si = Enumerable.Range(0, N / 2).Select(i => -Math.Sin(2 * Math.PI * i / N)).ToArray();
+    static readonly int[] order = Enumerable.Range(0, N / 2).Select(i => { int r = 0; for (int b = 1; b < N / 2; b *= 2) { r = r * 2 + (i & 1); i >>= 1; } return r; }).ToArray();
     // 0..99 for each of 20 bands, evenly spaced to the ear from 40 Hz to 10 kHz
+    // x: N samples. Sound has no imaginary part, so two samples go in as one number: half the work
     internal static int[] Levels(double[] x, int rate)
     {
-        int n = x.Length; var re = new double[n]; var im = new double[n];
-        int bitsN = (int)Math.Round(Math.Log(n, 2));
-        for (int i = 0; i < n; i++)
-        {
-            int r = 0; for (int b = 0; b < bitsN; b++) if ((i >> b & 1) != 0) r |= 1 << (bitsN - 1 - b);
-            re[r] = x[i] * (0.5 - 0.5 * Math.Cos(2 * Math.PI * i / (n - 1)));   // Hann window
-        }
-        for (int size = 2; size <= n; size *= 2)
-        {
-            double a = -2 * Math.PI / size, wr = Math.Cos(a), wi = Math.Sin(a);
-            for (int s = 0; s < n; s += size)
+        const int H = N / 2; var re = new double[H]; var im = new double[H];
+        for (int i = 0; i < H; i++) { int r = order[i]; re[r] = x[2 * i] * hann[2 * i]; im[r] = x[2 * i + 1] * hann[2 * i + 1]; }
+        for (int half = 1; half < H; half *= 2)
+            for (int k = 0, step = H / half; k < half; k++)
             {
-                double cr = 1, ci = 0;
-                for (int k = 0; k < size / 2; k++)
+                double cr = co[k * step], ci = si[k * step];
+                for (int p = k; p < H; p += half * 2)
                 {
-                    int p = s + k, q = p + size / 2;
-                    double tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr;
+                    int q = p + half; double tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr;
                     re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti;
-                    double c2 = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = c2;
                 }
             }
-        }
         var res = new int[Bands];
         for (int b = 0; b < Bands; b++)
         {
-            int lo = Math.Max(1, (int)(40 * Math.Pow(250, b / (double)Bands) * n / rate)), hi = Math.Max(lo + 1, (int)(40 * Math.Pow(250, (b + 1) / (double)Bands) * n / rate));
-            double peak = 0; for (int k = lo; k < hi && k < n / 2; k++) peak = Math.Max(peak, Math.Sqrt(re[k] * re[k] + im[k] * im[k]) * 4 / n);
-            double db = 20 * Math.Log10(peak + 1e-9) + b * 0.9;            // music gets quieter toward the high notes: lift them
+            int lo = Math.Max(1, (int)(40 * Math.Pow(250, b / (double)Bands) * N / rate)), hi = Math.Max(lo + 1, (int)(40 * Math.Pow(250, (b + 1) / (double)Bands) * N / rate));
+            double most = 0; for (int k = lo; k < hi && k < H; k++)
+            {
+                double er = re[k] + re[H - k], ei = im[k] - im[H - k], or = im[k] + im[H - k], oi = re[H - k] - re[k];   // the even and the odd samples, twice as loud
+                double r = er + or * co[k] - oi * si[k], i = ei + or * si[k] + oi * co[k]; most = Math.Max(most, r * r + i * i);
+            }
+            double db = 20 * Math.Log10(Math.Sqrt(most) * 2 / N + 1e-9) + b * 0.9;            // music gets quieter toward the high notes: lift them
             res[b] = (int)Math.Max(0, Math.Min(99, (db + 50) / 50 * 99));   // -50 dB .. 0 dB
         }
         return res;

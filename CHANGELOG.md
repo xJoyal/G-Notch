@@ -2,7 +2,13 @@
 
 All changes to G-Notch, newest first, grouped by date.
 
-## 2026-12-31
+## 2027-01-01
+
+### v6.36
+
+#### Faster
+
+- The bars that dance to your music cost a fraction of the work: the sound is taken apart five to ten times faster, with exactly the same result.
 
 ### v6.35
 
@@ -15,6 +21,8 @@ All changes to G-Notch, newest first, grouped by date.
 #### Fixed
 
 - The G logo really rests when nobody is at the PC. Its animation was taken off, but Windows' drawing system went on running it for hours; the same for the update, memory and song-loop animations.
+
+## 2026-12-31
 
 ### v6.33
 
