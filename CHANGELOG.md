@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.51
+
+#### Fixed
+
+- Voice: "set an alarm for 6 30 in the morning" rang at 6:00. Clock times are now understood as people say them: quarter past seven, half past six, quarter to five, noon, in the evening. Reminders know weekdays, tonight and tomorrow, and "remind me every day at 9 to..." becomes an alarm that comes back. Also: cancel my alarm, turn off all alarms, volume up by 20.
+
 ### v6.50
 
 #### Fixed

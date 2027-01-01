@@ -128,10 +128,10 @@ static class Today
     {
         var t = new TaskItem { Text = input.Trim() }; var o = RegexOptions.IgnoreCase; var m = Regex.Match(t.Text, @"^(.+?)\s+in\s+(\d{1,3}|an?|half an)\s*(min|mins|minutes?|h|hours?)$", o);
         if (m.Success) { string n = m.Groups[2].Value.ToLowerInvariant(); double x = n.StartsWith("half") ? .5 : n.StartsWith("a") ? 1 : int.Parse(n); t.Text = m.Groups[1].Value; t.At = now.AddMinutes(x * (char.ToLowerInvariant(m.Groups[3].Value[0]) == 'h' ? 60 : 1)); return t; }
-        m = Regex.Match(t.Text, @"^(.+?)(?:\s+(tomorrow|today|tonight))?\s*(?<=\s)(@\s*|at\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(?:([ap])\.?m\.?)?(?:\s+(tomorrow|today|tonight))?$", o); if (!m.Success || !m.Groups[3].Success && !m.Groups[5].Success && !m.Groups[6].Success) return t;
+        m = Regex.Match(t.Text, @"^(.+?)(?:\s+(tomorrow|today|tonight|(?:on |next )?(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)))?\s*(?<=\s)(@\s*|at\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(?:([ap])\.?m\.?)?(?:\s+(tomorrow|today|tonight|(?:on |next )?(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)))?$", o); if (!m.Success || !m.Groups[3].Success && !m.Groups[5].Success && !m.Groups[6].Success) return t;
         string day = (m.Groups[2].Value + m.Groups[7].Value).ToLowerInvariant(), half = m.Groups[6].Value.ToLowerInvariant(); int h = int.Parse(m.Groups[4].Value), min = m.Groups[5].Success ? int.Parse(m.Groups[5].Value) : 0; if (h > 23 || min > 59 || half.Length > 0 && (h < 1 || h > 12)) return t;
         if (half.Length > 0) h = h % 12 + (half == "p" ? 12 : 0); else if (day == "tonight" && h < 12) h += 12;
-        var at = now.Date.AddHours(h).AddMinutes(min); if (day == "tomorrow") at = at.AddDays(1); else if (at < now) at = at.AddHours(half.Length == 0 && !m.Groups[5].Success && h > 0 && h < 12 && at.AddHours(12) > now ? 12 : 24);   // "at 5", said at noon, is this afternoon
+        var at = now.Date.AddHours(h).AddMinutes(min); int on = day.Length == 0 ? -1 : Array.FindIndex(Enum.GetNames(typeof(DayOfWeek)), x => day.EndsWith(x.ToLowerInvariant())); if (day == "tomorrow") at = at.AddDays(1); else if (on >= 0) { at = at.AddDays((on - (int)now.DayOfWeek + 7) % 7); if (at <= now) at = at.AddDays(7); } else if (at < now) at = at.AddHours(half.Length == 0 && !m.Groups[5].Success && h > 0 && h < 12 && at.AddHours(12) > now ? 12 : 24);   // "at 5", said at noon, is this afternoon
         t.Text = m.Groups[1].Value.Trim(); t.At = at; return t;
     }
 
