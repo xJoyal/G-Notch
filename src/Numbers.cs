@@ -69,10 +69,11 @@ static class Numbers
         win = h; h.Show(); int left = Stay * 4; gone = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; gone.Tick += (s, e) => { Native.RECT n; if (--left <= 0 || Native.GetForegroundWindow() != of || !Native.GetWindowRect(of, out n) || n.Left != r.Left || n.Top != r.Top || n.Right != r.Right) Hide(); }; gone.Start();   // moved, or another window: the numbers would be on the wrong buttons
     }
     public static void Hide() { if (gone != null) gone.Stop(); gone = null; if (win != null) win.Close(); win = null; on = null; }
-    public static void Click(int n)
+    // not on the UI thread; it tells what went wrong
+    public static string Click(int n)
     {
-        if (on == null || n > on.Count) { Osd.Show("\uE783", "There is no number " + n, -1); return; } var e = on[n - 1]; Hide();
-        Task.Run(() => { bool done = false; try { done = Person.On ? Person.Do(() => Person.Click(e, IntPtr.Zero)) == null : Press(e); } catch (Exception x) { App.Log("numbers: " + x.Message); } if (!done) App.UI.BeginInvoke(new Action(() => Osd.Show("\uE783", "Number " + n + " can't be pressed", -1))); });
+        var e = (UIA.AutomationElement)App.UI.Invoke(new Func<UIA.AutomationElement>(() => { if (on == null || n > on.Count) return null; var x = on[n - 1]; Hide(); return x; })); if (e == null) return "There is no number " + n;
+        try { return Person.On ? Person.Click(e, IntPtr.Zero) : Press(e) ? null : "Number " + n + " can\u2019t be pressed"; } catch (Exception x) { App.Log("numbers: " + x.Message); return "Number " + n + " can\u2019t be pressed"; }
     }
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, uint flags);
 

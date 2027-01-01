@@ -4,6 +4,13 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.40
+
+#### Fixed
+
+- Hands-free: "click search and type hello" waits for the click. It wrote before the button was found, into the wrong place. And when nothing is called that, the AI is told so.
+- "Click File and click Save as" is two clicks; it looked for one button with all those words on it.
+
 ### v6.39
 
 #### Added

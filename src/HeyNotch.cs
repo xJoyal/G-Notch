@@ -275,6 +275,8 @@ static class HeyNotch
         if (Regex.IsMatch(low, "^(type|write|note|remind me) ")) { var one = One(low); return one == null ? null : new List<Step> { one }; }
         var all = new List<Step>(); foreach (string part in Regex.Split(low, " (?:and then|then) "))
         {
+            // "click search and press a" is two orders, "click save and close" is one button
+            var c = Regex.Match(part, "^((?:click|tap|select) .+?) and ((?:click|tap|select|press|hit|type|write|scroll|open|close|go|search|copy|paste) .+)$"); if (c.Success) { var a = One(c.Groups[1].Value); var rest = a == null ? null : Steps(c.Groups[2].Value); if (rest != null) { all.Add(a); all.AddRange(rest); continue; } }
             var s = One(part); if (s != null) { all.Add(s); continue; } var bits = Regex.Split(part, " and "); if (bits.Length < 2) return null; string verb = "";
             foreach (string b in bits) { var v = Regex.Match(b, "^(open|launch|start|close|minimize|maximize) "); if (v.Success) verb = v.Value; var x = One(b) ?? (verb.Length > 0 && !v.Success ? One(verb + b) : null); if (x == null) return null; all.Add(x); }
         }
@@ -337,8 +339,8 @@ static class HeyNotch
         m = Regex.Match(s, "^replace (.+?) (?:with|by) (.+)$"); if (m.Success) { string a = m.Groups[1].Value, b = m.Groups[2].Value; return By(new Step { Says = "\u201C" + b + "\u201D instead of \u201C" + a + "\u201D" }, () => Person.Swap(a, b)); }
         m = Regex.Match(s, "^(?:delete|erase|remove|take out) the (?:words?|sentence) (.+)$"); if (m.Success) { string a = m.Groups[1].Value; return By(new Step { Says = "\u201C" + a + "\u201D is gone" }, () => Person.Drop(a)); }
         m = Regex.Match(s, "^(?:insert|(?:add|put) the words?) (.+) (before|after) (?:the word )?(.+)$"); if (m.Success) { string a = m.Groups[1].Value, b = m.Groups[3].Value; bool first = m.Groups[2].Value == "before"; return By(new Step { Says = "\u201C" + a + "\u201D " + m.Groups[2].Value + " \u201C" + b + "\u201D" }, () => Person.Beside(b, a, first)); }
-        if (Regex.IsMatch(s, "^show (?:me )?(?:the )?numbers$")) return Do("Say click and a number", Numbers.Show); if (Regex.IsMatch(s, "^hide (?:the )?numbers$")) return Do("Numbers off", Numbers.Hide); { int n = Numbers.Said(s, Numbers.On); if (n > 0) return Do("Click " + n, () => Numbers.Click(n)); }
-        m = Regex.Match(s, "^(?:click|click on|press on|tap|tap on|select) (?:the )?(.+?)(?: button| link| tab)?$"); if (m.Success) { string t = m.Groups[1].Value; return Do("Click \u201C" + t + "\u201D", () => Click(t)); }
+        if (Regex.IsMatch(s, "^show (?:me )?(?:the )?numbers$")) return Do("Say click and a number", Numbers.Show); if (Regex.IsMatch(s, "^hide (?:the )?numbers$")) return Do("Numbers off", Numbers.Hide); { int n = Numbers.Said(s, Numbers.On); if (n > 0) return By(new Step { Says = "Click " + n }, () => Numbers.Click(n)); }
+        m = Regex.Match(s, "^(?:click|click on|press on|tap|tap on|select) (?:the )?(.+?)(?: button| link| tab)?$"); if (m.Success) { string t = m.Groups[1].Value; return By(new Step { Says = "Click \u201C" + t + "\u201D" }, () => Click(t)); }
         m = Regex.Match(d, "^(?:press|hit) (.+)$"); if (m.Success) { var k = Chord(m.Groups[1].Value); return k == null ? null : Key("Pressed " + m.Groups[1].Value, k); }
         m = Regex.Match(s, "^(?:search|look) (?:on )?(youtube|google|wikipedia|amazon|reddit|github|spotify|maps|google maps) for (.+)$"); if (m.Success) return Search(m.Groups[1].Value, m.Groups[2].Value);
         m = Regex.Match(s, "^(?:search for|search|google|look up|find) (.+?)(?: (?:on|in) (youtube|google|wikipedia|amazon|reddit|github|spotify|maps|google maps))?$"); if (m.Success) return Search(m.Groups[2].Success ? m.Groups[2].Value : "google", m.Groups[1].Value);
@@ -388,17 +390,18 @@ static class HeyNotch
         return k.Count == 0 || k.Count > 4 ? null : k.ToArray();
     }
     // the button, link or tab with these words on it, in the window in front
-    static void Click(string what)
+    // not on the UI thread, and over only once it is pressed: "click search and type hello" wrote before the click. What an earlier step just opened gets a moment to appear
+    static string Click(string what)
     {
-        var w = Native.GetForegroundWindow(); string x = Plain(what); Task.Run(() =>
+        string x = Plain(what); for (int i = 0; i < 4 && !(Person.On && Person.Halted); i++)
         {
-            bool done = false; try
+            if (i > 0) System.Threading.Thread.Sleep(300); var w = Native.GetForegroundWindow(); try
             {
-                var hit = Best(Numbers.Things(w), e => e.Cached.Name, x); done = hit != null && (Person.On ? Person.Do(() => Person.Click(hit, w)) == null : Numbers.Press(hit));
+                var hit = Best(Numbers.Things(w), e => e.Cached.Name, x); if (hit != null) return Person.On ? Person.Click(hit, w) : Numbers.Press(hit) ? null : "\u201C" + what + "\u201D can\u2019t be pressed";
             }
             catch (Exception e) { App.Log("voice click: " + e.Message); }
-            if (!done) App.UI.BeginInvoke(new Action(() => { Show("Nothing here is called that", "\u201C" + what + "\u201D", Mood.Surprised, 4); }));
-        });
+        }
+        return Person.On && Person.Halted ? Person.Told : "Nothing here is called \u201C" + what + "\u201D";
     }
 
     internal static void Test(Action<string, bool> check, string dir)
@@ -407,6 +410,7 @@ static class HeyNotch
         is_("Hey G-Notch, open a new tab please.", "New tab"); is_("hi notch can you close this tab", "Tab closed"); is_("hey germu search for cheap flights to london", "Google: cheap flights to london"); is_("search youtube for piano and rain", "YouTube: piano and rain"); is_("play lofi on youtube then volume thirty", "YouTube: lofi | Set the volume to 30%"); is_("set the volume to forty five percent", "Set the volume to 45%");
         is_("set a timer for ten minutes", "Start a timer for 10 min"); is_("remind me to call mom and dad", "Add the task \u201Ccall mom and dad\u201D"); is_("type open chrome and then close it", "Typed"); is_("shut down the computer", "Shut down the PC?"); is_("press control shift t", "Pressed control shift t"); is_("scroll down three times", "Scrolled down, 3 times"); is_("undo that twice", "Undone, 2 times"); is_("press tab 4 times and press enter", "Pressed tab, 4 times | Pressed enter"); is_("volume up ninety times", "Louder, 20 times"); is_("close tab three times", "-"); is_("type hello twice", "Typed"); is_("delete the word cat", "\u201Ccat\u201D is gone"); is_("insert very before small", "\u201Cvery\u201D before \u201Csmall\u201D"); is_("remove the last word", "The last word is gone"); is_("put this window on the left", "On the left"); is_("snap to the right side", "On the right"); is_("copy and new tab and paste", "Copied | New tab | Pasted"); is_("open example dot com", "Opening example.com"); is_("open downloads and scroll down", "Opening downloads | Scrolled down"); is_("mute", "Muted"); is_("unmute", "Sound on"); is_("keep awake", "The screen stays awake for an hour");
         is_("book me a flight to the moon", "-"); is_("open chrome and book me a flight", "-"); is_("so yesterday we went to the market", "-"); is_("tid", "-"); is_("the", "-"); is_("tidy downloads", "Tidy Downloads"); is_("ruler", "Ruler"); if (!FocusTimer.Active) is_("cancel the timer", "No timer is running");
+        check("voice: a click is over before the next step begins", Steps("click search")[0].Act == null && Steps("click number 3")[0].Act == null); is_("click search and type cats and dogs", "Click \u201Csearch\u201D | Typed"); is_("click file and click save as", "Click \u201Cfile\u201D | Click \u201Csave as\u201D"); is_("click save and close", "Click \u201Csave and close\u201D");
         check("voice: numbers in words, and keys by name", Digits("one hundred") == "100" && Digits("twenty five") == "25" && Digits("two hundred") == "200" && Chord("alt f4").SequenceEqual(new[] { 0x12, 0x73 }) && Chord("page down").SequenceEqual(new[] { 0x22 }) && Chord("banana") == null);
         var apps = new[] { "Google Chrome", "Visual Studio Code", "Microsoft Word", "WordPad", "Notepad++", "Chrome Remote Desktop" }; Func<string, string> best = x => Best(apps, a => a, x); check("voice: an app by a part of its name", best("chrome") == "Google Chrome" && best("word") == "Microsoft Word" && best("visual studio") == "Visual Studio Code" && best("notepad plus plus") == "Notepad++" && best("photoshop") == null);
         check("voice: beside a running task, what changes it and what is another one", new[] { "no the other one", "make it shorter", "and then save it", "actually write it in hindi" }.All(Adds.IsMatch) && !new[] { "open chrome", "also open chrome", "what is the weather in delhi", "nothing compares", "notepad please" }.Any(Adds.IsMatch) && Aside.Replace("and also open chrome", "") == "open chrome" && Aside.Replace("at the same time next song", "") == "next song" && Aside.Replace("android news", "") == "android news");
