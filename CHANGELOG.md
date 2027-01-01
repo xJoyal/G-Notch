@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-01
 
+### v6.38
+
+#### Added
+
+- Hands-free can count: "scroll down three times", "undo twice", "press tab 4 times". And "put this window on the left" does it at once. None of it needs an AI.
+
 ### v6.37
 
 #### Added
