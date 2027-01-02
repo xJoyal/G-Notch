@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -97,6 +98,27 @@ static class Weather
         foreach (Dictionary<string, object> a in parts) { string n = a["name"] as string; if (Convert.ToInt32(a["adminLevel"]) == 5 && n != null && n.EndsWith(" district")) return n.Substring(0, n.Length - 9); }
         foreach (var k in new[] { "city", "locality", "principalSubdivision" }) { object v; if (r.TryGetValue(k, out v) && !string.IsNullOrEmpty(v as string)) return (string)v; }
         return "";
+    }
+
+    // "weather tomorrow", "will it rain on Friday": a day of the forecast that is already here
+    const string Day_ = "(today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)"; static readonly System.Text.RegularExpressions.Regex Ask = new System.Text.RegularExpressions.Regex(
+        "^(?:(?:what(?:'?s| is| will)|how(?:'?s| is| will)) )?(?:the )?weather(?: be)?(?: like)?(?: for| on| this)? " + Day_ + "$|^(?:what(?:'?s| is) )?" + Day_ + "'?s weather$|^(?:will it|is it going to) (rain)(?: on)? (" + Day_.Substring(7) + "$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    internal static bool OfDay(string q) { return Ask.IsMatch(q.Trim().TrimEnd('?', '.')); }
+    public static IEnumerable<Orders.Order> Say(string q)
+    {
+        var m = Ask.Match(q.Trim().TrimEnd('?', '.')); if (!m.Success) yield break; string day = (m.Groups[1].Success ? m.Groups[1] : m.Groups[2].Success ? m.Groups[2] : m.Groups[4]).Value.ToLowerInvariant(); day = char.ToUpper(day[0]) + day.Substring(1);
+        yield return new Orders.Order { Emoji = 0x26C5, Text = Tell(Days, day, m.Groups[3].Success, DateTime.UtcNow.AddHours(double.IsNaN(Utc) ? 0 : Utc).Date), Kind = City.Length > 0 ? City : "Weather", Act = () => App.Open(new Widgets()) };
+    }
+    internal static string Tell(List<Tuple<DateTime, int, double, double>> days, string day, bool rain, DateTime today)
+    {
+        var d = days.FirstOrDefault(x => x.Item1 >= today && (day == "Today" ? x.Item1 == today : day == "Tomorrow" ? x.Item1 == today.AddDays(1) : x.Item1.DayOfWeek.ToString() == day)); if (d == null) return days.Count == 0 || days.Last().Item1 < today ? "No weather yet" : "The forecast ends on " + days.Last().Item1.DayOfWeek;
+        bool wet = d.Item2 >= 51 && d.Item2 <= 67 || d.Item2 >= 80 && d.Item2 <= 82 || d.Item2 >= 95; return (rain ? wet ? "Yes. " : "No. " : "") + day + ": " + Describe(d.Item2).ToLowerInvariant() + ", " + Math.Round(d.Item4) + "\u00B0 to " + Math.Round(d.Item3) + "\u00B0";
+    }
+    internal static void TestDays(Action<string, bool> check)
+    {
+        var at = new DateTime(2027, 1, 2); var l = new List<Tuple<DateTime, int, double, double>>(); foreach (int c in new[] { 0, 63, 3, 71, 95 }) l.Add(Tuple.Create(at.AddDays(l.Count), c, 30.4, 20.6));   // a Saturday
+        check("weather: a day of the forecast", Tell(l, "Today", false, at) == "Today: clear, 21\u00B0 to 30\u00B0" && Tell(l, "Tomorrow", true, at).StartsWith("Yes. Tomorrow: rain") && Tell(l, "Monday", true, at).StartsWith("No. Monday") && Tell(l, "Tomorrow", false, at.AddDays(1)).StartsWith("Tomorrow: cloudy") && Tell(l, "Friday", false, at) == "The forecast ends on Wednesday" && Tell(l, "Today", false, at.AddDays(9)) == "No weather yet");
+        check("weather: asked for a day, not for a town of that name", new[] { "weather tomorrow", "what's the weather like tomorrow?", "how will the weather be on friday", "tomorrow's weather", "will it rain tomorrow", "is it going to rain on Sunday?" }.All(q => OfDay(q) && Say(q).Count() == 1) && !new[] { "weather in paris", "weather", "will it rain", "weather sunderland" }.Any(OfDay) && !Answers.Say("weather tomorrow", "weather tomorrow", () => { }).Any());
     }
 
     // WMO weather codes, as Open-Meteo returns them.

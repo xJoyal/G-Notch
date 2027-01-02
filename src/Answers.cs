@@ -21,7 +21,7 @@ static class Answers
     {
         var to = new List<Orders.Order>(); Action<string, string, string, Action> add = (g, t, k, a) => to.Add(new Orders.Order { Glyph = g, Text = t, Kind = k, Act = a });
         string text, code, name; if (Wants(q, out text, out code, out name)) add("\uE8C1", "\u201C" + MyKeys.Short(text) + "\u201D in " + name, "Enter asks mymemory.translated.net", () => Translate(text, code));
-        var m = Regex.Match(q, @"^weather\s+(?:in\s+|at\s+|for\s+)?(.{2,40})$", RegexOptions.IgnoreCase); if (m.Success) { string city = m.Groups[1].Value.Trim(); Tuple<DateTime, string> s; if (skies.TryGetValue(city, out s) && DateTime.Now - s.Item1 < TimeSpan.FromMinutes(20)) add("\uE753", s.Item2, "Open-Meteo", null); else if (again != null) { add("\uE753", "Looking at the sky of " + city + "\u2026", "Open-Meteo", null); Sky_(city, again); } }
+        var m = Regex.Match(q, @"^weather\s+(?:in\s+|at\s+|for\s+)?(.{2,40})$", RegexOptions.IgnoreCase); if (m.Success && !Weather.OfDay(q)) { string city = m.Groups[1].Value.Trim(); Tuple<DateTime, string> s; if (skies.TryGetValue(city, out s) && DateTime.Now - s.Item1 < TimeSpan.FromMinutes(20)) add("\uE753", s.Item2, "Open-Meteo", null); else if (again != null) { add("\uE753", "Looking at the sky of " + city + "\u2026", "Open-Meteo", null); Sky_(city, again); } }
         if (Regex.IsMatch(low, @"^(wifi|wi-fi)( qr| password| code)?$|^share (the )?wi-?fi$")) { string net = WifiNow.Name; if (net != null) add("\uE701", "Share \u201C" + net + "\u201D", "A QR code for a phone", () => WifiNow.Share()); }
         return to;
     }

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.75
+
+#### Added
+
+- "Weather tomorrow" and "will it rain on Friday", typed or said, also in Hindi and Malayalam.
+
 ### v6.74
 
 #### Fixed
