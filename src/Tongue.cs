@@ -189,7 +189,7 @@ static class Tongue
             at = h + (min > 0 ? ":" + min.ToString("00") : "") + (am ? " am" : pm ? " pm" : night ? h >= 5 && h < 12 ? " pm" : " am" : ""); rest = s.Remove(m.Index, m.Length); break;
         }
         if (at == null && !own || at == null && wake) return null; bool span = at != null && at.StartsWith("in ");
-        if ((alarm || wake) && !(tell && !alarm)) return at == null ? "alarm" : span ? "set a timer for " + at.Substring(3) : "set an alarm for " + at + (daily ? " every day" : tomorrow ? " tomorrow" : "");
+        if ((alarm || wake) && !(tell && !alarm)) return at == null ? "set an alarm" : span ? "set a timer for " + at.Substring(3) : "set an alarm for " + at + (daily ? " every day" : tomorrow ? " tomorrow" : "");
         rest = Regex.Replace(rest, "(?:^| )(?:നാളെ|കല്|कल|kal|naa?le|ഇന്ന്|आज|aaj|രാവിലെ|രാത്രി|ഉച്ച|വൈകി|വൈകു|സന്ധ്യ|പുലർച്ച|सुबह|सवेरे|दोपहर|शाम|रात|subah|shaa?m|raa?t|ravile|എല്ലാ ദിവസ|ദിവസ|रोज|हर दिन|എന്നെ|എനിക്ക്|ഒന്ന്|मुझे|mujhe|enne)[^ ]*(?= |$)", " "); rest = Tidy(Regex.Replace(rest, "(?:(?:^| )(?:की|का|के लिए|ki|എന്ന്))? ?(?:ഓർമ്?മി|ഓർമ്?മപ്പെ|याद (?:दिला|करा)|yaad dila|orm+ip).*$", "")); if (rest.Length == 0) rest = s.Any(c => c >= 0xD00) ? "ഓർമ്മപ്പെടുത്തൽ" : own ? "याद दिलाना" : "reminder";
         return daily && at != null && !span ? "remind me every day at " + at + " to " + rest : "remind me to " + rest + (tomorrow ? " tomorrow" : "") + (at == null ? "" : span ? " " + at : " at " + at);
     }

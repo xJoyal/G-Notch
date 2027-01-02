@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.78
+
+#### Added
+
+- "Set an alarm" asks "What time?" and "remind me" asks "Remind you of what?", and both take the answer.
+
 ### v6.77
 
 #### Added
