@@ -549,7 +549,7 @@ partial class Notch : Window
     {
         if (now < nextNudge || !Settings.Bool("water.nudge", true)) return;
         nextNudge = now.AddMinutes(1);
-        if (now.Hour < 9 || now.Hour >= 21 || hidden || NoteShowing) return;
+        if (now.Hour < 9 || now.Hour >= 21 || hidden || NoteShowing || Native.IdleSeconds() > 180) return;   // nobody there: it waits until you are back
         int goal = (int)Settings.WaterGoal, due = Math.Min(goal, 1 + (int)((now - now.Date.AddHours(9)).TotalMinutes / WaterGap()));
         int had = Today.Water;
         if (had >= due) return;

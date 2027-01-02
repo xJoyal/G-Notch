@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.80
+
+#### Fixed
+
+- The water reminder waits until you are back instead of playing while nobody is at the PC.
+
 ### v6.79
 
 #### Changed
