@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.77
+
+#### Added
+
+- "Set a timer" asks "How long?" and takes the answer, in English, Hindi and Malayalam.
+
 ### v6.76
 
 #### Added
