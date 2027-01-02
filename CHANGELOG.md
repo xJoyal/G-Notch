@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.82
+
+#### Fixed
+
+- The day's bills and the rain warning also wait until somebody is at the PC.
+
 ### v6.81
 
 #### Fixed

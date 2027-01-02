@@ -12,7 +12,7 @@ static class RainSoon
 {
     internal static double[] Next = new double[0]; internal static DateTime First; static DateTime told;   // millimetres in the quarter that ends at First, and each one after it, by the clock of that place
     static bool On { get { return Settings.Enabled && Settings.Bool("rain.tell", true); } }
-    public static void Start() { Weather.Changed += () => { double much; int far = Starts(Next, First, Here, out much); if (!On || far < 0 || far > 60 || DateTime.UtcNow - told < TimeSpan.FromHours(3)) return; told = DateTime.UtcNow; Tell(far, much, Ends(Next, First, Here)); }; }
+    public static void Start() { Weather.Changed += () => { double much; int far = Starts(Next, First, Here, out much); if (!On || far < 0 || far > 60 || DateTime.UtcNow - told < TimeSpan.FromHours(3) || Native.IdleSeconds() > 180) return; told = DateTime.UtcNow; Tell(far, much, Ends(Next, First, Here)); }; }
     static DateTime Here { get { return DateTime.UtcNow.AddHours(Weather.Utc); } }
     // what came with the weather; without it nothing is known
     internal static void Read(Dictionary<string, object> w)
