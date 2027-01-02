@@ -118,12 +118,14 @@ class BgApps : DropPanel
     }
 
     // the bytes each program really holds, all its processes together, as in Task Manager: what is only reserved, or paged out, costs you nothing
-    internal static Dictionary<string, long> Held(int session, bool asked = false) { return Proc.All().Where(p => p.Session == session && p.Name != null).GroupBy(p => p.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? p.Name.Substring(0, p.Name.Length - 4) : p.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Sum(p => asked ? p.Asked : p.Mem), StringComparer.OrdinalIgnoreCase); }   // asked: with what Windows has squeezed together or put on the disk
+    internal static Dictionary<string, long> Held(int session) { return Proc.All().Where(p => p.Session == session && p.Name != null).GroupBy(p => p.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? p.Name.Substring(0, p.Name.Length - 4) : p.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Sum(p => p.Mem), StringComparer.OrdinalIgnoreCase); }
 
     // One process as Windows reports it. Unlike the Process class this also covers apps running as administrator.
     public class Proc
     {
-        public int Id, Parent, Session; public string Name, Path; public long Created, Mem, Asked, Io; public TimeSpan Cpu;   // Io: bytes read and written since it started
+        // an app that leaks: nearly all it took lies squeezed together or on the disk, so it looks small while it fills the PC (OneDrive, 2 January 2027: 18 GB, and 0.5 of it to be seen)
+        static readonly long Total = (long)new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory; internal static long Holds(long seen, long asked, long total) { return asked >= total * .6 ? asked : seen; }
+        public int Id, Parent, Session; public string Name, Path; public long Created, Mem, Io; public TimeSpan Cpu;   // Io: bytes read and written since it started
 
         [System.Runtime.InteropServices.DllImport("ntdll.dll")] static extern int NtQuerySystemInformation(int what, IntPtr buf, int size, out int need);
         public static List<Proc> All()
@@ -144,7 +146,7 @@ class BgApps : DropPanel
                         int len = System.Runtime.InteropServices.Marshal.ReadInt16(p, 56) / 2;
                         if (len > 0) list.Add(new Proc
                         {
-                            Mem = n8(8), Asked = n8(200), Created = n8(32), Cpu = TimeSpan.FromTicks(n8(40) + n8(48)), Name = System.Runtime.InteropServices.Marshal.PtrToStringUni((IntPtr)n8(64), len),
+                            Mem = Holds(n8(8), n8(200), Total), Created = n8(32), Cpu = TimeSpan.FromTicks(n8(40) + n8(48)), Name = System.Runtime.InteropServices.Marshal.PtrToStringUni((IntPtr)n8(64), len),
                             Id = (int)n8(80), Parent = (int)n8(88), Session = System.Runtime.InteropServices.Marshal.ReadInt32(p, 100), Io = n8(232) + n8(240)
                         });
                         int next = System.Runtime.InteropServices.Marshal.ReadInt32(p, 0);

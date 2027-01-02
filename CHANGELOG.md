@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.71
+
+#### Fixed
+
+- The background list, the dock menu and "why is my PC slow" show the whole memory of an app that leaks, as the warning does.
+
 ### v6.70
 
 #### Fixed
