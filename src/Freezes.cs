@@ -62,11 +62,12 @@ static class Freezes
         DateTime was; if (DateTime.UtcNow < quiet || told.TryGetValue(name, out was) && DateTime.UtcNow - was < TimeSpan.FromMinutes(10)) return; told[name] = DateTime.UtcNow;
         string say = "froze for " + (int)ms + " ms: " + name + (busy_ < 0 ? "" : ", " + busy_ + " ms of it work"); App.Log(say); var f = Found; if (f != null) f(say);
     }
+    static readonly FieldInfo given = typeof(DispatcherOperation).GetField("_args", BindingFlags.NonPublic | BindingFlags.Instance);
     static string Name(DispatcherOperation o)
     {
         try
         {
-            var d = method == null ? null : method.GetValue(o) as Delegate; if (d == null) return o.Priority.ToString(); var inner = DispatcherTimer.Of(d.Target); if (inner != null) { var all = new List<string>(); foreach (var one in inner.GetInvocationList()) all.Add(Full(one)); return "timer " + string.Join(", ", all); } return Full(d) + " (" + o.Priority + ")";
+            var d = method == null ? null : method.GetValue(o) as Delegate; if (d == null) return o.Priority.ToString(); var inner = DispatcherTimer.Of(d.Target) ?? DispatcherTimer.Of(given.GetValue(o));   /* one of a higher priority is handed over beside it */ if (inner != null) { var all = new List<string>(); foreach (var one in inner.GetInvocationList()) all.Add(Full(one)); return "timer " + string.Join(", ", all); } return Full(d) + " (" + o.Priority + ")";
         }
         catch (Exception) { return o.Priority.ToString(); }
     }

@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.79
+
+#### Changed
+
+- The log names every timer that redraws or holds the notch up; a question and its short answer are tested with real sound.
+
 ### v6.78
 
 #### Added
