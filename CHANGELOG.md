@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.74
+
+#### Fixed
+
+- "Get it back" also appears when a theme's pictures are missing or broken, not only when all of it is gone.
+
 ### v6.73
 
 #### Added

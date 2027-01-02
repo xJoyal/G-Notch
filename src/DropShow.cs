@@ -92,7 +92,8 @@ static partial class Drops
         using (var z = ZipFile.OpenRead(zip)) foreach (var e in z.Entries) { if (!Regex.IsMatch(e.FullName, @"^[a-z0-9]{1,20}\.(png|txt|mp4)$") || (all += e.Length) > 300 << 20) throw new InvalidDataException("This theme has something in it that does not belong there."); e.ExtractToFile(Path.Combine(into, e.FullName)); }
     }
 
-    public static IEnumerable<string> Mine { get { return Now_.Own.Where(id => File.Exists(Path.Combine(Path_(id), "skin.txt"))).OrderBy(x => x); } }
+    public static IEnumerable<string> Mine { get { return Now_.Own.Where(id => Whole(Path_(id)) && !(Worn(id) && Costume.Now == null)).OrderBy(x => x); } }   // worn and not to be read: a picture is broken
+    internal static bool Whole(string dir) { return new[] { "skin.txt", "open.png", "card.png", "shut.png", "tray.png", "slot.png" }.All(f => { var i = new FileInfo(Path.Combine(dir, f)); return i.Exists && i.Length > 0; }); }
     // taken, but its files are gone from this PC (a cleaned disk, a broken folder): it can be fetched again
     internal static List<Offer> Lost(IEnumerable<string> own, IEnumerable<string> here, IEnumerable<Offer> all) { return all.Where(o => own.Contains(o.Id) && !here.Contains(o.Id)).ToList(); }
     public static string NameOf(string id) { try { return File.ReadLines(Path.Combine(Path_(id), "skin.txt")).First(l => l.StartsWith("name=")).Substring(5); } catch (Exception) { return id; } }
@@ -118,7 +119,7 @@ static partial class Drops
         p.Children.Add(Set.Head("Limited-time themes")); var c = Set.Card(p); var o = Current;
         if (o != null) Set.Row(c, o.Name, Left + ". Take it and it is yours for good.", Set.Button("Look", DropWindow.Open, true));
         foreach (string id in Mine.ToList()) { string one = id; bool on = Worn(id); Set.Row(c, NameOf(id), on ? "You are wearing it." : "Yours for good.", Set.Button(on ? "Take off" : "Put on", () => { if (on) TakeOff(); else Wear(one); again(); }, !on)); }
-        foreach (var gone in Lost(Now_.Own, Mine.ToList(), All)) { var one = gone; Set.Row(c, one.Name, "Yours for good, but its files are gone from this PC.", Set.Button("Get it back", () => DropWindow.Open(one), true)); }
+        foreach (var gone in Lost(Now_.Own, Mine.ToList(), All)) { var one = gone; Set.Row(c, one.Name, "Yours for good, but its files are missing or broken on this PC.", Set.Button("Get it back", () => DropWindow.Open(one), true)); }
         Set.SwitchRow(c, "Tell me about new ones", "Now and then a theme with its own 3D notch, dock and moving world comes by. You have three days to take it.", "drop.on", On);
     }
 
