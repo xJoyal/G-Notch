@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.70
+
+#### Fixed
+
+- An app that leaks memory is told about even when Windows has put most of it on the disk.
+
 ### v6.69
 
 #### Fixed

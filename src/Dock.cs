@@ -391,6 +391,13 @@ partial class DockBar : Window
         finally { global::Notch.Force = was; d.Close(); forget(); }
     }
 
+    internal static bool Follows()   // what was found in the background arrives in the dock
+    {
+        string was = global::Notch.Force; global::Notch.Force = "classic"; var d = new DockBar(); d.watch.Stop();
+        try { for (int i = 0; i < 40 && d.shownTail == null; i++) Soak.Pump(50); d.shownTail = null; d.Look(); bool waits = d.shownTail == null && d.looking; for (int i = 0; i < 60 && d.shownTail == null; i++) Soak.Pump(50); return waits && d.shownTail != null; }
+        finally { d.poll.Stop(); global::Notch.Force = was; d.Close(); }
+    }
+
     // shortcut: use is sampled every 1.5 s, so an app in front for less than that may not count; a foreground WinEvent hook would catch it.
     // asking Windows for the open windows once took over a second, and the notch and the dock stood still: so not on this thread
     bool looking;
