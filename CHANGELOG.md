@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.73
+
+#### Added
+
+- A limited-time theme you took whose files are gone from the PC can be fetched again: Notch page, "Get it back".
+
 ### v6.72
 
 #### Fixed

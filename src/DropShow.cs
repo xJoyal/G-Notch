@@ -81,7 +81,7 @@ static partial class Drops
         try
         {
             await Update.Get(o.Zip, o.Size, o.Sha, zip, progress); await Task.Run(() => { Unpack(zip, into); if (Directory.Exists(Path_(o.Id))) Directory.Delete(Path_(o.Id), true); /* not owned yet, so a broken one */ Directory.Move(into, Path_(o.Id)); });
-            Costume.Load(Path_(o.Id)); Now_.Own.Add(o.Id); Save();
+            Costume.Load(Path_(o.Id)); Now_.Own.Add(o.Id); Save(); if (Worn(o.Id)) TakeOff(); Costume.Forget();
         }
         finally { if (File.Exists(zip)) File.Delete(zip); if (Directory.Exists(into)) Directory.Delete(into, true); }
     }
@@ -93,6 +93,8 @@ static partial class Drops
     }
 
     public static IEnumerable<string> Mine { get { return Now_.Own.Where(id => File.Exists(Path.Combine(Path_(id), "skin.txt"))).OrderBy(x => x); } }
+    // taken, but its files are gone from this PC (a cleaned disk, a broken folder): it can be fetched again
+    internal static List<Offer> Lost(IEnumerable<string> own, IEnumerable<string> here, IEnumerable<Offer> all) { return all.Where(o => own.Contains(o.Id) && !here.Contains(o.Id)).ToList(); }
     public static string NameOf(string id) { try { return File.ReadLines(Path.Combine(Path_(id), "skin.txt")).First(l => l.StartsWith("name=")).Substring(5); } catch (Exception) { return id; } }
     public static bool Worn(string id) { return Notch.Style == "theme" && Settings.Get("notch.theme", "") == id; }
     static readonly string[] before = { "notch.style", "live.video", "live.on", "ascii.on" };
@@ -116,6 +118,7 @@ static partial class Drops
         p.Children.Add(Set.Head("Limited-time themes")); var c = Set.Card(p); var o = Current;
         if (o != null) Set.Row(c, o.Name, Left + ". Take it and it is yours for good.", Set.Button("Look", DropWindow.Open, true));
         foreach (string id in Mine.ToList()) { string one = id; bool on = Worn(id); Set.Row(c, NameOf(id), on ? "You are wearing it." : "Yours for good.", Set.Button(on ? "Take off" : "Put on", () => { if (on) TakeOff(); else Wear(one); again(); }, !on)); }
+        foreach (var gone in Lost(Now_.Own, Mine.ToList(), All)) { var one = gone; Set.Row(c, one.Name, "Yours for good, but its files are gone from this PC.", Set.Button("Get it back", () => DropWindow.Open(one), true)); }
         Set.SwitchRow(c, "Tell me about new ones", "Now and then a theme with its own 3D notch, dock and moving world comes by. You have three days to take it.", "drop.on", On);
     }
 
@@ -123,6 +126,7 @@ static partial class Drops
     {
         string a = new string('a', 64), good = "{\"id\":\"red-moon\",\"name\":\"Red Moon\",\"about\":\"x\",\"from\":\"2027-01-02\",\"zip\":\"" + Files + "t/a.zip\",\"size\":9,\"sha\":\"" + a + "\",\"film\":\"" + Files + "t/a.mp4\",\"filmSize\":5,\"filmSha\":\"" + a + "\"}";
         var r = Read("[" + good + "," + good + "," + good.Replace("red-moon", "..") + "," + good.Replace("red-moon", "b").Replace("github.com/xJoyal", "github.com/other") + "]"); check("themes: the list is read, and only this project's own files", r.Count == 1 && r[0].Size == 9 && r[0].From == new DateTime(2027, 1, 2));
+        check("themes: one you took whose files are gone can be fetched again, no other", Lost(new[] { "red-moon" }, new string[0], r).Count == 1 && Lost(new[] { "red-moon" }, new[] { "red-moon" }, r).Count == 0 && Lost(new[] { "orbit9" }, new string[0], r).Count == 0);
         string world = Path.Combine(Costume.Dir, "red-moon", "world.mp4"); check("themes: your own wallpaper is remembered, never a theme's", Before(new[] { "ice", "a.mp4", "1", "0" }, "") == "ice|a.mp4|1|0" && Before(new[] { "ice", world, "1", "0" }, "classic|a.mp4|0|1") == "ice|a.mp4|0|1" && Before(new[] { "ice", world, "1", "0" }, "") == "ice||0|0");
         check("themes: the time left in words", Words(TimeSpan.FromDays(2.9)) == "3 days left" && Words(TimeSpan.FromHours(5)) == "5 hours left" && Words(TimeSpan.FromSeconds(20)) == "1 minute left");
         string zip = Path.Combine(temp, "drop-try.zip"), into = Path.Combine(temp, "drop-try"); Action<string> make = n => { File.Delete(zip); using (var z = ZipFile.Open(zip, ZipArchiveMode.Create)) using (var w = new StreamWriter(z.CreateEntry(n).Open())) w.Write("x"); };
@@ -134,7 +138,7 @@ static partial class Drops
 // The offer: the theme's film, its name, how long it is there, and one button.
 class DropWindow : Window
 {
-    static DropWindow open; public static void Open() { if (Drops.Current == null && open == null) { ConfigWindow.OpenPage("Notch"); return; } if (open == null) { open = new DropWindow(Drops.Current); open.Closed += (s, e) => open = null; open.Show(); Motions.FadeIn(open); } open.Activate(); }
+    static DropWindow open; public static void Open() { Open(Drops.Current); } internal static void Open(Drops.Offer o) { if (o == null && open == null) { ConfigWindow.OpenPage("Notch"); return; } if (open == null) { open = new DropWindow(o); open.Closed += (s, e) => open = null; open.Show(); Motions.FadeIn(open); } open.Activate(); }
     readonly TextBlock left = Set.T("", 12.5, true, null), says = Set.T("Keep it", 14, true, Skin.OnPick), note = Set.T("", 12, false, Skin.Soft); readonly Border fill = new Border { HorizontalAlignment = HorizontalAlignment.Left, Width = 0, CornerRadius = new CornerRadius(23), Background = Skin.Track }; MediaElement film; bool busy, mine, gone;
 
     internal DropWindow(Drops.Offer o)
@@ -142,7 +146,7 @@ class DropWindow : Window
         Skin.Refresh(); Title = o.Name; Width = 672; Height = 560; WindowStyle = WindowStyle.None; AllowsTransparency = true; ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterScreen; Background = Brushes.Transparent; FontFamily = UI.Font; UseLayoutRounding = true; says.Foreground = Skin.OnPick;
         var stage = new Grid { Width = 610, Height = 343, Clip = new RectangleGeometry(new Rect(0, 0, 610, 343), 26, 26), Background = Brushes.Black }; var wait = UI.Text("The film is coming\u2026", 13, UI.Grey, FontWeights.Normal); wait.HorizontalAlignment = HorizontalAlignment.Center; wait.VerticalAlignment = VerticalAlignment.Center; stage.Children.Add(wait); var all = new StackPanel { Margin = new Thickness(14) }; all.Children.Add(stage);
         var x = UI.IconButton("\uE711", 11, Close, "Close"); x.HorizontalAlignment = HorizontalAlignment.Right; x.VerticalAlignment = VerticalAlignment.Top; x.Margin = new Thickness(0, 10, 10, 0); x.MouseLeftButtonDown += (s, e) => e.Handled = true; Panel.SetZIndex(x, 1); stage.Children.Add(x);
-        var head = new DockPanel { Margin = new Thickness(10, 14, 10, 0) }; left.Text = Drops.Left; left.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(left, Dock.Right); head.Children.Add(left); head.Children.Add(Set.T(o.Name, 21, true, null)); all.Children.Add(head);
+        var head = new DockPanel { Margin = new Thickness(10, 14, 10, 0) }; left.Text = Drops.Now_.Own.Contains(o.Id) ? "Yours" : Drops.Left; left.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(left, Dock.Right); head.Children.Add(left); head.Children.Add(Set.T(o.Name, 21, true, null)); all.Children.Add(head);
         var about = Set.T(o.About, 13, false, Skin.Soft); about.Margin = new Thickness(10, 3, 10, 12); all.Children.Add(about);
         says.HorizontalAlignment = HorizontalAlignment.Center; says.VerticalAlignment = VerticalAlignment.Center; var button = Set.Press(new Grid { Children = { fill, says } }, 23, () => Go(o), null); button.Height = 46; button.Background = Skin.Pick; all.Children.Add(button); note.TextAlignment = TextAlignment.Center; note.Margin = new Thickness(0, 7, 0, 0); note.Text = Update.Bytes(o.Size) + "  \u00B7  yours for good, on or off whenever you like"; all.Children.Add(note);
         Content = new Border { Margin = new Thickness(16), CornerRadius = new CornerRadius(38), Background = Skin.Back, BorderBrush = Skin.Line, BorderThickness = new Thickness(1), Child = all, Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 22, ShadowDepth = 3, Opacity = .4 } };

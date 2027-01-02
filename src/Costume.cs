@@ -22,6 +22,7 @@ class Costume
     // the theme that is on, or null
     public static Costume Now { get { string id = Settings.Get("notch.theme", ""); lock (gate) { if (id == asked) return now; asked = id; now = null; if (id.Length > 0) try { now = Load(Path.Combine(Dir, id)); } catch (Exception e) { App.Log("theme " + id + ": " + e.Message); } return now; } } }
 
+    internal static void Forget() { lock (gate) { asked = ""; now = null; } }   // its files came back: read them again
     internal static Costume Load(string dir)
     {
         string id = Path.GetFileName(dir); if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-z0-9-]{1,40}$")) throw new InvalidDataException("not a theme's name");
@@ -79,6 +80,7 @@ partial class NotchShape
             bool no = false; try { Costume.Load(Path.Combine(dir, "..", "Try me")); } catch (InvalidDataException) { no = true; } check("theme: a wrong name is refused", no);
             { var f = new NotchShape(); f.Look("theme", Brushes.Black, false, false); bool own = f.IsHitTestVisible; f.Fit(230, 34); f.Level = 1; bool shut = f.Move(.04); f.Fit(470, 160); f.Level = 0; f.Level = 1; check("theme: music moves it only while it is open", !shut && f.Move(.04)); f.Look("ice", Brushes.Black, false, false); check("theme: only a theme's frame takes the cursor", own && !f.IsHitTestVisible && f.Around.Top == 0); }
             string worn = Settings.Get("notch.theme", ""); Settings.Hold("notch.theme", "theme-try"); Costume first = null, second = null; var other = new System.Threading.Thread(() => first = Costume.Now); other.Start(); while (Costume.Asked != "theme-try") System.Threading.Thread.Sleep(0); second = Costume.Now; other.Join(); Settings.Hold("notch.theme", worn); check("theme: asked for from two sides at once, both get it", first != null && first == second);
+            string here = dir, away = here + "-away"; Costume.Forget(); Settings.Hold("notch.theme", "theme-try"); Directory.Move(here, away); bool none = Costume.Now == null; Directory.Move(away, here); bool still = Costume.Now == null; Costume.Forget(); bool back = Costume.Now != null; Settings.Hold("notch.theme", worn); Costume.Forget(); check("theme: its files were gone and came back, it is worn again", none && still && back);
             var clock = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 120; i++) { var v = new DrawingVisual(); using (var c = v.RenderOpen()) Costume.Draw(c, s.Open, new Rect(100, 0, 400 + i, 100 + i)); } double ms = clock.Elapsed.TotalMilliseconds / 120; check("theme: the frame is drawn quickly (" + ms.ToString("0.00") + " ms)", ms < 2);
             var q = new NotchShape(); q.Swung(400, 150); double most = 0; int steps = 0; while (q.Swinging(.033) && steps < 2000) { steps++; most = Math.Max(most, Math.Abs(q.swing)); } check("theme: what hangs swings when it opens and comes to rest (" + steps + ")", most > .08 && steps > 20 && steps < 300);
         }
