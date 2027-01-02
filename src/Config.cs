@@ -530,13 +530,13 @@ class ConfigWindow : Window
     {
         // folded: the one you have. Unfolded it stays so, to try one after the other
         p.Children.Add(Set.Head("Style")); int now = Array.IndexOf(global::Notch.Styles, global::Notch.Style); var one = Set.Card(p);
-        if (now < 0) Set.Row(one, Costume.Now.Name, "A limited-time theme, and the style it stands in front of.", Set.Button("Take off", () => { Drops.TakeOff(); Again(); }, false)); now = Math.Max(0, now);
+        bool themed = now < 0; now = Math.Max(0, now);
         var row = (DockPanel)Set.Row(one, global::Notch.StyleNames[now], global::Notch.StyleSays[now].Substring(global::Notch.StyleNames[now].Length + 2) + (now > 0 ? " Scroll over the open notch to change page." : ""), Set.Button(stylesOpen ? "Done" : "Change", () => { stylesOpen = !stylesOpen; Again(); }, !stylesOpen));
-        if (stylesOpen) Set.Gallery(p, 4, global::Notch.StyleNames, i => new Viewbox { Stretch = Stretch.UniformToFill, Child = new Grid { Width = 215, Height = 129, Children = { NotchPicture(i) } } }, now, n => { Settings.Set("notch.style", global::Notch.Styles[n]); Again(); }, .6);
+        if (stylesOpen) Set.Gallery(p, 4, global::Notch.StyleNames, i => new Viewbox { Stretch = Stretch.UniformToFill, Child = new Grid { Width = 215, Height = 129, Children = { NotchPicture(i) } } }, now, n => { if (themed) Drops.TakeOff(); /* its world goes with it */ Settings.Set("notch.style", global::Notch.Styles[n]); Again(); }, .6);
         else { var pic = new Border { Width = 132, Height = 80, CornerRadius = new CornerRadius(11), Child = new Viewbox { Child = new Grid { Width = 215, Height = 130, Children = { NotchPicture(now) } } }, Margin = new Thickness(0, 0, 16, 0), Clip = new RectangleGeometry(new Rect(0, 0, 132, 80), 11, 11) }; DockPanel.SetDock(pic, System.Windows.Controls.Dock.Left); row.Children.Insert(1, pic); }
         var hand = new StackPanel { Orientation = Orientation.Horizontal, Children = { Pointer.Shown(), Set.Switch(Settings.Bool("cursor.match", false), v => Settings.Set("cursor.match", v)) } };
         Set.Row(one, "Matching cursor", "The mouse cursor in this style and in your accent colour, or white. It answers a click, and moves more calmly on battery.", hand);
-        Drops.Rows(p, Again); p.Children.Add(Set.Head("Behaviour"));
+        Drops.Rows(one, Again); p.Children.Add(Set.Head("Behaviour"));
         var c = Set.Card(p);
         Set.Row(c, "Show it now", null, Set.Button("Open the notch", App.ShowNotch));
         Set.Row(c, "Size", null, Set.Choice(new[] { "Small", "Medium", "Large", "Extra large" }, Math.Max(0, Array.FindIndex(NotchSizes, x => Math.Abs(x - Settings.NotchSize) < .01)), n => Settings.Set("notch.size", NotchSizes[n])));

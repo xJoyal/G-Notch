@@ -39,7 +39,11 @@ static class Scene
     // something on the desktop page answers your cursor and your clicks: a scene, or a season
     internal static readonly string[] Tones = { "", "green", "amber", "ice", "accent" }, ToneNames = { "Night", "Green", "Amber", "Ice", "Your colour" };   // the room in letters, all in one colour
     internal static string Tone(string t, System.Windows.Media.Color a) { return t == "green" ? "70,255,130" : t == "amber" ? "255,176,46" : t == "ice" ? "140,214,255" : t == "accent" ? a.R + "," + a.G + "," + a.B : ""; }
-    internal static bool Answers { get { return World.Length > 0 || Stage.Letters && Stage.Pieces || Settings.Get("music.tpl", "off") == "planet" && Media.HasSession || Season.OnDesk.Length > 0; } }
+    // a theme's world with a map of its blocks (taps.txt) answers too: lively/taps.js
+    static string land = ""; internal static string Land(string film) { if (!film.StartsWith(Costume.Dir + "\\", StringComparison.OrdinalIgnoreCase)) return ""; string d = Path.GetDirectoryName(film); return File.Exists(Path.Combine(d, "taps.txt")) ? new Uri(d + "\\").AbsoluteUri : ""; }
+    // the page asks for the map with the first touch. It comes from a download, so it is handed over as text to read, never as script
+    static string MapCall(string at) { return "window.germuLand&&germuLand(" + new JavaScriptSerializer().Serialize(at) + ",JSON.parse(" + new JavaScriptSerializer { MaxJsonLength = 9000000 }.Serialize(File.ReadAllText(new Uri(at + "taps.txt").LocalPath)) + "))"; }
+    internal static bool Answers { get { return World.Length > 0 || land.Length > 0 || Stage.Letters && Stage.Pieces || Settings.Get("music.tpl", "off") == "planet" && Media.HasSession || Season.OnDesk.Length > 0; } }
     // The Earth now: hold it and turn it, the wheel brings it nearer. An icon you drag stays an icon you drag
     static DispatcherTimer hand; static bool held;
     internal static bool Turns { get { return World == "earth" && !(Settings.Get("music.tpl", "off") == "planet" && Media.HasSession); } }
@@ -55,7 +59,7 @@ static class Scene
     internal static string After(string w) { var l = Worlds.Skip(2).ToArray(); return l[(Array.IndexOf(l, w) + 1) % l.Length]; }
     public static void Next() { string w = After(World); Pick(w); Osd.Show("\uE91B", WorldNames[Array.IndexOf(Worlds, w)], -1); }
     // the page says what was hit, so it is heard: "tap scene 0.52" or "tap pet 0.40"
-    internal static bool Heard(string m) { var p = (m ?? "").Split(' '); double x; if (p.Length != 3 || p[0] != "tap" || !double.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) return false; App.UI.BeginInvoke(new Action(() => { TapSound.Play(p[1] == "pet" || p[1] == "Far" || Season.Names.Contains(p[1]) ? p[1] : World, Math.Max(0, Math.Min(1, x))); if (p[1] == "player") Turntable(); })); return true; }
+    internal static bool Heard(string m) { if (m == "land?") { string at = land; if (at.Length > 0) Task.Run(() => { try { string js = MapCall(at); App.UI.BeginInvoke(new Action(() => Desk.Page(js))); } catch (Exception e) { App.Log("theme map: " + e.Message); } }); return true; } var p = (m ?? "").Split(' '); double x; if (p.Length != 3 || p[0] != "tap" || !double.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) return false; App.UI.BeginInvoke(new Action(() => { TapSound.Play(p[1] == "pet" || p[1] == "Far" || p[1] == "pond" || p[1] == "city" || p[1] == "room" || Season.Names.Contains(p[1]) ? p[1] : World, Math.Max(0, Math.Min(1, x))); if (p[1] == "player") Turntable(); })); return true; }
     // the record player in the lofi room: stops or goes on with what plays, or puts on your last radio station
     internal static string Needle(bool radio, bool session, bool last) { return radio ? "stop" : session ? "music" : last ? "radio" : "choose"; }
     static void Turntable()
@@ -179,10 +183,11 @@ static class Scene
             if (video != shownVideo) { shownVideo = video; Task.Run(() => FollowVideo(video)); }
             string asciiNow = ascii.Length > 0 ? photo : "";
             if (asciiNow != shownAscii) { shownAscii = asciiNow; Task.Run(() => Theme.Reapply()); }   // ASCII on, off or a new photo: colours follow
+            land = video.Length > 0 && ascii.Length == 0 && !Settings.Bool("live.letters", false) ? Land(Settings.Get("live.video", "")) : "";
             var a = Theme.Accent;
             var scene = new Dictionary<string, object>
             {
-                { "video", video }, { "world", world }, { "sky", SkyFor(world) }, { "calm", !Settings.Bool("world.smooth", true) }, { "season", Season.OnDesk }, { "much", Season.Much }, { "here", world.Length > 0 && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "lettered", Stage.Letters }, { "worlds", Settings.Bool("music.worlds", true) }, { "kinds", Settings.Bool("music.kinds", true) }, { "tone", Tone(Settings.Get("music.letters.tone", ""), a) }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
+                { "video", video }, { "taps", land }, { "world", world }, { "sky", SkyFor(world) }, { "calm", !Settings.Bool("world.smooth", true) }, { "season", Season.OnDesk }, { "much", Season.Much }, { "here", world.Length > 0 && !double.IsNaN(Weather.Lat) ? new[] { Math.Round(Weather.Lat, 1), Math.Round(Weather.Lon, 1) } : null }, { "ascii", ascii }, { "look", Settings.Get("ascii.look", "photo") }, { "lettered", Stage.Letters }, { "worlds", Settings.Bool("music.worlds", true) }, { "kinds", Settings.Bool("music.kinds", true) }, { "tone", Tone(Settings.Get("music.letters.tone", ""), a) }, { "letters", video.Length > 0 && Settings.Bool("live.letters", false) }, { "size", Math.Max(0, Array.IndexOf(Walls.Sizes, Settings.Get("live.size", "Fine"))) },
                 { "accent", string.Format("#{0:X2}{1:X2}{2:X2}", a.R, a.G, a.B) },
                 { "ink", Theme.DeskInk() },
                 { "glow", Glow }, { "tint", One("music.tint", Tints) }, { "font", One("words.font", Fonts) }, { "halo", One("words.halo", Halos) }, { "paint", Settings.Get("music.tpl", "off") == "stage" ? Paint : "" }, { "template", Settings.Get("music.tpl", "off") }, { "style", Settings.Get("music.style", "off") }, { "clock", Settings.Bool("clock.on", true) ? Settings.Get("clock.style", "glass") : "off" }, { "clockfont", One("clock.font", ClockFonts) }, { "clockthick", ClockThick }, { "clocklight", ClockLight }, { "beat", Beat.Url }, { "low", Settings.Bool("dock.on", true) && Settings.DockSide == 0 }

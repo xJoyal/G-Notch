@@ -46,6 +46,7 @@ function applyScene() {
   } else if (vid.getAttribute('src')) { vid.pause(); vid.removeAttribute('src'); vid.load(); vid.style.display = 'none'; }
   if (inLetters) filmStart(sc); else filmStop();
   window.GERMU_HERE = sc.here || null; window.GERMU_SKY = sc.sky; window.GERMU_CALM = sc.calm; if (sc.world) worldStart(sc.world); else worldStop(); seasonSet(sc.season || '', sc.much);
+  if (window.germuTaps) germuTaps(sc.taps || '');
   fx.style.display = sc.ascii ? 'block' : 'none';
   if (sc.ascii) { asc.style.display = 'block'; if (sc.ascii !== asciiId) load('ascii.js', prepareAscii); }
   else { asc.style.display = 'none'; grid = null; asciiId = ''; cells = []; lit = null; stillKey = ''; asc.width = asc.height = fx.width = fx.height = 0; }

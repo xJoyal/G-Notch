@@ -112,6 +112,20 @@ static class Set
     }
     // One line with an arrow: what belongs to it shows after a click, and is folded again the next time the settings open.
     internal static readonly HashSet<string> Wide = new HashSet<string>();
+    // one of many behind a down arrow, where a row of them would pile up
+    public static Border Pick(string[] names, int current, Action<int> pick)
+    {
+        var list = new StackPanel { Margin = new Thickness(5) }; var t = T(names[current], 12.5, true, Skin.Text); t.TextWrapping = TextWrapping.NoWrap; var arrow = UI.Glyph("\uE70D", 9, Skin.Soft); arrow.Margin = new Thickness(9, 1, 0, 0); var turn = new RotateTransform(); arrow.RenderTransformOrigin = new Point(.5, .5); arrow.RenderTransform = turn;
+        var b = new Tap { Child = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 7, 12, 7), Children = { t, arrow } }, CornerRadius = new CornerRadius(16), Background = Skin.Track, Cursor = Cursors.Hand };
+        var box = new Border { CornerRadius = new CornerRadius(16), Background = Skin.Back, BorderBrush = Skin.Line, BorderThickness = new Thickness(1), Margin = new Thickness(10), MinWidth = 190, Child = new ScrollViewer { Content = list, MaxHeight = 300, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, ShadowDepth = 2, Opacity = .3 } };
+        var drop = new System.Windows.Controls.Primitives.Popup { PlacementTarget = b, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, Child = box, PopupAnimation = Motions.Any ? System.Windows.Controls.Primitives.PopupAnimation.Slide : System.Windows.Controls.Primitives.PopupAnimation.None }; DateTime shut = DateTime.MinValue; drop.Closed += (s, e) => { shut = DateTime.UtcNow; turn.Angle = 0; };
+        for (int i = 0; i < names.Length; i++)
+        {
+            int n = i; var tick = UI.Glyph("\uE73E", 11, Skin.Text); tick.Opacity = n == current ? 1 : 0; tick.Margin = new Thickness(10, 0, 9, 0); var name = T(names[n], 13, n == current, null); name.Margin = new Thickness(0, 8, 16, 8);
+            var one = Press(new StackPanel { Orientation = Orientation.Horizontal, Children = { tick, name } }, 11, () => { drop.IsOpen = false; if (n != current) pick(n); }, null); System.Windows.Automation.AutomationProperties.SetName(one, names[n]); list.Children.Add(one);
+        }
+        Keys(b, 16, () => { if (drop.IsOpen || (DateTime.UtcNow - shut).TotalMilliseconds < 250) return; drop.IsOpen = true; turn.Angle = 180; }); return b;   // the click that closes it does not open it again
+    }
     public static StackPanel Fold(StackPanel page, string title, string says)
     {
         var card = Card(page); var body = new StackPanel { Visibility = Wide.Contains(title) ? Visibility.Visible : Visibility.Collapsed }; var turn = new RotateTransform(Wide.Contains(title) ? 180 : 0); var rise = new TranslateTransform(); body.RenderTransform = rise;

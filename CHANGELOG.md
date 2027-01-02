@@ -4,6 +4,24 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.85
+
+#### Changed
+
+- A new website: one clean page with the notch at its top, the desktop you can try, and the answers people look for first. Light and dark, for phones too.
+
+### v6.84
+
+#### Added
+
+- A limited-time theme's world can answer your clicks: animals and villagers jump, things grow out of the grass, leaves fall from the tree you click and lie on the ground, a lamp sends up a firework, fish leap and windows flicker. On battery there is less of it.
+
+### v6.83
+
+#### Changed
+
+- All your limited-time themes stand behind one arrow in Settings > Notch > Style, so the page stays the same length however many you have. Picking a normal style takes the theme off.
+
 ### v6.82
 
 #### Fixed

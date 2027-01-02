@@ -114,14 +114,13 @@ static partial class Drops
         if (mine) Settings.Set("notch.style", b[0].Length > 0 ? b[0] : "classic", "live.video", b[1], "live.on", b[2].Length > 0 ? b[2] : "0", "ascii.on", b[3].Length > 0 ? b[3] : "0"); else Settings.Set("notch.style", b[0].Length > 0 ? b[0] : "classic");   // another wallpaper chosen meanwhile stays
     }
 
-    // the part of the settings page
-    public static void Rows(StackPanel p, Action again)
+    // the part of the settings page, in the card of the notch's styles: what is on offer now, and all you have behind one arrow
+    public static void Rows(StackPanel c, Action again)
     {
-        p.Children.Add(Set.Head("Limited-time themes")); var c = Set.Card(p); var o = Current;
-        if (o != null) Set.Row(c, o.Name, Left + ". Take it and it is yours for good.", Set.Button("Look", DropWindow.Open, true));
-        foreach (string id in Mine.ToList()) { string one = id; bool on = Worn(id); Set.Row(c, NameOf(id), on ? "You are wearing it." : "Yours for good.", Set.Button(on ? "Take off" : "Put on", () => { if (on) TakeOff(); else Wear(one); again(); }, !on)); }
-        foreach (var gone in Lost(Now_.Own, Mine.ToList(), All)) { var one = gone; Set.Row(c, one.Name, "Yours for good, but its files are missing or broken on this PC.", Set.Button("Get it back", () => DropWindow.Open(one), true)); }
-        Set.SwitchRow(c, "Tell me about new ones", "Now and then a theme with its own 3D notch, dock and moving world comes by. You have three days to take it.", "drop.on", On);
+        var o = Current; if (o != null) Set.Row(c, o.Name, Left + ". Take it and it is yours for good.", Set.Button("Look", DropWindow.Open, true));
+        var mine = Mine.ToList(); var lost = Lost(Now_.Own, mine, All); int on = mine.FindIndex(Worn);
+        if (mine.Count + lost.Count > 0) Set.Row(c, "Limited-time theme", on >= 0 ? "You are wearing it, in front of the style above." : "Yours for good. Pick one to put it on.", Set.Pick(new[] { "None" }.Concat(mine.Select(NameOf)).Concat(lost.Select(l => l.Name + ", get it back")).ToArray(), on + 1, n => { if (n > mine.Count) { DropWindow.Open(lost[n - 1 - mine.Count]); return; } if (n == 0) TakeOff(); else Wear(mine[n - 1]); again(); }));
+        Set.SwitchRow(c, "Tell me about new themes", "Now and then a theme with its own 3D notch, cursor and moving world comes by. You have three days to take it.", "drop.on", On);
     }
 
     internal static void TestShow(Action<string, bool> check, string temp)
@@ -129,6 +128,7 @@ static partial class Drops
         string a = new string('a', 64), good = "{\"id\":\"red-moon\",\"name\":\"Red Moon\",\"about\":\"x\",\"from\":\"2027-01-02\",\"zip\":\"" + Files + "t/a.zip\",\"size\":9,\"sha\":\"" + a + "\",\"film\":\"" + Files + "t/a.mp4\",\"filmSize\":5,\"filmSha\":\"" + a + "\"}";
         var r = Read("[" + good + "," + good + "," + good.Replace("red-moon", "..") + "," + good.Replace("red-moon", "b").Replace("github.com/xJoyal", "github.com/other") + "]"); check("themes: the list is read, and only this project's own files", r.Count == 1 && r[0].Size == 9 && r[0].From == new DateTime(2027, 1, 2));
         check("themes: one you took whose files are gone can be fetched again, no other", Lost(new[] { "red-moon" }, new string[0], r).Count == 1 && Lost(new[] { "red-moon" }, new[] { "red-moon" }, r).Count == 0 && Lost(new[] { "orbit9" }, new string[0], r).Count == 0);
+        { string d8 = Path.Combine(Costume.Dir, "zz-try"); Directory.CreateDirectory(d8); try { string film8 = Path.Combine(d8, "world.mp4"); bool none = Scene.Land(film8) == ""; File.WriteAllText(Path.Combine(d8, "taps.txt"), "{}"); check("themes: a world with a map answers clicks, another film does not", none && Scene.Land(film8).StartsWith("file:///") && Scene.Land(film8).EndsWith("/zz-try/") && Scene.Land("C:\\a\\world.mp4") == ""); } finally { Directory.Delete(d8, true); } }
         string world = Path.Combine(Costume.Dir, "red-moon", "world.mp4"); check("themes: your own wallpaper is remembered, never a theme's", Before(new[] { "ice", "a.mp4", "1", "0" }, "") == "ice|a.mp4|1|0" && Before(new[] { "ice", world, "1", "0" }, "classic|a.mp4|0|1") == "ice|a.mp4|0|1" && Before(new[] { "ice", world, "1", "0" }, "") == "ice||0|0");
         check("themes: the time left in words", Words(TimeSpan.FromDays(2.9)) == "3 days left" && Words(TimeSpan.FromHours(5)) == "5 hours left" && Words(TimeSpan.FromSeconds(20)) == "1 minute left");
         string zip = Path.Combine(temp, "drop-try.zip"), into = Path.Combine(temp, "drop-try"); Action<string> make = n => { File.Delete(zip); using (var z = ZipFile.Open(zip, ZipArchiveMode.Create)) using (var w = new StreamWriter(z.CreateEntry(n).Open())) w.Write("x"); };

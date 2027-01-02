@@ -18,6 +18,7 @@ lively/*
 !lively/isles.js
 !lively/genres.js
 !lively/planet.js
+!lively/taps.js
 !lively/room.js
 !lively/room-spots.js
 !lively/room/
