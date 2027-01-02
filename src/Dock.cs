@@ -134,7 +134,7 @@ partial class DockBar : Window
 
         SourceInitialized += (s, e) => { hwnd = new WindowInteropHelper(this).Handle; TaskbarAsync(true); };
         Closed += (s, e) => { lock (taskbarLock) HideTaskbar(false); preview.Close(); if (pinWatch != null) pinWatch.Dispose(); };
-        poll.Tick += (s, e) => Poll(); poll.Start(); Action bin = () => LookInBin(true); Bin.Changed += bin; Closed += (s, e) => { Bin.Changed -= bin; LetGo(); }; Action count = () => { if (active) States(OpenWindows()); }; Notify.UnreadChanged += count; Closed += (s, e) => Notify.UnreadChanged -= count;
+        poll.Tick += (s, e) => Look(); poll.Start(); Action bin = () => LookInBin(true); Bin.Changed += bin; Closed += (s, e) => { Bin.Changed -= bin; LetGo(); }; Action count = () => { if (active) States(OpenWindows()); }; Notify.UnreadChanged += count; Closed += (s, e) => Notify.UnreadChanged -= count;
         Poll(); App.Stamp("  dock: open apps");
     }
 
@@ -392,12 +392,15 @@ partial class DockBar : Window
     }
 
     // shortcut: use is sampled every 1.5 s, so an app in front for less than that may not count; a foreground WinEvent hook would catch it.
-    void Poll()
+    // asking Windows for the open windows once took over a second, and the notch and the dock stood still: so not on this thread
+    bool looking;
+    void Look() { if (looking) return; looking = true; System.Threading.Tasks.Task.Run(() => OpenWindows()).ContinueWith(t => Dispatcher.BeginInvoke(new Action(() => { looking = false; if (t.Exception != null) App.Log("dock: " + t.Exception.InnerException.Message); else if (poll.IsEnabled) Poll(t.Result); }))); }
+    void Poll(Dictionary<IntPtr, string> open = null)
     {
         if (App.Tracing && IsVisible) File.WriteAllLines(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "germu-dock.txt"), items.Select(i => { var r = IconRect(i); return i.Name + "\t" + (r.Left + r.Right) / 2 + "\t" + (r.Top + r.Bottom) / 2; }).Concat(cells.Where(c => c.IsVisible).Select(c => { var r = ScreenRect(c); double k = Scr.K; return "bar:" + c.ToolTip + "\t" + (int)((r.Left + r.Width / 2) * k) + "\t" + (int)((r.Top + r.Height / 2) * k); })));   // for tests: where to click
         if (global::Notch.Force == null) KeepTaskbarHidden(); if (look == "horizon") PaintBar();
         var step = System.Diagnostics.Stopwatch.StartNew(); Action<string> slow = x => { if (step.ElapsedMilliseconds > 400) App.Log("dock: " + x + " took " + step.ElapsedMilliseconds + " ms"); step.Restart(); };   // once in a while the look took over a second: which part?
-        LookInBin(false); slow("the bin"); var open = OpenWindows(); slow("the open windows");
+        LookInBin(false); slow("the bin"); if (open == null) open = OpenWindows(); slow("the open windows");
         var running = new HashSet<string>(open.Values, StringComparer.OrdinalIgnoreCase) { SelfExe };   // Germu is always running, even with no window open
         string fgExe; if (open.TryGetValue(Native.GetForegroundWindow(), out fgExe)) RecentApps.Touch(fgExe);
         foreach (var it in items) it.Dot.Visibility = it.Exe != null && running.Contains(it.Exe) || it.Members != null && it.Members.Any(running.Contains) ? Visibility.Visible : Visibility.Hidden;
@@ -423,7 +426,7 @@ partial class DockBar : Window
     internal static void Bench(Action<string, int, Action> time)
     {
         var d = new DockBar(); d.watch.Stop(); d.poll.Stop();   // never shown, so the taskbar is left alone
-        time("open windows", 500, () => OpenWindows()); time("background apps", 60, () => BgApps.Read()); d.active = false; time("dock look, without sound", 300, d.Poll); d.active = true; time("dock cursor", 20000, d.AutoHide);
+        time("open windows", 500, () => OpenWindows()); time("background apps", 60, () => BgApps.Read()); d.active = false; time("dock look, without sound", 300, () => d.Poll()); d.active = true; time("dock cursor", 20000, d.AutoHide);
     }
 
     // ---- folders and the Recycle Bin, at the end of the dock ----
@@ -496,7 +499,7 @@ partial class DockBar : Window
     }
 
     // Top-level app windows (visible, unowned, titled, not cloaked) -> exe path.
-    static readonly Dictionary<IntPtr, Tuple<uint, string>> appOf = new Dictionary<IntPtr, Tuple<uint, string>>();
+    internal static readonly System.Collections.Concurrent.ConcurrentDictionary<IntPtr, Tuple<uint, string>> appOf = new System.Collections.Concurrent.ConcurrentDictionary<IntPtr, Tuple<uint, string>>();   // asked from several threads
     internal static Dictionary<IntPtr, string> OpenWindows()
     {
         var map = new Dictionary<IntPtr, string>();
@@ -523,7 +526,7 @@ partial class DockBar : Window
             map[h] = path; appOf[h] = Tuple.Create(pid, path);
             return true;
         }, IntPtr.Zero);
-        if (appOf.Count > map.Count + 60) foreach (var gone in appOf.Keys.Where(h => !map.ContainsKey(h)).ToList()) appOf.Remove(gone);
+        if (appOf.Count > map.Count + 60) foreach (var gone in appOf.Keys.Where(h => !map.ContainsKey(h)).ToList()) { Tuple<uint, string> no; appOf.TryRemove(gone, out no); }
         return map;
     }
 

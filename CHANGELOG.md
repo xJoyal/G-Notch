@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.69
+
+#### Fixed
+
+- The notch and the dock no longer stand still for a second when Windows is slow to say which windows are open.
+
 ### v6.68
 
 #### Fixed
