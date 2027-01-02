@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.81
+
+#### Fixed
+
+- A limited-time theme starts its three days, and the warnings about busy apps and full memory come, only when somebody is at the PC.
+
 ### v6.80
 
 #### Fixed

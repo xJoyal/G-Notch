@@ -22,7 +22,8 @@ static class BusyApp
     internal class Ear
     {
         readonly double most; readonly Dictionary<string, int> runs = new Dictionary<string, int>(), slow = new Dictionary<string, int>(); const int Long = 20; const double Core = .8; /* slow: about a whole core, for ten minutes without a break. An app hung in a loop keeps one core busy, and never quite reaches 1 */ readonly Dictionary<string, DateTime> told = new Dictionary<string, DateTime>(); int full; public Ear(int cores) { most = Math.Max(1.5, cores * .15); }
-        bool Fresh(string key, DateTime now) { DateTime t; if (told.TryGetValue(key, out t) && now - t < TimeSpan.FromHours(3)) return false; told[key] = now; return true; }
+        public bool Away;   // nobody there to read it: it goes on counting, and tells when somebody is back
+        bool Fresh(string key, DateTime now) { DateTime t; if (Away || told.TryGetValue(key, out t) && now - t < TimeSpan.FromHours(3)) return false; told[key] = now; return true; }
         // what was told lately, as text: so a restart does not tell it again
         public string Told { get { return string.Join(";", told.OrderByDescending(t => t.Value).Take(12).Select(t => t.Key + "=" + t.Value.Ticks)); } set { foreach (var s in (value ?? "").Split(';')) { int at = s.LastIndexOf('='); long n; if (at > 0 && long.TryParse(s.Substring(at + 1), out n) && n > 0 && n < DateTime.MaxValue.Ticks) told[s.Substring(0, at)] = new DateTime(n, DateTimeKind.Utc); } } }
         // the app that was over the limit four times in a row, or null
@@ -49,7 +50,7 @@ static class BusyApp
     static string Front() { uint id; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out id); return Native.ProgramOf(id); }
     static void Look()
     {
-        if (!On || busy) return; if (Native.ForegroundIsFullscreen()) { before.Clear(); return; } busy = true; string front = Front(), plays = (Media.HasSession && Media.Playing ? Media.App : "").ToLowerInvariant(); var was = before; var since = at;
+        if (!On || busy) return; if (Native.ForegroundIsFullscreen()) { before.Clear(); return; } busy = true; ear.Away = Native.IdleSeconds() > 180; string front = Front(), plays = (Media.HasSession && Media.Playing ? Media.App : "").ToLowerInvariant(); var was = before; var since = at;
         Task.Run(() =>
         {
             var now = new Dictionary<int, TimeSpan>(); var use = new Dictionary<string, double>();var t = DateTime.UtcNow; double passed = (t - since).TotalSeconds; int me; using (var self = Process.GetCurrentProcess()) me = self.SessionId; var gb = BgApps.Held(me).ToDictionary(g => g.Key.ToLowerInvariant(), g => g.Value / 1073741824.0);

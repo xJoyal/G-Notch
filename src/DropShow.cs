@@ -62,6 +62,7 @@ static partial class Drops
         try
         {
             if (DateTime.UtcNow - asked > TimeSpan.FromHours(12)) { using (var c = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) }) { c.DefaultRequestHeaders.Add("User-Agent", "G-Notch"); using (var r = await c.GetAsync(List_)) { if (r.StatusCode == System.Net.HttpStatusCode.NotFound) { asked = DateTime.UtcNow; return; } r.EnsureSuccessStatusCode(); All = Read(await r.Content.ReadAsStringAsync()); asked = DateTime.UtcNow; } } }
+            if (Native.IdleSeconds() > 180 || Native.ForegroundIsFullscreen()) return;   // its three days begin when somebody is there to see it
             if (Look(Now_, All, DateTime.UtcNow) == null) return; Save(); var o = Current; if (o == null) return;
             Notify.Own("germu.drop", o.Name + " is here", "A theme for " + Stay + " days. Take it and it is yours for good.", Tuple.Create<string, Action>("Look", DropWindow.Open));
         }
