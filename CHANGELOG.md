@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.76
+
+#### Added
+
+- "Weather in Delhi tomorrow" in the search bar: a town and a day together.
+
 ### v6.75
 
 #### Added

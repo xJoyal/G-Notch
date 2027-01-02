@@ -21,7 +21,7 @@ static class Answers
     {
         var to = new List<Orders.Order>(); Action<string, string, string, Action> add = (g, t, k, a) => to.Add(new Orders.Order { Glyph = g, Text = t, Kind = k, Act = a });
         string text, code, name; if (Wants(q, out text, out code, out name)) add("\uE8C1", "\u201C" + MyKeys.Short(text) + "\u201D in " + name, "Enter asks mymemory.translated.net", () => Translate(text, code));
-        var m = Regex.Match(q, @"^weather\s+(?:in\s+|at\s+|for\s+)?(.{2,40})$", RegexOptions.IgnoreCase); if (m.Success && !Weather.OfDay(q)) { string city = m.Groups[1].Value.Trim(); Tuple<DateTime, string> s; if (skies.TryGetValue(city, out s) && DateTime.Now - s.Item1 < TimeSpan.FromMinutes(20)) add("\uE753", s.Item2, "Open-Meteo", null); else if (again != null) { add("\uE753", "Looking at the sky of " + city + "\u2026", "Open-Meteo", null); Sky_(city, again); } }
+        var m = Regex.Match(q, @"^(?:(?:what|how)(?:'?s| is| will) )?(?:the )?weather(?: be)?(?: like)?\s+(?:in\s+|at\s+|for\s+)?(.{2,40}?)\??$", RegexOptions.IgnoreCase); if (m.Success && !Weather.OfDay(q)) { string city = m.Groups[1].Value.Trim(); Tuple<DateTime, string> s; if (skies.TryGetValue(city, out s) && DateTime.Now - s.Item1 < TimeSpan.FromMinutes(20)) add("\uE753", s.Item2, "Open-Meteo", null); else if (again != null) { add("\uE753", "Looking at the sky of " + city + "\u2026", "Open-Meteo", null); Sky_(city, again); } }
         if (Regex.IsMatch(low, @"^(wifi|wi-fi)( qr| password| code)?$|^share (the )?wi-?fi$")) { string net = WifiNow.Name; if (net != null) add("\uE701", "Share \u201C" + net + "\u201D", "A QR code for a phone", () => WifiNow.Share()); }
         return to;
     }
@@ -31,6 +31,12 @@ static class Answers
         text = code = name = ""; var m = Regex.Match(q, @"^translate\s+(.+?)\s+(?:to|into|in)\s+([a-z]{3,})$", RegexOptions.IgnoreCase | RegexOptions.Singleline); if (!m.Success) return false; int i = Array.FindIndex(ReadText.Names, n => n.StartsWith(m.Groups[2].Value, StringComparison.OrdinalIgnoreCase)); if (i < 0) return false; text = m.Groups[1].Value.Trim('"', '\u201C', '\u201D', ' '); code = ReadText.Codes[i]; name = ReadText.Names[i]; return text.Length > 0;
     }
     static async void Translate(string text, string code) { Osd.Show("\uE8C1", "Translating\u2026", -1); try { App.Open(new TextPanel(await ReadText.Translate(text, code))); } catch (Exception e) { App.Log("translate: " + e.Message); Osd.Show("\uE783", "No translation came back", -1); } }
+    // "delhi tomorrow", "on friday in delhi": the town, and the day if one was said
+    internal static string Town(string said, out string day)
+    {
+        day = null; var m = Regex.Match(said, "^(?<c>.+?),? (?:on )?" + Weather.Day_ + "$|^(?:on )?" + Weather.Day_ + " (?:in|at|for) (?<c>.+)$", RegexOptions.IgnoreCase); if (!m.Success) return said;
+        day = (m.Groups[1].Success ? m.Groups[1] : m.Groups[2]).Value.ToLowerInvariant(); day = char.ToUpper(day[0]) + day.Substring(1); return m.Groups["c"].Value;
+    }
     static async void Sky_(string city, Action again)
     {
         last = city; await Task.Delay(500); if (last != city) return; string s;
@@ -38,12 +44,13 @@ static class Answers
         {
             using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(12) })
             {
-                var p = await World.Find(http, city); if (p == null) s = "No place called " + city; else { var w = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(await http.GetStringAsync(string.Format(CultureInfo.InvariantCulture, "https://api.open-meteo.com/v1/forecast?latitude={0:F2}&longitude={1:F2}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1", p.Lat, p.Lon))); s = Line(p.Name, w); }
+                string day, town = Town(city, out day); var p = await World.Find(http, town); if (p == null) s = "No place called " + town; else { var w = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(await http.GetStringAsync(string.Format(CultureInfo.InvariantCulture, "https://api.open-meteo.com/v1/forecast?latitude={0:F2}&longitude={1:F2}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5", p.Lat, p.Lon))); s = day == null ? Line(p.Name, w) : On(p.Name, day, w, DateTime.UtcNow); }
             }
         }
         catch (Exception e) { App.Log("weather elsewhere: " + e.Message); s = "No answer. Are you online?"; }
         skies[city] = Tuple.Create(DateTime.Now, s); if (last == city) again();
     }
+    internal static string On(string name, string day, Dictionary<string, object> w, DateTime utc) { string s = Weather.Tell(Weather.Read((Dictionary<string, object>)w["daily"]), day, false, utc.AddSeconds(Convert.ToDouble(w["utc_offset_seconds"])).Date); return name + ", " + (day.StartsWith("To") || s.StartsWith("The ") ? char.ToLower(s[0]) + s.Substring(1) : s); }
     internal static string Line(string name, Dictionary<string, object> w) { var c = (Dictionary<string, object>)w["current"]; var d = (Dictionary<string, object>)w["daily"]; Func<string, double> day = k => Convert.ToDouble(((IEnumerable)d[k]).Cast<object>().First()); return name + ": " + Math.Round(Convert.ToDouble(c["temperature_2m"])) + "\u00B0, " + Weather.Describe(Convert.ToInt32(c["weather_code"])).ToLowerInvariant() + ", " + Math.Round(day("temperature_2m_min")) + "\u00B0 to " + Math.Round(day("temperature_2m_max")) + "\u00B0 today, " + DateTime.UtcNow.AddSeconds(Convert.ToDouble(w["utc_offset_seconds"])).ToString("t") + " there"; }
 }
 

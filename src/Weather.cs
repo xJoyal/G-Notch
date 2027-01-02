@@ -75,9 +75,7 @@ static class Weather
             var w = js.Deserialize<Dictionary<string, object>>(await http.GetStringAsync(url));
             var cur = (Dictionary<string, object>)w["current"];
             var daily = (Dictionary<string, object>)w["daily"];
-            var days = new List<Tuple<DateTime, int, double, double>>();
-            var t = (ArrayList)daily["time"]; var c = (ArrayList)daily["weather_code"]; var hi = (ArrayList)daily["temperature_2m_max"]; var lo = (ArrayList)daily["temperature_2m_min"];
-            for (int i = 0; i < t.Count; i++) days.Add(Tuple.Create(DateTime.Parse((string)t[i], System.Globalization.CultureInfo.InvariantCulture), Convert.ToInt32(c[i]), Convert.ToDouble(hi[i]), Convert.ToDouble(lo[i])));
+            var days = Read(daily);
             App.UI.BeginInvoke(new Action(() =>
             {
                 Temp = Convert.ToDouble(cur["temperature_2m"]); Code = Convert.ToInt32(cur["weather_code"]);
@@ -100,8 +98,13 @@ static class Weather
         return "";
     }
 
+    internal static List<Tuple<DateTime, int, double, double>> Read(Dictionary<string, object> daily)   // day, sky, warmest, coldest
+    {
+        Func<string, object[]> l = k => ((IEnumerable)daily[k]).Cast<object>().ToArray(); object[] c = l("weather_code"), hi = l("temperature_2m_max"), lo = l("temperature_2m_min");
+        return l("time").Select((t, i) => Tuple.Create(DateTime.Parse((string)t, System.Globalization.CultureInfo.InvariantCulture), Convert.ToInt32(c[i]), Convert.ToDouble(hi[i]), Convert.ToDouble(lo[i]))).ToList();
+    }
     // "weather tomorrow", "will it rain on Friday": a day of the forecast that is already here
-    const string Day_ = "(today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)"; static readonly System.Text.RegularExpressions.Regex Ask = new System.Text.RegularExpressions.Regex(
+    internal const string Day_ = "(today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)"; static readonly System.Text.RegularExpressions.Regex Ask = new System.Text.RegularExpressions.Regex(
         "^(?:(?:what(?:'?s| is| will)|how(?:'?s| is| will)) )?(?:the )?weather(?: be)?(?: like)?(?: for| on| this)? " + Day_ + "$|^(?:what(?:'?s| is) )?" + Day_ + "'?s weather$|^(?:will it|is it going to) (rain)(?: on)? (" + Day_.Substring(7) + "$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     internal static bool OfDay(string q) { return Ask.IsMatch(q.Trim().TrimEnd('?', '.')); }
     public static IEnumerable<Orders.Order> Say(string q)
@@ -118,6 +121,8 @@ static class Weather
     {
         var at = new DateTime(2027, 1, 2); var l = new List<Tuple<DateTime, int, double, double>>(); foreach (int c in new[] { 0, 63, 3, 71, 95 }) l.Add(Tuple.Create(at.AddDays(l.Count), c, 30.4, 20.6));   // a Saturday
         check("weather: a day of the forecast", Tell(l, "Today", false, at) == "Today: clear, 21\u00B0 to 30\u00B0" && Tell(l, "Tomorrow", true, at).StartsWith("Yes. Tomorrow: rain") && Tell(l, "Monday", true, at).StartsWith("No. Monday") && Tell(l, "Tomorrow", false, at.AddDays(1)).StartsWith("Tomorrow: cloudy") && Tell(l, "Friday", false, at) == "The forecast ends on Wednesday" && Tell(l, "Today", false, at.AddDays(9)) == "No weather yet");
+        string on; var w = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject("{\"utc_offset_seconds\":19800,\"daily\":{\"time\":[\"2027-01-02\",\"2027-01-03\"],\"weather_code\":[0,61],\"temperature_2m_max\":[20.2,18],\"temperature_2m_min\":[8,7.6]}}");
+        check("weather: of a town on a day", Answers.Town("delhi tomorrow", out on) == "delhi" && on == "Tomorrow" && Answers.Town("on Friday in New York", out on) == "New York" && on == "Friday" && Answers.Town("sunderland", out on) == "sunderland" && on == null && Answers.On("Delhi", "Tomorrow", w, at.AddHours(20)) == "Delhi, the forecast ends on Sunday" && Answers.On("Delhi", "Tomorrow", w, at.AddHours(8)) == "Delhi, tomorrow: rain, 8\u00B0 to 18\u00B0" && Answers.On("Delhi", "Sunday", w, at) == "Delhi, Sunday: rain, 8\u00B0 to 18\u00B0");
         check("weather: asked for a day, not for a town of that name", new[] { "weather tomorrow", "what's the weather like tomorrow?", "how will the weather be on friday", "tomorrow's weather", "will it rain tomorrow", "is it going to rain on Sunday?" }.All(q => OfDay(q) && Say(q).Count() == 1) && !new[] { "weather in paris", "weather", "will it rain", "weather sunderland" }.Any(OfDay) && !Answers.Say("weather tomorrow", "weather tomorrow", () => { }).Any());
     }
 
