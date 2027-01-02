@@ -4,6 +4,12 @@ All changes to G-Notch, newest first, grouped by date.
 
 ## 2027-01-02
 
+### v6.72
+
+#### Fixed
+
+- Limited-time themes keep coming after the PC's date was wrong for a while.
+
 ### v6.71
 
 #### Fixed

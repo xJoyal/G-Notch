@@ -16,11 +16,11 @@ static partial class Drops
     // a clock that was set back does not make the three days longer
     internal static bool Open(State s, DateTime now) { return s.Now.Length > 0 && !s.Own.Contains(s.Now) && now < s.Until && s.Until - now <= TimeSpan.FromDays(Stay); }
 
-    // the theme that has just arrived, or null: nothing new now
+    // the theme that has just arrived, or null: nothing new now. A round or a day ahead of now comes from a clock that was wrong, and doesn't count
     internal static string Look(State s, IEnumerable<Theme_> all, DateTime now)
     {
-        int round = (int)Math.Floor((now - First).TotalDays / Days); if (round < 0 || round <= s.Round || Open(s, now) || now < Due(s.Secret, round)) return null;
-        DateTime last; var can = all.Where(t => t.From <= now && !s.Own.Contains(t.Id) && !(s.Seen.TryGetValue(t.Id, out last) && now - last < TimeSpan.FromDays(Back))).OrderBy(t => Dice(s.Secret, t.Id + round)).ToList();
+        int round = (int)Math.Floor((now - First).TotalDays / Days); if (round < 0 || round == s.Round || Open(s, now) || now < Due(s.Secret, round)) return null;
+        DateTime last; var can = all.Where(t => t.From <= now && !s.Own.Contains(t.Id) && !(s.Seen.TryGetValue(t.Id, out last) && last <= now && now - last < TimeSpan.FromDays(Back))).OrderBy(t => Dice(s.Secret, t.Id + round)).ToList();
         if (can.Count == 0) return null;   // the round stays open: a theme that comes out tomorrow can still arrive
         s.Round = round; s.Now = can[0].Id; s.Until = now.AddDays(Stay); s.Seen[s.Now] = now; return s.Now;
     }
@@ -44,5 +44,6 @@ static partial class Drops
         check("drops: a theme you own never comes again, a missed one only after 90 days", !twice && !early);
         check("drops: three days from the first look, not longer with the clock set back", !short_);
         var off = new State { Secret = "off" }; check("drops: a PC that was off still gets its three days", Look(off, all, First.AddDays(Days * 3 - .1)) != null && Open(off, First.AddDays(Days * 3 + 2)));
+        var wrong = new State { Secret = "wrong" }; bool ahead = Look(wrong, all, First.AddDays(Days * 200 - .1)) != null; foreach (var t in all) wrong.Seen[t.Id] = First.AddDays(Days * 200); check("drops: a clock that was years ahead doesn't keep the themes away", ahead && Look(wrong, all, First.AddDays(Days - .1)) != null && Look(wrong, all, First.AddDays(Days - .05)) == null);
     }
 }
